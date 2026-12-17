@@ -2,9 +2,9 @@
 
 Verifies:
 1. Qiskit SabreSwap pass generates valid routed circuits on target hardware.
-2. Qiskit StochasticSwap pass runs successfully and terminates.
+2. QRoute's randomized baseline runs successfully and terminates (not a Qiskit pass).
 3. Qiskit LookaheadSwap pass runs successfully.
-4. pipeline.route() supports 'Qiskit-Sabre' and 'Qiskit-Stochastic'.
+4. pipeline.route() supports 'Qiskit-Sabre' and 'QRoute-Randomized'.
 5. Head-to-head comparison function returns expected keys and metrics.
 """
 
@@ -16,7 +16,7 @@ from qroute import (
     route,
     heavy_hex,
     qiskit_route,
-    stochastic_route,
+    randomized_route,
     compare_with_qiskit,
     METHODS,
 )
@@ -37,11 +37,14 @@ def test_qiskit_sabre_routing() -> None:
     assert info["routed_qc"] is not None
 
 
-def test_qiskit_stochastic_routing() -> None:
-    """Verify Qiskit classic StochasticSwap router completes and outputs metrics."""
+def test_randomized_baseline_routing() -> None:
+    """Verify QRoute's randomized trial baseline completes and outputs metrics.
+
+    This is not Qiskit's StochasticSwap; Qiskit 2.x removed that pass (K-8).
+    """
     hw = heavy_hex(2, 2, seed=2)
     circ = ghz(6)
-    res, _ = qiskit_route(circ, hw, routing_method="stochastic", beta=10.0)
+    res = randomized_route(circ, hw, beta=10.0)
 
     assert res.success
     assert res.swaps >= 0
@@ -59,11 +62,11 @@ def test_qiskit_lookahead_routing() -> None:
 
 
 def test_pipeline_integration_qiskit_methods() -> None:
-    """Verify pipeline.route() can execute Qiskit-Sabre and Qiskit-Stochastic."""
+    """Verify pipeline.route() can execute Qiskit-Sabre and QRoute-Randomized."""
     hw = heavy_hex(2, 2, seed=4)
     circ = qaoa_maxcut(6, seed=1)
 
-    for method in ("Qiskit-Sabre", "Qiskit-Stochastic"):
+    for method in ("Qiskit-Sabre", "QRoute-Randomized"):
         assert method in METHODS
         res, info = route(circ, hw, method=method, beta=10.0)
         assert res.success
@@ -78,7 +81,7 @@ def test_compare_with_qiskit() -> None:
 
     assert "qroute" in cmp
     assert "qiskit_sabre" in cmp
-    assert "qiskit_stochastic" in cmp
+    assert "qroute_randomized" in cmp
     assert "esp_gain_pct" in cmp
     assert "depth_reduction_pct" in cmp
 

@@ -188,8 +188,8 @@ METHODS_MAP = {
         "badge": "Qiskit Pass",
         "summary": "Qiskit's official heuristic lookahead router (SabreSwap). Optimizes distance without coupler error awareness.",
     },
-    "Qiskit StochasticSwap [Randomized Trial Baseline]": {
-        "id": "Qiskit-Stochastic",
+    "QRoute Randomized [Trial Baseline, not Qiskit]": {
+        "id": "QRoute-Randomized",
         "badge": "Qiskit Pass",
         "summary": "Classic Qiskit trial-based randomized swap search along shortest coupling paths.",
     },
@@ -797,7 +797,7 @@ with tabs[3]:
     st.markdown("### 🔬 Multi-Method Benchmark: QRoute vs. Qiskit Transpiler")
     st.markdown(
         "Evaluate how the proposed **Noise-Adaptive & Commutativity-Aware A*** algorithm compares "
-        "directly against **Qiskit's built-in transpiler routing passes** (SabreSwap, StochasticSwap) "
+        "directly against **Qiskit's built-in transpiler routing passes** (SabreSwap, LookaheadSwap) "
         "and classical baselines on the current quantum circuit."
     )
 

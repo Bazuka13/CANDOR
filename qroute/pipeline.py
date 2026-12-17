@@ -9,6 +9,8 @@ Includes registry of baseline and ablation compiler configurations:
 - 'A*-hop': Ablation (unit-cost SWAPs under strict per-qubit sequential order).
 - 'Greedy': Local heuristic baseline moving nearest ready gates.
 - 'BFS': Uninformed breadth-first search baseline.
+- 'QRoute-Randomized': QRoute's own randomized trial baseline. NOT Qiskit's
+  StochasticSwap, which Qiskit 2.x removed (KNOWN_ISSUES K-8).
 """
 
 from __future__ import annotations
@@ -41,7 +43,7 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     "A*-noise": ("astar", False, True),         # Calibration error weighted, strict order
     "A*-noise+comm": ("astar", True, True),     # Full proposed method: noise + commutation
     "Qiskit-Sabre": ("qiskit_sabre", False, False),          # Qiskit official SabreSwap pass
-    "Qiskit-Stochastic": ("qiskit_stochastic", False, False), # Qiskit classic StochasticSwap pass
+    "QRoute-Randomized": ("randomized", False, False),       # QRoute's own randomized trial baseline
     "Qiskit-Lookahead": ("qiskit_lookahead", False, False),   # Qiskit LookaheadSwap pass
 }
 
@@ -119,6 +121,21 @@ def route(
 
     if measure_memory:
         tracemalloc.start()
+
+    if algo == "randomized":
+        # QRoute's own randomized trial baseline, not a Qiskit pass (K-8).
+        from .qiskit_bench import randomized_route
+        res = randomized_route(prepared, sub, beta=beta, placement=placement)
+        if measure_memory:
+            res.peak_mem_kb = tracemalloc.get_traced_memory()[1] / 1024.0
+            tracemalloc.stop()
+        return res, {
+            "hw": sub,
+            "dag": dag,
+            "problem": problem,
+            "circ": prepared,
+            "l2p0": l2p0,
+        }
 
     if algo.startswith("qiskit_"):
         pass_name = algo.split("_", 1)[1]

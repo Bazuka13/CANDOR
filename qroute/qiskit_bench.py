@@ -3,9 +3,14 @@
 Provides direct, side-by-side benchmarking against Qiskit's built-in transpiler
 routing passes:
 1. 'Qiskit-Sabre' (SabreSwap: Qiskit's flagship heuristic lookahead router)
-2. 'Qiskit-Stochastic' (Faithful implementation of Qiskit's classic StochasticSwap pass)
+2. 'Qiskit-Basic' (BasicSwap: naive greedy shortest-path router)
+
+It also provides QRoute's own randomized trial baseline, `randomized_route`. That
+router is NOT Qiskit's StochasticSwap: it is written in this module. Qiskit 2.x
+removed the StochasticSwap routing plugin, so the real pass cannot be called on the
+pinned environment at all. It is named 'QRoute-Randomized' so that no results table
+can present it as a Qiskit result (KNOWN_ISSUES K-8).
 3. 'Qiskit-Lookahead' (LookaheadSwap: multi-step lookahead heuristic)
-4. 'Qiskit-Basic' (BasicSwap: naive greedy shortest-path router)
 
 Computes identical, rigorous evaluation metrics on the target hardware:
 - SWAP gate overhead
@@ -78,7 +83,7 @@ def _extract_layouts(
     return l2p_init, l2p_final
 
 
-def stochastic_route(
+def randomized_route(
     circ: QuantumCircuit,
     hw: Hardware,
     *,
@@ -87,7 +92,13 @@ def stochastic_route(
     beta: float = 10.0,
     placement: str = "greedy",
 ) -> RouteResult:
-    """Execute stochastic randomized swap routing matching Qiskit's classic StochasticSwap pass.
+    """Randomized trial-based swap routing. A QRoute baseline, NOT a Qiskit pass.
+
+    This is written in this repository. It resembles the general idea of a
+    trial-based randomized router, but it is not Qiskit's StochasticSwap and was
+    never validated against it. Qiskit 2.x removed that plugin entirely, so no
+    comparison against the real pass is possible on the pinned environment.
+    Do not describe its results as Qiskit results (KNOWN_ISSUES K-8).
 
     At each non-adjacent frontier barrier:
     1. Samples a random ready gate.
@@ -98,7 +109,7 @@ def stochastic_route(
     Args:
         circ: Input Qiskit QuantumCircuit.
         hw: Hardware architecture.
-        trials: Number of stochastic candidate swap trials per decision step.
+        trials: Number of randomized candidate swap trials per decision step.
         seed: Random seed for deterministic reproducibility.
         beta: Coupler error penalty multiplier.
         placement: Initial placement ('greedy' or 'trivial').
@@ -215,7 +226,7 @@ def stochastic_route(
     metrics = evaluate(hw, dag, l2p0, ops, beta=beta)
 
     return RouteResult(
-        method="Qiskit-Stochastic",
+        method="QRoute-Randomized",
         success=(done_mask == all_done),
         ops=ops,
         l2p_init=tuple(l2p0),
@@ -224,7 +235,7 @@ def stochastic_route(
         swap_cost=metrics["swap_cost"],
         esp=metrics["esp"],
         runtime=runtime,
-        note="Qiskit StochasticSwap (randomized trial baseline)",
+        note="QRoute randomized trial baseline (not a Qiskit pass)",
     )
 
 
@@ -244,12 +255,11 @@ def qiskit_route(
     - 'sabre': Qiskit SabreSwap pass
     - 'lookahead': Qiskit LookaheadSwap pass
     - 'basic': Qiskit BasicSwap pass
-    - 'stochastic': Qiskit classic StochasticSwap algorithm
 
     Args:
         circ: Input QuantumCircuit.
         hw: Target Hardware architecture.
-        routing_method: Routing pass name ('sabre', 'lookahead', 'basic', 'stochastic').
+        routing_method: Routing pass name ('sabre', 'lookahead', 'basic').
         beta: Coupler error penalty multiplier.
         initial_layout: Optional initial logical-to-physical qubit mapping.
         optimization_level: Qiskit transpiler optimization level (1, 2, or 3).
@@ -267,18 +277,18 @@ def qiskit_route(
     display_name = f"Qiskit-{routing_method.capitalize()}"
 
     if method_key == "stochastic":
-        res = stochastic_route(circ, hw, beta=beta, seed=seed)
-        return res, {
-            "routed_qc": None,
-            "depth": 0,
-            "hw": hw,
-            "method": display_name,
-        }
+        raise ValueError(
+            "'stochastic' is not a Qiskit routing method here. Qiskit 2.x removed the "
+            "StochasticSwap routing plugin, and this repository's randomized router is "
+            "its own baseline, not Qiskit's pass. Call randomized_route() directly, or "
+            "use the 'QRoute-Randomized' method, and do not report it as a Qiskit "
+            "result (KNOWN_ISSUES K-8)."
+        )
 
     if method_key not in ("sabre", "lookahead", "basic"):
         raise ValueError(
             f"Unsupported Qiskit routing method '{routing_method}'. "
-            "Supported: 'sabre', 'stochastic', 'lookahead', 'basic'."
+            "Supported: 'sabre', 'lookahead', 'basic'."
         )
 
     cm = _build_coupling_map(hw)
@@ -360,7 +370,8 @@ def compare_with_qiskit(
     Returns a structured summary containing:
     - 'qroute': RouteResult and circuit depth for QRoute.
     - 'qiskit_sabre': RouteResult and circuit depth for Qiskit Sabre.
-    - 'qiskit_stochastic': RouteResult for Qiskit Stochastic.
+    - 'qroute_randomized': RouteResult for QRoute's own randomized baseline.
+      Not a Qiskit pass; see randomized_route (KNOWN_ISSUES K-8).
     - 'esp_gain_pct': Percentage gain in Estimated Success Probability over Sabre.
     - 'depth_reduction_pct': Percentage reduction in circuit depth over Sabre.
     - 'swap_reduction': Net reduction in inserted SWAPs over Sabre.
@@ -377,8 +388,8 @@ def compare_with_qiskit(
     r_sabre, info_sabre = qiskit_route(circ, hw, routing_method="sabre", beta=beta)
     depth_sabre = info_sabre["depth"]
 
-    # Run Qiskit Stochastic
-    r_stoch, _ = qiskit_route(circ, hw, routing_method="stochastic", beta=beta)
+    # Run QRoute's own randomized baseline (not a Qiskit pass)
+    r_rand = randomized_route(circ, hw, beta=beta)
 
     esp_gain = (
         ((r_qr.esp - r_sabre.esp) / r_sabre.esp * 100.0)
@@ -399,7 +410,7 @@ def compare_with_qiskit(
     return {
         "qroute": {"result": r_qr, "depth": depth_qr},
         "qiskit_sabre": {"result": r_sabre, "depth": depth_sabre},
-        "qiskit_stochastic": {"result": r_stoch, "depth": 0},
+        "qroute_randomized": {"result": r_rand, "depth": 0},
         "esp_gain_pct": esp_gain,
         "depth_reduction_pct": depth_red,
         "swap_reduction": r_sabre.swaps - r_qr.swaps,

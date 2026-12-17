@@ -2,7 +2,8 @@
 
 Executes routing algorithms across the standard benchmark suite, including
 QRoute algorithms (A*-noise+comm, A*-noise, A*-hop, Greedy, BFS) and
-Qiskit's built-in transpiler routing passes (Qiskit-Sabre, Qiskit-Stochastic, Qiskit-Lookahead).
+Qiskit's built-in transpiler routing passes (Qiskit-Sabre, Qiskit-Lookahead),
+plus QRoute's own randomized trial baseline (QRoute-Randomized).
 
 Measures:
 - Circuit Depth
@@ -16,7 +17,7 @@ Saves quantitative results to CSV and comparative charts to PNG.
 
 Usage:
     python run_benchmarks.py --backend synthetic --beta 10.0 --out results
-    python run_benchmarks.py --backend synthetic --methods A*-noise+comm Qiskit-Sabre Qiskit-Stochastic
+    python run_benchmarks.py --backend synthetic --methods A*-noise+comm Qiskit-Sabre QRoute-Randomized
 """
 
 from __future__ import annotations
@@ -189,7 +190,7 @@ def main() -> None:
     print(f"Saved comparative chart to {chart_path}")
 
     # 2. Focused QRoute vs Qiskit Transpiler Head-to-Head plot
-    qiskit_focus = [m for m in ["A*-noise+comm", "Qiskit-Sabre", "Qiskit-Stochastic"] if m in df["method"].unique()]
+    qiskit_focus = [m for m in ["A*-noise+comm", "Qiskit-Sabre", "QRoute-Randomized"] if m in df["method"].unique()]
     if len(qiskit_focus) >= 2:
         fig2, (ax_esp, ax_depth) = plt.subplots(1, 2, figsize=(14, 5), dpi=200)
         

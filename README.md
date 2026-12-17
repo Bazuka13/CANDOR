@@ -32,7 +32,7 @@
    - [Comparative Benchmark Table](#comparative-benchmark-table)
    - [Where Commutativity Yields Better Depth](#where-commutativity-optimizations-yield-better-circuit-depth)
    - [Where Noise-Awareness Lowers Error Rates](#where-noise-aware-optimizations-yield-lower-error-rates-higher-esp)
-   - [Comparison with Qiskit's Legacy Stochastic Router](#comparison-with-qiskits-legacy-stochastic-router)
+   - [QRoute's Randomized Trial Baseline](#qroutes-randomized-trial-baseline)
 9. [Interactive Web Dashboard](#-interactive-web-dashboard)
 10. [Project Directory Structure](#-project-directory-structure)
 11. [Quickstart & Usage Guide](#-quickstart--usage-guide)
@@ -293,7 +293,7 @@ Pilot benchmarks across seven algorithms, one instance and one seed each
 
 To rigorously validate QRoute against the quantum software industry standard, we evaluated **QRoute ($A^*\text{-noise+comm}$)** directly against **Qiskit's built-in transpiler routing passes**:
 - **`Qiskit SabreSwap` (`routing_method="sabre"`):** Qiskit's flagship heuristic lookahead algorithm (Li et al., ASPLOS 2019), widely considered the gold standard for NISQ quantum circuit routing.
-- **`Qiskit StochasticSwap`:** A faithful implementation of Qiskit's classic trial-based randomized swap router.
+- **`QRoute-Randomized`:** QRoute's **own** randomized trial baseline, written in this repository. It is **not** Qiskit's `StochasticSwap` and was never validated against it; Qiskit 2.x removed that pass entirely. See `docs/KNOWN_ISSUES.md` (K-8).
 - **`Qiskit LookaheadSwap` (`routing_method="lookahead"`):** Multi-step lookahead greedy router.
 
 Both compilers were evaluated on the identical hardware coupling graph and calibration noise profiles ($\beta = 10.0$) across the 7 benchmark algorithms.
@@ -305,16 +305,16 @@ Both compilers were evaluated on the identical hardware coupling graph and calib
 | **QAOA-6** | **5** | 5 | 8 | **12** | 14 | **76.6%** | 76.0% | 71.1% | **-14.3% Depth**, +0.8% ESP |
 | **QAOA-8** | **10** | 13 | 24 | **13** | 17 | **64.2%** | 56.9% | 44.6% | **3 fewer SWAPs, -23.5% Depth, +12.7% ESP** |
 | **QAOA-10** | 13 | **12** | 18 | **18** | 22 | 53.4% | **54.9%** | 43.9% | **-18.2% Depth**, -2.7% ESP |
-| **QFT-5** | 8 | **6** | 12 | 56 | **34** | 75.5% | **78.3%** | 69.6% | +8.5% ESP vs Stochastic |
+| **QFT-5** | 8 | **6** | 12 | 56 | **34** | 75.5% | **78.3%** | 69.6% | +8.5% ESP vs QRoute-Randomized |
 | **QFT-6** | 12 | **8** | 18 | 69 | **54** | **62.9%** | 62.7% | 54.8% | **+0.3% ESP vs Sabre, +14.6% ESP vs Stoch** |
 | **GHZ-8** | **0** | **0** | **0** | **8** | **8** | **94.1%** | **94.1%** | **94.1%** | Parity (Zero SWAPs required) |
-| **Random-8** | 7 | **3** | 7 | 27 | **12** | 77.6% | **80.0%** | 76.4% | Parity with Stochastic, fast convergence |
+| **Random-8** | 7 | **3** | 7 | 27 | **12** | 77.6% | **80.0%** | 76.4% | Parity with QRoute-Randomized |
 
 <div align="center">
 
 ![QRoute vs Qiskit Transpiler Comparison](assets/qiskit_comparison.png)
 
-*Figure: Quantitative head-to-head comparison between QRoute ($A^*\text{-noise+comm}$), Qiskit SabreSwap, and Qiskit StochasticSwap across Estimated Success Probability (ESP fidelity, left) and Circuit Depth (right).*
+*Figure: head-to-head comparison between QRoute ($A^*\text{-noise+comm}$), Qiskit SabreSwap, and QRoute's own randomized baseline, across Estimated Success Probability (left) and circuit depth (right). Pilot figure, superseded: see the status note above.*
 
 </div>
 
@@ -363,11 +363,22 @@ When $\beta > 0$, QRoute deliberately takes slightly longer paths along clean, h
 
 ---
 
-### Comparison with Qiskit's Legacy Stochastic Router
+### QRoute's Randomized Trial Baseline
 
-In early Qiskit versions, `StochasticSwap` was available as a randomized trial router. Qiskit later deprecated it in favor of SABRE. Our benchmark suite includes a faithful implementation of `StochasticSwap` to demonstrate how modern informed heuristic search compares to randomized trial approaches:
-- On **QAOA-8**: QRoute requires **10 SWAPs vs 24 SWAPs for StochasticSwap** (**58.3% fewer SWAPs**), reducing depth from 23 to 13 layers (**-43.5%**) and boosting ESP from 44.6% to 64.2% (**+43.8% higher fidelity**).
-- On **QFT-6**: QRoute requires **12 SWAPs vs 18 SWAPs for StochasticSwap** (**33.3% fewer SWAPs**) and delivers **62.9% ESP vs 54.8% ESP** (**+14.6% higher fidelity**).
+> **Correction.** Earlier versions of this section described this baseline as "a
+> faithful implementation of Qiskit's `StochasticSwap`" and reported QRoute's
+> margin over "StochasticSwap". That was wrong on both counts. The router is
+> written in this repository, was never validated against Qiskit's pass, and
+> Qiskit 2.x has removed `StochasticSwap` altogether, so no comparison against the
+> real pass is possible on the pinned environment. The figures below therefore
+> compared QRoute against another QRoute baseline, not against Qiskit. They are
+> retained for provenance only and must not be cited. See `docs/KNOWN_ISSUES.md`
+> (K-8) and `docs/DECISIONS.md` (D-10).
+
+`QRoute-Randomized` is a trial-based randomized router included as an uninformed
+baseline. Pilot figures, **superseded, not to be cited**:
+- On **QAOA-8**: 10 SWAPs vs 24, depth 13 vs 23, ESP 64.2% vs 44.6%.
+- On **QFT-6**: 12 SWAPs vs 18, ESP 62.9% vs 54.8%.
 
 These findings quantitatively validate why informed, admissible $A^*$ search with commutativity DAGs systematically outperforms randomized trials and standard topological lookahead routers.
 
@@ -431,7 +442,7 @@ qroute/
 │   ├── pipeline.py                     # High-level route() API and circuit builder
 │   ├── placement.py                    # Initial logical-to-physical placement strategies
 │   ├── problem.py                      # Search state space, transition mechanics, heuristic h(n)
-│   ├── qiskit_bench.py                 # Qiskit Transpiler benchmarking (Sabre, Stochastic, Lookahead)
+│   ├── qiskit_bench.py                 # Qiskit benchmarking (Sabre, Lookahead, Basic) + randomized baseline
 │   ├── quantum_eval.py                 # Aer noisy simulation and Hellinger fidelity evaluation
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
@@ -529,7 +540,7 @@ print(f"Net SWAP Reduction Over Sabre         : {cmp['swap_reduction']:+d} SWAPs
 
 ### Running Batch Benchmarks
 
-Run all algorithms (including Qiskit Sabre, Stochastic, and Lookahead) across the complete benchmark suite:
+Run all algorithms (including Qiskit Sabre and Lookahead, plus QRoute-Randomized) across the complete benchmark suite:
 
 ```bash
 python run_benchmarks.py --backend synthetic --beta 10.0 --out results
@@ -538,7 +549,7 @@ python run_benchmarks.py --backend synthetic --beta 10.0 --out results
 Benchmark specific algorithms:
 
 ```bash
-python run_benchmarks.py --methods A*-noise+comm Qiskit-Sabre Qiskit-Stochastic
+python run_benchmarks.py --methods A*-noise+comm Qiskit-Sabre QRoute-Randomized
 ```
 
 Add `--fidelity` to execute noisy Monte Carlo simulations in Qiskit Aer:

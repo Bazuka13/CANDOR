@@ -109,3 +109,34 @@ at fix item 17 for the measurement. The code was already correct: `astar.py` lea
 Ground rule 7 says to ask before deleting results. The table is kept with a header stating
 that it predates the fairness fixes, lists what was wrong with it (mismatched layouts, two
 depth definitions, per-circuit devices, unmarked fallbacks), and says not to cite it.
+
+**D-10. Renamed the randomized baseline rather than calling Qiskit's pass (K-8).**
+Fix item 6 offered two options: call `transpile(..., routing_method="stochastic")`, or
+rename the custom router. The first option is **not available**. Measured on the pinned
+environment (qiskit 2.6.1):
+
+```
+stochastic   TranspilerError: 'Invalid plugin name stochastic for stage routing'
+sabre        OK
+lookahead    OK
+basic        OK
+```
+
+Qiskit 2.x removed the StochasticSwap routing plugin, so no comparison against the real
+pass is possible at all. Renaming was the only option, not a preference.
+
+- `stochastic_route` -> `randomized_route`; method name `QRoute-Randomized`.
+- Registry key `Qiskit-Stochastic` -> `QRoute-Randomized`, algo tag `qiskit_stochastic`
+  -> `randomized`, so it no longer dispatches through the Qiskit code path and cannot be
+  mistaken for one by the `algo.startswith("qiskit_")` test.
+- `qiskit_route(routing_method="stochastic")` now raises `ValueError` naming the
+  replacement, instead of silently serving a QRoute router under a Qiskit label.
+- `compare_with_qiskit` returns `qroute_randomized` in place of `qiskit_stochastic`.
+- README section retitled, with a correction note: the old text claimed "a faithful
+  implementation of Qiskit's StochasticSwap" and reported QRoute's margin "vs
+  StochasticSwap", which was QRoute compared against QRoute. Figures retained for
+  provenance, marked not to be cited (ground rule 7).
+- `app.py` and `run_benchmarks.py` updated so the renamed method stays reachable.
+
+A test asserts that `transpile` still rejects `"stochastic"`, so if a future Qiskit
+restores the pass the suite will say so rather than leaving the decision stale.
