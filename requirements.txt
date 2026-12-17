@@ -1,10 +1,55 @@
-qiskit>=1.0
-qiskit-aer
-qiskit-ibm-runtime
-networkx
-numpy
-pandas
-matplotlib
-streamlit
-pytest
-# optional: mqt.bench
+# QRoute direct dependencies.
+#
+# These are the packages QRoute imports itself. Every version here is pinned to
+# the exact version in requirements.lock.txt, so the two files agree
+# (docs/KNOWN_ISSUES.md E-2).
+#
+# For a reproducible environment, install the LOCK file, not this one -- it
+# pins the full transitive closure (76 packages):
+#
+#     python -m venv .venv-pinned
+#     .venv-pinned/Scripts/pip install -r requirements.lock.txt   # Windows
+#     .venv-pinned/bin/pip install -r requirements.lock.txt       # Linux/macOS
+#
+# or simply run ./reproduce.sh, which does the above and verifies the result.
+#
+# This file exists to document WHICH dependencies are ours and why. Regenerate
+# the lock file with `pip freeze` only after a deliberate, logged upgrade
+# (docs/DECISIONS.md).
+
+# --- routing and circuits ---------------------------------------------------
+# Pinned to 2.x on purpose. Qiskit 1.x still ships the StochasticSwap routing
+# pass; 2.x removed it, and QRoute's baseline naming and its
+# TranspileLayout.initial_index_layout / final_index_layout calls both assume
+# the 2.x behaviour. See docs/KNOWN_ISSUES.md K-8 and docs/DECISIONS.md.
+qiskit==2.6.1
+
+# Noisy simulation (Aer) for the Hellinger-fidelity column. Simulation only --
+# this package never touches hardware.
+qiskit-aer==0.18.2
+
+# IBM backend calibration snapshots (fake_brisbane, fake_kyoto) and, later,
+# real hardware submission. The API token must come from an environment
+# variable, never from a tracked file (CLAUDE.md ground rule 5).
+qiskit-ibm-runtime==0.51.0
+
+# --- graphs and numerics ----------------------------------------------------
+networkx==3.7
+numpy==2.5.4
+pandas==3.1.0
+matplotlib==3.11.2
+
+# --- tests ------------------------------------------------------------------
+pytest==9.1.1
+
+# --- dashboard (app.py only) ------------------------------------------------
+# Not needed to reproduce any result. reproduce.sh never imports it. Kept
+# because app.py is part of the existing repository; the study itself does not
+# depend on it (CLAUDE.md ground rule 4).
+streamlit==1.66.1
+
+# --- optional, NOT installed by the lock file -------------------------------
+# qroute.benchmarks.mqt() imports mqt.bench lazily and raises a clear error if
+# it is absent. No benchmark in SUITE uses it, so it is deliberately left out
+# of requirements.lock.txt. Install it only if you add MQT circuits:
+#     pip install mqt.bench
