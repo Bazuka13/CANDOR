@@ -424,3 +424,252 @@ there, so E-1 is closed apart from its warm-cache caveat. E-2 is unchanged:
 `requirements.txt` is still unpinned and nothing yet states which file
 `reproduce.sh` will use. That is a Week 1 item still outstanding, along with
 `reproduce.sh` itself and the README headline comparison.
+
+---
+
+# Update: 17 December 2026 (Week 1 close-out, Week 2 start)
+
+Covers finishing Week 1 (`reproduce.sh`, dependency reconciliation, README headline)
+and the first Week 2 item, K-7.
+
+## Status changes
+
+| ID | Was | Now | Evidence |
+|---|---|---|---|
+| K-7 | open | **closed** | `check_physical_circuit` + `check_unitary_transpiled`; `tests/test_qiskit_verification.py` |
+| K-9 | open | **closed** | SABRE runs at level 0 with QRoute's placement; `test_sabre_receives_the_same_initial_layout_as_qroute` |
+| K-18 | open | **closed** | QRoute and SABRE now report the same status; `test_qroute_and_sabre_report_the_same_verification_status` |
+| E-2 | open | **closed** | `requirements.txt` pinned to the lock; `tests/test_requirements.py` |
+| K-13 | open | partially addressed | claim removed; the gap itself is still unmeasured (fix item 17) |
+
+Test count: **67 -> 152**, all passing, and all passing under `python -O`.
+
+## K-7 closed: the Qiskit path is verified
+
+Fixed as described in docs/DECISIONS.md D-18. The before state is preserved in the
+pre-fix CSV and was unambiguous -- every Qiskit and randomized row was unverified while
+every A* row was verified:
+
+| Method | Pre-fix `unitary_check` |
+|---|---|
+| A*-hop / A*-noise / A*-noise+comm / Greedy | `passed` (7 of 7 each) |
+| BFS | `passed` 4, `not-run` 3 (the 3 are its failed rows) |
+| Qiskit-Sabre | **`not-run` 7 of 7** |
+| Qiskit-Lookahead | **`not-run` 7 of 7** |
+| QRoute-Randomized | **`not-run` 7 of 7** |
+
+Two things worth recording about the fix rather than just its outcome:
+
+1. The first implementation of `check_unitary_transpiled` **reported a false failure** on
+   LookaheadSwap. The permutation was built from the logical qubits alone, and Lookahead
+   had swapped two idle ancillas (physical 0 and 30) that no logical qubit ever occupied,
+   so the map was not a bijection. Qiskit was correct and the check was wrong. It now
+   reads the full-width permutation from `TranspileLayout` with `filter_ancillas=False`.
+   A check written slightly wrong accuses the thing it is checking, which is worse than
+   having no check.
+2. The check is tested in its failing direction as well. Every small circuit is also fed
+   through with an added X gate on a used physical qubit, which leaves legality intact, and
+   the operator comparison must catch it.
+
+## K-19. Withholding the initial layout also costs verifiability (closed, informational)
+
+**Found while** writing the K-9 regression test.
+
+Running SABRE with `initial_layout=None` at `optimization_level=0` -- the configuration
+that isolates "Qiskit picks its own layout" -- makes Qiskit fall back to a *trivial*
+layout, logical `i` to physical `i`. On the 68-qubit heavy-hex that is a poor placement,
+and the consequences are large:
+
+| Configuration | Initial layout | SWAPs (qaoa_6) | Physical qubits touched | `unitary_check` |
+|---|---|---|---|---|
+| Matched, level 0 | `(27, 58, 19, 56, 57, 20)` | 9 | 6 | `passed` |
+| Unmatched, level 0 | `(0, 1, 2, 3, 4, 5)` | **26** | **11** | **`skipped`** |
+| Unmatched, level 1 | chosen by Qiskit | 5 | 6 | `passed` |
+
+The unmatched level-0 run spreads over 11 physical qubits, above the 10-qubit ceiling for
+the 2^n operator comparison, so it cannot be verified at all.
+
+Consequences:
+
+- The fair protocol (matched layout, level 0) is the only configuration of this pair that
+  is both fair and verifiable. That is a reason to prefer it beyond fairness.
+- `optimization_level=0` with no `initial_layout` is **not** a meaningful "Qiskit chooses
+  its own layout" baseline: at level 0 Qiskit does not choose, it falls back to trivial.
+  The real "Qiskit's own choice" baseline is level 1, which is why `Qiskit-Sabre-L1`
+  exists as a separate column.
+- `match_qiskit_layout=False` is kept so the confound stays measurable, but it must not be
+  reported as the Qiskit comparison.
+
+## K-20. The fair protocol changes SABRE's numbers substantially (open, must be disclosed)
+
+Not a defect: a measured consequence of fixing K-9, recorded because it changes how the
+headline must be written. See docs/DECISIONS.md D-17 for the full table. SABRE inserts
+more SWAPs under the fair protocol on **six of seven** circuits (qaoa_10: 11 -> 20;
+qaoa_6: 5 -> 9; ghz_8 is the exception, 3 -> 0).
+
+Level 0 changes two things at once -- it fixes the layout *and* disables Qiskit's
+optimization passes -- so the level-0 column alone cannot be read as "SABRE routing
+quality". Reporting only the level-0 comparison would overstate QRoute, in the same way
+and to a similar degree as the pilot's mismatched layouts did in the opposite direction.
+
+**Required mitigation:** every table and figure comparing QRoute with SABRE reports both
+columns. This is now the case in `results/results.csv`, in the README headline table, and
+in `results/qiskit_comparison.png`.
+
+**Still open:** the two effects of level 0 are not separated. Separating them needs SABRE
+at level 1 *with* a forced layout, which Qiskit may override. Week 2.
+
+## Note on K-13
+
+The unsupported "99%+ optimality" docstring claim was removed during the fix pass. The
+underlying quantity -- the SWAP gap between the restricted and unrestricted action sets --
+is still unmeasured. Fix item 17, Week 2.
+
+## K-21. LookaheadSwap does not terminate under the fair protocol (closed, mitigated)
+
+**Found by** a benchmark run that consumed >20 minutes of CPU without emitting a row.
+
+Measured on qaoa_8, 68-qubit heavy-hex, `region=False`:
+
+| Configuration | Time | SWAPs |
+|---|---|---|
+| `routing_method="lookahead"`, level 1, free layout | **0.36s** | 9 |
+| `routing_method="lookahead"`, level 0, layout matched to QRoute | **>90s, abandoned** | — |
+
+In the full benchmark the level-0 case ran over 20 minutes on this single row before
+being killed. LookaheadSwap's search cost grows steeply with the number of SWAPs it has
+to find; Qiskit's own documentation describes the pass as impractical beyond small cases.
+At level 1 Qiskit's layout leaves it almost nothing to do, so the cost never appears.
+Handing it QRoute's placement at level 0 is what exposes it.
+
+It is circuit-dependent, which makes it worse rather than better for a benchmark:
+qaoa_6 (0.14s) and qft_5 complete fine at level 0, rand_8 takes 2.4s, qaoa_8 does not
+finish. An intermittently non-terminating method cannot be in a reproducible suite.
+
+**Mitigation:** the method is registered at level 1 and renamed `Qiskit-Lookahead-L1`,
+exactly parallel to `Qiskit-Sabre-L1`. It was *not* deleted -- that would hide a real
+result -- and it was *not* left unlabelled, which would have put a non-fair-protocol row
+inside the fair table and recreated K-18. Pinned by
+`test_lookahead_runs_at_level_1_only` and `test_only_sabre_runs_under_the_fair_protocol`.
+
+**Consequence for the write-up.** SABRE is the only Qiskit router that can run the fair
+protocol at all:
+
+| Qiskit router | Fair protocol available? | Why not |
+|---|---|---|
+| SabreSwap | **yes** | — |
+| StochasticSwap | no | removed in Qiskit 2.x (K-8, K-16) |
+| LookaheadSwap | no | does not terminate (this item) |
+| BasicSwap | untested under the fair protocol | not in the benchmark suite |
+
+So "the Qiskit comparison is SABRE only" is not a scoping choice, it is forced.
+
+## K-22. Diagnosing this was obstructed by buffered output (closed, process issue)
+
+Recorded because it cost far more time than the defect itself, and the lesson is
+reusable.
+
+The benchmark was launched with its stdout redirected to a file without `python -u`, and
+in one case additionally piped through `tail`. Python block-buffers stdout when it is not
+a terminal, and `tail` emits nothing until EOF. A run that was progressing normally and a
+run wedged on a single row produced **byte-identical** evidence: an empty log and a live
+PID. Two separate diagnostic attempts were wasted this way, and an orphaned probe process
+from an earlier tool timeout was left competing for CPU for ~14 minutes without being
+noticed, because its completion notification never arrived.
+
+**Standing practice, now in effect:**
+
+- Launch long runs with `python -u` and redirect straight to a file. Never pipe a
+  long-running command's progress output through `tail`, `head`, or an unbuffered-unaware
+  filter.
+- Monitor **progress**, not liveness. A process can hold ~1.0 cores of CPU while making
+  no progress at all; that is exactly what happened here. The watch must track a
+  domain-level counter -- rows emitted -- and report a stall when it stops advancing,
+  naming the last item completed. That is what localized K-21, after component-level
+  timings had already (correctly) exonerated every individual function.
+- Kill orphaned processes as soon as they are superseded, and check for them whenever a
+  job looks slow.
+
+## K-23. Per-row benchmark overhead is unexplained and probably structural (open)
+
+Measured: routing 0.01-10s, legality check 0.00s, unitary check <=2.2s, Aer fidelity
+<=0.53s. Those do not add up to the observed ~5s per row.
+
+Two likely contributors, both pre-existing and neither a correctness problem:
+
+1. `build_routed_circuit` allocates `QuantumCircuit(hw.n)` -- **68 qubits** -- for every
+   method, although only 5-10 qubits are ever live. Every depth measurement and every Aer
+   simulation therefore operates on a 68-qubit object.
+2. It is called **twice per row**: once in `build_row` to obtain depth, once in
+   `attach_fidelity`.
+
+Also still open: `run_benchmarks.py` passes `measure_memory=True` unconditionally, so
+`tracemalloc` traces every allocation during routing (K-12 / fix item 10). Timing and
+memory runs are still not separated.
+
+Not fixed here: performance work during a results regeneration is how the above went
+wrong in the first place. Week 2.
+
+## K-24. The 30-second time limit makes BFS results non-deterministic (open)
+
+**Found by** comparing two runs of the same code on the same machine.
+
+`run_benchmarks.py` passes `time_limit=30.0` alongside `max_nodes=20000`. BFS on qaoa_6
+**succeeded in 17.30 s in one run** and **failed at exactly 30.0019 s in another**, with
+no code change between them. The difference was machine load.
+
+Three runs of identical code, differing only in machine load. The third is the one
+committed in `results/results.csv`:
+
+| Circuit | Run 1 | Run 2 (contended) | Run 3 (committed) | Terminating condition |
+|---|---|---|---|---|
+| qaoa_6 | **ok**, 6 SWAPs, 17.30 s | **failed**, 30.0019 s | **ok**, 6 SWAPs, 16.98 s | time limit when it fails |
+| qaoa_8 | failed, 19.19 s | failed, 30.0027 s | failed, 18.89 s | node budget / time limit |
+| qaoa_10 | failed, 20.96 s | failed, 30.0003 s | failed, 20.20 s | node budget / time limit |
+| qft_6 | failed, 18.45 s | failed, 24.81 s | failed, 17.64 s | node budget / time limit |
+| qft_5 | ok, 6 SWAPs, 7.80 s | ok, 6 SWAPs, 10.67 s | ok, 6 SWAPs, 6.96 s | completed |
+| rand_8 | ok, 5 SWAPs, 11.00 s | ok, 5 SWAPs, 9.74 s | ok, 5 SWAPs, 7.31 s | completed |
+
+qaoa_6 flipped **ok -> failed -> ok** across the three runs with no code change. The
+committed CSV therefore contains a BFS row that a slower machine will not reproduce.
+
+This defeats the purpose of `reproduce.sh`. The Week 4 checkpoint requires that a
+clean-clone run reproduce the frozen results; a wall-clock bound cannot do that, because
+the answer depends on how fast the machine is and what else it is doing.
+
+Two further problems:
+
+- The note reads `"BFS budget exhausted"` whichever bound was hit, so the CSV does not
+  record *why* a row failed. The node budget is deterministic; the time limit is not.
+  They must be distinguishable.
+- BFS is the SWAP-count reference for small circuits (CLAUDE.md §4). A reference that
+  intermittently returns nothing is not usable as one.
+
+**Proposed fix (Week 2, not done here):** bound BFS by nodes only, record which bound
+terminated the search in the note, and treat a time-limit hit as an environment failure
+rather than a result. Not changed now: altering the budget changes every BFS row, and
+that belongs in a deliberate regeneration, not in a bug-fix pass.
+
+## K-25. `sim_fidelity` is identical across methods on QFT circuits (open, needs diagnosis)
+
+In the regenerated results, `sim_fidelity` agrees to six decimal places across methods
+whose routing differs substantially:
+
+| Circuit | QRoute SWAPs | SABRE L0 SWAPs | QRoute `sim_fidelity` | SABRE L0 `sim_fidelity` |
+|---|---|---|---|---|
+| qft_5 | 5 | 8 | 0.999154 | **0.999154** |
+| qft_6 | 9 | 13 | 0.997754 | **0.997754** |
+
+Three extra SWAPs on qft_5 produce no measurable change in Hellinger fidelity, while on
+qaoa_6 a four-SWAP difference moves it from 0.9399 to 0.9162. The likely explanation is
+that QFT applied to `|0...0>` yields a near-uniform output distribution, and Hellinger
+fidelity between two near-uniform distributions is both high and insensitive to added
+noise — so the metric cannot discriminate routing quality on these circuits.
+
+**That is a hypothesis, not a finding.** It needs confirmation before any claim rests on
+QFT fidelity numbers. Until then, do not present `sim_fidelity` as a discriminating
+metric on QFT, and prefer ESP there.
+
+Note that the ESP column *does* discriminate on the same rows (qft_6: 0.472 vs 0.400),
+which is consistent with the hypothesis and is a further reason not to treat ESP and
+`sim_fidelity` as interchangeable (`K-15`).

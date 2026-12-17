@@ -197,3 +197,137 @@ asserts. That evidence is only meaningful if the *tests'* own asserts still fire
 AST level before compilation. The subprocess script inside
 `test_legality_check_still_enforced_under_python_O` gets no such rewriting, so its
 "am I really under -O?" guard was changed from an `assert` to an explicit raise.
+
+---
+
+## Week 1 close-out and Week 2 start (17 December 2026)
+
+**D-13. `week1-fixes` was fast-forwarded into `master`, not merged with a merge commit.**
+`master` had not moved since `v0.1-baseline` (`e74f5a1`), so the branch was a strict
+descendant and `git merge --ff-only` produced a linear history with no merge commit.
+Verified afterwards: `v0.1-baseline` still dereferences to `e74f5a1` both locally and on
+origin, it remains an ancestor of `master`, and `git log --merges e74f5a1..HEAD` is empty.
+A merge commit would also have been correct but would have added a branch point to a
+history that has only ever had one author.
+
+**D-14. `reproduce.sh` regenerates into `results/`, and never touches the tracked `results.csv`.**
+`results/` is gitignored, so regeneration destroys no file of record (CLAUDE.md ground
+rule 7). The tracked `results.csv` at the repository root is the superseded pilot; the
+README already marks it do-not-cite, and it is kept rather than deleted. The script
+prints this distinction at the end of every run so nobody mistakes one for the other.
+
+The script also writes `results/run-manifest.txt`: commit, dirty flag, interpreter,
+Qiskit and Aer versions, every benchmark flag, and the row count. Ground rule 1 requires
+each number to trace to a results file; the manifest is what makes a CSV traceable back
+to the code and settings that produced it.
+
+Stages are individually runnable (`./reproduce.sh tests`) because the full run takes
+minutes and the environment stage dominates on a cold cache.
+
+**D-15. `reproduce.sh` runs the suite twice: normally and under `python -O`.**
+K-1 was that `-O` strips asserts and silently disabled every verification check. A
+regression would be invisible to a normal test run, so the `-O` run is part of
+reproduction rather than a thing to remember to do. Costs about 19 seconds.
+
+**D-16. `requirements.txt` now pins exact versions matching the lock file (E-2).**
+It previously carried loose specifiers, `qiskit>=1.0` among them. That is not merely
+untidy: Qiskit 1.x still ships the StochasticSwap routing pass, whose absence
+`tests/test_baseline_naming.py` now asserts, so a reader following the old
+`requirements.txt` could install an environment where the K-8 decision does not hold.
+
+`requirements.txt` keeps only the nine packages QRoute imports itself and documents why
+each is there; `requirements.lock.txt` remains the full 76-package closure and is what
+`reproduce.sh` installs. `tests/test_requirements.py` fails if the two ever disagree
+again, if any requirement loses its exact pin, or if the live environment drifts from
+either file.
+
+**D-17. The headline Qiskit comparison is SABRE at optimization level 0 with QRoute's layout.**
+Resolves CLAUDE.md fix item 7 / K-9. `route()` now hands Qiskit the same
+`greedy_placement` result QRoute is given, and runs the transpiler at
+`optimization_level=0`.
+
+Level 0 was chosen over level 1 because levels 1 and above re-run layout selection and
+can override the requested `initial_layout`, which would defeat the point. The cost is
+that level 0 also disables Qiskit's optimization passes, so the change is not purely
+about layout. That conflation is why level 1 is kept as a **separately labelled column**,
+`Qiskit-Sabre-L1`, rather than dropped: the two columns together show what the fairness
+change did.
+
+What it did is large, and it does not flatter the fair protocol's own framing. Measured
+on the 68-qubit heavy-hex at `region=False`, SWAPs inserted by SABRE, level 1 with a free
+layout versus level 0 with QRoute's layout:
+
+| Circuit | L1, free layout | L0, matched layout |
+|---|---|---|
+| qaoa_6 | 5 | 9 |
+| qaoa_8 | 8 | 11 |
+| qaoa_10 | 11 | 20 |
+| qft_5 | 5 | 8 |
+| qft_6 | 9 | 13 |
+| ghz_8 | 3 | 0 |
+| rand_8 | 3 | 6 |
+
+SABRE does worse under the fair protocol on six of seven circuits. Any QRoute advantage
+measured against the level-0 column is therefore partly an artefact of handing SABRE a
+layout it did not choose and denying it its optimization passes. **The report must quote
+both columns.** Quoting only the level-0 column would overstate QRoute exactly as the
+pilot's mismatched layouts did, in the opposite direction.
+
+**D-18. Qiskit results are verified against the transpiled circuit, not the op schedule.**
+Resolves K-7. `check_routing` and `check_unitary` cannot be applied to Qiskit results:
+those ops carry `gate_index = -1`, so there is no DAG entry to look up. Two new checks in
+`verify.py` work on the materialized circuit instead:
+
+- `check_physical_circuit` walks the transpiled circuit and raises if any two-qubit
+  operation, SWAPs included, spans a pair the device does not couple.
+- `check_unitary_transpiled` compares operators with the routing permutation undone.
+
+The operator comparison needed two things to be correct, and the first attempt got the
+second wrong:
+
+1. The transpiled circuit spans all 68 device qubits, so its full operator is 2^68. The
+   comparison is restricted to the physical qubits the routed circuit actually touches.
+   Under the fair protocol that support equals the logical qubit count, so the check runs
+   at the same 10-qubit ceiling as the A* path and is not skipped more often on one side.
+2. The permutation must cover **ancillas**. The first implementation built it from the
+   logical qubits only and reported LookaheadSwap's output as *not equivalent* on
+   `qaoa_6`. The cause was the check, not Qiskit: Lookahead had swapped idle qubits 0 and
+   30, far from the circuit, so a permutation covering only the six logical qubits was
+   not a bijection. It is now read from `TranspileLayout` with `filter_ancillas=False`,
+   and the support set is closed under it.
+
+The permutation is realized with explicit SWAP gates rather than `PermutationGate` so its
+convention is unambiguous, and `test_permutation_circuit_moves_content_where_it_claims`
+pins that convention by moving a marked basis state.
+
+A check that cannot fail proves nothing, so every circuit is also tested in a corrupted
+form: an added X gate on a used physical qubit leaves legality intact and must be caught
+by the operator comparison alone.
+
+**D-19. `QRoute-Randomized` is verified too.**
+It returned early alongside the Qiskit methods, so it was equally unverified. It emits
+QRoute-style ops with real gate indices, so the existing `check_routing` and
+`check_unitary` apply to it directly.
+
+**D-20. LookaheadSwap is labelled `Qiskit-Lookahead-L1` and run at level 1, not dropped.**
+Measured: 0.36s at level 1 with a free layout, versus >90s abandoned (>20 min in the full
+run) at level 0 with QRoute's layout, on qaoa_8. See KNOWN_ISSUES K-21.
+
+Three options were available. **Deleting** the baseline would hide a real measurement and
+lose a working level-1 comparison. **Leaving it unlabelled** at level 1 would place a
+non-fair-protocol row inside the fair-protocol table, which is precisely the defect K-18
+records. **Labelling it** keeps the result and states its protocol in its name. Chosen.
+
+This makes the SABRE-only comparison forced rather than chosen: StochasticSwap does not
+exist in Qiskit 2.x (K-8) and LookaheadSwap cannot run the fair protocol, so SabreSwap is
+the only Qiskit router that can. The README says so in those terms.
+
+**D-21. Long runs are launched with `python -u` and watched by progress, not liveness.**
+Diagnosing D-20 took several times longer than the fix, because buffered stdout made a
+wedged run and a healthy run produce identical evidence, and because the watch checked
+only whether the process was alive. A process holding 1.0 cores of CPU while emitting
+nothing looks healthy by that measure and was in fact stuck.
+
+Monitors now track rows emitted and report a stall with the name of the last completed
+row. That is what localized K-21 after per-component timings had exonerated every
+individual function. Recorded as K-22.
