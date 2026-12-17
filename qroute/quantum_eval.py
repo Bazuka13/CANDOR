@@ -18,6 +18,16 @@ from qiskit.quantum_info import Statevector, hellinger_fidelity
 from .hardware import Hardware
 
 
+class FidelityUnavailable(Exception):
+    """Fidelity could not be computed for this result.
+
+    Raised instead of leaking an IndexError when the inputs do not describe a
+    measurable circuit, e.g. a result with no final layout (KNOWN_ISSUES K-2).
+    Callers should record the row with an empty fidelity column rather than
+    dropping it.
+    """
+
+
 def noisy_fidelity(
     original: QuantumCircuit,
     routed: QuantumCircuit,
@@ -43,11 +53,27 @@ def noisy_fidelity(
 
     Returns:
         Hellinger fidelity in [0.0, 1.0].
+
+    Raises:
+        FidelityUnavailable: if `l2p_final` does not cover every logical qubit,
+            or names a physical qubit outside the hardware.
     """
     from qiskit_aer import AerSimulator
     from qiskit_aer.noise import NoiseModel, depolarizing_error
 
     n_log = original.num_qubits
+
+    if len(l2p_final) < n_log:
+        raise FidelityUnavailable(
+            f"final layout covers {len(l2p_final)} qubits but the circuit has {n_log}; "
+            "cannot map measurements back to logical qubits"
+        )
+    out_of_range = [p for p in l2p_final[:n_log] if not 0 <= p < hw.n]
+    if out_of_range:
+        raise FidelityUnavailable(
+            f"final layout names physical qubit(s) {out_of_range} outside the "
+            f"{hw.n}-qubit device"
+        )
     ideal_probs = Statevector(
         original.remove_final_measurements(inplace=False)
     ).probabilities_dict()

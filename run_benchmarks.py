@@ -72,6 +72,43 @@ def build_row(
     return row
 
 
+def attach_fidelity(
+    row: Dict[str, Any],
+    original: Any,
+    res: RouteResult,
+    info: Dict[str, Any],
+    *,
+    layout: Any = None,
+    shots: int = 8192,
+) -> Dict[str, Any]:
+    """Add the noisy-simulation fidelity to a row, without ever dropping the row.
+
+    At v0.1-baseline the fidelity call sat inside the same `try` as the row
+    build, so one IndexError removed the entire row from results.csv
+    (KNOWN_ISSUES K-2). The column is always written: a float on success, None
+    with an explanatory note when the fidelity cannot be computed.
+    """
+    from qroute.quantum_eval import FidelityUnavailable, noisy_fidelity
+
+    l2p_final = res.l2p_final if layout is None else layout
+    try:
+        row["sim_fidelity"] = noisy_fidelity(
+            original,
+            build_routed_circuit(res, info),
+            l2p_final,
+            info["hw"],
+            shots=shots,
+        )
+        row["sim_fidelity_note"] = ""
+    except FidelityUnavailable as e:
+        row["sim_fidelity"] = None
+        row["sim_fidelity_note"] = f"unavailable: {e}"
+    except Exception as e:  # simulator or memory failure: report, do not drop
+        row["sim_fidelity"] = None
+        row["sim_fidelity_note"] = f"{type(e).__name__}: {e}"
+    return row
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="QRoute: Benchmark routing methods against Qiskit Transpiler.")
     parser.add_argument("--backend", default="synthetic", help="Hardware backend ('synthetic', 'fake_brisbane')")
@@ -109,13 +146,12 @@ def main() -> None:
                 depth = row["depth"] or 0
 
                 if args.fidelity and res.success and circ.num_qubits <= 10:
-                    from qroute.quantum_eval import noisy_fidelity
-                    row["sim_fidelity"] = noisy_fidelity(
-                        info["circ"],
-                        build_routed_circuit(res, info),
-                        res.l2p_final,
-                        info["hw"],
-                    )
+                    attach_fidelity(row, info["circ"], res, info)
+                    if row["sim_fidelity_note"]:
+                        print(
+                            f"[{cname:7s}] {method_name:18s} | fidelity "
+                            f"{row['sim_fidelity_note']}"
+                        )
 
                 rows.append(row)
                 print(

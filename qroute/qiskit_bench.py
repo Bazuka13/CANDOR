@@ -40,6 +40,44 @@ def _build_coupling_map(hw: Hardware) -> CouplingMap:
     return CouplingMap(edges)
 
 
+def _extract_layouts(
+    transpiled: QuantumCircuit,
+    n_logical: int,
+) -> Tuple[Tuple[int, ...], Tuple[int, ...]]:
+    """Recover initial and final logical-to-physical mappings from a transpiled circuit.
+
+    `l2p_final[l]` is the physical qubit holding logical qubit `l` after every
+    routing permutation has been applied. At v0.1-baseline this was left empty
+    for all Qiskit results, which made `noisy_fidelity` raise IndexError on every
+    one of them (KNOWN_ISSUES K-2).
+
+    Falls back to the identity mapping when the transpiler reports no layout,
+    which is the correct interpretation: no layout means no permutation.
+    """
+    identity = tuple(range(n_logical))
+    layout = getattr(transpiled, "layout", None)
+    if layout is None:
+        return identity, identity
+
+    def _read(fn_name: str) -> Tuple[int, ...]:
+        fn = getattr(layout, fn_name, None)
+        if fn is None:
+            return ()
+        try:
+            indices = fn(filter_ancillas=True)
+        except TypeError:
+            indices = fn()
+        except Exception:
+            return ()
+        if indices is None:
+            return ()
+        return tuple(int(p) for p in indices)[:n_logical]
+
+    l2p_init = _read("initial_index_layout") or identity
+    l2p_final = _read("final_index_layout") or l2p_init
+    return l2p_init, l2p_final
+
+
 def stochastic_route(
     circ: QuantumCircuit,
     hw: Hardware,
@@ -288,19 +326,7 @@ def qiskit_route(
     esp = math.exp(logesp)
     depth = transpiled.depth()
 
-    # Reconstruct initial and final layout mappings if present
-    l2p_init: Tuple[int, ...] = ()
-    l2p_final: Tuple[int, ...] = ()
-    if transpiled.layout is not None:
-        try:
-            init_dict = transpiled.layout.initial_layout.get_virtual_bits()
-            l2p_init = tuple(
-                init_dict[q]
-                for q in prepared.qubits
-                if q in init_dict
-            )
-        except Exception:
-            pass
+    l2p_init, l2p_final = _extract_layouts(transpiled, prepared.num_qubits)
 
     res = RouteResult(
         method=display_name,
