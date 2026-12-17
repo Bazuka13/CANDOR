@@ -140,3 +140,60 @@ pass is possible at all. Renaming was the only option, not a preference.
 
 A test asserts that `transpile` still rejects `"stochastic"`, so if a future Qiskit
 restores the pass the suite will say so rather than leaving the decision stale.
+
+**D-11. Fix item 12 resolved by measurement: the existing `p = 4e/3` is correct. No change.**
+Fix item 12 asked whether Qiskit's `depolarizing_error` parameter matches the
+average-gate-error convention `quantum_eval.py` assumes, and whether the factor should be
+5/3 rather than 4/3. Resolved numerically by constructing the channel and computing its
+average gate fidelity from the Choi matrix, rather than reasoning about it.
+
+Qiskit's `depolarizing_error(p, 2)` builds `E(rho) = (1-p) rho + p I/d` with `d = 4`.
+Measured average gate infidelity against the identity:
+
+```
+       p   avg gate err 1-F    (1-F)/p
+ 0.00100       0.0007500000   0.750000
+ 0.01000       0.0075000000   0.750000
+ 0.10000       0.0750000000   0.750000
+ 0.50000       0.3750000000   0.750000
+ 0.93750       0.7031250000   0.750000
+```
+
+The ratio is exactly 3/4 at every p, so `e = 3p/4` and `p = 4e/3`. Round-tripping a
+target error through the project's formula:
+
+```
+  target e     p=4e/3   measured 1-F  rel.err %
+    0.0010   0.001333   0.0010000000    +0.0000
+    0.0100   0.013333   0.0100000000    +0.0000
+    0.0228   0.030400   0.0228000000    -0.0000
+    0.0500   0.066667   0.0500000000    +0.0000
+```
+
+Exact at every tested rate. The 5/3 alternative overshoots by exactly 25%
+(`e=0.0228` -> measured 0.0285). So **the code was already right and nothing was
+changed**; only the comment was corrected, which had asserted the relation without
+having been checked.
+
+Where a 25% gap could still come from: with `p = 4e/3` the *process* infidelity is
+`5e/4`, not `e`. Mixing the average-gate and process conventions is exactly the 4/3-vs-5/3
+confusion the fix item describes, and `test_process_infidelity_is_the_other_convention`
+now documents it.
+
+Caveat recorded in the source and in KNOWN_ISSUES as a new item: this treats
+`hw.err(u, v)` as an **average gate error**, which is what IBM reports for two-qubit
+gates, while the ESP metric elsewhere treats the same number as a per-gate **failure
+probability**. Those are two different conventions applied to one number. It does not
+affect fix item 12, and is logged separately as K-15.
+
+The clamp `min(..., 15/16)` never binds: hardware errors are capped at 0.5, so
+`p <= 0.667 < 0.9375`.
+
+**D-12. Verified that pytest's assertions survive `python -O` before relying on them.**
+The suite is now run under `-O` as evidence that verification no longer depends on
+asserts. That evidence is only meaningful if the *tests'* own asserts still fire under
+`-O`. Checked directly: a deliberately failing `assert 1 == 2` test fails under both
+`python -m pytest` and `python -O -m pytest`, because pytest rewrites assertions at the
+AST level before compilation. The subprocess script inside
+`test_legality_check_still_enforced_under_python_O` gets no such rewriting, so its
+"am I really under -O?" guard was changed from an `assert` to an explicit raise.

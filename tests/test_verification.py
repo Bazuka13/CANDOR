@@ -118,7 +118,11 @@ def test_legality_check_still_enforced_under_python_O() -> None:
         from qroute.problem import RoutingProblem
         from qroute.verify import RoutingLegalityError, check_routing
 
-        assert not __debug__, "subprocess was not started with -O"
+        # Explicit raise, not an assert: inside this subprocess -O would strip an
+        # assert, so the guard that proves we are really running under -O has to
+        # be a real statement.
+        if __debug__:
+            raise SystemExit("subprocess was not started with -O")
 
         hw = line(5, seed=0)
         qc = QuantumCircuit(5)

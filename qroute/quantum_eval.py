@@ -81,8 +81,20 @@ def noisy_fidelity(
     # Construct physical noise model
     noise_model = NoiseModel()
     for u, v in hw.edges:
-        # For d=4 (two qubits), average gate infidelity e relates to depolarizing parameter p by e = 3p/4
-        # Therefore: p = 4 * e / 3
+        # Qiskit's depolarizing_error(p, 2) builds E(rho) = (1-p) rho + p I/d with
+        # d = 4, whose AVERAGE GATE infidelity is e = p (d-1)/d = 3p/4. Inverting
+        # gives p = 4e/3, which is what this line computes.
+        #
+        # Verified numerically, not assumed: see tests/test_noise_convention.py.
+        # p = 4e/3 reproduces the target average gate error exactly (0% relative
+        # error across e = 0.001..0.05); the 5/3 alternative raised in fix item 12
+        # overshoots by exactly 25%. A 5/4 discrepancy would appear only if this
+        # were compared against a PROCESS infidelity, which is 5e/4 at this p.
+        #
+        # Caveat worth keeping: this treats hw.err(u, v) as an average gate error,
+        # which is the convention IBM reports for two-qubit gates. The ESP metric
+        # elsewhere in this project treats the same number as a per-gate failure
+        # probability, which is a different (looser) convention.
         p = min(4.0 * hw.err(u, v) * error_scale / 3.0, 15.0 / 16.0)
         err = depolarizing_error(p, 2)
         noise_model.add_quantum_error(err, "cx", [u, v])

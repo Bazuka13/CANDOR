@@ -316,3 +316,111 @@ single added trailing newline and nothing else:
 The tag points at commit `e74f5a1`, so it does **not** include these two newlines. They
 are whitespace-only and affect no behaviour, but the tagged tree and the working tree are
 not byte-identical. Left uncommitted pending your decision.
+
+---
+
+# Update: 17 December 2026 (Week 1, fix pass)
+
+Branch `week1-fixes`. Baseline for comparison remains `v0.1-baseline` (`e74f5a1`).
+Test suite at the end of this pass: **67 passed**, up from 11 at baseline.
+
+## Status of the baseline findings
+
+| | Issue | Status |
+|---|---|---|
+| K-1 | Asserts stripped under `-O` | **Fixed.** Explicit exception hierarchy; re-verified under `-O` |
+| K-2 | Fidelity crash drops Qiskit rows | **Fixed.** Layout populated; row always kept |
+| K-3 | Fallback reported as success | **Fixed.** `RouteResult.fallback` + CSV column |
+| K-4 | 68 qubits documented as 24 | **Fixed.** Docs corrected; constant pins the figure |
+| K-5 | Silent synthetic-noise substitution | **Fixed.** Recorded on the object and logged |
+| K-6 | `check_unitary` silently passes | **Fixed.** `UnitaryCheckStatus` with skipped state |
+| K-7 | Qiskit path skips verification | **Open.** Now *visible*: `unitary_check=not-run` |
+| K-8 | Stochastic baseline mislabelled | **Fixed.** Renamed; real pass is unavailable (see below) |
+| K-9 | SABRE layout confound | **Open.** Week 2 |
+| K-10 | Inconsistent depth measurement | **Open.** Week 2 |
+| K-11 | Inconsistent region setting | **Fixed.** One device, one region setting |
+| K-12 | Timing biased by tracing | **Open.** Week 2 |
+| K-13 | Unsupported "99%+" claim | **Fixed.** Claim removed from `astar.py` |
+| K-14 | `t1`/`t2` unused | **Open.** Low priority |
+| Fix 12 | Depolarizing convention | **Resolved, no change needed.** See K-16 |
+
+## New findings from the fix pass
+
+### K-15. ESP and the noise model apply two different conventions to one number (open)
+**Severity: medium (modelling consistency). New.**
+
+Resolving fix item 12 surfaced this. `quantum_eval.noisy_fidelity` treats
+`hw.err(u, v)` as an **average gate error**, which is the convention IBM reports
+for two-qubit gates, and converts it correctly to a depolarizing parameter. But
+the ESP metric in `problem.evaluate` and `qiskit_bench` treats the same number as
+a per-gate **failure probability**, accumulating `log1p(-e)` per CNOT and
+`3*log1p(-e)` per SWAP.
+
+Those are different quantities. For small `e` they are numerically close, so this
+does not invalidate the pilot ESP figures, but the report must not describe ESP
+and the simulated fidelity as measuring the same thing. Decide one convention,
+state it in `docs/MODEL.md`, and say which metric uses which.
+
+### K-16. Qiskit 2.x has removed the StochasticSwap routing pass (closed, informational)
+**Severity: informational, but it closes off one of fix item 6's two options.**
+
+Measured on qiskit 2.6.1:
+
+```
+stochastic   TranspilerError: 'Invalid plugin name stochastic for stage routing'
+sabre        OK
+lookahead    OK
+basic        OK
+```
+
+Fix item 6 offered either calling `transpile(..., routing_method="stochastic")` or
+renaming the custom router. The first is impossible on the pinned environment, so
+the rename was forced rather than chosen. A regression test asserts that
+`transpile` still rejects the name, so if a future Qiskit restores the pass the
+suite will flag it rather than leaving the decision stale.
+
+Consequence for the write-up: there is no Qiskit randomized-router baseline
+available at all. `QRoute-Randomized` is an uninformed baseline of our own and
+must be described as such. The comparison against Qiskit is SABRE (and optionally
+Lookahead and Basic), nothing more.
+
+### K-17. `region=True` was understating QRoute on most of the suite (closed)
+**Severity: medium. New, found while deciding K-11.**
+
+Measured with a 20,000-node budget, SWAP counts under `region=True` vs
+`region=False`:
+
+| Circuit | region=True | region=False |
+|---|---:|---:|
+| QAOA-6 | 5 | 5 |
+| QAOA-8 | 10 | **6** |
+| QAOA-10 | 13 (fallback) | 15 (fallback) |
+| QFT-5 | 8 | **5** |
+| QFT-6 | 12 | **9** |
+| GHZ-8 | 0 | 0 |
+| Random-8 | 7 | **5** |
+
+Routing on the full device beats routing on an extracted low-noise sub-region on
+four of seven circuits, ties on two, and loses only on the one circuit where both
+runs are budget-exhausted fallbacks. The pilot `results.csv` used `region=True`,
+so its QRoute numbers are pessimistic. This is now moot — `region=False` is the
+decision (D-6) — but it means the pilot table understates the method, in addition
+to all the ways it overstates it.
+
+### K-18. The Qiskit path's lack of verification is now visible in the CSV (open, K-7)
+**Severity: unchanged, but no longer silent.**
+
+With `unitary_check` in the results row, a benchmark run now prints the gap
+plainly: every `Qiskit-Sabre` row reads `unitary_check=not-run` while every
+`A*-noise+comm` row reads `passed`. That is K-7 showing through the new column
+rather than a new defect. Until K-7 is fixed in Week 2, any table comparing the
+two methods is comparing a verified result against an unverified one, and should
+say so.
+
+## Environment note
+
+`requirements.lock.txt` installed cleanly into `.venv-pinned` and all tests pass
+there, so E-1 is closed apart from its warm-cache caveat. E-2 is unchanged:
+`requirements.txt` is still unpinned and nothing yet states which file
+`reproduce.sh` will use. That is a Week 1 item still outstanding, along with
+`reproduce.sh` itself and the README headline comparison.
