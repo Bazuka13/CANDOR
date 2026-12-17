@@ -11,6 +11,18 @@ Includes registry of baseline and ablation compiler configurations:
 - 'BFS': Uninformed breadth-first search baseline.
 - 'QRoute-Randomized': QRoute's own randomized trial baseline. NOT Qiskit's
   StochasticSwap, which Qiskit 2.x removed (KNOWN_ISSUES K-8).
+- 'Qiskit-Sabre': SabreSwap under the fair protocol -- optimization level 0 and
+  the same initial layout QRoute was given.
+- 'Qiskit-Sabre-L1': SabreSwap as Qiskit runs it by default (level 1, Qiskit
+  picks its own layout). A separately labelled reference column, not the
+  headline comparison (KNOWN_ISSUES K-9).
+- 'Qiskit-Lookahead-L1': LookaheadSwap at level 1, the only setting in which it
+  terminates in usable time on this device (KNOWN_ISSUES K-21). Also a labelled
+  reference column, not a fair-protocol row.
+
+Every method, Qiskit ones included, is verified and reports its outcome in
+`RouteResult.unitary_check`. A table must not place a verified row beside an
+unverified one (KNOWN_ISSUES K-7).
 """
 
 from __future__ import annotations
@@ -30,8 +42,10 @@ from .verify import (
     RoutingLegalityError,
     UnitaryEquivalenceError,
     VerificationError,
+    check_physical_circuit,
     check_routing,
     check_unitary,
+    check_unitary_transpiled,
 )
 
 # Registry of supported methods:
@@ -42,9 +56,28 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     "A*-hop": ("astar", False, False),          # Unit-cost SWAPs, strict program order
     "A*-noise": ("astar", False, True),         # Calibration error weighted, strict order
     "A*-noise+comm": ("astar", True, True),     # Full proposed method: noise + commutation
-    "Qiskit-Sabre": ("qiskit_sabre", False, False),          # Qiskit official SabreSwap pass
+    "Qiskit-Sabre": ("qiskit_sabre", False, False),          # SabreSwap, fair protocol (level 0, matched layout)
     "QRoute-Randomized": ("randomized", False, False),       # QRoute's own randomized trial baseline
-    "Qiskit-Lookahead": ("qiskit_lookahead", False, False),   # Qiskit LookaheadSwap pass
+    # LookaheadSwap, at level 1 only. At level 0 with a matched layout its search
+    # does not terminate in usable time on a 68-qubit device: measured 0.36s at
+    # level 1 against >90s (abandoned) at level 0 on qaoa_8 (KNOWN_ISSUES K-21).
+    # Labelled -L1 so it is never read as a fair-protocol row.
+    "Qiskit-Lookahead-L1": ("qiskit_lookahead", False, False),
+    # SabreSwap as Qiskit would run it by default: it picks its own layout and
+    # applies optimization passes. Kept as a SEPARATELY LABELLED column so the
+    # effect of the fairness change is visible, never as the headline
+    # comparison (KNOWN_ISSUES K-9, CLAUDE.md fix item 7).
+    "Qiskit-Sabre-L1": ("qiskit_sabre_l1", False, False),
+}
+
+# Methods routed through Qiskit's transpiler, mapped to the pass name and the
+# transpiler optimization level they run at.
+_QISKIT_METHODS: Dict[str, Tuple[str, int]] = {
+    "qiskit_sabre": ("sabre", 0),
+    "qiskit_basic": ("basic", 0),
+    "qiskit_sabre_l1": ("sabre", 1),
+    # Level 1 is not a preference here, it is the only tractable setting (K-21).
+    "qiskit_lookahead": ("lookahead", 1),
 }
 
 
@@ -65,6 +98,7 @@ def route(
     record_trace: int = 0,
     verify: bool = True,
     measure_memory: bool = False,
+    match_qiskit_layout: bool = True,
 ) -> Tuple[RouteResult, Dict[str, Any]]:
     """Compile and route an input quantum circuit onto target hardware coupling constraints.
 
@@ -86,8 +120,14 @@ def route(
         time_limit: Search timeout in seconds before greedy fallback.
         gate_weight: Cost penalty factor on scheduled two-qubit gate errors.
         record_trace: Number of search states to log for convergence analysis.
-        verify: Assert routing legality and unitary matrix equivalence.
+        verify: Check routing legality and unitary equivalence, and record the
+            outcome in `RouteResult.unitary_check`. Applies to every method,
+            including the Qiskit ones (KNOWN_ISSUES K-7).
         measure_memory: Measure peak heap allocation in kilobytes.
+        match_qiskit_layout: Hand Qiskit the same initial placement QRoute was
+            given, so the two routers are compared on identical layouts. True by
+            default; setting it False reintroduces the layout confound recorded
+            as KNOWN_ISSUES K-9 and is only for measuring that confound.
 
     Returns:
         Tuple of (RouteResult, info_dict).
@@ -129,6 +169,20 @@ def route(
         if measure_memory:
             res.peak_mem_kb = tracemalloc.get_traced_memory()[1] / 1024.0
             tracemalloc.stop()
+
+        if verify and res.success:
+            # This baseline emits QRoute-style ops with real DAG gate indices,
+            # so the standard checks apply directly. It used to return here
+            # unverified alongside the Qiskit methods (KNOWN_ISSUES K-7).
+            check_routing(problem, res.l2p_init, res.ops)
+            status = check_unitary(prepared, problem, res.ops)
+            if status.checked and not status.equivalent:
+                raise UnitaryEquivalenceError(
+                    f"Unitary equivalence check failed for method '{method}' "
+                    f"({status.reason})."
+                )
+            res.unitary_check = status.label
+
         return res, {
             "hw": sub,
             "dag": dag,
@@ -138,17 +192,46 @@ def route(
         }
 
     if algo.startswith("qiskit_"):
-        pass_name = algo.split("_", 1)[1]
+        pass_name, opt_level = _QISKIT_METHODS[algo]
         from .qiskit_bench import qiskit_route
+
+        # Hand Qiskit the identical initial placement. Without this Qiskit picks
+        # its own layout and the comparison measures layout selection as much as
+        # routing (KNOWN_ISSUES K-9). Level 1 and above re-run layout selection
+        # regardless, which is why that column is labelled separately.
+        qiskit_layout = list(l2p0) if (match_qiskit_layout and opt_level == 0) else None
+
         res, qinfo = qiskit_route(
             prepared,
             sub,
             routing_method=pass_name,
             beta=beta,
+            initial_layout=qiskit_layout,
+            optimization_level=opt_level,
+            display_name=method,
         )
         if measure_memory:
             res.peak_mem_kb = tracemalloc.get_traced_memory()[1] / 1024.0
             tracemalloc.stop()
+
+        if verify:
+            # The Qiskit path used to return here unverified, so a results table
+            # put a verified A* row beside an unverified SABRE row
+            # (KNOWN_ISSUES K-7, K-18). Both are now checked on the same footing.
+            routed_qc = qinfo.get("routed_qc")
+            if routed_qc is not None:
+                check_physical_circuit(routed_qc, sub, label=method)
+                status = check_unitary_transpiled(
+                    prepared, routed_qc, res.l2p_init, res.l2p_final
+                )
+                if status.checked and not status.equivalent:
+                    raise UnitaryEquivalenceError(
+                        f"Unitary equivalence check failed for method '{method}': the "
+                        f"transpiled circuit does not implement the original circuit "
+                        f"({status.reason})."
+                    )
+                res.unitary_check = status.label
+
         return res, {
             "hw": sub,
             "dag": dag,
@@ -157,6 +240,8 @@ def route(
             "l2p0": l2p0,
             "routed_qc": qinfo.get("routed_qc"),
             "depth": qinfo.get("depth", 0),
+            "optimization_level": qinfo.get("optimization_level"),
+            "qiskit_initial_layout": qinfo.get("initial_layout"),
         }
     elif algo == "bfs":
         res = bfs_route(problem, l2p0, max_nodes=max_nodes, time_limit=time_limit, name=method)

@@ -51,14 +51,26 @@ def test_registry_has_no_qiskit_stochastic_entry() -> None:
 
 
 def test_registry_qiskit_entries_are_all_really_qiskit() -> None:
-    """Every remaining Qiskit-* method must map to a genuine transpile() pass."""
+    """Every remaining Qiskit-* method must map to a genuine transpile() pass.
+
+    Resolved through `_QISKIT_METHODS` rather than by splitting the algo key:
+    the key encodes the optimization level too ('qiskit_sabre_l1'), so string
+    surgery on it would reject a legitimate entry.
+    """
+    from qroute.pipeline import _QISKIT_METHODS
+
     genuine = {"sabre", "lookahead", "basic"}
     for name, (algo, _comm, _noisy) in METHODS.items():
         if name.startswith("Qiskit-"):
             assert algo.startswith("qiskit_"), name
-            assert algo.split("_", 1)[1] in genuine, (
-                f"{name} claims to be Qiskit but maps to '{algo}'"
+            assert algo in _QISKIT_METHODS, (
+                f"{name} maps to '{algo}', which has no pass/level entry"
             )
+            pass_name, level = _QISKIT_METHODS[algo]
+            assert pass_name in genuine, (
+                f"{name} claims to be Qiskit but maps to pass '{pass_name}'"
+            )
+            assert level in (0, 1, 2, 3), f"{name} has optimization level {level}"
 
 
 def test_randomized_route_runs_and_is_labelled_honestly() -> None:

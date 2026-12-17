@@ -10,7 +10,9 @@ router is NOT Qiskit's StochasticSwap: it is written in this module. Qiskit 2.x
 removed the StochasticSwap routing plugin, so the real pass cannot be called on the
 pinned environment at all. It is named 'QRoute-Randomized' so that no results table
 can present it as a Qiskit result (KNOWN_ISSUES K-8).
-3. 'Qiskit-Lookahead' (LookaheadSwap: multi-step lookahead heuristic)
+3. 'Qiskit-Lookahead-L1' (LookaheadSwap: multi-step lookahead heuristic). Run at
+   optimization level 1 only; at level 0 with a fixed layout its search does not
+   terminate in usable time on a 68-qubit device (KNOWN_ISSUES K-21).
 
 Computes identical, rigorous evaluation metrics on the target hardware:
 - SWAP gate overhead
@@ -246,8 +248,9 @@ def qiskit_route(
     *,
     beta: float = 10.0,
     initial_layout: Optional[List[int]] = None,
-    optimization_level: int = 1,
+    optimization_level: int = 0,
     seed: int = 42,
+    display_name: Optional[str] = None,
 ) -> Tuple[RouteResult, Dict[str, Any]]:
     """Compile and route a circuit using Qiskit's built-in transpiler passes.
 
@@ -261,9 +264,19 @@ def qiskit_route(
         hw: Target Hardware architecture.
         routing_method: Routing pass name ('sabre', 'lookahead', 'basic').
         beta: Coupler error penalty multiplier.
-        initial_layout: Optional initial logical-to-physical qubit mapping.
-        optimization_level: Qiskit transpiler optimization level (1, 2, or 3).
+        initial_layout: Initial logical-to-physical qubit mapping. Pass the same
+            placement QRoute was given so that the two routers are compared on
+            identical layouts. Leaving this None lets Qiskit choose its own
+            layout, which is the confound recorded as KNOWN_ISSUES K-9.
+        optimization_level: Qiskit transpiler optimization level. Defaults to 0,
+            the fair-protocol setting: level 0 applies no layout selection and no
+            optimization passes, so the measured SWAPs and depth come from the
+            routing pass alone. Level 1 and above re-optimize the circuit and
+            may override the requested layout; report those as a separately
+            labelled column, never as the headline comparison.
         seed: Random seed for deterministic compilation.
+        display_name: Override for the reported method name. Used to label a
+            non-default optimization level distinctly, e.g. 'Qiskit-Sabre-L1'.
 
     Returns:
         Tuple of (RouteResult, info_dict).
@@ -274,7 +287,8 @@ def qiskit_route(
             - 'method': Routing method name.
     """
     method_key = routing_method.lower().strip()
-    display_name = f"Qiskit-{routing_method.capitalize()}"
+    if display_name is None:
+        display_name = f"Qiskit-{routing_method.capitalize()}"
 
     if method_key == "stochastic":
         raise ValueError(
@@ -348,7 +362,10 @@ def qiskit_route(
         swap_cost=noise_cost,
         esp=esp,
         runtime=runtime,
-        note=f"Qiskit {method_key} (depth={depth})",
+        note=(
+            f"Qiskit {method_key} (depth={depth}, optimization_level={optimization_level}, "
+            f"layout={'matched to QRoute' if initial_layout is not None else 'chosen by Qiskit'})"
+        ),
     )
 
     return res, {
@@ -356,6 +373,9 @@ def qiskit_route(
         "depth": depth,
         "hw": hw,
         "method": display_name,
+        "optimization_level": optimization_level,
+        "initial_layout": None if initial_layout is None else tuple(initial_layout),
+        "prepared": prepared,
     }
 
 

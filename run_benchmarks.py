@@ -2,7 +2,7 @@
 
 Executes routing algorithms across the standard benchmark suite, including
 QRoute algorithms (A*-noise+comm, A*-noise, A*-hop, Greedy, BFS) and
-Qiskit's built-in transpiler routing passes (Qiskit-Sabre, Qiskit-Lookahead),
+Qiskit's built-in transpiler routing passes (Qiskit-Sabre, Qiskit-Lookahead-L1),
 plus QRoute's own randomized trial baseline (QRoute-Randomized).
 
 Measures:
@@ -190,13 +190,23 @@ def main() -> None:
     print(f"Saved comparative chart to {chart_path}")
 
     # 2. Focused QRoute vs Qiskit Transpiler Head-to-Head plot
-    qiskit_focus = [m for m in ["A*-noise+comm", "Qiskit-Sabre", "QRoute-Randomized"] if m in df["method"].unique()]
+    # Head-to-head figure. 'Qiskit-Sabre' is the fair protocol (level 0, layout
+    # matched to QRoute); 'Qiskit-Sabre-L1' is Qiskit's own default settings,
+    # shown as a separate labelled column so the effect of the fairness change
+    # is visible rather than hidden (KNOWN_ISSUES K-9).
+    FOCUS_COLOURS = {
+        "A*-noise+comm": "#10B981",
+        "Qiskit-Sabre": "#3B82F6",
+        "Qiskit-Sabre-L1": "#93C5FD",
+        "QRoute-Randomized": "#8B5CF6",
+    }
+    qiskit_focus = [m for m in FOCUS_COLOURS if m in df["method"].unique()]
     if len(qiskit_focus) >= 2:
         fig2, (ax_esp, ax_depth) = plt.subplots(1, 2, figsize=(14, 5), dpi=200)
         
         # ESP comparison
         pivot_esp = df.pivot(index="circuit", columns="method", values="esp")[qiskit_focus]
-        pivot_esp.plot.bar(ax=ax_esp, rot=15, color=["#10B981", "#3B82F6", "#8B5CF6"][:len(qiskit_focus)])
+        pivot_esp.plot.bar(ax=ax_esp, rot=15, color=[FOCUS_COLOURS[m] for m in qiskit_focus])
         ax_esp.set_title("Fidelity Advantage: Estimated Success Probability (ESP)", fontweight="bold", fontsize=11)
         ax_esp.set_ylabel("ESP (Product of 1 - error)")
         ax_esp.grid(True, linestyle=":", alpha=0.6)
@@ -204,7 +214,7 @@ def main() -> None:
 
         # Depth comparison
         pivot_depth = df.pivot(index="circuit", columns="method", values="depth")[qiskit_focus]
-        pivot_depth.plot.bar(ax=ax_depth, rot=15, color=["#10B981", "#3B82F6", "#8B5CF6"][:len(qiskit_focus)])
+        pivot_depth.plot.bar(ax=ax_depth, rot=15, color=[FOCUS_COLOURS[m] for m in qiskit_focus])
         ax_depth.set_title("Depth Reduction: Commutativity DAG Optimization", fontweight="bold", fontsize=11)
         ax_depth.set_ylabel("Circuit Gate Depth (Lower is Better)")
         ax_depth.grid(True, linestyle=":", alpha=0.6)

@@ -25,14 +25,21 @@ circuit that passed (KNOWN_ISSUES K-6).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Operator
 
 from .problem import RoutingProblem
 
+if TYPE_CHECKING:  # pragma: no cover - imported for type checkers only
+    from .hardware import Hardware
+
 DEFAULT_MAX_UNITARY_QUBITS = 10
+
+# Operations carrying no unitary. Both checks ignore them: `transpile` inserts
+# barriers, and measurement is not part of the operator being compared.
+_NON_UNITARY_OPS = frozenset({"barrier", "measure", "reset", "delay", "snapshot"})
 
 
 class VerificationError(Exception):
@@ -146,6 +153,231 @@ def check_routing(
             f"Incomplete schedule: {len(missing)} of {dag.n_gates} circuit gates were "
             f"never executed (first missing: gate {missing[0]})."
         )
+
+
+def check_physical_circuit(
+    qc: QuantumCircuit,
+    hw: "Hardware",
+    *,
+    label: str = "circuit",
+) -> None:
+    """Validate that a materialized physical circuit respects the coupling map.
+
+    This is the legality check for routers that emit a finished QuantumCircuit
+    instead of a QRoute op schedule -- anything routed through Qiskit's
+    `transpile`. `check_routing` cannot be used on those results: their ops
+    carry no DAG gate index, so there is nothing to look up (KNOWN_ISSUES K-7).
+
+    Every two-qubit operation must act on a pair the hardware actually couples.
+    SWAPs included: a SWAP is itself a two-qubit gate and needs a real coupler.
+
+    Args:
+        qc: Routed circuit defined on physical qubit indices.
+        hw: Target Hardware, whose `has_edge` defines legality.
+        label: Name used in the error message, typically the method name.
+
+    Raises:
+        RoutingLegalityError: if any two-qubit operation spans a non-coupled
+            pair, or if the circuit is wider than the device.
+    """
+    if qc.num_qubits > hw.n:
+        raise RoutingLegalityError(
+            f"{label}: routed circuit has {qc.num_qubits} qubits but the device "
+            f"has only {hw.n}."
+        )
+
+    for position, inst in enumerate(qc.data):
+        name = inst.operation.name
+        if name in _NON_UNITARY_OPS:
+            continue
+        qubits = [qc.find_bit(q).index for q in inst.qubits]
+        if len(qubits) != 2:
+            continue
+        u, v = qubits
+        if not hw.has_edge(u, v):
+            raise RoutingLegalityError(
+                f"{label}: two-qubit operation '{name}' at position {position} spans "
+                f"physical qubits {(u, v)}, which the device does not couple."
+            )
+
+
+def _full_layout_permutation(transpiled: QuantumCircuit) -> Dict[int, int]:
+    """Physical-qubit permutation induced by routing, across the whole device.
+
+    Returns ``{start_physical: end_physical}`` covering every device qubit,
+    ancillas included, or an empty dict when the circuit carries no layout -- in
+    which case nothing was permuted.
+
+    Read from `TranspileLayout` with ``filter_ancillas=False`` on purpose. The
+    filtered form covers only the logical qubits, and a routing pass is free to
+    swap two idle qubits (LookaheadSwap does), so the filtered map is not a
+    bijection and cannot describe the permutation.
+    """
+    layout = getattr(transpiled, "layout", None)
+    if layout is None:
+        return {}
+    try:
+        initial = layout.initial_index_layout(filter_ancillas=False)
+        final = layout.final_index_layout(filter_ancillas=False)
+    except Exception:
+        return {}
+    if not initial or not final or len(initial) != len(final):
+        return {}
+    return {int(initial[v]): int(final[v]) for v in range(len(initial))}
+
+
+def _permutation_circuit(width: int, destination: List[int]) -> QuantumCircuit:
+    """Build a SWAP circuit realizing ``destination[a] = b``: content at a ends at b.
+
+    Written with explicit SWAP gates rather than a PermutationGate so the
+    convention is unambiguous and directly testable.
+    """
+    qc = QuantumCircuit(width)
+    position = list(range(width))  # position[c] = where content c currently sits
+    occupant = list(range(width))  # occupant[p] = which content sits at p
+    for content in range(width):
+        target = destination[content]
+        current = position[content]
+        if current == target:
+            continue
+        qc.swap(current, target)
+        displaced = occupant[target]
+        occupant[current], occupant[target] = displaced, content
+        position[content], position[displaced] = target, current
+    return qc
+
+
+def check_unitary_transpiled(
+    original: QuantumCircuit,
+    transpiled: QuantumCircuit,
+    l2p_init: Tuple[int, ...],
+    l2p_final: Tuple[int, ...],
+    max_qubits: int = DEFAULT_MAX_UNITARY_QUBITS,
+) -> UnitaryCheckStatus:
+    """Check that a Qiskit-transpiled circuit preserves the original unitary.
+
+    The counterpart of `check_unitary` for the Qiskit path. At v0.1-baseline no
+    Qiskit result was verified at all, so a results table placed a verified A*
+    row beside an unverified SABRE row (KNOWN_ISSUES K-7, K-18).
+
+    Two obstacles make this harder than the A* case; both are handled here.
+
+    1. The transpiled circuit is defined on the whole device -- 68 qubits for
+       the reference heavy-hex -- so its full operator is 2^68 and cannot be
+       built. The comparison is therefore restricted to the physical qubits the
+       routed circuit actually touches, closed under the routing permutation.
+       With a fixed `initial_layout` at `optimization_level=0` that support
+       equals the logical qubit count, so this check runs at the same ceiling as
+       the A* path rather than being skipped more often on one side.
+
+    2. Routing permutes where each qubit's content lives, so the routed circuit
+       equals the original followed by that permutation: ``U_routed == P . U_orig``.
+       P is rebuilt from the full-width layout and appended to the original
+       before comparing.
+
+    Args:
+        original: The logical circuit before transpilation.
+        transpiled: The routed circuit on physical qubits.
+        l2p_init: Physical qubit holding each logical qubit before routing.
+        l2p_final: Physical qubit holding each logical qubit after routing.
+        max_qubits: Ceiling on support size for the 2^n comparison. Above it the
+            check is reported as skipped, never as passing.
+
+    Returns:
+        UnitaryCheckStatus, with the same semantics as `check_unitary`.
+    """
+    n_log = original.num_qubits
+    if len(l2p_init) < n_log or len(l2p_final) < n_log:
+        return UnitaryCheckStatus(
+            checked=False,
+            equivalent=None,
+            reason=(
+                f"skipped: layout incomplete (init has {len(l2p_init)}, final has "
+                f"{len(l2p_final)} entries for {n_log} logical qubits)"
+            ),
+        )
+
+    full_permutation = _full_layout_permutation(transpiled)
+
+    support = set(l2p_init[:n_log]) | set(l2p_final[:n_log])
+    for inst in transpiled.data:
+        if inst.operation.name in _NON_UNITARY_OPS:
+            continue
+        for q in inst.qubits:
+            support.add(transpiled.find_bit(q).index)
+
+    # Close the support under the permutation: if a supported qubit's content
+    # lands outside the set, that partner belongs in the comparison too.
+    if full_permutation:
+        for _ in range(len(full_permutation)):
+            grown = support | {full_permutation.get(p, p) for p in support}
+            if grown == support:
+                break
+            support = grown
+
+    used = sorted(support)
+    if len(used) > max_qubits:
+        return UnitaryCheckStatus(
+            checked=False,
+            equivalent=None,
+            reason=(
+                f"skipped: routed circuit touches {len(used)} physical qubits, above "
+                f"the {max_qubits}-qubit ceiling for the 2^n operator comparison"
+            ),
+        )
+
+    compact = {phys: i for i, phys in enumerate(used)}
+    width = len(used)
+
+    routed = QuantumCircuit(width)
+    for inst in transpiled.data:
+        if inst.operation.name in _NON_UNITARY_OPS:
+            continue
+        routed.append(
+            inst.operation,
+            [compact[transpiled.find_bit(q).index] for q in inst.qubits],
+        )
+
+    expected = QuantumCircuit(width)
+    for inst in original.data:
+        if inst.operation.name in _NON_UNITARY_OPS:
+            continue
+        expected.append(
+            inst.operation,
+            [compact[l2p_init[original.find_bit(q).index]] for q in inst.qubits],
+        )
+
+    destination = list(range(width))
+    if full_permutation:
+        for phys in used:
+            destination[compact[phys]] = compact[full_permutation.get(phys, phys)]
+    else:
+        for logical in range(n_log):
+            destination[compact[l2p_init[logical]]] = compact[l2p_final[logical]]
+
+    if sorted(destination) != list(range(width)):
+        return UnitaryCheckStatus(
+            checked=False,
+            equivalent=None,
+            reason=(
+                "skipped: the routing permutation could not be reconstructed as a "
+                f"bijection over the {width} supported qubits; refusing to report a "
+                "pass or a failure from an unreliable comparison"
+            ),
+        )
+
+    expected = expected.compose(_permutation_circuit(width, destination))
+
+    equivalent = bool(Operator(routed).equiv(Operator(expected)))
+    return UnitaryCheckStatus(
+        checked=True,
+        equivalent=equivalent,
+        reason=(
+            f"compared {width}-qubit operators over physical qubits {used} with the "
+            "routing permutation applied: "
+            f"{'equivalent up to global phase' if equivalent else 'NOT equivalent'}"
+        ),
+    )
 
 
 def check_unitary(
