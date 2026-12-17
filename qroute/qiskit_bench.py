@@ -379,3 +379,4 @@ def compare_with_qiskit(
         "swap_reduction": r_sabre.swaps - r_qr.swaps,
         "cost_reduction_pct": cost_red,
     }
+

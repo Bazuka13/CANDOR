@@ -81,3 +81,4 @@ def test_compare_with_qiskit() -> None:
     assert "qiskit_stochastic" in cmp
     assert "esp_gain_pct" in cmp
     assert "depth_reduction_pct" in cmp
+
