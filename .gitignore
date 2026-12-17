@@ -42,3 +42,6 @@ __qiskit_cache__/
 *.docx
 *.pdf
 ~$*.docx
+
+# Project-specific venvs
+.venv-pinned/
