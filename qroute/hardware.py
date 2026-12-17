@@ -14,6 +14,7 @@ Features:
 
 from __future__ import annotations
 import heapq
+import logging
 import math
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -21,7 +22,16 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import networkx as nx
 import numpy as np
 
+logger = logging.getLogger(__name__)
+
 TWO_Q_NAMES: Tuple[str, ...] = ("cx", "ecr", "cz")
+
+# The study's single reference device: heavy_hex(3, 3).
+# One device and one region setting are used for every method and every circuit;
+# see docs/DECISIONS.md (D-6). The 24-qubit figure in earlier docs was wrong.
+SYNTHETIC_DEVICE_ROWS = 3
+SYNTHETIC_DEVICE_COLS = 3
+SYNTHETIC_DEVICE_QUBITS = 68
 
 
 @dataclass
@@ -35,12 +45,18 @@ class Hardware:
         origin: Mapping of local sub-region indices back to original full-chip physical qubit IDs.
         t1: Optional dictionary mapping physical qubit index to T1 relaxation time (seconds).
         t2: Optional dictionary mapping physical qubit index to T2 dephasing time (seconds).
+        synthetic_noise: True if the coupler error rates were generated rather than
+            measured. All generator topologies (heavy_hex, grid, line) are synthetic.
+            A backend snapshot is marked synthetic when `from_backend` had to
+            substitute for placeholder calibration data (KNOWN_ISSUES K-5), so a
+            result can never present invented error rates as real calibration.
     """
     name: str
     graph: nx.Graph
     origin: List[int] = field(default_factory=list)
     t1: Dict[int, float] = field(default_factory=dict)
     t2: Dict[int, float] = field(default_factory=dict)
+    synthetic_noise: bool = True
 
     def __post_init__(self) -> None:
         g = self.graph
@@ -143,6 +159,7 @@ class Hardware:
             name=f"{self.name}[{len(nodes)}q]",
             graph=g,
             origin=[self.origin[o] for o in nodes],
+            synthetic_noise=self.synthetic_noise,
             t1={relabel[o]: self.t1[o] for o in nodes if o in self.t1},
             t2={relabel[o]: self.t2[o] for o in nodes if o in self.t2},
         )
@@ -243,18 +260,35 @@ def from_backend(backend: Any, name: Optional[str] = None) -> Hardware:
             key = tuple(sorted(qargs))  # type: ignore[assignment]
             errs[key] = min(errs.get(key, 1.0), e)
 
-    # Some offline snapshots carry placeholder 1.0 error rates; fall back gracefully
+    # Some offline snapshots carry placeholder 1.0 error rates; substitute synthetic
+    # noise rather than routing on nonsense. The substitution is recorded on the
+    # returned Hardware and logged, so no downstream result can present invented
+    # error rates as real calibration (KNOWN_ISSUES K-5).
     bad = [k for k, e in errs.items() if e >= 0.5]
-    if errs and len(bad) > 0.5 * len(errs):
-        import warnings
-        warnings.warn(
-            f"{name or backend.name}: Backend calibration data contains placeholder errors. "
-            "Applying synthetic calibration noise model to real processor topology."
+    synthetic_noise = bool(errs) and len(bad) > 0.5 * len(errs)
+    label = name or getattr(backend, "name", "backend")
+
+    if synthetic_noise:
+        message = (
+            f"{label}: backend calibration data contains placeholder errors "
+            f"({len(bad)} of {len(errs)} couplers at >= 0.5). Substituting a "
+            "SYNTHETIC calibration noise model on the real processor topology. "
+            "Results from this backend are simulation, not hardware calibration."
         )
+        logger.warning(message)
+        import warnings
+
+        warnings.warn(message, stacklevel=2)
         rng = np.random.default_rng(0)
         for k in errs:
             e = 0.01 * math.exp(float(rng.normal(0, 0.5))) * (8.0 if rng.random() < 0.15 else 1.0)
             errs[k] = min(e, 0.5)
+    else:
+        logger.info(
+            "%s: using measured coupler calibration errors for %d couplers.",
+            label,
+            len(errs),
+        )
 
     g = nx.Graph()
     g.add_nodes_from(range(target.num_qubits))
@@ -270,27 +304,36 @@ def from_backend(backend: Any, name: Optional[str] = None) -> Hardware:
             if qp.t2:
                 t2[i] = qp.t2
 
-    return Hardware(name or getattr(backend, "name", "backend"), g, t1=t1, t2=t2)
+    return Hardware(label, g, t1=t1, t2=t2, synthetic_noise=synthetic_noise)
 
 
 def load_backend(name: str) -> Hardware:
     """Load a hardware processor model by name.
 
     Supported options:
-    - 'synthetic' or 'heavy_hex': 24-qubit heavy-hexagonal lattice.
-    - 'fake_brisbane': IBM Eagle r3 (127 qubits) calibration snapshot.
-    - 'fake_kyoto': IBM Eagle (127 qubits) calibration snapshot.
-    - Any live IBM backend name (e.g. 'ibm_brisbane') if Qiskit account is configured.
+    - 'synthetic' or 'heavy_hex': the study's reference device, a heavy-hexagonal
+      lattice of SYNTHETIC_DEVICE_QUBITS (68) physical qubits with generated
+      log-normal coupler error rates. This is the single device used for every
+      method and every circuit; see docs/DECISIONS.md (D-6).
+    - 'fake_brisbane': IBM Eagle r3 (127 qubits). Carries measured coupler
+      calibration errors.
+    - 'fake_kyoto': IBM Eagle (127 qubits). Its snapshot carries placeholder
+      error rates, so `from_backend` substitutes a synthetic noise model on the
+      real topology and sets `synthetic_noise=True`. Any result from this
+      backend is simulation, not hardware calibration (KNOWN_ISSUES K-5).
+    - Any live IBM backend name (e.g. 'ibm_brisbane') if a Qiskit account is
+      configured.
 
     Args:
         name: Backend identifier string.
 
     Returns:
-        Hardware instance.
+        Hardware instance. Check `.synthetic_noise` before describing its error
+        rates as calibration data.
     """
     n = name.lower()
     if n in ("synthetic", "heavy_hex"):
-        return heavy_hex(3, 3)
+        return heavy_hex(SYNTHETIC_DEVICE_ROWS, SYNTHETIC_DEVICE_COLS)
     if n.startswith("fake_"):
         from qiskit_ibm_runtime import fake_provider as fp
         cls = "Fake" + "".join(p.capitalize() for p in n[5:].split("_"))

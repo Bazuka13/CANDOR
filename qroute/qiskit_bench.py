@@ -369,7 +369,7 @@ def compare_with_qiskit(
     from .pipeline import build_routed_circuit, route
 
     # Run QRoute
-    r_qr, info_qr = route(circ, hw, method=qroute_method, beta=beta, region=False)
+    r_qr, info_qr = route(circ, hw, method=qroute_method, beta=beta)
     qc_qr = build_routed_circuit(r_qr, info_qr)
     depth_qr = qc_qr.depth()
 

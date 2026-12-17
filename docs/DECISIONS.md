@@ -51,3 +51,61 @@ the stochastic rename (issue 6) are the next step and are not started.
   tool-generated file inside the env.
 - `requirements.txt` (unpinned) and `requirements.lock.txt` (pinned) both exist with
   nothing stating which `reproduce.sh` uses.
+
+---
+
+## 2026-12-17 — Week 1 session 2 (bug fixes K-1, K-2, K-3, K-6; device decision)
+
+**D-6. One device and one region setting: `heavy_hex(3, 3)` (68 qubits), `region=False`.**
+This resolves K-4 and K-11 together, and the region half was the substantive decision.
+
+*Device.* `load_backend("synthetic")` has always returned `heavy_hex(3, 3)`, which is 68
+qubits. The "24 qubits" in `hardware.py` and the README was simply wrong and was never a
+property of the code. Nothing about the device changed; the documentation was corrected
+to match it, and `SYNTHETIC_DEVICE_QUBITS = 68` now pins it so the two cannot drift apart
+again. 68 qubits also accommodates the Week 3 scaling sweep (15–30 qubit circuits)
+without changing devices mid-study, which would break comparability across weeks.
+
+*Region.* Changed the `route()` default from `region=True` to `region=False`, so every
+circuit is routed on the full 68-qubit device. Two reasons, in order of weight:
+
+1. With `region=True` the extracted sub-region is sized from the circuit
+   (`num_qubits + region_slack`). Measured across the benchmark suite, that produced
+   devices of 7, 8, 8, 10, 10, 10 and 12 qubits — *a different device per circuit*. "The
+   device" was not one device, and comparing QAOA-6 against QAOA-10 was comparing results
+   from two different machines. This alone is disqualifying.
+2. `region=False` also turns out to route better. Measured on the suite with a 20,000
+   node budget, SWAP counts with `region=True` vs `region=False`: QAOA-8 10 vs **6**,
+   QFT-5 8 vs **5**, QFT-6 12 vs **9**, Random-8 7 vs **5**, QAOA-6 5 vs 5, GHZ-8 0 vs 0.
+   Only QAOA-10 was worse (13 vs 15), and both of those are budget-exhausted fallbacks.
+   Runtimes were comparable. So the pilot's `region=True` setting was understating QRoute
+   on four of seven circuits.
+
+Region extraction is a noise-aware pre-selection step, not routing. Removing it keeps the
+research question about routing, which is what the study claims to measure. The fairness
+argument is unaffected either way, since `route()` already passed the same `sub` graph to
+both QRoute and the Qiskit path; the inconsistency was between entry points, not between
+methods. `compare_with_qiskit` no longer passes `region` explicitly, so both entry points
+now inherit the one default.
+
+**D-7. Noise provenance is recorded on the object, not left to a warning.**
+`from_backend` substituted synthetic noise for placeholder calibration data and announced
+it only through `warnings.warn`, which pytest and plain scripts discard by default.
+`Hardware.synthetic_noise` now records it, `best_region` propagates it to sub-regions, and
+the substitution is logged through the `qroute.hardware` logger as well as warned. Measured:
+`fake_kyoto` has placeholder rates on **all 144 couplers** and is substituted;
+`fake_brisbane` carries measured errors and is not. The README now states this per backend
+and says plainly that Kyoto results are simulation on a real topology. Generator
+topologies (`heavy_hex`, `grid`, `line`) default to `synthetic_noise=True`, which they are.
+
+**D-8. Removed the "99%+ optimality" claim from `astar.py`.**
+Ground rule 1 forbids stating a number that is not in a results file, and no measurement
+in this repository supports that figure. The docstring now says what the code actually
+guarantees — optimality over the restricted frontier-touching action set only — and points
+at fix item 17 for the measurement. The code was already correct: `astar.py` leaves
+`RouteResult.optimal` False whenever `restrict_swaps` is on, which is the default.
+
+**D-9. Marked the README's pilot results table as superseded rather than deleting it.**
+Ground rule 7 says to ask before deleting results. The table is kept with a header stating
+that it predates the fairness fixes, lists what was wrong with it (mismatched layouts, two
+depth definitions, per-circuit devices, unmarked fallbacks), and says not to cite it.

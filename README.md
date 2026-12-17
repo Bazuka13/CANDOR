@@ -198,20 +198,54 @@ Standard compilers enforce sequential dependencies based solely on qubit indices
 
 ## 🖥️ Supported Hardware Topologies
 
-1. **Synthetic Heavy-Hex Processor (24 Physical Qubits):**
-   Heavy-hexagonal lattice model featuring realistic synthetic calibration error hotspots ($\varepsilon \in [0.5\%, 3.5\%]$).
-2. **IBM Quantum Brisbane Architecture (127 Physical Qubits):**
-   Offline calibration snapshot from IBM's Eagle r3 superconducting processor.
-3. **IBM Quantum Kyoto Architecture (127 Physical Qubits):**
-   Full-scale 127-qubit topology with simulated calibration noise profile.
-4. **Live IBM Quantum Cloud Backends:**
-   Direct execution and live calibration retrieval via `QiskitRuntimeService`.
+### Reference device and region setting
+
+This study uses **one device and one region setting** for every method and every
+circuit, so that all results are directly comparable:
+
+- **Device:** `load_backend("synthetic")` — a heavy-hexagonal lattice of
+  **68 physical qubits** (`heavy_hex(3, 3)`).
+- **Region:** `region=False`. Every circuit is routed on the full 68-qubit device.
+
+Earlier versions of this README stated 24 qubits. That was wrong: the loader has
+always returned 68. Earlier versions also used `region=True` in the batch runner,
+which extracts a sub-region sized from the circuit — so each circuit was routed on a
+differently sized device (7 to 12 qubits across the suite) and cross-circuit
+comparison was not meaningful. See `docs/DECISIONS.md` (D-6) for the reasoning and
+`docs/KNOWN_ISSUES.md` (K-4, K-11) for what this replaces.
+
+### Available topologies
+
+1. **Synthetic Heavy-Hex Processor (68 physical qubits)** — the reference device.
+   Coupler error rates are **generated**, not measured: a log-normal distribution
+   with hotspots ($\varepsilon \in [0.5\%, 3.5\%]$). Every result on this device is
+   simulation.
+2. **IBM Quantum Brisbane (127 physical qubits)** — offline snapshot of IBM's Eagle
+   r3 processor. Carries **measured** coupler calibration errors
+   (`synthetic_noise=False`).
+3. **IBM Quantum Kyoto (127 physical qubits)** — real topology, but its offline
+   snapshot carries placeholder error rates on **all 144 couplers**. QRoute detects
+   this and substitutes a synthetic noise model, setting `synthetic_noise=True` and
+   logging a warning. **Kyoto results are simulation on a real topology, not
+   hardware calibration**, and must be labelled as such.
+4. **Live IBM Quantum Cloud Backends** — direct execution and live calibration
+   retrieval via `QiskitRuntimeService`.
+
+Check `hw.synthetic_noise` before describing any error rates as calibration data.
 
 ---
 
 ## 📊 Benchmark Results & Empirical Findings
 
-Comprehensive benchmarks evaluated across seven benchmark algorithms on the 24-qubit heavy-hex architecture ($\beta = 10.0, w = 1.0, \text{node budget} = 20{,}000$):
+> **Status: pilot numbers, superseded.** The table below was produced before the
+> fairness fixes of December 2026. It used mismatched initial layouts (SABRE chose
+> its own), two different depth definitions, `region=True` (a different device per
+> circuit), and it did not mark which rows were budget-exhausted greedy fallbacks.
+> It is kept for provenance only. Do not cite these figures. Replacement numbers
+> will be regenerated under the frozen protocol; see `docs/KNOWN_ISSUES.md`.
+
+Pilot benchmarks across seven algorithms, one instance and one seed each
+($\beta = 10.0, w = 1.0, \text{node budget} = 20{,}000$, `region=True`):
 
 | Circuit | Logical Qubits | 2Q Gates | BFS SWAPs | Greedy SWAPs | A\*-hop SWAPs | A\*-noise SWAPs | **A\*-noise+comm SWAPs** | Greedy ESP | **A\*-noise+comm ESP** |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -311,7 +345,7 @@ By relaxing dependency barriers upfront during state-space expansion rather than
 Standard Qiskit `SabreSwap` evaluates candidate SWAPs using a **topological distance lookahead heuristic**:
 $$\text{Cost}_{\text{SABRE}}(SWAP) = \frac{1}{|F|} \sum_{g \in F} \text{dist}(\pi'(g.q_1), \pi'(g.q_2)) + W \cdot \frac{1}{|E|} \sum_{g \in E} \text{dist}(\pi'(g.q_1), \pi'(g.q_2))$$
 
-Notice that $\text{Cost}_{\text{SABRE}}$ is **completely blind to physical coupler calibration errors** $\varepsilon(u, v)$. On real superconducting quantum processors (such as IBM Quantum Eagle / Brisbane / Kyoto), coupler calibration errors vary significantly:
+Notice that $\text{Cost}_{\text{SABRE}}$ is **completely blind to physical coupler calibration errors** $\varepsilon(u, v)$. On real superconducting quantum processors, coupler calibration errors vary significantly (the spread below is from the Brisbane snapshot, which carries measured errors; the Kyoto snapshot does not — see Supported Hardware Topologies):
 - High-fidelity couplers: $\varepsilon \approx 0.5\% - 0.8\%$
 - Degraded / hotspot couplers: $\varepsilon \approx 3.0\% - 5.5\%$ (or fabrication defects)
 

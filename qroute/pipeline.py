@@ -53,7 +53,7 @@ def route(
     *,
     beta: float = 5.0,
     placement: str = "greedy",
-    region: bool = True,
+    region: bool = False,
     region_slack: int = 2,
     weight: float = 1.0,
     restrict_swaps: bool = True,
@@ -73,6 +73,10 @@ def route(
         beta: Noise penalty multiplier (higher beta routes around noisy couplers).
         placement: Initial placement method ('greedy' or 'trivial').
         region: Whether to extract a low-noise sub-region from large hardware.
+            Defaults to False: the study routes every circuit on the full device.
+            With region=True the sub-region is sized from the circuit, so each
+            circuit would see a differently sized device and cross-circuit
+            comparison would be incoherent (KNOWN_ISSUES K-11, docs/DECISIONS.md D-6).
         region_slack: Extra qubit margin when extracting sub-region.
         weight: Heuristic inflation factor w in f(n) = g(n) + w * h(n).
         restrict_swaps: Prune SWAPs to only those adjacent to active frontier gates.

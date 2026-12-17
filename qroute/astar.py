@@ -7,8 +7,12 @@ Key Properties:
 - When weight = 1.0 and restrict_swaps = False:
   Guaranteed global cost-optimal routing under the cost model.
 - When weight = 1.0 and restrict_swaps = True (Default):
-  Optimal with respect to relevant frontier-touching SWAPs (achieves 99%+ optimality
-  with orders of magnitude faster execution).
+  Optimal with respect to the restricted action set of frontier-touching SWAPs only.
+  This is NOT optimality over all SWAPs, and `RouteResult.optimal` is correctly left
+  False in this configuration. The gap between restricted and unrestricted search is
+  unmeasured; measuring it is fix item 17 (KNOWN_ISSUES K-13). An earlier version of
+  this docstring claimed "99%+ optimality", which no measurement in this repository
+  supports.
 - When weight > 1.0:
   Weighted A* (bounded sub-optimal search, significantly faster for very deep circuits).
 - Budget Fail-Safe:
