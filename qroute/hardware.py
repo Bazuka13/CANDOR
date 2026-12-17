@@ -44,7 +44,14 @@ class Hardware:
 
     def __post_init__(self) -> None:
         g = self.graph
-        assert sorted(g.nodes) == list(range(g.number_of_nodes())), "Physical nodes must be indexed 0..n-1."
+        # Explicit raise, not an assert: asserts vanish under `python -O`
+        # (KNOWN_ISSUES K-1), and a mislabelled graph silently corrupts every
+        # index-based lookup downstream.
+        if sorted(g.nodes) != list(range(g.number_of_nodes())):
+            raise ValueError(
+                "Physical nodes must be indexed 0..n-1; got "
+                f"{sorted(g.nodes)[:8]}{'...' if g.number_of_nodes() > 8 else ''}."
+            )
         if not self.origin:
             self.origin = list(range(g.number_of_nodes()))
         self.n: int = g.number_of_nodes()

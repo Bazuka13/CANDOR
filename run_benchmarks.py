@@ -32,6 +32,44 @@ import matplotlib.pyplot as plt
 from qroute import load_backend, route, METHODS
 from qroute.pipeline import build_routed_circuit
 from qroute.benchmarks import SUITE
+from qroute.problem import RouteResult
+
+
+def build_row(
+    cname: str,
+    method_name: str,
+    res: RouteResult,
+    info: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Build one results row from a routing result.
+
+    Always emits the `fallback` and `unitary_check` columns, so a greedy
+    completion can never be read as a search result (KNOWN_ISSUES K-3) and a
+    skipped unitary check can never be read as a pass (K-6).
+    """
+    depth = info.get("depth", 0)
+    if depth == 0 and res.success:
+        depth = build_routed_circuit(res, info).depth()
+
+    row: Dict[str, Any] = {
+        "circuit": cname,
+        "method": method_name,
+        "ok": res.success,
+        "fallback": res.fallback,
+        "unitary_check": res.unitary_check,
+        "swaps": res.swaps,
+        "depth": depth,
+        "noise_cost": round(res.swap_cost, 3),
+        "esp": res.esp,
+        "expanded": res.nodes_expanded,
+        "generated": res.nodes_generated,
+        "runtime_s": round(res.runtime, 4),
+        "mem_kb": round(res.peak_mem_kb, 1),
+        "note": res.note,
+    }
+    if not res.success:
+        row.update(swaps=None, depth=None, noise_cost=None, esp=None)
+    return row
 
 
 def main() -> None:
@@ -67,27 +105,8 @@ def main() -> None:
                     time_limit=args.time_limit,
                     measure_memory=True,
                 )
-                depth = info.get("depth", 0)
-                if depth == 0 and res.success:
-                    routed_qc = build_routed_circuit(res, info)
-                    depth = routed_qc.depth()
-
-                row: Dict[str, Any] = {
-                    "circuit": cname,
-                    "method": method_name,
-                    "ok": res.success,
-                    "swaps": res.swaps,
-                    "depth": depth,
-                    "noise_cost": round(res.swap_cost, 3),
-                    "esp": res.esp,
-                    "expanded": res.nodes_expanded,
-                    "generated": res.nodes_generated,
-                    "runtime_s": round(res.runtime, 4),
-                    "mem_kb": round(res.peak_mem_kb, 1),
-                    "note": res.note,
-                }
-                if not res.success:
-                    row.update(swaps=None, depth=None, noise_cost=None, esp=None)
+                row = build_row(cname, method_name, res, info)
+                depth = row["depth"] or 0
 
                 if args.fidelity and res.success and circ.num_qubits <= 10:
                     from qroute.quantum_eval import noisy_fidelity

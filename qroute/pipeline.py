@@ -24,7 +24,13 @@ from .problem import RoutingProblem, evaluate, RouteResult
 from .placement import trivial_placement, greedy_placement
 from .astar import astar_route
 from .baselines import bfs_route, greedy_route
-from .verify import check_routing, check_unitary
+from .verify import (
+    RoutingLegalityError,
+    UnitaryEquivalenceError,
+    VerificationError,
+    check_routing,
+    check_unitary,
+)
 
 # Registry of supported methods:
 # method_name -> (algorithm_type, commutativity_enabled, noise_aware_enabled)
@@ -160,10 +166,18 @@ def route(
         res.l2p_final = metrics["l2p_final"]
 
         if verify:
+            # Explicit raises, not asserts: asserts are stripped under `python -O`,
+            # which would silently disable both checks (KNOWN_ISSUES K-1).
             check_routing(problem, l2p0, res.ops)
-            assert check_unitary(prepared, problem, res.ops), (
-                "Unitary equivalence check failed: commutation reordering altered mathematical semantics!"
-            )
+            status = check_unitary(prepared, problem, res.ops)
+            if status.checked and not status.equivalent:
+                raise UnitaryEquivalenceError(
+                    f"Unitary equivalence check failed for method '{method}': commutation "
+                    f"reordering altered program semantics ({status.reason})."
+                )
+            # A skipped check is recorded as skipped, never counted as a pass
+            # (KNOWN_ISSUES K-6).
+            res.unitary_check = status.label
 
     return res, {
         "hw": sub,

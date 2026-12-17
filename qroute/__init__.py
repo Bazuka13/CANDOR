@@ -19,6 +19,14 @@ from .circuit import DependencyDAG, prepare_circuit, load_qasm
 from .pipeline import route, build_routed_circuit, METHODS
 from .problem import RouteResult, RoutingProblem, Node, evaluate
 from .qiskit_bench import qiskit_route, stochastic_route, compare_with_qiskit
+from .verify import (
+    RoutingLegalityError,
+    UnitaryCheckStatus,
+    UnitaryEquivalenceError,
+    VerificationError,
+    check_routing,
+    check_unitary,
+)
 
 __all__ = [
     "Hardware",
@@ -40,4 +48,10 @@ __all__ = [
     "qiskit_route",
     "stochastic_route",
     "compare_with_qiskit",
+    "check_routing",
+    "check_unitary",
+    "UnitaryCheckStatus",
+    "VerificationError",
+    "RoutingLegalityError",
+    "UnitaryEquivalenceError",
 ]

@@ -67,11 +67,20 @@ class RouteResult:
         runtime: Execution wall-clock runtime in seconds.
         peak_mem_kb: Peak memory consumption during routing in kilobytes.
         note: Explanatory note (e.g. 'optimal', 'greedy completion fallback').
+        fallback: True if the schedule was completed by the greedy fail-safe after
+            the search budget ran out, rather than by the search itself. Such a
+            result must never be reported as an A* result (KNOWN_ISSUES K-3).
+        unitary_check: Outcome of the unitary equivalence check: 'passed',
+            'skipped' (circuit above the operator-comparison ceiling), or
+            'not-run' (verification disabled). A 'skipped' check is not a pass
+            (KNOWN_ISSUES K-6).
         trace: Search trajectory trace for convergence analysis.
     """
     method: str
     success: bool = False
     optimal: bool = False
+    fallback: bool = False
+    unitary_check: str = "not-run"
     ops: List[Tuple[Any, ...]] = field(default_factory=list)
     l2p_init: Tuple[int, ...] = ()
     l2p_final: Tuple[int, ...] = ()

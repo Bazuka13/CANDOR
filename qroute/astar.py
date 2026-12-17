@@ -114,6 +114,9 @@ def astar_route(
                 heapq.heappush(open_heap, (fc, hc, next(counter), child))
 
     optimal = (goal is not None) and (weight == 1.0) and (not restrict_swaps)
+    # A result completed by the greedy fail-safe is not a search result. Flag it
+    # explicitly so no consumer can mistake it for one (KNOWN_ISSUES K-3).
+    fallback = goal is None
 
     if goal is None:
         # Fallback: complete greedily from the most promising open node
@@ -131,6 +134,8 @@ def astar_route(
         ops_prefix = problem.trace_ops(start)
         extra_ops = greedy_finish(problem, start)
         ops = ops_prefix + extra_ops
+        if not note:
+            note = "budget exhausted -> greedy completion"
     else:
         ops = problem.trace_ops(goal)
         if weight == 1.0 and restrict_swaps:
@@ -140,6 +145,7 @@ def astar_route(
         method=name,
         success=True,
         optimal=optimal,
+        fallback=fallback,
         ops=ops,
         l2p_init=tuple(l2p0),
         nodes_expanded=expanded,
