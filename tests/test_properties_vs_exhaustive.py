@@ -158,6 +158,31 @@ def exhaustive_optimum(
     return None, None
 
 
+def replay(problem: RoutingProblem, l2p0, ops) -> Tuple[float, int, bool]:
+    """Replay a returned schedule through the real transition function.
+
+    `astar_route` does not populate `swaps` or `swap_cost`; `pipeline.route` fills
+    those in afterwards via `evaluate()`, and `swap_cost` there is recomputed with
+    the real coupler errors regardless of what the search optimised. Neither is
+    therefore usable as "the cost this search achieved".
+
+    Replaying the SWAP sequence through `apply_swap` gives the search's own accrued
+    g under the problem's own pricing, which is the quantity comparable with the
+    reference optimum.
+
+    Returns (cost, swap_count, completed).
+    """
+    node = problem.initial_node(l2p0)
+    swaps = 0
+    for op in ops:
+        if op and op[0] == "swap":
+            node = problem.apply_swap(node, op[1], op[2])
+            swaps += 1
+    n_two_q = sum(1 for g in problem.dag.gates if len(g.qubits) == 2)
+    completed = not node.frontier and bin(node.done).count("1") == n_two_q
+    return node.g, swaps, completed
+
+
 # ---------------------------------------------------------------------------
 # Sanity checks on the harness itself
 # ---------------------------------------------------------------------------
@@ -345,8 +370,11 @@ def test_unrestricted_astar_matches_the_exhaustive_optimum():
         if not res.success or res.fallback:
             disagreements.append((name, "did not complete", res.note))
             continue
-        if abs(res.swap_cost - opt) > 1e-6:
-            disagreements.append((name, res.swap_cost, opt))
+        cost, _swaps, completed = replay(problem, l2p0, res.ops)
+        if not completed:
+            disagreements.append((name, "schedule left gates unexecuted", res.note))
+        elif abs(cost - opt) > 1e-6:
+            disagreements.append((name, cost, opt))
         else:
             agreed += 1
 
@@ -421,6 +449,8 @@ def test_inflated_weight_never_beats_the_optimum(weight):
             problem, l2p0, weight=weight, restrict_swaps=False,
             max_nodes=200_000, name=f"A*-w{weight}",
         )
-        if res.success and not res.fallback and res.swap_cost < opt - 1e-6:
-            below.append((name, res.swap_cost, opt))
+        if res.success and not res.fallback:
+            cost, _s, completed = replay(problem, l2p0, res.ops)
+            if completed and cost < opt - 1e-6:
+                below.append((name, cost, opt))
     assert not below, f"reported a cost below the true optimum at w={weight}: {below[:5]}"
