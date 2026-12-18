@@ -191,3 +191,76 @@ not quoted as results.
 **Not done, and needs you:** creating the IBM account, saving it with
 `QiskitRuntimeService.save_account(...)` on your machine, and running the test job with
 `--submit`. I have not submitted anything.
+
+---
+
+## Step 3. Structure analysis: commuting fraction against QRoute's gain
+
+**Sources:** `results/week3/structure_runs.csv` (1,584 rows) from `scripts/run_structure_set.py`;
+every figure below is a row of `results/week3/structure_summary.csv` from
+`scripts/analyse_structure.py`. Rules fixed in D-28 before the run.
+
+**Set:** 198 circuits of 8 qubits and 16 two-qubit gates from `tunable_commuting`, with the RZZ
+probability swept 0.0-1.0 in 11 levels (18 seeds each), on both calibration samples: 396
+circuit-calibration points. Width and gate count are fixed, so commuting content is the main
+thing that varies. Measured commuting fraction spans 0.15-1.00.
+
+**Gains** (completed A\* rows only, per D-28):
+- *primary* = `(SABRE swaps - A*-noise+comm swaps) / SABRE swaps`, fair protocol
+- *mechanism* = `A*-hop swaps - A*-hop+comm swaps`, SWAPs saved by commutation alone, noise off.
+  This one involves no SABRE at all.
+
+**Statistic:** Spearman ρ with a 95% bootstrap CI (2,000 resamples, seed 12345), resampling whole
+circuits so the two calibration points of one circuit stay together.
+
+### Result: a clear positive relationship
+
+| Dataset | Gain | ρ | 95% CI | Circuits | Points | Excluded (fallback) |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| Controlled sweep | primary | **+0.629** | **[+0.547, +0.702]** | 178 | 318 | 78 |
+| Controlled sweep | mechanism | **+0.577** | **[+0.481, +0.662]** | 156 | 270 | 126 |
+| Benchmark set | primary | +0.621 | [+0.186, +0.890] | 13 | 25 | 37 |
+| Benchmark set | mechanism | +0.799 | [+0.480, +0.944] | 15 | 27 | 39 |
+
+The more of a circuit's two-qubit ordering the commutation analysis releases, the more SWAPs
+QRoute saves against SABRE. The mechanism gain shows the same direction **without SABRE in the
+comparison**, so this is not an artefact of how SABRE handles these circuits: releasing
+orderings is what saves the SWAPs.
+
+The benchmark-set rows agree but carry little weight on their own: 13-15 circuits, wide intervals,
+and commuting fraction there is confounded with family (QAOA at 1.0, everything else lower).
+
+### By commuting-fraction bin
+
+| Commuting fraction | Points | A\* fallback rate | Median primary gain (n) | Median mechanism gain, SWAPs (n) |
+|---|:---:|:---:|:---:|:---:|
+| 0.0-0.2 | 18 | 0.11 | +0.125 (16) | 0 (15) |
+| 0.2-0.4 | 96 | 0.23 | +0.222 (74) | 1 (72) |
+| 0.4-0.6 | 130 | 0.29 | +0.325 (92) | 2 (82) |
+| 0.6-0.8 | 76 | 0.21 | +0.429 (60) | 3 (50) |
+| 0.8-1.0 | 76 | 0.00 | +0.500 (76) | 3 (51) |
+
+### Is the result an artefact of excluding fallbacks?
+
+D-28 excludes rows where A\* fell back, since those are not A\* results. That would bias the
+correlation if fallbacks clustered at one end of the range. They do not: the fallback rate is
+highest in the middle (0.29) and **zero** at the top. As a check, **not pre-registered and
+labelled as such in the summary file**, the same correlation with fallback rows kept (the
+pipeline's actual output) is still clearly positive: primary ρ = +0.548, CI [+0.461, +0.624];
+mechanism ρ = +0.442, CI [+0.354, +0.527], over all 396 points.
+
+### What this does and does not show
+
+- **Shows:** on 8-qubit circuits of fixed size, SWAP savings against fair-protocol SABRE rise with
+  commuting fraction, and commutation alone accounts for a rising share of them.
+- **Does not show:** that the relationship holds at other sizes. Step 2 suggests the *direction*
+  persists at 16-30 qubits for greedy completions (QAOA wins, random loses), but no correlation
+  was measured there.
+- **Does not show:** a gain against default-settings SABRE (L1), which was not in this comparison.
+- **Note:** even at the lowest commuting fraction the median primary gain is positive (+0.125) on
+  completed rows. At this size, when A\* finishes it tends to beat SABRE given the same placement.
+  The relationship is about how large the gain is, not whether there is one.
+
+### Timings (ranges only)
+
+Routing time per run across the structure set, all methods: 0.000-17.870 s (`results/week3/structure_runs.csv`).

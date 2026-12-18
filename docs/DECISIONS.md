@@ -491,3 +491,17 @@ that scales with circuit size.
 
 **Kept.** The 16-30 qubit greedy-completion rows stay in the data as evidence about structure.
 They are labelled as greedy completions and never reported as A\* results.
+
+## D-30. One structure check that was not pre-registered, reported separately
+
+**What.** In addition to the D-28 analysis, the structure correlation was recomputed with fallback
+rows kept, and the fallback rate was tabulated by commuting-fraction bin.
+
+**Why.** D-28 excludes fallback rows. If fallbacks clustered at one end of the commuting range, that
+exclusion alone could produce a correlation. The check is how to tell.
+
+**How it is kept honest.** It was added after seeing the D-28 result, so it is labelled
+"SENSITIVITY, NOT PRE-REGISTERED" in `results/week3/structure_summary.csv` and in the findings,
+and it does not replace the pre-registered figure. It agreed in direction (primary ρ = +0.548,
+CI [+0.461, +0.624]); had it disagreed, that would have been reported as a limitation of the
+pre-registered result.
