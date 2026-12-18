@@ -118,7 +118,7 @@ Produced by `scripts/plan_hardware_runs.py` (read-only, cannot submit) on `ibm_f
 `results/hardware/plan_summary.json`. Rules: D-33.
 
 **Selection.** 37 candidates, 12 eligible, 6 selected in fixed listed order: `qaoa_6`, `qaoa_8`,
-`rand_8`, `rand_6_s1000`, `rand_6_s1005`, `rand_7_s1006`. Exclusions: 20 A\* fallbacks, 4 with
+`rand_8`, `rand_6_s1000`, `rand_6_s1005`, `rand_7_s1006`. Exclusions: 19 A\* fallbacks, 4 with
 identical routed circuits (zero SWAPs for both routers), 1 too close to uniform (`qft_6`), and
 `qft_5` outside 6-10 qubits.
 
