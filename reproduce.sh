@@ -245,6 +245,10 @@ stage_results() {
         echo "git_commit      : $(git rev-parse HEAD 2>/dev/null || echo 'not a git checkout')"
         echo "git_describe    : $(git describe --tags --always --dirty 2>/dev/null || echo 'n/a')"
         echo "git_dirty       : $(test -n "$(git status --porcelain 2>/dev/null)" && echo yes || echo no)"
+        # List what was uncommitted, so a reader can tell whether the dirt touched the
+        # routing code or only documentation. "dirty: yes" alone does not say that.
+        dirty_files="$(git status --porcelain 2>/dev/null | awk '{print $NF}' | tr '\n' ' ')"
+        echo "git_dirty_files : ${dirty_files:-none}"
         echo "python          : $("$py" -c 'import sys; print(sys.version.replace(chr(10), " "))')"
         echo "qiskit          : $("$py" -c 'import qiskit; print(qiskit.__version__)')"
         echo "qiskit_aer      : $("$py" -c 'import qiskit_aer; print(qiskit_aer.__version__)')"

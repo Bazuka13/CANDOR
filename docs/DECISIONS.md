@@ -331,3 +331,42 @@ nothing looks healthy by that measure and was in fact stuck.
 Monitors now track rows emitted and report a stall with the name of the last completed
 row. That is what localized K-21 after per-component timings had exonerated every
 individual function. Recorded as K-22.
+
+**D-22. Withdrawn numbers are kept in one provenance section, not deleted.**
+The pilot percentages could have been deleted outright. They are kept instead, in a single
+`Provenance: superseded pilot results (do not cite)` section, each paired with the reason
+it fails.
+
+The reason is that these numbers have already left the repository: they appeared in earlier
+README versions and in CV bullets. Deleting them makes the repository self-consistent but
+leaves anyone holding an old copy with no way to discover that a figure was withdrawn, or
+why. A reader who remembers "−23.5% depth" and greps for it should find the refutation, not
+silence. Silence reads as an oversight; a withdrawal table reads as a correction.
+
+The cost is a README that documents its own errors at some length. That is the right
+trade for a project whose stated purpose is an honest study, and the section is marked and
+placed after the current results so it cannot be mistaken for them. Recorded as K-26.
+
+**D-23. `results/results.csv` and its manifest are committed; the figures are not.**
+Ground rule 1 requires every number to trace to a results file. Until now that file was
+gitignored, so the README's numbers could be checked only by regenerating them — about
+four minutes, and only if the environment built correctly. The CSV and `run-manifest.txt`
+are now tracked via a `.gitignore` negation; `results/*.png` stays ignored.
+
+The CSV is 10 KB of plain text and changes only on a deliberate regeneration, so it belongs
+in version control on the same reasoning as a lock file: it pins what was measured. The
+figures are derived from it and are rebuilt by `reproduce.sh`, so committing them would add
+500 KB of binary churn for nothing.
+
+The root `results.csv` is left in place, superseded, and is **not** deleted — ground rule 7
+requires asking first, and it is the only surviving record of the pilot protocol. The README
+now states plainly that two files share the name and which one is current.
+
+One consequence to keep in mind: a committed CSV invites `git diff` as a reproduction check,
+and `K-24` means BFS rows will not always match. The README says so where it recommends the
+check, rather than implying a clean diff is guaranteed.
+
+**D-24. The manifest records which files were uncommitted, not just that some were.**
+`git_dirty : yes` conflates "uncommitted changes to the router" with "uncommitted changes to
+the README". The first invalidates a run and the second does not. `reproduce.sh` now writes
+`git_dirty_files` alongside it. Recorded as K-28.

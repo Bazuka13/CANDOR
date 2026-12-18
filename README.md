@@ -4,10 +4,10 @@
 
 **A high-performance quantum circuit compilation framework that resolves physical coupling constraints on NISQ superconducting quantum processors via calibration-weighted heuristic search and quantum gate commutation analysis.**
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
-[![Qiskit](https://img.shields.io/badge/Qiskit-1.0%2B-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
+[![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-Passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-154%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -27,20 +27,23 @@
    - [Commutativity-Aware Dependency DAG](#commutativity-aware-dependency-dag)
 5. [Algorithms Implemented](#-algorithms-implemented)
 6. [Supported Hardware Topologies](#-supported-hardware-topologies)
-7. [Benchmark Results & Empirical Findings](#-benchmark-results--empirical-findings)
-8. [Benchmark Against Qiskit Transpiler (Head-to-Head)](#-benchmark-against-qiskit-transpiler-head-to-head-comparison)
-   - [Comparative Benchmark Table](#comparative-benchmark-table)
+7. [**Headline Comparison: QRoute vs SABRE**](#-headline-comparison-qroute-vs-sabre-current-protocol) ← **the only current results**
+   - [SWAPs inserted](#swaps-inserted-lower-is-better)
+   - [Circuit depth and ESP](#circuit-depth-and-esp)
+   - [What the numbers support, and what they do not](#what-the-numbers-support-and-what-they-do-not)
+8. [Why the Two Mechanisms Might Help](#-benchmark-against-qiskit-transpiler-head-to-head-comparison)
    - [Where Commutativity Yields Better Depth](#where-commutativity-optimizations-yield-better-circuit-depth)
    - [Where Noise-Awareness Lowers Error Rates](#where-noise-aware-optimizations-yield-lower-error-rates-higher-esp)
    - [QRoute's Randomized Trial Baseline](#qroutes-randomized-trial-baseline)
-9. [Interactive Web Dashboard](#-interactive-web-dashboard)
-10. [Project Directory Structure](#-project-directory-structure)
-11. [Quickstart & Usage Guide](#-quickstart--usage-guide)
+9. [Project Directory Structure](#-project-directory-structure)
+10. [Quickstart & Usage Guide](#-quickstart--usage-guide)
     - [Installation](#installation)
+    - [Reproducing the Results](#reproducing-the-results)
     - [Python API Usage](#python-api-usage)
     - [Running Batch Benchmarks](#running-batch-benchmarks)
     - [Launching the Dashboard](#launching-the-dashboard)
     - [Running the Test Suite](#running-the-test-suite)
+11. [**Provenance: superseded pilot results**](#-provenance-superseded-pilot-results-do-not-cite) ← **withdrawn claims live here**
 12. [Scientific Literature & References](#-scientific-literature--references)
 13. [Author & License](#-author--license)
 
@@ -74,9 +77,8 @@ When an abstract quantum algorithm specifies an entangling operation between two
 ## 💡 Key Innovations
 
 - **🛡️ Noise-Adaptive Step Costs:** Evaluates SWAP paths according to empirical physical calibration error rates $\varepsilon(u, v)$ via the penalty function $c(u, v) = 1 + \beta \cdot \varepsilon(u, v)$, steering compilation through high-fidelity hardware sub-regions.
-- **🔄 Commutativity-Aware Dependency DAG:** Identifies commuting operators (Z-basis diagonal gates like $R_{ZZ}, CZ, CP$, X-basis flips, and CX control-target independence) to unlock early gate execution, expanding the search frontier and cutting SWAP overhead by up to **54.5%**.
-- **📐 Provably Admissible & Consistent Heuristic:** Mathematical lower bound on remaining distance guarantees cost-minimal routing under exact $A^*$ search.
-- **⚡ Sub-Millisecond Interactive Visualization:** Responsive Streamlit dashboard powered by precomputed replay states and vector SVG rendering with zero UI latency.
+- **🔄 Commutativity-Aware Dependency DAG:** Identifies commuting operators (Z-basis diagonal gates like $R_{ZZ}, CZ, CP$, X-basis flips, and CX control-target independence) to unlock early gate execution, expanding the search frontier. Measured effect on SWAP count is in [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
+- **📐 Admissible & Consistent Heuristic:** A lower bound on remaining SWAP distance, proved admissible and consistent below. **This does not establish cost-minimal routing.** A\* returns a least-cost solution only *within* the model it searches: a fixed initial placement, the relaxed commutation DAG, and the frontier-restricted SWAP action set. The restriction gap against unrestricted search is **not yet measured** (`K-13`, fix item 17), and budget-exhausted runs fall back to greedy and carry no guarantee at all.
 
 ---
 
@@ -237,9 +239,31 @@ Check `hw.synthetic_noise` before describing any error rates as calibration data
 
 ## 🎯 Headline Comparison: QRoute vs SABRE (current protocol)
 
-Every number in this section comes from `results/results.csv`, regenerated by
-`./reproduce.sh`. Provenance for the run is in `results/run-manifest.txt`.
+Every number in this section comes from **`results/results.csv`, which is committed to this
+repository**, so each figure below can be checked without running anything. The run that
+produced it is described in **`results/run-manifest.txt`** (also committed): commit hash,
+Python and Qiskit versions, backend, β, w, node budget, time limit, and row count.
+
 **All figures are simulation. No hardware was used.**
+
+To check a number yourself:
+
+```bash
+# e.g. every row for QAOA-8
+awk -F, 'NR==1 || $1=="qaoa_8"' results/results.csv | column -t -s,
+```
+
+To regenerate the file from scratch and confirm it still matches:
+
+```bash
+./reproduce.sh            # environment, tests, results, figures
+git diff --stat results/  # should be empty, except as noted under K-24 below
+```
+
+The figures (`results/*.png`) are **not** committed — `reproduce.sh` rebuilds them from the
+CSV. The `results.csv` at the repository **root** is the old superseded pilot file and is a
+different thing; see
+[Provenance](#-provenance-superseded-pilot-results-do-not-cite).
 
 **Protocol.** Device: `heavy_hex(3,3)`, **68 physical qubits**, `region=False` — one
 device for every circuit. Both routers receive the **identical initial layout** (QRoute's
@@ -262,18 +286,22 @@ routing quality". **Quote both columns** (`K-20`).
 
 ### SWAPs inserted (lower is better)
 
-| Circuit | Qubits | **QRoute** `A*-noise+comm` | SABRE (fair: L0, matched) | SABRE (default: L1, free) |
-|---|:---:|:---:|:---:|:---:|
-| QAOA | 6 | **5** | 9 | 5 |
-| QFT | 6 | **9** | 13 | 9 |
-| GHZ | 8 | **0** | **0** | 3 |
-| QAOA | 8 | **6** | 11 | 8 |
-| Random 2Q | 8 | 5 | 6 | **3** |
-| QAOA | 10 | 15 ⚠️ | 20 | **11** |
-| *QFT (below scope)* | *5* | *5* | *8* | *5* |
+| Circuit | Qubits | QRoute status | **QRoute** `A*-noise+comm` | SABRE (fair: L0, matched) | SABRE (default: L1, free) |
+|---|:---:|:---|:---:|:---:|:---:|
+| QAOA | 6 | completed A\* | **5** | 9 | 5 |
+| QFT | 6 | completed A\* | **9** | 13 | 9 |
+| GHZ | 8 | completed A\* | **0** | **0** | 3 |
+| QAOA | 8 | completed A\* | **6** | 11 | 8 |
+| Random 2Q | 8 | completed A\* | 5 | 6 | **3** |
+| QAOA | 10 | ⚠️ **greedy fallback** | 15 ⚠️ | 20 | **11** |
+| *QFT (below scope)* | *5* | *completed A\** | *5* | *8* | *5* |
 
-⚠️ **QAOA-10 `A*-noise+comm` is a budget-exhausted greedy fallback** (`fallback=true` in
-the CSV), not a completed A\* result. It must not be cited as one.
+⚠️ **The QAOA-10 QRoute row is a budget-exhausted greedy fallback** (`fallback=true` in the
+CSV), not a completed A\* result. The A\* search exhausted its 20,000-node budget and the
+greedy fail-safe produced the route. It carries no admissibility or cost guarantee and must
+not be cited as an A\* result. It is the **only** fallback row among the QRoute entries
+above; the other five (six including QFT-5) are completed A\* searches. No SABRE row can be
+a fallback — the flag applies only to the A\* methods.
 
 ### Circuit depth and ESP
 
@@ -290,8 +318,17 @@ the CSV), not a completed A\* result. It must not be cited as one.
 
 **Supported:**
 
-- Against SABRE under the fair protocol, QRoute inserts **fewer or equal SWAPs on all
-  six** circuits in scope, and has higher or equal ESP on all six.
+- **Against SABRE under the fair protocol, on the five completed A\* rows** (QAOA-6,
+  QFT-6, GHZ-8, QAOA-8, Random-8), QRoute inserts fewer or equal SWAPs on all five — four
+  strictly fewer, GHZ-8 equal at zero — and has higher or equal ESP on all five, with
+  GHZ-8 equal.
+
+  **Including QAOA-10 the direction is unchanged** (15 vs 20 SWAPs, ESP 0.490 vs 0.377),
+  **but that row is a greedy fallback, so the six-circuit version of this claim is not a
+  claim about A\*.** State it as five completed rows plus one fallback, never as "all six".
+
+  Either way this is a **6-row, single-seed comparison against one router at one setting on
+  one synthetic device**. It is a direction, not an effect size.
 - On **QAOA-8**, QRoute beats SABRE under **both** protocols: 6 SWAPs against 11 (fair)
   and 8 (default), at lower depth. This is the clearest positive case, and it is the one
   structure where commutation freedom is greatest.
@@ -319,100 +356,28 @@ the CSV), not a completed A\* result. It must not be cited as one.
 
 ---
 
-## 📊 Benchmark Results & Empirical Findings
-
-> **Status: pilot numbers, superseded.** The table below was produced before the
-> fairness fixes of December 2026. It used mismatched initial layouts (SABRE chose
-> its own), two different depth definitions, `region=True` (a different device per
-> circuit), and it did not mark which rows were budget-exhausted greedy fallbacks.
-> It is kept for provenance only. Do not cite these figures. Replacement numbers
-> will be regenerated under the frozen protocol; see `docs/KNOWN_ISSUES.md`.
-
-Pilot benchmarks across seven algorithms, one instance and one seed each
-($\beta = 10.0, w = 1.0, \text{node budget} = 20{,}000$, `region=True`):
-
-| Circuit | Logical Qubits | 2Q Gates | BFS SWAPs | Greedy SWAPs | A\*-hop SWAPs | A\*-noise SWAPs | **A\*-noise+comm SWAPs** | Greedy ESP | **A\*-noise+comm ESP** |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **QAOA Max-Cut** | 6 | 15 | 6 | 9 | 6 | 6 | **5** | 69.7% | **76.6%** |
-| **QAOA Max-Cut** | 8 | 28 | — *(timeout)* | 22 | 21 | 27 | **10** | 47.0% | **64.2%** |
-| **QAOA Max-Cut** | 10 | 45 | — *(timeout)* | 19 | 25 | 24 | **13** | 44.4% | **53.4%** |
-| **QFT** | 5 | 10 | 10 | 20 | 10 | 10 | **8** | 59.3% | **75.5%** |
-| **QFT** | 6 | 15 | — *(timeout)* | 40 | 12 | 12 | **12** | 33.0% | **62.9%** |
-| **GHZ State** | 8 | 7 | 0 | 0 | 0 | 0 | **0** | 94.1% | **94.1%** |
-| **Random 2Q** | 8 | 20 | 7 | 11 | 7 | 7 | **7** | 71.7% | **77.6%** |
-
-*(— indicates the search node budget was exhausted.)*
-
-<div align="center">
-
-![Benchmark Comparison](assets/comparison.png)
-
-</div>
-
-### Key Performance Insights
-
-> **Withdrawn.** The three bullets below are kept for provenance and **must not be
-> cited or reused**, including in a CV or application. Each is listed in `CLAUDE.md`
-> §9 as an unsupported claim:
->
-> - "54.5% SWAP reduction" compares QRoute against *Greedy*, and against a
->   budget-exhausted run, not against SABRE.
-> - "97.0% search pruning" compares the expansion counts of two different
->   algorithms, which measures the algorithms, not pruning.
-> - The ESP figures come from the superseded pilot protocol above.
->
-> See the headline comparison below for numbers produced under the current protocol.
-
-- ~~**54.5% SWAP Overhead Reduction:** On QAOA-8, commutativity relaxation reduced required SWAP gates from 22 (Greedy) down to 10 (QRoute).~~
-- ~~**Substantial Circuit Fidelity (ESP) Surge:** On QAOA-8, Estimated Success Probability surged from **47.0% to 64.2%**. On QFT-6, greedy routing severely compromised circuit fidelity (ESP = 33.0%), whereas QRoute preserved an ESP of **62.9%**.~~
-- ~~**97.0% Search Pruning:** On QAOA-6, uninformed BFS expanded 1,415 states to find a 6-SWAP route, while A\*-noise+comm found a 5-SWAP route in just **42 expansions**.~~
-
-<div align="center">
-
-![A* Convergence Trajectory](assets/convergence_trace.png)
-
-*Figure: Monotonic convergence of $g(n)$, $h(n)$, and total evaluation $f(n)$ alongside priority queue frontier expansion on QAOA-6.*
-
-</div>
-
-<div align="center">
-
-![Runtime & Memory Scaling](assets/runtime_memory_comparison.png)
-
-*Figure: Execution runtime (log scale) and peak memory footprint across compiler algorithms on QAOA-8.*
-
-</div>
-
----
-
 ## ⚔️ Benchmark Against Qiskit Transpiler: Head-to-Head Comparison
 
-To rigorously validate QRoute against the quantum software industry standard, we evaluated **QRoute ($A^*\text{-noise+comm}$)** directly against **Qiskit's built-in transpiler routing passes**:
+This section explains **why** the two mechanisms in QRoute might help, and where they do
+not. It carries no numbers of its own: the measured comparison lives in
+[the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol), which
+is the only table in this README produced under the current protocol.
+
+The Qiskit routing passes considered:
 - **`Qiskit SabreSwap` (`routing_method="sabre"`):** Qiskit's flagship heuristic lookahead algorithm (Li et al., ASPLOS 2019), widely considered the gold standard for NISQ quantum circuit routing.
 - **`QRoute-Randomized`:** QRoute's **own** randomized trial baseline, written in this repository. It is **not** Qiskit's `StochasticSwap` and was never validated against it; Qiskit 2.x removed that pass entirely. See `docs/KNOWN_ISSUES.md` (K-8).
 - **`Qiskit LookaheadSwap` (`routing_method="lookahead"`):** Multi-step lookahead greedy router.
 
-Both compilers were evaluated on the identical hardware coupling graph and calibration noise profiles ($\beta = 10.0$) across the 7 benchmark algorithms.
+### Comparative benchmark table
 
-### Comparative Benchmark Table
+The pilot head-to-head table that used to sit here — the one with the "QRoute Advantage"
+column of depth and ESP percentages — was produced under the superseded protocol (mismatched layouts, `region=True`, two depth definitions,
+fallback rows unmarked, and a "Qiskit Stoch" column that was never Qiskit's pass). It has
+been moved to [Provenance](#-provenance-superseded-pilot-results-do-not-cite) and must not
+be cited.
 
-| Circuit | QRoute SWAPs | **Qiskit Sabre SWAPs** | Qiskit Stoch SWAPs | QRoute Depth | **Qiskit Sabre Depth** | QRoute ESP | **Qiskit Sabre ESP** | Qiskit Stoch ESP | **QRoute Advantage** |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
-| **QAOA-6** | **5** | 5 | 8 | **12** | 14 | **76.6%** | 76.0% | 71.1% | **-14.3% Depth**, +0.8% ESP |
-| **QAOA-8** | **10** | 13 | 24 | **13** | 17 | **64.2%** | 56.9% | 44.6% | **3 fewer SWAPs, -23.5% Depth, +12.7% ESP** |
-| **QAOA-10** | 13 | **12** | 18 | **18** | 22 | 53.4% | **54.9%** | 43.9% | **-18.2% Depth**, -2.7% ESP |
-| **QFT-5** | 8 | **6** | 12 | 56 | **34** | 75.5% | **78.3%** | 69.6% | +8.5% ESP vs QRoute-Randomized |
-| **QFT-6** | 12 | **8** | 18 | 69 | **54** | **62.9%** | 62.7% | 54.8% | **+0.3% ESP vs Sabre, +14.6% ESP vs Stoch** |
-| **GHZ-8** | **0** | **0** | **0** | **8** | **8** | **94.1%** | **94.1%** | **94.1%** | Parity (Zero SWAPs required) |
-| **Random-8** | 7 | **3** | 7 | 27 | **12** | 77.6% | **80.0%** | 76.4% | Parity with QRoute-Randomized |
-
-<div align="center">
-
-![QRoute vs Qiskit Transpiler Comparison](assets/qiskit_comparison.png)
-
-*Figure: head-to-head comparison between QRoute ($A^*\text{-noise+comm}$), Qiskit SabreSwap, and QRoute's own randomized baseline, across Estimated Success Probability (left) and circuit depth (right). Pilot figure, superseded: see the status note above.*
-
-</div>
+**Use [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol)
+instead.**
 
 ---
 
@@ -427,12 +392,21 @@ $$H_C = \sum_{(i,j) \in E} J_{ij} Z_i Z_j \implies [R_{ZZ}^{(i,j)}(\gamma), R_{Z
 
 Because all $R_{ZZ}$ gates commute with one another, **any pair of qubits that become physically adjacent through intermediate SWAP motion can execute their interaction immediately**, with zero need to wait for other unrelated couplers to finish!
 
-#### Empirical Results
-- On **QAOA-8**: QRoute reduces circuit depth from **17 layers down to 13 layers** (**-23.5% depth reduction**) and cuts SWAP gates from 13 down to 10 (**3 fewer SWAPs**).
-- On **QAOA-10**: QRoute reduces circuit depth from **22 layers down to 18 layers** (**-18.2% depth reduction**).
-- On **QAOA-6**: QRoute reduces depth from **14 layers down to 12 layers** (**-14.3% depth reduction**).
-
 By relaxing dependency barriers upfront during state-space expansion rather than as a post-hoc peep-hole pass, QRoute packs independent entangling gates into tighter physical time slices.
+
+#### What is actually measured
+
+This is the *mechanism*; it is not by itself a result. For measured SWAP and depth figures
+see [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
+Two cautions apply to any depth claim drawn from it:
+
+- **Depth is still measured inconsistently between the two sides** (`K-10`). SABRE's depth
+  is read after Qiskit's own passes; QRoute's is read on the raw emitted order. A uniform
+  ASAP-layer scheme for both is Week 2 work and is not done.
+- Under the fair protocol QRoute is **not** uniformly shallower: SABRE-L1 is shallower on
+  QFT-6 and Random-8. The depth percentages previously quoted here came from the
+  superseded pilot protocol and are now in
+  [Provenance](#-provenance-superseded-pilot-results-do-not-cite).
 
 ---
 
@@ -452,10 +426,28 @@ $$c(s, \text{SWAP}(u, v), s') = 1 + \beta \cdot \varepsilon(u, v)$$
 
 When $\beta > 0$, QRoute deliberately takes slightly longer paths along clean, high-coherence couplers to circumvent defect hotspots. 
 
-#### Empirical Results
-- On **QAOA-8**: QRoute boosts Estimated Success Probability from **56.9% (Qiskit Sabre) to 64.2%** (**+12.7% relative fidelity improvement**).
-- On processors with high noise variance or hotspot defect regions (e.g. simulated Eagle topologies with defective couplers), QRoute achieves **up to +98% higher ESP** over noise-blind SabreSwap.
-- SWAPs executed on noisy couplers have a compounding $3 \times$ error penalty due to 3-CNOT decomposition ($1 - (1 - \varepsilon)^3 \approx 3\varepsilon$). Steering SWAPs away from bad couplers provides exponential protection against decoherence.
+SWAPs executed on noisy couplers carry a compounding $3 \times$ error penalty from the
+3-CNOT decomposition ($1 - (1 - \varepsilon)^3 \approx 3\varepsilon$), so steering SWAPs away
+from bad couplers is worth more than the hop it costs.
+
+#### What is actually measured
+
+Again, this is the mechanism and not the result. Measured ESP is in
+[the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol). Before
+quoting any of it:
+
+- **All coupler error rates on the reference device are generated, not measured.** The
+  synthetic heavy-hex device draws $\varepsilon$ from a log-normal distribution with
+  hotspots. A noise-aware router is being rewarded here for avoiding *synthetic* hotspots.
+  Whether that transfers to measured calibration data is an open question, and is what the
+  Brisbane snapshot and the Week 3 hardware runs are for.
+- **ESP is a product of per-gate error terms, not a simulated fidelity.** ESP and
+  `sim_fidelity` use two different conventions for `hw.err` (`K-15`) and must never be
+  mixed in one claim.
+- **The two ESP percentages previously quoted here are withdrawn.** One of them never had
+  a results file behind it at all; `CLAUDE.md` §9 lists it as unsupported. Both are
+  recorded, with the reason each fails, in
+  [Provenance](#-provenance-superseded-pilot-results-do-not-cite).
 
 ---
 
@@ -472,11 +464,13 @@ When $\beta > 0$, QRoute deliberately takes slightly longer paths along clean, h
 > (K-8) and `docs/DECISIONS.md` (D-10).
 
 `QRoute-Randomized` is a trial-based randomized router included as an uninformed
-baseline. Pilot figures, **superseded, not to be cited**:
-- On **QAOA-8**: 10 SWAPs vs 24, depth 13 vs 23, ESP 64.2% vs 44.6%.
-- On **QFT-6**: 12 SWAPs vs 18, ESP 62.9% vs 54.8%.
+baseline. Its pilot figures have been moved to
+[Provenance](#-provenance-superseded-pilot-results-do-not-cite).
 
-These findings quantitatively validate why informed, admissible $A^*$ search with commutativity DAGs systematically outperforms randomized trials and standard topological lookahead routers.
+Beating an uninformed baseline written in this same repository is weak evidence about
+informed search in general, and none at all about Qiskit. It is reported because an
+uninformed reference is useful for sanity-checking the search, not because it supports a
+claim.
 
 <div align="center">
 
@@ -544,16 +538,40 @@ qroute/
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
 ├── tests/
-│   ├── test_core.py                    # Pytest suite (correctness, admissibility, consistency)
-│   └── test_qiskit.py                  # Qiskit Transpiler integration and comparison tests
+│   ├── test_core.py                    # Correctness, admissibility, consistency
+│   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)
+│   ├── test_device_and_region.py       # Device size and region setting (K-4, K-11)
+│   ├── test_fallback.py                # Budget-exhausted runs are flagged, not reported as A* (K-2)
+│   ├── test_fidelity.py                # Noisy simulation and Hellinger fidelity (K-9)
+│   ├── test_noise_convention.py        # Depolarizing error convention (fix item 12)
+│   ├── test_qiskit.py                  # Qiskit Transpiler integration
+│   ├── test_qiskit_verification.py     # Qiskit path verification and layout matching (K-7, K-18, K-21)
+│   ├── test_requirements.py            # requirements.txt agrees with the lock file (E-2)
+│   └── test_verification.py            # Legality and unitary equivalence, incl. skip status (K-1, K-3)
 │
+├── docs/
+│   ├── DECISIONS.md                    # Decision log: what changed and why
+│   └── KNOWN_ISSUES.md                 # Open and closed issues (K-*, E-*)
+│
+├── results/                            # Output of reproduce.sh
+│   ├── results.csv                     # ✅ COMMITTED — source of every number in the headline table
+│   ├── run-manifest.txt                # ✅ COMMITTED — commit, versions, parameters, row count
+│   └── *.png                           # Not committed; reproduce.sh rebuilds them
+│
+├── reproduce.sh                        # Environment, tests, results, figures — run from a clean clone
 ├── app.py                              # Streamlit web application
 ├── run_benchmarks.py                   # CLI batch benchmark runner
-├── requirements.txt                    # Project Python dependencies
-├── results.csv                         # Raw quantitative benchmark output table
+├── requirements.txt                    # Direct dependencies, pinned to the lock file
+├── requirements.lock.txt               # Fully resolved environment lock
+├── results.csv                         # ⚠️ SUPERSEDED pilot file — not the headline numbers
 ├── .gitignore                          # Git ignore specification
 └── README.md                           # Official project documentation
 ```
+
+> **Two files are named `results.csv`.** `results/results.csv` is the current, committed
+> result set behind the headline comparison. The `results.csv` at the repository root is
+> the old pilot file, kept for provenance and superseded. `reproduce.sh` writes only the
+> former and never modifies the latter.
 
 ---
 
@@ -568,6 +586,53 @@ git clone https://github.com/Bazuka13/qroute.git
 cd qroute
 pip install -r requirements.txt
 ```
+
+`requirements.txt` holds the direct dependencies, each pinned to an exact version matching
+`requirements.lock.txt`. To build the exact environment the committed results were produced
+in, install the lock instead:
+
+```bash
+python -m venv .venv-pinned
+.venv-pinned/Scripts/activate      # Windows; use bin/activate on Linux/macOS
+pip install -r requirements.lock.txt
+```
+
+Qiskit is pinned to **2.x**. The comparison depends on it: Qiskit 1.x still ships
+`StochasticSwap`, 2.x has removed it, and the README's claim that no randomized Qiskit
+router is available is only true on 2.x.
+
+---
+
+### Reproducing the Results
+
+`reproduce.sh` is the single entry point. From a clean clone it builds the pinned
+environment, verifies it matches the lock exactly, runs the tests twice (once under
+`python -O`, which guards against `K-1`), regenerates `results/results.csv`, and rebuilds
+the figures:
+
+```bash
+./reproduce.sh
+```
+
+Individual stages:
+
+```bash
+./reproduce.sh env        # build and verify the pinned environment
+./reproduce.sh tests      # pytest, then pytest under python -O
+./reproduce.sh results    # regenerate results/results.csv and run-manifest.txt
+./reproduce.sh figures    # verify the figures match the current CSV
+```
+
+**Runtime: about 4 minutes end to end** on a current laptop (environment ~10 s, tests ~40 s,
+results ~3 min, figures a few seconds). The results stage dominates because it runs 63
+routing problems and Aer noisy simulation for most of them.
+
+**What should and should not reproduce.** The QRoute and SABRE rows are deterministic:
+regenerating reproduces the committed SWAP, depth and ESP values exactly. **The BFS rows
+are not yet reproducible** — BFS is bounded by a 30-second wall clock as well as a node
+budget, so on a slower or busier machine a BFS row that is recorded as completed can time
+out instead (`K-24`). BFS rows do not appear in the headline comparison. Bounding BFS by
+nodes alone is the fix and is not yet done.
 
 ---
 
@@ -589,7 +654,8 @@ result, info = route(
     hw,
     method="A*-noise+comm",
     beta=10.0,    # Noise penalty multiplier
-    weight=1.0,   # w=1.0 guarantees minimal cost
+    weight=1.0,   # w=1.0 keeps the search admissible (see the heuristic section;
+                  # this is least-cost within the searched model, not globally)
 )
 
 # 4. Inspect compilation results
@@ -675,6 +741,133 @@ Execute the automated test suite verifying correctness, heuristic admissibility,
 ```bash
 python -m pytest tests/
 ```
+
+---
+
+## 📜 Provenance: superseded pilot results (do not cite)
+
+> **Nothing in this section is a current result.** Every number below was produced before
+> the December 2026 fairness fixes, under a protocol now known to be invalid for
+> comparison. The section exists so that the project's history is auditable: anyone who
+> has seen an earlier version of this README, or an earlier CV bullet, can find the number
+> here and read why it was withdrawn.
+>
+> **Do not cite, quote, or reuse any figure in this section** — not in the report, not in a
+> CV, not in an application. Current numbers are in
+> [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
+
+### Why the pilot protocol was invalid
+
+| Defect | Effect on the numbers | Issue |
+|---|---|---|
+| **Mismatched initial layouts** | SABRE chose its own layout while QRoute was given a greedy placement. The two routers were solving different problems. | `K-7` |
+| **`region=True`** | Each circuit was routed on a sub-region sized from that circuit (7–12 qubits), so no two rows shared a device. | `K-4`, `K-11` |
+| **Two depth definitions** | SABRE depth was read after Qiskit's optimization passes; QRoute depth on the raw emitted order. | `K-10` |
+| **Fallback rows unmarked** | Budget-exhausted greedy fallbacks were reported with `success=True` and no flag, indistinguishable from completed A\* results. | `K-2` |
+| **"Qiskit Stoch" was not Qiskit** | The column labelled StochasticSwap was a randomized router written in this repository, never validated against Qiskit's pass. Qiskit 2.x has since removed that pass entirely. | `K-8` |
+| **Qiskit rows were unverified** | Every Qiskit row read `unitary_check=not-run`, so verified QRoute results were tabulated against unverified Qiskit results. | `K-7`, `K-18` |
+| **Asserts stripped under `-O`** | Verification could silently no-op depending on how Python was invoked. | `K-1` |
+
+### Withdrawn claims
+
+Each of these appeared in an earlier README, CV bullet, or both. All are withdrawn.
+
+| Withdrawn claim | Why it does not hold |
+|---|---|
+| **54.5% SWAP reduction** | Compares QRoute against *Greedy*, not SABRE, and the Greedy figure (22 SWAPs on QAOA-8) is itself from a budget-exhausted run. Listed in `CLAUDE.md` §9. |
+| **−23.5% depth** (QAOA-8, 17 → 13 layers) | Mismatched layouts, and the two depths were measured by different definitions (`K-10`). Listed in `CLAUDE.md` §9. |
+| **−18.2% depth** (QAOA-10, 22 → 18 layers) | Same two defects, and the QRoute row is a budget-exhausted fallback. |
+| **−14.3% depth** (QAOA-6, 14 → 12 layers) | Same two defects. |
+| **+12.7% ESP** (QAOA-8, 56.9% → 64.2%) | Mismatched layouts; the two ESP values were computed on differently sized devices under `region=True`. |
+| **+98% ESP** | **No results file ever contained this figure.** It was not reproducible from any CSV in the repository. Listed in `CLAUDE.md` §9. |
+| **97.0% search pruning** | Compares the expansion count of BFS against that of A\*-noise+comm. That measures two different algorithms, not pruning within one. Listed in `CLAUDE.md` §9. |
+| **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol QRoute does *not* beat SABRE at Qiskit's default settings. Listed in `CLAUDE.md` §9. |
+| **"127Q IBM Eagle" hardware results** | **No hardware was ever used.** All figures are simulation on a synthetic heavy-hex device with generated coupler errors. Listed in `CLAUDE.md` §9. |
+| **"Guarantees cost-minimal routing"** | A\* is least-cost only within the searched model (fixed placement, relaxed DAG, frontier-restricted action set). The restriction gap is unmeasured (`K-13`), and fallback runs carry no guarantee. |
+
+### Pilot benchmark table (superseded)
+
+Seven algorithms, one instance and one seed each
+($\beta = 10.0, w = 1.0, \text{node budget} = 20{,}000$, `region=True`, mismatched layouts):
+
+| Circuit | Logical Qubits | 2Q Gates | BFS SWAPs | Greedy SWAPs | A\*-hop SWAPs | A\*-noise SWAPs | A\*-noise+comm SWAPs | Greedy ESP | A\*-noise+comm ESP |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| QAOA Max-Cut | 6 | 15 | 6 | 9 | 6 | 6 | 5 | 69.7% | 76.6% |
+| QAOA Max-Cut | 8 | 28 | — *(timeout)* | 22 | 21 | 27 | 10 | 47.0% | 64.2% |
+| QAOA Max-Cut | 10 | 45 | — *(timeout)* | 19 | 25 | 24 | 13 | 44.4% | 53.4% |
+| QFT | 5 | 10 | 10 | 20 | 10 | 10 | 8 | 59.3% | 75.5% |
+| QFT | 6 | 15 | — *(timeout)* | 40 | 12 | 12 | 12 | 33.0% | 62.9% |
+| GHZ State | 8 | 7 | 0 | 0 | 0 | 0 | 0 | 94.1% | 94.1% |
+| Random 2Q | 8 | 20 | 7 | 11 | 7 | 7 | 7 | 71.7% | 77.6% |
+
+*(— indicates the search node budget was exhausted. Several QAOA-8 and QAOA-10 entries are
+budget-exhausted greedy fallbacks that were not marked as such at the time.)*
+
+### Pilot head-to-head table (superseded)
+
+The "QRoute Advantage" column below is the source of the withdrawn depth and ESP
+percentages. The "Qiskit Stoch" column is not Qiskit (`K-8`).
+
+| Circuit | QRoute SWAPs | Qiskit Sabre SWAPs | Qiskit Stoch SWAPs | QRoute Depth | Qiskit Sabre Depth | QRoute ESP | Qiskit Sabre ESP | Qiskit Stoch ESP | Claimed "QRoute Advantage" |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
+| QAOA-6 | 5 | 5 | 8 | 12 | 14 | 76.6% | 76.0% | 71.1% | −14.3% Depth, +0.8% ESP |
+| QAOA-8 | 10 | 13 | 24 | 13 | 17 | 64.2% | 56.9% | 44.6% | 3 fewer SWAPs, −23.5% Depth, +12.7% ESP |
+| QAOA-10 | 13 | 12 | 18 | 18 | 22 | 53.4% | 54.9% | 43.9% | −18.2% Depth, −2.7% ESP |
+| QFT-5 | 8 | 6 | 12 | 56 | 34 | 75.5% | 78.3% | 69.6% | +8.5% ESP vs QRoute-Randomized |
+| QFT-6 | 12 | 8 | 18 | 69 | 54 | 62.9% | 62.7% | 54.8% | +0.3% ESP vs Sabre, +14.6% ESP vs Stoch |
+| GHZ-8 | 0 | 0 | 0 | 8 | 8 | 94.1% | 94.1% | 94.1% | Parity (zero SWAPs required) |
+| Random-8 | 7 | 3 | 7 | 27 | 12 | 77.6% | 80.0% | 76.4% | Parity with QRoute-Randomized |
+
+### Pilot randomized-baseline figures (superseded)
+
+`QRoute-Randomized` against `A*-noise+comm`, pilot protocol:
+
+- QAOA-8: 10 SWAPs vs 24, depth 13 vs 23, ESP 64.2% vs 44.6%.
+- QFT-6: 12 SWAPs vs 18, ESP 62.9% vs 54.8%.
+
+Both comparisons are QRoute against another QRoute baseline. Neither says anything about
+Qiskit.
+
+### Pilot figures
+
+These plots were rendered from the pilot data above and are kept for the same reason.
+
+<div align="center">
+
+![Benchmark Comparison](assets/comparison.png)
+
+*Figure (superseded): multi-algorithm SWAP and ESP comparison, pilot protocol.*
+
+</div>
+
+<div align="center">
+
+![QRoute vs Qiskit Transpiler Comparison](assets/qiskit_comparison.png)
+
+*Figure (superseded): head-to-head against Qiskit SabreSwap and QRoute's own randomized
+baseline, pilot protocol with mismatched layouts.*
+
+</div>
+
+<div align="center">
+
+![A* Convergence Trajectory](assets/convergence_trace.png)
+
+*Figure: convergence of $g(n)$, $h(n)$ and $f(n)$ with frontier size on QAOA-6. This one
+illustrates search behaviour rather than a comparison, but it was rendered under the pilot
+protocol.*
+
+</div>
+
+<div align="center">
+
+![Runtime & Memory Scaling](assets/runtime_memory_comparison.png)
+
+*Figure (superseded): runtime (log scale) and peak memory across algorithms on QAOA-8.
+Timing here was taken with `tracemalloc` active for every row, which biases it (`K-12`);
+timing and memory runs are not yet separated.*
+
+</div>
 
 ---
 

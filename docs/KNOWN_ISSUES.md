@@ -673,3 +673,77 @@ metric on QFT, and prefer ESP there.
 Note that the ESP column *does* discriminate on the same rows (qft_6: 0.472 vs 0.400),
 which is consistent with the hypothesis and is a further reason not to treat ESP and
 `sim_fidelity` as interchangeable (`K-15`).
+
+---
+
+# README audit, 18 December 2026
+
+A read-through of `README.md` against ground rule 1 ("never state a number that is not in
+a results file") found that the fairness fixes of 17 December had corrected the *tables*
+but left the surrounding prose intact. The prose still carried the pilot percentages, and
+in two places carried claims that no results file had ever supported.
+
+## K-26. Withdrawn claims survived in prose after the tables were fixed (closed)
+
+The 17 December pass added the fair-protocol headline table and struck through three
+bullets in "Key Performance Insights", but the following remained stated as current fact
+in body text, in a code comment, and in a feature list:
+
+| Location | Claim left standing |
+|---|---|
+| Key Innovations | "cutting SWAP overhead by up to **54.5%**" |
+| Key Innovations | "guarantees cost-minimal routing" |
+| Key Innovations | "Sub-Millisecond Interactive Visualization ... zero UI latency" |
+| Head-to-head comparative table | `-14.3% Depth`, `-23.5% Depth, +12.7% ESP`, `-18.2% Depth` |
+| "Where Commutativity ... Better Circuit Depth" | 17 → 13 layers, 22 → 18, 14 → 12, with percentages |
+| "Where Noise-Aware ... Higher ESP" | 56.9% → 64.2% ESP, and "up to +98% higher ESP" |
+| Randomized baseline | 10 vs 24 SWAPs, 64.2% vs 44.6% ESP |
+| Python API example | `weight=1.0,   # w=1.0 guarantees minimal cost` |
+| Badges | Python 3.10+, Qiskit 1.0+ |
+
+Two of these were worse than stale. **"Up to +98% higher ESP" was never reproducible from
+any CSV in the repository** — it has no provenance at all, not even a superseded one.
+**"Guarantees cost-minimal routing"** states the unconditional optimality that ground rule
+2 exists to forbid, and it appeared twice: in the feature list and in a code comment that
+a reader would copy.
+
+**Lesson.** Correcting a results table does not correct the document. The percentages had
+propagated into prose, a feature list, a figure caption, and an example comment, and each
+copy had to be found separately. A claim-to-evidence sweep over the whole file, which the
+roadmap schedules for Week 4, would have caught this; doing it only at the end means the
+repository is quotable-but-wrong in the meantime.
+
+**Fixed.** Every figure above now appears only in a single `Provenance: superseded pilot
+results (do not cite)` section, as a table of withdrawn claims paired with the reason each
+one fails. The mechanism sections keep their explanations and point to the headline table
+for measurements. `grep` for any withdrawn percentage now returns hits only inside the
+provenance section.
+
+## K-27. The stated version range contradicted the pinned environment (closed)
+
+The badges advertised **Python 3.10+** and **Qiskit 1.0+**, while the lock file pins Python
+3.12.7 and `qiskit==2.6.1`.
+
+This is not cosmetic. On Qiskit **1.x**, `StochasticSwap` still exists. The README's
+statement that the Qiskit comparison is SABRE-only *because 2.x has no randomized router*
+is therefore false on an environment the badge invited the reader to use, and a reader on
+1.x would reasonably ask why a randomized Qiskit baseline was omitted. The badges now read
+the pinned versions, and the installation section states why 2.x specifically is required.
+
+## K-28. The run manifest recorded that the tree was dirty but not what was dirty (closed)
+
+`run-manifest.txt` carried `git_dirty : yes|no`. A bare `yes` does not distinguish a run
+made with uncommitted changes to the **routing code** — which would invalidate the results —
+from one made with uncommitted changes to the **README**, which does not affect them. The
+first is disqualifying and the second is routine, and the manifest could not tell them
+apart.
+
+`reproduce.sh` now also writes `git_dirty_files`, listing the uncommitted paths, so a
+reader can judge rather than guess.
+
+## Still open after this pass
+
+`K-10` (uniform ASAP depth), `K-12` (timing separated from memory), `K-13` (restriction
+gap unmeasured), `K-20` (level-0 confounds fixed layout with disabled passes), `K-23`
+(per-row verification overhead), `K-24` (**BFS not reproducible — blocks the Week 4
+clean-clone checkpoint**), `K-25` (`sim_fidelity` cannot discriminate on QFT).
