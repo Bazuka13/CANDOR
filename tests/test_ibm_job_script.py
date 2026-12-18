@@ -14,7 +14,19 @@ import re
 
 import pytest
 
-SCRIPT = os.path.join(os.path.dirname(os.path.dirname(__file__)), "scripts", "ibm_test_job.py")
+_SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "scripts")
+SCRIPT = os.path.join(_SCRIPTS_DIR, "ibm_test_job.py")
+
+# Every script that talks to IBM, and the ONE service method each may call.
+IBM_SCRIPTS = {
+    "ibm_test_job.py": {"backend"},     # fetch a backend to submit to
+    "analyse_ibm_job.py": {"job"},      # fetch an existing job by ID; submits nothing
+}
+
+
+def _read(name: str) -> str:
+    with open(os.path.join(_SCRIPTS_DIR, name), encoding="utf-8") as f:
+        return f.read()
 
 
 @pytest.fixture(scope="module")
@@ -88,3 +100,51 @@ def test_job_record_fields_contain_nothing_secret(src):
     keys = set(re.findall(r"(\w+)=", block))
     assert {"job_id", "backend", "shots", "submitted_utc", "calibration_timestamp"} <= keys
     assert not {k for k in keys if re.search(r"token|key|secret|password|account|instance|channel", k)}
+
+
+# ---------------------------------------------------------------------------
+# The same credential rules, applied to every script that talks to IBM
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name", sorted(IBM_SCRIPTS))
+def test_every_ibm_script_builds_the_service_with_no_arguments(name):
+    tree = ast.parse(_read(name))
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
+             and getattr(n.func, "id", getattr(n.func, "attr", "")) == "QiskitRuntimeService"]
+    assert calls, f"{name} does not use QiskitRuntimeService()"
+    for c in calls:
+        assert not c.args and not c.keywords, f"{name}: QiskitRuntimeService() must take no arguments"
+
+
+@pytest.mark.parametrize("name", sorted(IBM_SCRIPTS))
+@pytest.mark.parametrize("forbidden", [
+    r"\btoken\b", r"api_key", r"\bapikey\b", r"save_account", r"active_account",
+    r"os\.environ", r"getenv", r"QISKIT_IBM_TOKEN", r"\bpassword\b", r"\bsecret\b", r"crn:",
+])
+def test_no_ibm_script_handles_credentials(name, forbidden):
+    assert not re.search(forbidden, _code_only(_read(name)), re.IGNORECASE), (
+        f"{name}: credential-shaped code found: {forbidden}")
+
+
+@pytest.mark.parametrize("name", sorted(IBM_SCRIPTS))
+def test_service_is_used_only_for_its_one_purpose(name):
+    """A chained call QiskitRuntimeService().job(...) is checked too, not just a variable."""
+    tree = ast.parse(_read(name))
+    used = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Attribute):
+            v = n.value
+            if isinstance(v, ast.Name) and v.id == "service":
+                used.add(n.attr)
+            if isinstance(v, ast.Call) and getattr(v.func, "id", "") == "QiskitRuntimeService":
+                used.add(n.attr)
+        if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "print":
+            names = {x.id for x in ast.walk(n) if isinstance(x, ast.Name)}
+            assert "service" not in names, f"{name} prints the service object"
+    assert used == IBM_SCRIPTS[name], f"{name}: service used for {used}, allowed {IBM_SCRIPTS[name]}"
+
+
+def test_the_analysis_script_cannot_submit():
+    code = _code_only(_read("analyse_ibm_job.py"))
+    for forbidden in ("SamplerV2", "EstimatorV2", "Sampler(", ".run(", "Session(", "Batch("):
+        assert forbidden not in code, f"analyse_ibm_job.py contains {forbidden!r}"

@@ -1,0 +1,86 @@
+{
+ "job_id": "dcimrksf4m3s73cdnik0",
+ "backend": "ibm_fez",
+ "circuit": "qaoa_6",
+ "bit_order": "Qiskit little-endian: rightmost key character is classical bit 0, which holds logical qubit 0",
+ "pubs": [
+  {
+   "pub": 0,
+   "router": "A*-noise+comm",
+   "identified_by": "native gate counts of the executed circuit",
+   "native_ops": {
+    "rz": 111,
+    "sx": 84,
+    "cz": 33,
+    "measure": 6,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 117,
+    "1": 104,
+    "2": 105,
+    "3": 106,
+    "4": 124,
+    "5": 125
+   },
+   "l2p_final": [
+    117,
+    104,
+    105,
+    106,
+    124,
+    125
+   ],
+   "l2p_initial": [
+    105,
+    117,
+    125,
+    106,
+    124,
+    104
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 1,
+   "router": "Qiskit-Sabre",
+   "identified_by": "native gate counts of the executed circuit",
+   "native_ops": {
+    "rz": 111,
+    "sx": 102,
+    "cz": 42,
+    "measure": 6,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 124,
+    "1": 106,
+    "2": 105,
+    "3": 104,
+    "4": 125,
+    "5": 117
+   },
+   "l2p_final": [
+    124,
+    106,
+    105,
+    104,
+    125,
+    117
+   ],
+   "l2p_initial": [
+    105,
+    117,
+    125,
+    106,
+    124,
+    104
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  }
+ ]
+}

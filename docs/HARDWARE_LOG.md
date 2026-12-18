@@ -26,8 +26,12 @@ one SamplerV2 job, in this order:
 
 | Pub | Router | SWAPs | Native depth | Unitary check | **Predicted** ESP (model) | **Measured on hardware** |
 |:---:|---|:---:|:---:|---|:---:|:---:|
-| 0 | `A*-noise+comm` | 5 | 101 | passed | 0.9444 *(prediction)* | pending |
-| 1 | `Qiskit-Sabre` (level 0) | 8 | 135 | passed | 0.9314 *(prediction)* | pending |
+| 0 | `A*-noise+comm` | 5 | 101 | passed | 0.9444 *(prediction)* | Hellinger F = 0.9551 *(see below)* |
+| 1 | `Qiskit-Sabre` (level 0) | 8 | 135 | passed | 0.9314 *(prediction)* | Hellinger F = 0.9472 *(see below)* |
+
+The two right-hand columns are **different quantities**: predicted ESP is the model's estimate
+of the chance a run is error-free; Hellinger fidelity compares a measured output distribution
+with the ideal one. Do not subtract one from the other or rank routers by mixing them.
 
 **The predicted ESP is not a result.** It is the product of (1 - reported gate error) over
 the routed circuit, computed from `ibm_fez`'s calibration data at submission time
@@ -37,9 +41,69 @@ goes in the "Measured on hardware" column. The two will differ: the model ignore
 readout error, coherent errors and calibration drift. If they disagree, the hardware number
 stands and the gap is reported.
 
-**Results: not yet retrieved.** No counts, fidelities or success rates from this job exist in
-the repository, and none may be quoted until they are retrieved, matched to this record, and
-committed.
+### Results (HARDWARE), retrieved 18 December 2026
+
+Retrieved and checked by `scripts/analyse_ibm_job.py`, which submits nothing. Files in
+`results/hardware/`:
+
+| File | Contents | Source label |
+|---|---|---|
+| `dcimrksf4m3s73cdnik0_counts.json` | raw counts per pub, as returned | **HARDWARE** |
+| `qaoa_6_ideal.json` | exact noiseless output distribution of QAOA-6, 64 outcomes | IDEAL (computed) |
+| `dcimrksf4m3s73cdnik0_fidelity.csv` | Hellinger fidelity per pub, interval, ceiling | **HARDWARE** (ceiling row: COMPUTED) |
+| `dcimrksf4m3s73cdnik0_mapping.json` | router identity and bit mapping per pub | checks |
+
+The device executed both circuits at 17:31:11-17:31:12 UTC (execution span in the counts file).
+
+**Which router's circuit ran: both, one per pub.** Identified from IBM's own copy of the executed
+circuits (`job.inputs`), not from the submission order alone: pub 0's native gates
+(111 rz, 84 sx, 33 cz, 6 measure) match only the recorded `A*-noise+comm` circuit, and pub 1's
+(111 rz, 102 sx, 42 cz, 6 measure) match only `Qiskit-Sabre`. Both agree with `pub_order`.
+
+**Bit-order mapping: confirmed, three ways.**
+
+1. Every measurement in each executed circuit reads physical qubit `l2p_final[i]` into classical
+   bit i, for all six logical qubits:
+
+   | Classical bit | 0 | 1 | 2 | 3 | 4 | 5 |
+   |---|:---:|:---:|:---:|:---:|:---:|:---:|
+   | pub 0 (QRoute) physical qubit | 117 | 104 | 105 | 106 | 124 | 125 |
+   | pub 1 (SABRE) physical qubit | 124 | 106 | 105 | 104 | 125 | 117 |
+
+2. Convention: Qiskit little-endian. In a key such as `100101` the **rightmost** character is
+   classical bit 0, which holds logical qubit 0. The ideal distribution uses the same convention.
+3. End to end: each executed circuit, reduced to its active qubits and simulated **without
+   noise**, reproduces the ideal distribution with Hellinger fidelity 1.0. This shows that both
+   the hardware keys and the ideal keys mean "logical qubit i in bit i".
+
+As a plain sanity check, the two most frequent hardware outcomes for both pubs, `100101` and
+`011010`, are the two most likely ideal outcomes (the complementary Max-Cut pair, 0.1088 each).
+
+**Hellinger fidelity against the ideal distribution: HARDWARE, not simulation.**
+
+| | Hellinger F | 95% interval (shot noise only) |
+|---|:---:|:---:|
+| `A*-noise+comm` (pub 0) | **0.9551** | 0.9412-0.9690 |
+| `Qiskit-Sabre` (pub 1) | **0.9472** | 0.9329-0.9615 |
+| Difference, QRoute minus SABRE | +0.0080 | **-0.0116 to +0.0275** |
+| *Perfect device, 1,000 shots (computed, not hardware)* | *0.9815* | *0.9753-0.9861* |
+
+**What this does and does not show.**
+
+- **No detectable difference between the routers.** The interval for the difference includes zero.
+  QRoute's higher point estimate, like its higher predicted ESP, is not supported by this job.
+- **The interval covers shot noise only.** It comes from one job, in one calibration window, on
+  one circuit. Day-to-day drift and circuit-to-circuit variation are not in it; the real runs
+  over 2-3 days are what can measure those.
+- **1.0 is not reachable.** With 1,000 shots a noiseless device scores about 0.98 because of
+  sampling alone, so 0.955 and 0.947 should be read against 0.98, not 1.0.
+- **Hellinger fidelity and predicted ESP measure different things** and are not compared here.
+
+**Interval method.** Observed value plus or minus 1.96 bootstrap standard errors (2,000
+multinomial resamples of the counts). The percentile bootstrap was tried first and rejected:
+it gave QRoute [0.9267, 0.9541] around an observed 0.9551, excluding its own point estimate,
+because resampling an already-sampled distribution adds shot noise twice and Hellinger
+fidelity falls as noise rises. See D-32.
 
 **Purpose and limits.** This job checks that the hardware path works end to end: live backend,
 both routers, shared native translation, submission and record-keeping. With one circuit, 1,000

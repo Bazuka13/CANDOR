@@ -524,3 +524,19 @@ to the one case where simulation and hardware sit in the same table.
 test job and the real runs share one record format; `docs/HARDWARE_LOG.md` defines it. The
 script's printed label now reads `predicted_ESP(model)` and adds a line saying it is not a
 hardware result.
+
+## D-32. Hardware fidelity intervals: centred on the observation, width from the bootstrap
+
+**What.** Hellinger-fidelity intervals for hardware counts are `observed +/- 1.96 x SE`, with the
+standard error estimated from 2,000 multinomial resamples of the counts.
+
+**Why not the percentile bootstrap.** Tried first on job `dcimrksf4m3s73cdnik0`, it gave QRoute
+[0.9267, 0.9541] around an observed 0.9551, so the "interval" excluded its own point estimate.
+Resampling an empirical distribution adds sampling noise a second time, and Hellinger fidelity
+falls as noise rises, so every resample sits low. The spread of the resamples is still a fair
+estimate of shot-noise variability; only their centre is biased.
+
+**Limits, stated wherever the interval appears.** Shot noise only. It does not include drift
+across calibration windows or variation across circuits. A perfect-device ceiling, computed by
+sampling the ideal distribution with the same shot count, is reported beside every hardware
+fidelity, because with 1,000 shots it is about 0.98, not 1.0.
