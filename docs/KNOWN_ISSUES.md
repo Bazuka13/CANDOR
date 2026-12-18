@@ -1100,3 +1100,72 @@ An untraced row now leaves `mem_kb` empty rather than writing `0.0`, which would
 
 The second pass adds roughly one routing sweep. It is skipped entirely with
 `QROUTE_PROFILE=timing`.
+
+## K-29. A* carried the same wall-clock bound as BFS (FIXED)
+
+`astar_route` had `time_limit: float = 60.0` and `pipeline.route` forwarded
+`--time-limit 30.0` into it, so a slow or loaded machine stopped the search earlier and
+returned a different circuit. `max_nodes` already guarantees termination, and unlike the
+clock it is a property of the instance.
+
+### Why it was worth closing even though it never fired
+
+It was latent: the committed QAOA-10 fallbacks reached 20,000 states well inside 30 s.
+Two things changed that assessment.
+
+1. **The measured margin was the traced one.** Removing `tracemalloc` (K-12) made the
+   searches 4-8x faster, so the real untraced margin is much wider than reported. But the
+   memory pass still runs traced, at 12.3 s for qaoa_10 against a 30 s limit -- about 2.4x,
+   not the comfortable margin the earlier note implied.
+2. **The two-pass split made the hazard concrete.** With timing and memory measured in
+   separate passes, a clock bound could fire in the traced pass and not the untraced one,
+   producing **two different circuits for the same CSV row**. That is no longer a latent
+   risk but a reachable inconsistency.
+
+### The fix
+
+Same shape as the BFS fix (K-24). `time_limit` defaults to `None`, the pipeline does not
+forward it, and when it is set and fires the note is prefixed `ENVIRONMENT FAILURE` so it
+can never read as a routing outcome. The node-limit note now names the limit that ended
+the search and the budget that bounded it.
+
+`time_limit` on `route()` is now **inert for every algorithm**. It is retained so existing
+callers do not break, documented as inert, and `run_benchmarks.py` prints a notice if a
+value is passed explicitly. `reproduce.sh` no longer passes it and records
+`time_limit_s : inert` in the manifest.
+
+### A second defect found while testing this
+
+With a bound stopping the loop immediately after the root was popped, the open list was
+empty and `astar_route` returned:
+
+    success=False, note="search space exhausted without solution"
+
+That asserts **no routing exists**, which the search never established -- it had not
+looked. A caller could not distinguish "proved unsolvable" from "stopped before
+starting", and the row was not flagged as a fallback either. Reproduced with
+`max_nodes=0` and with `time_limit=1e-9`.
+
+The three cases are now distinct, and only the third claims anything about solvability:
+
+| Condition | What the note says |
+|---|---|
+| Node limit, empty open list | state space **NOT** exhausted, no conclusion follows, raise `max_nodes` |
+| Clock limit, empty open list | `ENVIRONMENT FAILURE`, state space **NOT** exhausted, no conclusion follows |
+| Open list drained below the budget | exhausted without solution; no routing exists under this action set |
+
+A bound stop with no result is now also flagged `fallback=True`.
+
+### One thing checked and found sound
+
+The greedy fallback selects its start node with `min(open_heap, key=(h, g))`, which
+excludes the node just popped. That looked like a defect -- the best-`f` node discarded --
+so it was measured on the qaoa_10 budget stop before being reported as one:
+
+| Start node | h | g | Greedy total SWAPs |
+|---|---:|---:|---:|
+| Popped, best `f` | 4.0 | 6.53 | 22 |
+| Heap min by `h` (current behaviour) | 2.0 | 8.55 | **15** |
+
+Selecting by lowest `h` is the better rule for a greedy completion, and the popped node
+would not have been chosen even if it were a candidate. **No defect; no change made.**

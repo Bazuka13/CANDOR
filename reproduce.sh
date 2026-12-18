@@ -45,7 +45,10 @@ BACKEND="${QROUTE_BACKEND:-synthetic}"
 BETA="${QROUTE_BETA:-10.0}"
 WEIGHT="${QROUTE_WEIGHT:-1.0}"
 MAX_NODES="${QROUTE_MAX_NODES:-20000}"
-TIME_LIMIT="${QROUTE_TIME_LIMIT:-30.0}"
+# QROUTE_TIME_LIMIT is accepted but has no effect: no search is clock-bounded any
+# more (K-24, K-29), because a wall-clock bound makes the routing result depend on
+# machine speed. max_nodes is the bound in force.
+TIME_LIMIT="${QROUTE_TIME_LIMIT:-inert}"
 FIDELITY="${QROUTE_FIDELITY:-1}"
 # timing and memory are measured in separate passes (K-12): tracemalloc inflates
 # runtime by 4-8x on the search-heavy rows, so one pass cannot report both honestly.
@@ -235,7 +238,6 @@ stage_results() {
         --beta "$BETA" \
         --weight "$WEIGHT" \
         --max-nodes "$MAX_NODES" \
-        --time-limit "$TIME_LIMIT" \
         --profile "$PROFILE" \
         --out "$OUT_DIR" \
         "${fidelity_flag[@]}" \
@@ -262,7 +264,9 @@ stage_results() {
         echo "beta            : $BETA"
         echo "weight          : $WEIGHT"
         echo "max_nodes       : $MAX_NODES"
-        echo "time_limit_s    : $TIME_LIMIT"
+        # No search is clock-bounded any more (K-24, K-29); recorded as a reminder
+        # that the bound in force is max_nodes, not a timeout.
+        echo "time_limit_s    : inert (searches are bounded by max_nodes)"
         echo "fidelity        : $FIDELITY"
         # Which costs were measured and under what instrumentation. Without this a
         # reader cannot tell whether runtime_s was traced (K-12).

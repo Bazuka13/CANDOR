@@ -124,7 +124,12 @@ def route(
         weight: Heuristic inflation factor w in f(n) = g(n) + w * h(n).
         restrict_swaps: Prune SWAPs to only those adjacent to active frontier gates.
         max_nodes: Search node expansion limit before greedy fallback.
-        time_limit: Search timeout in seconds before greedy fallback.
+        time_limit: **Inert. Retained so existing callers do not break.**
+            No algorithm reached through this function is bounded by the clock any
+            more: BFS stopped being (K-24) and A* stopped being (K-29), both because
+            a clock bound makes the result depend on machine speed and load.
+            `max_nodes` is what bounds the search. Passing a value has no effect;
+            `run_benchmarks.py` prints a notice if one is given explicitly.
         gate_weight: Cost penalty factor on scheduled two-qubit gate errors.
         record_trace: Number of search states to log for convergence analysis.
         verify: Check routing legality and unitary equivalence, and record the
@@ -259,13 +264,19 @@ def route(
     elif algo == "greedy":
         res = greedy_route(problem, l2p0, name=method)
     else:
+        # A* is bounded by nodes only; `time_limit` is deliberately NOT forwarded,
+        # for the same reason it is not forwarded to BFS. A clock bound makes the
+        # routing result depend on machine speed, and max_nodes already guarantees
+        # termination (KNOWN_ISSUES K-29). The two-pass profile split makes this
+        # sharper: the traced pass runs 4-8x slower than the untraced one, so a
+        # clock bound could fire in one pass and not the other and produce two
+        # different circuits for the same row.
         res = astar_route(
             problem,
             l2p0,
             weight=weight,
             restrict_swaps=restrict_swaps,
             max_nodes=max_nodes,
-            time_limit=time_limit,
             record_trace=record_trace,
             name=method,
         )

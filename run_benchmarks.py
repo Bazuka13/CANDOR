@@ -116,7 +116,7 @@ def run_pass(
                     beta=args.beta,
                     weight=args.weight,
                     max_nodes=args.max_nodes,
-                    time_limit=args.time_limit,
+                    # time_limit deliberately not passed: it is inert (K-24, K-29).
                     measure_memory=measure_memory,
                 )
                 row = build_row(cname, method_name, res, info)
@@ -189,7 +189,14 @@ def main() -> None:
     parser.add_argument("--beta", type=float, default=10.0, help="Coupler error penalty multiplier beta")
     parser.add_argument("--weight", type=float, default=1.0, help="Weighted-A* factor w")
     parser.add_argument("--max-nodes", type=int, default=20000, help="Search node budget")
-    parser.add_argument("--time-limit", type=float, default=30.0, help="Timeout in seconds")
+    parser.add_argument(
+        "--time-limit", type=float, default=None,
+        help=(
+            "INERT. No search is clock-bounded any more (K-24, K-29): a wall-clock "
+            "bound makes the routing result depend on machine speed. Use --max-nodes. "
+            "Accepted so older invocations do not break; a notice is printed if given."
+        ),
+    )
     parser.add_argument("--methods", nargs="*", default=None, help="Subset of methods to benchmark (defaults to all)")
     parser.add_argument("--fidelity", action="store_true", help="Run Aer noisy simulator to compute Hellinger fidelity")
     parser.add_argument(
@@ -212,6 +219,11 @@ def main() -> None:
     active_methods = args.methods if args.methods else list(METHODS.keys())
     print(f"Target Hardware: {hw.name} | Qubits: {hw.n} | Mean Coupler Error: {hw.mean_error():.4f}")
     print(f"Evaluating Methods: {active_methods}")
+    if args.time_limit is not None:
+        print(
+            f"NOTICE: --time-limit {args.time_limit} was given and is IGNORED. No search "
+            "is bounded by the clock any more (K-24, K-29); use --max-nodes instead."
+        )
     print(f"Profile mode: {args.profile}"
           + ("  (timing untraced, memory from a separate pass)" if args.profile == "both"
              else "  (runtime_s is inflated by tracemalloc)" if args.profile == "memory"

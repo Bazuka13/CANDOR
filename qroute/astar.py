@@ -38,7 +38,7 @@ def astar_route(
     weight: float = 1.0,
     restrict_swaps: bool = True,
     max_nodes: int = 50_000,
-    time_limit: float = 60.0,
+    time_limit: Optional[float] = None,
     record_trace: int = 0,
     name: str = "A*",
 ) -> RouteResult:
@@ -50,7 +50,14 @@ def astar_route(
         weight: Heuristic inflation factor w in f(n) = g(n) + w * h(n).
         restrict_swaps: If True, only evaluate SWAPs adjacent to current ready gates.
         max_nodes: Maximum number of states expanded before greedy fallback.
-        time_limit: Maximum search duration in seconds before greedy fallback.
+            This is the bound that makes the search terminate, and it is a property
+            of the instance, so the same instance stops at the same state everywhere.
+        time_limit: Optional wall-clock bound in seconds. **Off by default**
+            (KNOWN_ISSUES K-29). A clock bound makes the routing result depend on
+            machine speed and load: a slow or busy machine stops the search earlier
+            and returns a different circuit. When it is set and fires, the result is
+            labelled an environment failure rather than a routing outcome, because
+            it does not reproduce. `max_nodes` already guarantees termination.
         record_trace: Number of expansion steps to record for convergence inspection.
         name: Name tag for this compilation run.
 
@@ -71,6 +78,9 @@ def astar_route(
     trace: List[Dict[str, Any]] = []
     goal: Optional[Node] = None
     note = ""
+    # Why the loop exited. None means it ran to completion or drained naturally;
+    # anything else means a bound stopped it, and the search space was NOT explored.
+    stopped_by: Optional[str] = None
 
     while open_heap:
         f, h, _, node = heapq.heappop(open_heap)
@@ -85,9 +95,31 @@ def astar_route(
             goal = node
             break
 
-        # Check search budget thresholds
-        if expanded >= max_nodes or (time.perf_counter() - t0) > time_limit:
-            note = "budget exhausted -> greedy completion"
+        # Node bound. Deterministic: depends only on the instance and max_nodes,
+        # so the same instance stops at the same state on every machine.
+        if expanded >= max_nodes:
+            stopped_by = "nodes"
+            note = (
+                f"budget exhausted: node limit reached ({expanded} states expanded, "
+                f"max_nodes={max_nodes}) -> greedy completion"
+            )
+            break
+
+        # Clock bound, off by default. Non-deterministic by construction, so when it
+        # fires the result is labelled an environment failure and never reads as a
+        # routing outcome (KNOWN_ISSUES K-29). Keeping it available is deliberate:
+        # an interactive caller may want an escape hatch, but it must never be the
+        # thing that decided a published number.
+        if time_limit is not None and (time.perf_counter() - t0) > time_limit:
+            elapsed = time.perf_counter() - t0
+            stopped_by = "clock"
+            note = (
+                f"ENVIRONMENT FAILURE: A* stopped by the wall-clock limit after "
+                f"{elapsed:.2f}s (time_limit={time_limit}s) with only {expanded} of "
+                f"max_nodes={max_nodes} states expanded -> greedy completion. This "
+                f"result depends on machine speed and does not reproduce; rerun "
+                f"without a time_limit before quoting it (K-29)."
+            )
             break
 
         expanded += 1
@@ -125,10 +157,37 @@ def astar_route(
     if goal is None:
         # Fallback: complete greedily from the most promising open node
         if not open_heap:
+            # An empty open list means different things depending on why the loop
+            # ended, and conflating them states something false. If a bound stopped
+            # the search, the space was not exhausted -- the search simply never
+            # looked. Reporting that as "exhausted without solution" asserts that no
+            # routing exists, which is a claim the search did not establish.
+            if stopped_by == "nodes":
+                exhausted_note = (
+                    f"no result: the node limit stopped the search with an empty open "
+                    f"list ({expanded} states expanded, max_nodes={max_nodes}). The "
+                    f"state space was NOT exhausted and no conclusion about solvability "
+                    f"follows; raise max_nodes."
+                )
+            elif stopped_by == "clock":
+                exhausted_note = (
+                    f"ENVIRONMENT FAILURE: the wall-clock limit stopped the search with "
+                    f"an empty open list after {expanded} states expanded "
+                    f"(time_limit={time_limit}s). The state space was NOT exhausted and "
+                    f"no conclusion about solvability follows; rerun without a "
+                    f"time_limit (K-29)."
+                )
+            else:
+                exhausted_note = (
+                    f"search space exhausted without solution after {expanded} states "
+                    f"expanded (below max_nodes={max_nodes}); no routing exists under "
+                    f"this action set from this initial layout"
+                )
             return RouteResult(
                 method=name,
                 success=False,
-                note="search space exhausted without solution",
+                fallback=(stopped_by is not None),
+                note=exhausted_note,
                 nodes_expanded=expanded,
                 nodes_generated=generated,
                 runtime=time.perf_counter() - t0,
@@ -139,7 +198,12 @@ def astar_route(
         extra_ops = greedy_finish(problem, start)
         ops = ops_prefix + extra_ops
         if not note:
-            note = "budget exhausted -> greedy completion"
+            # Reached when the heap drained into a fallback without either bound
+            # firing. Name that, rather than implying a budget stop.
+            note = (
+                f"greedy completion after {expanded} states expanded "
+                f"(neither bound fired; open list could not reach the goal)"
+            )
     else:
         ops = problem.trace_ops(goal)
         if weight == 1.0 and restrict_swaps:
