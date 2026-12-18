@@ -62,8 +62,9 @@ differ slightly between samples because the noise weights change which searches 
 
 ### What noise-awareness does
 
-On completed pairs, `A*-noise+comm` and `A*-hop+comm` insert the same number of SWAPs except
-in 1 of 29 pairs. The noise term changes which SWAPs are chosen, not how many. It shows up in
+On the 29 pairs where both commutation-aware cells completed, `A*-noise+comm` and
+`A*-hop+comm` insert the same number of SWAPs on 28 and differ on 1 (summary row
+`both_completed_swap_count`). The noise term changes which SWAPs are chosen, not how many. It shows up in
 ESP: on completed pairs `A*-noise+comm` has higher-or-equal ESP than SABRE on all 29 (22 / 7 / 0),
 while noise-blind `A*-hop+comm` is lower than SABRE on 4 of its 31.
 

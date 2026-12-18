@@ -94,6 +94,21 @@ def main() -> None:
                         family="all", calibration="pooled", pairs=tot,
                         astar_completed=comp, astar_fallback=tot - comp))
 
+    # Does the noise term change HOW MANY SWAPs, or only WHICH? Pairs where both
+    # commutation-aware cells completed, so the comparison is A* against A*.
+    same = diff = 0
+    for d in by.values():
+        a_, b_ = d["A*-hop+comm"], d["A*-noise+comm"]
+        if a_["n_2q"] == "0" or a_["fallback"] == "True" or b_["fallback"] == "True":
+            continue
+        if a_["swaps"] == b_["swaps"]:
+            same += 1
+        else:
+            diff += 1
+    out.append(dict(method="A*-noise+comm vs A*-hop+comm", subset="both_completed_swap_count",
+                    family="all", calibration="pooled", pairs=same + diff,
+                    swaps_same=same, swaps_differ=diff))
+
     sab = [f(r["runtime_s"]) for r in rows if r["method"] == "Qiskit-Sabre"]
     out.append(dict(method="Qiskit-Sabre", subset="runtime_only", family="all",
                     calibration="pooled", pairs=len(sab),
