@@ -1184,3 +1184,15 @@ published number -- see its entry for why claiming otherwise would overstate the
 Open issues after this branch: **K-14** only (`t1`/`t2` loaded but unused, low priority),
 plus the partially-closed `K-13` (restriction gap measured on small instances, not bounded on
 the 68-qubit reference device).
+
+## K-30. `SamplerV2` is deprecated in qiskit-ibm-runtime 0.50.0
+
+**Severity: low. Open.** Seen on the first real submission (job `dcimrksf4m3s73cdnik0`,
+18 December 2026). `scripts/ibm_test_job.py` builds `SamplerV2(mode=backend)`, which now emits a
+`DeprecationWarning` pointing to `qiskit_ibm_runtime.executor_sampler.Sampler`, a client-side
+sampler. The job submitted and completed normally.
+
+Not fixed now: the old class is still supported, and switching sampler implementations in the
+middle of the hardware runs would mean the test job and the real runs went through different
+submission code. Decide before the real runs whether to stay on `SamplerV2` for all of them
+(pinned by `requirements.lock.txt`) or switch first and rerun the test job.
