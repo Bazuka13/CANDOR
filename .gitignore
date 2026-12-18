@@ -52,3 +52,7 @@ results/*
 
 # Project-specific venvs
 .venv-pinned/
+# Week 3 outputs and IBM job records are evidence, so they are committed (CLAUDE.md
+# rule 1). Job records hold job IDs and layouts only; the script never writes a key.
+!results/week3/
+!results/hardware/
