@@ -1,7 +1,7 @@
 QRoute results manifest
-generated_utc   : 2026-12-18T13:01:45Z
-git_commit      : 87c4219a73f205d7aa12ba14c24568f4bf7501e7
-git_describe    : v0.1-baseline-19-g87c4219-dirty
+generated_utc   : 2026-12-18T13:35:30Z
+git_commit      : f6f73462b3e708e2b716163fb607ef1805bd7473
+git_describe    : v0.1-baseline-23-gf6f7346-dirty
 git_dirty       : yes
 git_dirty_files : results/results.csv results/run-manifest.txt 
 python          : 3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]
@@ -11,8 +11,9 @@ backend         : synthetic
 beta            : 10.0
 weight          : 1.0
 max_nodes       : 20000
-time_limit_s    : 30.0
+time_limit_s    : inert (searches are bounded by max_nodes)
 fidelity        : 1
+profile         : both
 rows            : 70
 
 All fidelity and ESP values in results.csv are SIMULATION, not hardware.

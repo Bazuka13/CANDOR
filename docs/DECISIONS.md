@@ -370,3 +370,45 @@ check, rather than implying a clean diff is guaranteed.
 `git_dirty : yes` conflates "uncommitted changes to the router" with "uncommitted changes to
 the README". The first invalidates a run and the second does not. `reproduce.sh` now writes
 `git_dirty_files` alongside it. Recorded as K-28.
+
+## D-25. Depth is recorded three ways, and the first stays equal to Qiskit's `depth()`
+
+**What changed.** `results.csv` gains `depth_2q` and `depth_2q_cx` alongside `depth`.
+
+**Why.** Two-qubit gates dominate error on superconducting hardware, and a single total-depth
+figure hides that. Keeping `depth` numerically identical to Qiskit's `depth()` — verified on
+16 circuit/method pairs — means the historical column stays continuous rather than being
+redefined under the same name, so older rows remain comparable.
+
+**Why `depth_2q_cx` as well.** A SWAP occupies one layer in both Qiskit's measure and
+`depth_2q`, but the hardware executes three CNOTs. Reporting only the one-layer version
+understates SWAP-heavy routings by roughly two layers per SWAP on the critical path. Both
+are recorded and no claim mixes them.
+
+## D-26. Timing and memory are measured in two separate passes, not one
+
+**What changed.** `--profile both` (default) runs the benchmark suite twice: an untraced pass
+for `runtime_s` and a traced pass contributing only `mem_kb`.
+
+**Why.** `tracemalloc` inflated search-heavy rows by 4–8x, measured. One pass cannot report
+an honest runtime and an honest peak memory at the same time, and the alternative — dropping
+memory figures entirely — loses a number that distinguishes the methods usefully.
+
+**Cost accepted.** About two extra minutes per full run. `QROUTE_PROFILE=timing` skips it.
+The memory pass deliberately skips Aer simulation, which would roughly double its cost for
+numbers the first pass already has.
+
+## D-27. No search is bounded by wall-clock time; `time_limit` is kept but inert
+
+**What changed.** A* joins BFS in being bounded by `max_nodes` only. `route(time_limit=...)`,
+`--time-limit` and `QROUTE_TIME_LIMIT` are accepted but have no effect.
+
+**Why kept rather than removed.** Removing the parameter breaks existing callers for no gain.
+Instead it is documented as inert, the runner prints a notice when a value is passed, and the
+manifest records `time_limit_s : inert`. An inert flag that looks live is a trap, so it is
+labelled in all three places a reader would look.
+
+**Why it mattered despite never firing.** The clock never decided a committed row. But the
+two-pass split (D-26) made the traced pass 4–8x slower than the untraced one, so a clock
+bound could have fired in one pass and not the other and produced two different circuits for
+the same CSV row.

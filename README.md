@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-154%20passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-239%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -306,6 +306,9 @@ a fallback — the flag applies only to the A\* methods.
 
 ### Circuit depth and ESP
 
+All depths below are measured by **one ASAP layering applied to every method**
+(`qroute/depth.py`), not by each side's own convention (`K-10`, fixed).
+
 | Circuit | Qubits | QRoute depth | SABRE L0 | SABRE L1 | QRoute ESP | SABRE L0 | SABRE L1 |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | QAOA | 6 | **14** | 16 | 15 | **0.662** | 0.590 | 0.651 |
@@ -314,6 +317,29 @@ a fallback — the flag applies only to the A\* methods.
 | QAOA | 8 | **16** | 21 | 18 | **0.588** | 0.436 | 0.296 |
 | Random 2Q | 8 | 29 | 32 | **12** | **0.620** | 0.543 | 0.304 |
 | QAOA | 10 | **17** ⚠️ | 28 | 21 | **0.490** ⚠️ | 0.377 | 0.250 |
+
+#### Two-qubit depth
+
+Total depth counts single-qubit rotations alongside two-qubit gates. On superconducting
+hardware the two-qubit gates dominate the error, so `results.csv` also records
+`depth_2q` (two-qubit layers, SWAP = 1) and `depth_2q_cx` (SWAP = 3 layers, which is what
+the hardware executes). QRoute against SABRE L0:
+
+| Circuit | QRoute `depth_2q` | SABRE L0 | QRoute `depth_2q_cx` | SABRE L0 |
+|---|:---:|:---:|:---:|:---:|
+| QAOA-6 | **10** | 13 | **17** | 25 |
+| QFT-6 | **33** | **33** | **48** | 51 |
+| GHZ-8 | **7** | **7** | **7** | **7** |
+| Random-8 | **11** | 13 | **20** | 23 |
+| QAOA-10 ⚠️ | **14** | 22 | **29** | 47 |
+
+QFT-6 is the row that changes reading. On **total** depth QRoute is clearly worse (72
+against 61); on **two-qubit** depth the two are **tied at 33**, so the entire gap is
+single-qubit rotations. The commutation-only cell `A*-hop+comm` is actually ahead of
+SABRE there (31 against 33). This does not make QFT-6 a QRoute win — it means the total
+depth figure on that row is driven by gates that cost comparatively little, **and** that
+QRoute emits many more of them, which is itself worth understanding rather than
+explaining away.
 
 ### What the numbers support, and what they do not
 
@@ -344,15 +370,29 @@ a fallback — the flag applies only to the A\* methods.
   on QAOA-6 and QFT-6, wins on QAOA-8 and GHZ-8, and **loses on Random-8 (5 vs 3) and
   QAOA-10 (15 vs 11)**. Any claim of the form "beats SABRE" is unqualified and wrong.
 - **Depth is not a QRoute win.** SABRE-L1 produces shallower circuits on QFT-6 (51 vs 72)
-  and Random-8 (12 vs 29). Depth is also still measured inconsistently between the two
-  sides (`K-10`).
+  and Random-8 (12 vs 29). Note that L1 has had Qiskit's cancellation and commutation
+  passes applied before measurement, so this is not a routing-quality comparison — the
+  circuits differ, not the ruler.
+
+  Depth is **no longer measured inconsistently** between the two sides (`K-10`, fixed):
+  one ASAP layering is applied to every method. That fix changed no number here, because
+  the fair column already ran at `optimization_level=0`, which applies no optimization
+  passes; the two code paths it replaced agreed exactly. What it added is the two-qubit
+  measure, under which the QFT-6 gap disappears (33 vs 33).
 - **QAOA-10 is a fallback row** and carries no A\* guarantee.
 - **ESP and the noise model use two different conventions for `hw.err`** (`K-15`), so ESP
   and `sim_fidelity` are not the same quantity and must not be mixed in one claim.
-- ~~The 30-second time limit makes BFS non-deterministic (`K-24`).~~ **Fixed.** BFS is now
-  bounded by states explored only, and the full table was verified identical across three
-  consecutive runs of `reproduce.sh`. Note that A\* still carries a 30 s clock bound
-  alongside its node budget; it is not currently the deciding bound, but see `K-29`.
+- ~~The 30-second time limit makes BFS non-deterministic (`K-24`).~~ ~~A\* still carries a
+  30 s clock bound (`K-29`).~~ **Both fixed.** No search is bounded by the clock any more;
+  `max_nodes` is the only budget, and it is a property of the instance rather than of the
+  machine. The full table was verified identical across three consecutive runs of
+  `reproduce.sh`. Removing the A\* clock bound changed no routing result — it never fired
+  — only the four QAOA-10 fallback notes, which now name the limit that stopped the search.
+- **Every `runtime_s` published before this release overstates the search cost by 4-8x**
+  (`K-12`, fixed). `tracemalloc` was running during every timed row. Timing and memory now
+  come from two separate passes, and each row records `timing_source`. The SWAP, depth and
+  ESP figures are unaffected: tracing changes allocation accounting, not the search, and a
+  test asserts the traced and untraced runs agree on both `swaps` and `nodes_expanded`.
 - One instance and one seed per circuit family. **No confidence intervals, no
   significance tests.** Week 3 work.
 
@@ -402,7 +442,8 @@ This is the *mechanism*; it is not by itself a result. For measured SWAP and dep
 see [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
 Two cautions apply to any depth claim drawn from it:
 
-- **Depth is still measured inconsistently between the two sides** (`K-10`). SABRE's depth
+- ~~**Depth is still measured inconsistently between the two sides** (`K-10`).~~ **Fixed:**
+  one ASAP layering is now applied to every method. Previously SABRE's depth
   is read after Qiskit's own passes; QRoute's is read on the raw emitted order. A uniform
   ASAP-layer scheme for both is Week 2 work and is not done.
 - Under the fair protocol QRoute is **not** uniformly shallower: SABRE-L1 is shallower on
@@ -530,6 +571,7 @@ qroute/
 │   ├── baselines.py                    # Classical baselines (Greedy and BFS routers)
 │   ├── benchmarks.py                   # Algorithmic benchmark circuits (QAOA, QFT, GHZ, etc.)
 │   ├── circuit.py                      # Qiskit circuit parsing and commutativity DAG
+│   ├── depth.py                        # One ASAP depth scheme for every method (K-10)
 │   ├── hardware.py                     # Hardware coupling graph, calibration errors, IBM loaders
 │   ├── pipeline.py                     # High-level route() API and circuit builder
 │   ├── placement.py                    # Initial logical-to-physical placement strategies
@@ -539,17 +581,26 @@ qroute/
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
-├── tests/
-│   ├── test_core.py                    # Correctness, admissibility, consistency
+├── tests/                              # 239 tests
+│   ├── test_ablation_matrix.py         # The 2x2 over (noise-aware, commutation-aware) (fix item 14)
+│   ├── test_astar_determinism.py       # A* is bounded by states, not the clock (K-29)
 │   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)
+│   ├── test_bfs_determinism.py         # BFS is bounded by states, not the clock (K-24)
+│   ├── test_core.py                    # Correctness, admissibility, consistency
+│   ├── test_depth_uniform.py           # One ASAP depth scheme for all methods (K-10)
 │   ├── test_device_and_region.py       # Device size and region setting (K-4, K-11)
 │   ├── test_fallback.py                # Budget-exhausted runs are flagged, not reported as A* (K-2)
 │   ├── test_fidelity.py                # Noisy simulation and Hellinger fidelity (K-9)
 │   ├── test_noise_convention.py        # Depolarizing error convention (fix item 12)
+│   ├── test_profile_separation.py      # Timing and memory measured in separate passes (K-12)
+│   ├── test_properties_vs_exhaustive.py # Heuristic properties vs exhaustive search, 200 instances
 │   ├── test_qiskit.py                  # Qiskit Transpiler integration
 │   ├── test_qiskit_verification.py     # Qiskit path verification and layout matching (K-7, K-18, K-21)
 │   ├── test_requirements.py            # requirements.txt agrees with the lock file (E-2)
 │   └── test_verification.py            # Legality and unitary equivalence, incl. skip status (K-1, K-3)
+│
+├── scripts/
+│   └── measure_restriction_gap.py      # Frontier-restriction gap measurement (K-13, fix item 17)
 │
 ├── docs/
 │   ├── DECISIONS.md                    # Decision log: what changed and why
@@ -558,6 +609,7 @@ qroute/
 ├── results/                            # Output of reproduce.sh
 │   ├── results.csv                     # ✅ COMMITTED — source of every number in the headline table
 │   ├── run-manifest.txt                # ✅ COMMITTED — commit, versions, parameters, row count
+│   ├── restriction_gap.csv             # ✅ COMMITTED — frontier-restriction gap, 200 instances
 │   └── *.png                           # Not committed; reproduce.sh rebuilds them
 │
 ├── reproduce.sh                        # Environment, tests, results, figures — run from a clean clone
@@ -625,24 +677,35 @@ Individual stages:
 ./reproduce.sh figures    # verify the figures match the current CSV
 ```
 
-**Runtime: about 4 minutes end to end** on a current laptop (environment ~10 s, tests ~40 s,
-results ~3 min, figures a few seconds). The results stage dominates because it runs 63
-routing problems and Aer noisy simulation for most of them.
+**Runtime: about 6.5 minutes end to end** on a current laptop (environment ~10 s, tests
+~90 s, results ~5.5 min, figures a few seconds). The results stage dominates because it
+runs 70 routing problems, Aer noisy simulation for most of them, and a **second routing
+pass for memory** (see below). `QROUTE_PROFILE=timing ./reproduce.sh` skips the second
+pass and takes roughly two minutes off.
 
 **What should and should not reproduce.** Every result column reproduces exactly. This
 was checked rather than assumed: `reproduce.sh` was run three times in succession and all
-14 result columns across all 63 rows were identical each time, BFS included. The committed
+17 result columns across all 70 rows were identical each time, BFS included. The committed
 CSV is from that check.
 
-`runtime_s` and `mem_kb` do vary — they measure the machine, not the routing. The largest
-spread observed over the three runs was about 732 KB of peak memory on one row. Neither
-column feeds any claim in this README.
+`runtime_s` and `mem_kb` do vary — they measure the machine, not the routing. Over the
+three runs the largest spreads were **8.34 s of wall clock** on the `qaoa_6` BFS row and
+235 KB of peak memory on one A\* row. Neither column feeds any claim in this README, and
+the size of that timing spread is itself a reason not to quote runtimes precisely.
 
-The one caveat left is `K-29`: A\* is still bounded by a 30-second wall clock as well as by
-its 20,000-node budget. On this machine the node budget always fires first, with margin
-(20,000 states in 5.9–9.2 s), so A\* rows reproduce. On a machine roughly three times
-slower the clock would fire first and the budget-exhausted rows would differ. That is
-latent, not observed.
+**Timing and memory come from separate passes** (`K-12`). `tracemalloc` inflated the
+runtime of search-heavy rows by **4–8x**, so one pass cannot report an honest runtime and
+an honest peak memory at once. `--profile both` (the default) runs the suite twice:
+`runtime_s` comes from an untraced pass, `mem_kb` from a traced one, and every row records
+`timing_source`. Every `runtime_s` published before this change is a traced number and
+overstates the search cost several-fold.
+
+**No search is bounded by the clock** (`K-24`, `K-29`, both fixed). `max_nodes` is the only
+budget, and unlike a wall clock it is a property of the instance, so the same instance
+stops at the same state on every machine. `QROUTE_TIME_LIMIT` and `--time-limit` are
+accepted but inert, and the manifest records that. Removing the A\* clock bound changed no
+routing result — it never fired — only the four QAOA-10 fallback notes, which now name the
+limit that stopped the search.
 
 ---
 
