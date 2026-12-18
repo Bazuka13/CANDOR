@@ -1,9 +1,9 @@
 QRoute results manifest
-generated_utc   : 2026-12-18T11:51:02Z
-git_commit      : 2b5f4a5a3595c183356c46a029af50d627c73079
-git_describe    : v0.1-baseline-12-g2b5f4a5-dirty
+generated_utc   : 2026-12-18T12:37:26Z
+git_commit      : a1e6b67c4ad2673928a83f1f69db92c51df5e282
+git_describe    : v0.1-baseline-15-ga1e6b67-dirty
 git_dirty       : yes
-git_dirty_files : README.md results/ 
+git_dirty_files : results/results.csv results/run-manifest.txt scripts/ tests/test_properties_vs_exhaustive.py 
 python          : 3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]
 qiskit          : 2.6.1
 qiskit_aer      : 0.18.2

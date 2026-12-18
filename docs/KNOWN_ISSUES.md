@@ -796,3 +796,66 @@ reader can judge rather than guess.
 gap unmeasured), `K-20` (level-0 confounds fixed layout with disabled passes), `K-23`
 (per-row verification overhead), `K-24` (**BFS not reproducible — blocks the Week 4
 clean-clone checkpoint**), `K-25` (`sim_fidelity` cannot discriminate on QFT).
+
+## K-24 closure: three-run reproducibility check, 18 December 2026
+
+`reproduce.sh results` was run three times in succession on the same machine and the three
+`results.csv` snapshots compared cell by cell.
+
+| | Result |
+|---|---|
+| Rows per run | 63, identical row set |
+| Result columns compared | 14 (every column except `runtime_s` and `mem_kb`) |
+| **Result cells that differed** | **0** |
+| **Rows that changed** | **none** |
+| `unitary_check` census, all three runs | `{passed: 59, not-run: 3, skipped: 1}` |
+| `ok=True` rows, all three runs | 60 |
+
+`runtime_s` and `mem_kb` vary and are excluded by design: they measure the machine. The
+largest spread was 732 KB of peak memory on `qft_6 / A*-noise`. Neither column supports a
+claim anywhere in the repository.
+
+### Rows the fix changed, against the previously committed CSV (3064f4e)
+
+Four rows, all BFS. No other method moved, which is the expected blast radius.
+
+| Row | Change |
+|---|---|
+| `qaoa_6 / BFS` | `ok` False -> **True**; now 6 SWAPs, depth 16, ESP 0.634, `unitary_check` not-run -> **passed**; 13,865 -> 17,696 states |
+| `qaoa_8 / BFS` | 12,101 -> 20,000 states; note now names the node limit |
+| `qaoa_10 / BFS` | 14,317 -> 20,000 states; note now names the node limit |
+| `qft_6 / BFS` | note only; it was already stopping at the node bound |
+
+qaoa_6 is the row that had been flipping. Under the clock bound, 30 s reached 13,865 states
+on a quiet machine, and it needs 17,696 to finish. It could therefore never complete
+reliably, and completed in the earlier runs only when the machine was quiet enough to get
+there inside 30 s — which, on the evidence of four runs, was about half the time.
+
+The `ok=True` count moved 59 -> 60 and `passed` moved 58 -> 59 for this reason. Those
+counts are now stable across runs and may be quoted.
+
+## K-29. A\* carries the same clock bound BFS did (open, latent)
+
+`astar.py:89` terminates on `expanded >= max_nodes or (time.perf_counter() - t0) > time_limit`
+— the same construction, with the same ambiguous note, that made BFS non-deterministic.
+`pipeline.route` forwards `time_limit=30.0` to it.
+
+**Not currently firing.** All three budget-exhausted A\* rows reach exactly 20,000 states,
+in 5.9 s, 5.9 s and 9.2 s against a 30 s limit, so the node budget decides and the rows
+reproduce — which the three-run check above confirms empirically.
+
+**Why it still matters.** The margin is roughly 3x. On a machine about three times slower
+than this one, or under heavy contention, the clock would fire first, the greedy fail-safe
+would take over at fewer states, and the fallback rows would carry different SWAP counts.
+A reader reproducing on slower hardware would get different numbers with no indication why,
+because the note says only `budget exhausted -> greedy completion` without naming which
+budget.
+
+This was found while fixing K-24 and is logged rather than fixed, because the scope given
+was BFS and because changing it rewrites the three QAOA-10 fallback rows. **Proposed fix,
+identical in shape to the K-24 one:** drop the clock bound from the deciding condition,
+name the terminating bound in the note, and if a clock bound is retained at all, label a
+clock stop an environment failure.
+
+Until then: A\* fallback rows are reproducible **on comparable hardware only**, and the
+README says so.

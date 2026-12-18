@@ -257,7 +257,7 @@ To regenerate the file from scratch and confirm it still matches:
 
 ```bash
 ./reproduce.sh            # environment, tests, results, figures
-git diff --stat results/  # should be empty, except as noted under K-24 below
+git diff --stat results/  # empty: verified identical over three consecutive runs
 ```
 
 The figures (`results/*.png`) are **not** committed — `reproduce.sh` rebuilds them from the
@@ -348,9 +348,10 @@ a fallback — the flag applies only to the A\* methods.
 - **QAOA-10 is a fallback row** and carries no A\* guarantee.
 - **ESP and the noise model use two different conventions for `hw.err`** (`K-15`), so ESP
   and `sim_fidelity` are not the same quantity and must not be mixed in one claim.
-- **The 30-second time limit makes BFS non-deterministic** (`K-24`): BFS completed QAOA-6
-  in one run and timed out at exactly 30.0 s in another on the same code. BFS rows are not
-  yet reproducible.
+- ~~The 30-second time limit makes BFS non-deterministic (`K-24`).~~ **Fixed.** BFS is now
+  bounded by states explored only, and the full table was verified identical across three
+  consecutive runs of `reproduce.sh`. Note that A\* still carries a 30 s clock bound
+  alongside its node budget; it is not currently the deciding bound, but see `K-29`.
 - One instance and one seed per circuit family. **No confidence intervals, no
   significance tests.** Week 3 work.
 
@@ -627,12 +628,20 @@ Individual stages:
 results ~3 min, figures a few seconds). The results stage dominates because it runs 63
 routing problems and Aer noisy simulation for most of them.
 
-**What should and should not reproduce.** The QRoute and SABRE rows are deterministic:
-regenerating reproduces the committed SWAP, depth and ESP values exactly. **The BFS rows
-are not yet reproducible** — BFS is bounded by a 30-second wall clock as well as a node
-budget, so on a slower or busier machine a BFS row that is recorded as completed can time
-out instead (`K-24`). BFS rows do not appear in the headline comparison. Bounding BFS by
-nodes alone is the fix and is not yet done.
+**What should and should not reproduce.** Every result column reproduces exactly. This
+was checked rather than assumed: `reproduce.sh` was run three times in succession and all
+14 result columns across all 63 rows were identical each time, BFS included. The committed
+CSV is from that check.
+
+`runtime_s` and `mem_kb` do vary — they measure the machine, not the routing. The largest
+spread observed over the three runs was about 732 KB of peak memory on one row. Neither
+column feeds any claim in this README.
+
+The one caveat left is `K-29`: A\* is still bounded by a 30-second wall clock as well as by
+its 20,000-node budget. On this machine the node budget always fires first, with margin
+(20,000 states in 5.9–9.2 s), so A\* rows reproduce. On a machine roughly three times
+slower the clock would fire first and the budget-exhausted rows would differ. That is
+latent, not observed.
 
 ---
 
