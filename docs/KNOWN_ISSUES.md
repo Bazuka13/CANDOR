@@ -924,3 +924,61 @@ SWAP count**, moving ESP 0.453 → 0.521 without commutation and 0.584 → 0.588
 
 One circuit, one seed. The suite-wide version is in the regenerated `results/results.csv`,
 and no claim should rest on this single row.
+
+## Fix item 14, suite-wide: what each mechanism actually contributes
+
+Regenerated with the full 2x2, 70 rows, verified identical across three consecutive
+`reproduce.sh` runs. `region=False`, 68-qubit device, β=10, w=1, 20,000-node budget.
+
+### SWAP count
+
+| Circuit | `A*-hop` | `A*-hop+comm` | `A*-noise` | `A*-noise+comm` |
+|---|:---:|:---:|:---:|:---:|
+| qft_5 | 6 | **5** | 6 | **5** |
+| qaoa_6 | 6 | **5** | 6 | **5** |
+| qft_6 | 11 | **9** | 11 | **9** |
+| ghz_8 | 0 | 0 | 0 | 0 |
+| qaoa_8 | 10 | **6** | 10 | **6** |
+| rand_8 | 5 | 5 | 5 | 5 |
+| *qaoa_10* ⚠️ | *18* | *12* | *32* | *15* |
+
+⚠️ All four qaoa_10 rows are budget-exhausted greedy fallbacks. They are greedy output,
+not search output, and nothing below rests on them.
+
+**On every completed row, noise-awareness changes the SWAP count by exactly zero.**
+`A*-hop` equals `A*-noise` on all six, and `A*-hop+comm` equals `A*-noise+comm` on all six.
+**Commutation accounts for the entire SWAP reduction**, and by the same amount whether
+noise-awareness is on or off: −1, −1, −2, 0, −4, 0.
+
+This is the separation fix item 14 was added to obtain, and it is a sharper result than the
+pilot README claimed. The withdrawn "54.5% SWAP reduction" was attributed to commutativity
+in a sentence that also credited noise-adaptive costs; on this evidence the SWAP effect is
+commutation's alone.
+
+### ESP
+
+| Circuit | `A*-hop` | `A*-hop+comm` | `A*-noise` | `A*-noise+comm` | noise effect, comm off / on |
+|---|:---:|:---:|:---:|:---:|:---:|
+| qft_5 | 0.613 | 0.635 | 0.621 | 0.635 | +0.009 / +0.000 |
+| qaoa_6 | 0.636 | 0.659 | 0.636 | 0.662 | +0.000 / +0.003 |
+| qft_6 | 0.441 | 0.466 | 0.444 | 0.472 | +0.003 / +0.006 |
+| ghz_8 | 0.928 | 0.928 | 0.928 | 0.928 | 0 / 0 |
+| qaoa_8 | 0.453 | 0.584 | 0.521 | 0.588 | **+0.069** / +0.004 |
+| rand_8 | 0.550 | 0.550 | **0.620** | **0.620** | **+0.070** / **+0.070** |
+
+**`rand_8` is the clean demonstration of noise-awareness.** Five SWAPs either way, and ESP
+moves 0.550 → 0.620. Same route length, better couplers — exactly the mechanism the step
+cost claims, isolated from commutation, which does nothing at all on this circuit.
+
+Elsewhere the noise effect is small once commutation is on (+0.000 to +0.006), because
+commutation has already shortened the route. The two mechanisms are substitutes on ESP for
+these circuits, not complements: whichever runs first takes most of the available gain.
+
+**Do not read the qaoa_10 ESP row.** Its apparent −0.145 noise effect compares two greedy
+fallbacks.
+
+### What this does not establish
+
+One instance and one seed per family, one synthetic device, generated coupler errors. Six
+completed circuits. No confidence intervals. The ESP differences on four of the six
+circuits are at the third decimal place and no significance claim attaches to them.
