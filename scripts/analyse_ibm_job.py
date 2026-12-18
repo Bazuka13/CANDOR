@@ -10,8 +10,9 @@ Submits nothing. Reads one existing job by ID and writes four files to results/h
 What is checked, against the circuits IBM actually executed (`job.inputs`), not a rebuild
 (a rebuild today would use newer calibration and could route differently):
 
-  1. Router identity. Each pub's native gate counts must equal the counts recorded for one
-     router at submission, and that router must be the one `pub_order` puts there.
+  1. Router identity. Each pub's native gate counts, native depth and measured qubits must
+     match exactly one recorded (circuit, router), and it must be the one recorded at that
+     position. Gate counts alone can tie (rand_8, day 1).
   2. Bit mapping. Every measurement in the executed circuit must read physical qubit
      `l2p_final[i]` into classical bit i, for every logical qubit i.
   3. End to end. The executed circuit, reduced to its active qubits and simulated WITHOUT
@@ -27,7 +28,12 @@ character is classical bit 0, which holds logical qubit 0.
 CREDENTIALS: only `QiskitRuntimeService()` with no arguments, used only to fetch the job.
 Nothing secret is read, printed or written (tests/test_ibm_job_script.py).
 
-    python scripts/analyse_ibm_job.py dcimrksf4m3s73cdnik0
+    python scripts/analyse_ibm_job.py dcimrksf4m3s73cdnik0      # test job, one circuit
+    python scripts/analyse_ibm_job.py dcing41kg2os73eju370      # planned day run, six circuits
+
+Both record kinds are handled: a test job (`pub_order` + `routers`, one circuit) and a day
+run (`pubs`, one entry per pub, several circuits). Every circuit gets its own ideal
+distribution, its own QRoute-minus-SABRE difference row and its own perfect-device ceiling.
 """
 
 from __future__ import annotations
@@ -43,14 +49,17 @@ from typing import Dict, List
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from qiskit import QuantumCircuit  # noqa: E402
 from qiskit.quantum_info import Statevector, hellinger_fidelity  # noqa: E402
 
 from qroute.benchmarks import SUITE  # noqa: E402
+from week3_common import benchmark_set  # noqa: E402
 
 OUT_DIR = os.path.join("results", "hardware")
 RECORDS = os.path.join(OUT_DIR, "jobs.jsonl")
+QROUTE, SABRE = "A*-noise+comm", "Qiskit-Sabre"
 N_BOOT = 2000
 BOOT_SEED = 20261218
 
@@ -75,6 +84,14 @@ def _record(job_id: str) -> Dict:
             if r["job_id"] == job_id:
                 return r
     raise CheckFailed(f"no submission record for {job_id} in {RECORDS}")
+
+
+def _pub_entries(rec: Dict) -> List[Dict]:
+    """One entry per submitted pub, in pub order: circuit, router and its recorded metadata."""
+    if "pubs" in rec:                                   # day run
+        return [dict(p) for p in rec["pubs"]]
+    return [dict(rec["routers"][r], circuit=rec["circuit"], router=r)   # test job
+            for r in rec["pub_order"]]
 
 
 def _pub_circuit(pub) -> QuantumCircuit:
@@ -119,7 +136,9 @@ def _noiseless_distribution(circ: QuantumCircuit, clbit_to_phys: Dict[int, int])
 
 
 def _ideal(circuit_name: str) -> Dict[str, float]:
-    circ = SUITE[circuit_name]().remove_final_measurements(inplace=False)
+    builders = dict(SUITE)
+    builders.update({e["name"]: e["build"] for e in benchmark_set()})
+    circ = builders[circuit_name]().remove_final_measurements(inplace=False)
     probs = Statevector(circ).probabilities_dict()
     return {k: float(v) for k, v in probs.items() if v > 1e-15}
 
@@ -165,28 +184,39 @@ def main() -> None:
 
     pubs = job.inputs["pubs"]
     result = job.result()
-    if len(pubs) != len(rec["pub_order"]) or len(result) != len(pubs):
+    entries = _pub_entries(rec)
+    if len(pubs) != len(entries) or len(result) != len(pubs):
         raise CheckFailed("pub count differs from the submission record")
 
-    ideal = _ideal(rec["circuit"])
-    n_logical = len(next(iter(ideal)))
+    circuits = list(dict.fromkeys(e["circuit"] for e in entries))   # first-appearance order
+    ideals = {c: _ideal(c) for c in circuits}
     mapping_out, counts_out, rows = [], [], []
     rng = np.random.default_rng(BOOT_SEED)
-    boots: Dict[str, np.ndarray] = {}
+    boots: Dict[tuple, np.ndarray] = {}
+    f_by: Dict[tuple, float] = {}
 
     for i, (pub, pub_res) in enumerate(zip(pubs, result)):
         circ = _pub_circuit(pub)
-        router = rec["pub_order"][i]
-        meta = rec["routers"][router]
+        meta = entries[i]
+        router, cname = meta["router"], meta["circuit"]
+        ideal = ideals[cname]
+        n_logical = len(next(iter(ideal)))
 
-        # 1. Router identity, from IBM's copy of the executed circuit.
+        # 1. Router identity, from IBM's copy of the executed circuit. Fingerprint = native gate
+        #    counts + native depth + measured qubits; it must match only record entries that are
+        #    this (circuit, router). Gate counts alone are not enough: rand_8 on day 1 had equal
+        #    counts for both routers (5 SWAPs each) but depth 98 vs 127.
         ops = _native_ops(circ)
-        matches = [r for r, m in rec["routers"].items() if m["native_ops"] == ops]
-        if matches != [router]:
-            raise CheckFailed(f"pub {i}: native ops {ops} match {matches}, expected only [{router}]")
+        depth = circ.depth()
+        measured = _measured_map(circ)
+        meas_l = [measured.get(c) for c in range(len(measured))]
+        matches = sorted({(e["circuit"], e["router"]) for e in entries
+                          if e["native_ops"] == ops and e["native_depth"] == depth
+                          and list(e["l2p_final"]) == meas_l})
+        if matches != [(cname, router)]:
+            raise CheckFailed(f"pub {i}: fingerprint matches {matches}, expected only {(cname, router)}")
 
         # 2. Bit mapping.
-        measured = _measured_map(circ)
         expected = {c: p for c, p in enumerate(meta["l2p_final"])}
         if measured != expected:
             raise CheckFailed(f"pub {i}: measured map {measured} != l2p_final map {expected}")
@@ -207,19 +237,20 @@ def main() -> None:
 
         f_hw = hellinger_fidelity(counts, ideal)
         b = _boot_fidelities(counts, ideal, rng)
-        boots[router] = b
+        boots[(cname, router)] = b
+        f_by[(cname, router)] = f_hw
 
         mapping_out.append(dict(
-            pub=i, router=router, identified_by="native gate counts of the executed circuit",
+            pub=i, circuit=cname, router=router, identified_by="native gate counts, native depth and measured qubits of the executed circuit",
             native_ops=ops, clbit_to_physical_qubit={str(c): p for c, p in sorted(measured.items())},
             l2p_final=meta["l2p_final"], l2p_initial=meta["l2p_initial"],
             check_router_identity="passed", check_bit_mapping="passed",
             check_end_to_end_noiseless_fidelity=round(f_e2e, 12),
         ))
-        counts_out.append(dict(pub=i, router=router, classical_register=field, shots=shots,
+        counts_out.append(dict(pub=i, circuit=cname, router=router, classical_register=field, shots=shots,
                                counts=dict(sorted(counts.items()))))
         rows.append(dict(
-            job_id=job_id, backend=backend, circuit=rec["circuit"], pub=i, router=router,
+            job_id=job_id, backend=backend, circuit=cname, pub=i, router=router,
             shots=shots, source="HARDWARE",
             hellinger_fidelity=round(f_hw, 6),
             shot_noise_se=round(float(np.std(b, ddof=1)), 6),
@@ -232,39 +263,40 @@ def main() -> None:
                    "not a measurement, and is a different quantity from Hellinger fidelity."),
         ))
 
-    # Finite-shot ceiling: a perfect device would not score 1.0 with this many shots.
-    ceil = _ceiling(ideal, rec["shots"], rng)
-    # Router difference, shot noise only (one job, one calibration window).
-    r0, r1 = rec["pub_order"]
-    diff = boots[r0] - boots[r1]
-    d_obs = rows[0]["hellinger_fidelity"] - rows[1]["hellinger_fidelity"]
-    rows.append(dict(
-        job_id=job_id, backend=backend, circuit=rec["circuit"], pub="", router=f"{r0} minus {r1}",
-        shots=rec["shots"], source="HARDWARE",
-        hellinger_fidelity=round(d_obs, 6),
-        shot_noise_se=round(float(np.std(diff, ddof=1)), 6),
-        ci95_low=round(d_obs - 1.96 * float(np.std(diff, ddof=1)), 6),
-        ci95_high=round(d_obs + 1.96 * float(np.std(diff, ddof=1)), 6),
-        interval_method=INTERVAL_METHOD,
-        predicted_esp_model="",
-        label=("Difference in HARDWARE fidelity. CI covers shot noise only, from ONE job in ONE "
-               "calibration window; it says nothing about variation across days or circuits."),
-    ))
-    rows.append(dict(
-        job_id=job_id, backend="(none: computed)", circuit=rec["circuit"], pub="",
-        router="shot-noise ceiling (perfect device)", shots=rec["shots"], source="COMPUTED",
-        hellinger_fidelity=round(float(np.median(ceil)), 6),
-        shot_noise_se=round(float(np.std(ceil, ddof=1)), 6),
-        ci95_low=round(float(np.percentile(ceil, 2.5)), 6),
-        ci95_high=round(float(np.percentile(ceil, 97.5)), 6),
-        interval_method="median and 2.5-97.5 percentile range of 2,000 simulated perfect-device runs",
-        predicted_esp_model="",
-        label=("Not a hardware result. Fidelity a noiseless device would score with this many "
-               "shots, from sampling the ideal distribution; the best any router could reach."),
-    ))
+    for cname in circuits:
+        # Router difference, shot noise only (one job, one calibration window).
+        diff = boots[(cname, QROUTE)] - boots[(cname, SABRE)]
+        d_obs = round(f_by[(cname, QROUTE)], 6) - round(f_by[(cname, SABRE)], 6)
+        rows.append(dict(
+            job_id=job_id, backend=backend, circuit=cname, pub="", router=f"{QROUTE} minus {SABRE}",
+            shots=rec["shots"], source="HARDWARE",
+            hellinger_fidelity=round(d_obs, 6),
+            shot_noise_se=round(float(np.std(diff, ddof=1)), 6),
+            ci95_low=round(d_obs - 1.96 * float(np.std(diff, ddof=1)), 6),
+            ci95_high=round(d_obs + 1.96 * float(np.std(diff, ddof=1)), 6),
+            interval_method=INTERVAL_METHOD,
+            predicted_esp_model="",
+            label=("Difference in HARDWARE fidelity. CI covers shot noise only, from ONE job in ONE "
+                   "calibration window; it says nothing about variation across days or circuits."),
+        ))
+        # Finite-shot ceiling: a perfect device would not score 1.0 with this many shots.
+        ceil = _ceiling(ideals[cname], rec["shots"], rng)
+        rows.append(dict(
+            job_id=job_id, backend="(none: computed)", circuit=cname, pub="",
+            router="shot-noise ceiling (perfect device)", shots=rec["shots"], source="COMPUTED",
+            hellinger_fidelity=round(float(np.median(ceil)), 6),
+            shot_noise_se=round(float(np.std(ceil, ddof=1)), 6),
+            ci95_low=round(float(np.percentile(ceil, 2.5)), 6),
+            ci95_high=round(float(np.percentile(ceil, 97.5)), 6),
+            interval_method="median and 2.5-97.5 percentile range of 2,000 simulated perfect-device runs",
+            predicted_esp_model="",
+            label=("Not a hardware result. Fidelity a noiseless device would score with this many "
+                   "shots, from sampling the ideal distribution; the best any router could reach."),
+        ))
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    common = dict(job_id=job_id, backend=backend, circuit=rec["circuit"],
+    common = dict(job_id=job_id, backend=backend,
+                  circuit=circuits[0] if len(circuits) == 1 else circuits,
                   bit_order="Qiskit little-endian: rightmost key character is classical bit 0, "
                             "which holds logical qubit 0")
     _write_json(os.path.join(OUT_DIR, f"{job_id}_counts.json"), dict(
@@ -273,11 +305,12 @@ def main() -> None:
         execution_metadata=_jsonable(result.metadata.get("execution")),
         pubs=counts_out))
     _write_json(os.path.join(OUT_DIR, f"{job_id}_mapping.json"), dict(common, pubs=mapping_out))
-    _write_json(os.path.join(OUT_DIR, f"{rec['circuit']}_ideal.json"), dict(
-        circuit=rec["circuit"], source="IDEAL",
-        note=("Exact noiseless output distribution from the statevector of the unrouted circuit. "
-              "Neither hardware nor noisy simulation. Outcomes with probability below 1e-15 omitted."),
-        bit_order=common["bit_order"], probabilities=dict(sorted(ideal.items()))))
+    for cname in circuits:
+        _write_json(os.path.join(OUT_DIR, f"{cname}_ideal.json"), dict(
+            circuit=cname, source="IDEAL",
+            note=("Exact noiseless output distribution from the statevector of the unrouted circuit. "
+                  "Neither hardware nor noisy simulation. Outcomes with probability below 1e-15 omitted."),
+            bit_order=common["bit_order"], probabilities=dict(sorted(ideals[cname].items()))))
     path = os.path.join(OUT_DIR, f"{job_id}_fidelity.csv")
     with io.open(path, "w", encoding="utf-8", newline="\n") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator="\n")
@@ -285,12 +318,12 @@ def main() -> None:
         w.writerows(rows)
 
     for m in mapping_out:
-        print(f"pub {m['pub']}: {m['router']:15s} identity=passed bit_mapping=passed "
+        print(f"pub {m['pub']:2d}: {m['circuit']:14s} {m['router']:15s} identity=passed bit_mapping=passed "
               f"end_to_end_noiseless_F={m['check_end_to_end_noiseless_fidelity']}")
     for r in rows:
-        print(f"[{r['source']:8s}] {r['router']:38s} F={r['hellinger_fidelity']} "
+        print(f"[{r['source']:8s}] {r['circuit']:14s} {r['router']:38s} F={r['hellinger_fidelity']} "
               f"CI95=[{r['ci95_low']}, {r['ci95_high']}]")
-    print(f"wrote 4 files to {OUT_DIR}")
+    print(f"wrote {3 + len(circuits)} files to {OUT_DIR}")
 
 
 def _jsonable(o):

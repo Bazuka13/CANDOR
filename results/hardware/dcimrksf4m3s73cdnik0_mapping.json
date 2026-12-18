@@ -6,8 +6,9 @@
  "pubs": [
   {
    "pub": 0,
+   "circuit": "qaoa_6",
    "router": "A*-noise+comm",
-   "identified_by": "native gate counts of the executed circuit",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
    "native_ops": {
     "rz": 111,
     "sx": 84,
@@ -45,8 +46,9 @@
   },
   {
    "pub": 1,
+   "circuit": "qaoa_6",
    "router": "Qiskit-Sabre",
-   "identified_by": "native gate counts of the executed circuit",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
    "native_ops": {
     "rz": 111,
     "sx": 102,

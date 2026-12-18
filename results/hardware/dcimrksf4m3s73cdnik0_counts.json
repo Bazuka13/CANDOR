@@ -12,6 +12,7 @@
  "pubs": [
   {
    "pub": 0,
+   "circuit": "qaoa_6",
    "router": "A*-noise+comm",
    "classical_register": "c",
    "shots": 1000,
@@ -82,6 +83,7 @@
   },
   {
    "pub": 1,
+   "circuit": "qaoa_6",
    "router": "Qiskit-Sabre",
    "classical_register": "c",
    "shots": 1000,

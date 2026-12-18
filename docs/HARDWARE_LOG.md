@@ -156,3 +156,25 @@ upper bound on the evidence, not a guarantee.
 
 Quota was checked before submission: 597 of 600 QPU s remaining. The usage window rolls (its end moves
 to the query time), so no cycle reset was involved. Results not yet retrieved or analysed.
+
+### Day 1 results (HARDWARE, job `dcing41kg2os73eju370`)
+
+Source: `results/hardware/dcing41kg2os73eju370_fidelity.csv`; counts, mapping and ideal
+distributions in the same folder. All 12 pubs passed router identity, bit mapping and the
+noiseless end-to-end check (F = 1.0). Router identity now uses native gate counts + native depth +
+measured qubits: on `rand_8` both routers had identical gate counts (5 SWAPs each), so counts alone
+could not tell them apart, and the check refused to proceed until this was fixed.
+
+| Circuit | QRoute F | SABRE F | Difference (95% CI, shot noise only) | Perfect-device ceiling |
+|---|---|---|---|---|
+| qaoa_6 | 0.9531 | 0.9563 | −0.0032 [−0.0127, +0.0062] | 0.9954 |
+| qaoa_8 | 0.9462 | 0.9190 | +0.0271 [+0.0154, +0.0389] | 0.9818 |
+| rand_8 | 0.8857 | 0.8955 | −0.0098 [−0.0232, +0.0036] | 0.9926 |
+| rand_6_s1000 | 0.9155 | 0.8682 | +0.0474 [+0.0337, +0.0611] | 0.9985 |
+| rand_6_s1005 | 0.7057 | 0.6975 | +0.0081 [−0.0122, +0.0285] | 0.9989 |
+| rand_7_s1006 | 0.8708 | 0.8400 | +0.0308 [+0.0152, +0.0463] | 0.9956 |
+
+Hellinger fidelity of HARDWARE counts against the exact ideal distribution, 4,000 shots each.
+The intervals cover shot noise within this one job only. They say nothing about day-to-day or
+calibration variation, which is what days 2 and 3 are for. Day 1 alone is not the planned test
+(18 pairs, D-33); no significance claim is made from it.
