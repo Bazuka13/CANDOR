@@ -1,0 +1,10 @@
+# Normalise the committed results only, so that `git diff results/` after a regeneration
+# reflects real numeric changes rather than line endings. reproduce.sh writes CRLF on
+# Windows and LF elsewhere; without this a reader on another platform sees a whole-file
+# diff and cannot tell whether a number actually moved.
+#
+# Deliberately scoped to these paths. A repo-wide `* text=auto` would renormalise every
+# tracked file at once and bury the next real change in noise.
+results/results.csv      text eol=lf
+results/run-manifest.txt text eol=lf
+reproduce.sh             text eol=lf

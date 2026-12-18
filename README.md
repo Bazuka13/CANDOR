@@ -31,7 +31,7 @@
    - [SWAPs inserted](#swaps-inserted-lower-is-better)
    - [Circuit depth and ESP](#circuit-depth-and-esp)
    - [What the numbers support, and what they do not](#what-the-numbers-support-and-what-they-do-not)
-8. [Why the Two Mechanisms Might Help](#-benchmark-against-qiskit-transpiler-head-to-head-comparison)
+8. [Why the Two Mechanisms Might Help, and Where They Do Not](#-why-the-two-mechanisms-might-help-and-where-they-do-not)
    - [Where Commutativity Yields Better Depth](#where-commutativity-optimizations-yield-better-circuit-depth)
    - [Where Noise-Awareness Lowers Error Rates](#where-noise-aware-optimizations-yield-lower-error-rates-higher-esp)
    - [QRoute's Randomized Trial Baseline](#qroutes-randomized-trial-baseline)
@@ -76,7 +76,7 @@ When an abstract quantum algorithm specifies an entangling operation between two
 
 ## 💡 Key Innovations
 
-- **🛡️ Noise-Adaptive Step Costs:** Evaluates SWAP paths according to empirical physical calibration error rates $\varepsilon(u, v)$ via the penalty function $c(u, v) = 1 + \beta \cdot \varepsilon(u, v)$, steering compilation through high-fidelity hardware sub-regions.
+- **🛡️ Noise-Adaptive Step Costs:** Prices each SWAP by the two-qubit error rate of the coupler it uses, $c(u, v) = 1 + \beta \cdot \varepsilon(u, v)$, steering routes through higher-fidelity couplers. On the reference device $\varepsilon$ is **generated, not measured** (see [Supported Hardware Topologies](#-supported-hardware-topologies)); only the Brisbane snapshot carries measured calibration data, and no result in this README comes from hardware.
 - **🔄 Commutativity-Aware Dependency DAG:** Identifies commuting operators (Z-basis diagonal gates like $R_{ZZ}, CZ, CP$, X-basis flips, and CX control-target independence) to unlock early gate execution, expanding the search frontier. Measured effect on SWAP count is in [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
 - **📐 Admissible & Consistent Heuristic:** A lower bound on remaining SWAP distance, proved admissible and consistent below. **This does not establish cost-minimal routing.** A\* returns a least-cost solution only *within* the model it searches: a fixed initial placement, the relaxed commutation DAG, and the frontier-restricted SWAP action set. The restriction gap against unrestricted search is **not yet measured** (`K-13`, fix item 17), and budget-exhausted runs fall back to greedy and carry no guarantee at all.
 
@@ -356,7 +356,7 @@ a fallback — the flag applies only to the A\* methods.
 
 ---
 
-## ⚔️ Benchmark Against Qiskit Transpiler: Head-to-Head Comparison
+## ⚔️ Why the Two Mechanisms Might Help, and Where They Do Not
 
 This section explains **why** the two mechanisms in QRoute might help, and where they do
 not. It carries no numbers of its own: the measured comparison lives in
@@ -368,13 +368,13 @@ The Qiskit routing passes considered:
 - **`QRoute-Randomized`:** QRoute's **own** randomized trial baseline, written in this repository. It is **not** Qiskit's `StochasticSwap` and was never validated against it; Qiskit 2.x removed that pass entirely. See `docs/KNOWN_ISSUES.md` (K-8).
 - **`Qiskit LookaheadSwap` (`routing_method="lookahead"`):** Multi-step lookahead greedy router.
 
-### Comparative benchmark table
+### Where the comparative benchmark table went
 
 The pilot head-to-head table that used to sit here — the one with the "QRoute Advantage"
-column of depth and ESP percentages — was produced under the superseded protocol (mismatched layouts, `region=True`, two depth definitions,
-fallback rows unmarked, and a "Qiskit Stoch" column that was never Qiskit's pass). It has
-been moved to [Provenance](#-provenance-superseded-pilot-results-do-not-cite) and must not
-be cited.
+column of depth and ESP percentages — was produced under the superseded protocol:
+mismatched layouts, `region=True`, two depth definitions, fallback rows unmarked, and a
+"Qiskit Stoch" column that was never Qiskit's pass. It has been moved to
+[Provenance](#-provenance-superseded-pilot-results-do-not-cite) and must not be cited.
 
 **Use [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol)
 instead.**
@@ -500,7 +500,7 @@ claim.
 1. **🔄 Interactive SWAP Replay:** Step through circuit compilation step-by-step with First/Previous/Next/Last controls. Highlights active SWAP couplers in glowing cyan and color-codes coupler error rates (Green $\to$ Red).
 2. **📊 Compilation Overview & Topology:** Inspect physical processor metrics, sub-region extraction, and coupler calibration error histograms.
 3. **🧠 A\* Search Frontier & Heuristics:** View live convergence curves of $g(n)$, $h(n)$, and $f(n)$ with interactive search node inspection.
-4. **🔬 Benchmark All 5 Methods:** Execute side-by-side benchmark comparisons on the current circuit with one click.
+4. **🔬 Benchmark All Methods:** Execute side-by-side benchmark comparisons on the current circuit with one click. The registry currently holds **nine** methods (`qroute.pipeline.METHODS`): BFS, Greedy, the three A\* variants, `QRoute-Randomized`, and three Qiskit routers. Earlier text said five.
 5. **📜 Routed Circuit & OpenQASM:** Foldable ASCII circuit diagrams and one-click `.qasm` file download.
 6. **📖 Quantum Architecture Guide:** Educational guide explaining heavy-hex coupling, NISQ calibration noise, and commutativity reordering.
 
@@ -784,6 +784,7 @@ Each of these appeared in an earlier README, CV bullet, or both. All are withdra
 | **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol QRoute does *not* beat SABRE at Qiskit's default settings. Listed in `CLAUDE.md` §9. |
 | **"127Q IBM Eagle" hardware results** | **No hardware was ever used.** All figures are simulation on a synthetic heavy-hex device with generated coupler errors. Listed in `CLAUDE.md` §9. |
 | **"Guarantees cost-minimal routing"** | A\* is least-cost only within the searched model (fixed placement, relaxed DAG, frontier-restricted action set). The restriction gap is unmeasured (`K-13`), and fallback runs carry no guarantee. |
+| **"Sub-millisecond interactive visualization ... zero UI latency"** | No latency was ever measured. There is no benchmark, no results file, and no test for dashboard render time. The dashboard is also outside the research question (ground rule 4), so this will not be measured rather than measured later. |
 
 ### Pilot benchmark table (superseded)
 

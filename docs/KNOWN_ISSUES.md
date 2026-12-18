@@ -633,6 +633,24 @@ committed in `results/results.csv`:
 qaoa_6 flipped **ok -> failed -> ok** across the three runs with no code change. The
 committed CSV therefore contains a BFS row that a slower machine will not reproduce.
 
+**Fourth run, 18 December 2026 (now the committed one).** Regenerating from a clean
+commit flipped qaoa_6 back the other way: it is now recorded as `ok=False`,
+`note="BFS budget exhausted"`, `unitary_check=not-run`, after 30.00 s. So the
+sequence across four runs of identical code is **ok -> failed -> ok -> failed**.
+
+Two consequences worth stating plainly:
+
+1. The headline comparison is **unaffected**. QRoute and SABRE reproduced byte-identical
+   SWAP, depth and ESP values across all four runs, and BFS appears in no headline table.
+   The instability is confined to the BFS baseline rows.
+2. The committed CSV's `unitary_check` census therefore moves between runs
+   (`passed 59 / not-run 3` vs `passed 58 / not-run 4`) purely because a failed BFS row
+   has no routed circuit to verify. **A census of verification statuses is not a stable
+   quantity while K-24 is open**, and must not be quoted as one.
+
+This also means `git diff results/` after a regeneration is **not** reliably empty, which
+is why the README states that where it recommends the check.
+
 This defeats the purpose of `reproduce.sh`. The Week 4 checkpoint requires that a
 clean-clone run reproduce the frozen results; a wall-clock bound cannot do that, because
 the answer depends on how fast the machine is and what else it is doing.
