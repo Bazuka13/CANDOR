@@ -412,3 +412,64 @@ labelled in all three places a reader would look.
 two-pass split (D-26) made the traced pass 4–8x slower than the untraced one, so a clock
 bound could have fired in one pass and not the other and produced two different circuits for
 the same CSV row.
+
+## D-28. Week 3 analysis rules, fixed BEFORE any Week 3 result was produced
+
+Committed on 18 December 2026, before running any Week 3 experiment, so the rules cannot
+have been chosen to fit the results. The commit that adds this entry contains the harness
+and tests only, no results.
+
+**Calibration samples.** Two SYNTHETIC calibration samples on the one 68-qubit heavy-hex
+topology: noise seed 0 (identical to `load_backend("synthetic")`, pinned by a test) and
+noise seed 1. Neither is real calibration data.
+
+**Fair protocol, unchanged from Week 2.** QRoute and `Qiskit-Sabre` (SabreSwap, level 0)
+get the same greedy initial placement; `region=False`; `beta=10`; `max_nodes=20000`; no
+clock bound; depth by the shared ASAP scheme; runs untraced. `Qiskit-Sabre-L1` appears only
+as a separately labelled column.
+
+**Benchmark set.** QAOA-8 (graph seed 2), QAOA-10 (seed 3), QFT-5, QFT-6, and 30 random
+circuits from `random_cx(width, depth=6, seed)` with seeds 1000-1029 and widths cycling
+6,7,8,9,10. Seed 1001 turned out to draw only single-qubit gates. **It is kept, not
+replaced**: replacing a seed after seeing its circuit is selection. It is flagged trivial
+and excluded only from analyses where its gain is undefined (0 SWAPs vs 0 SWAPs).
+
+**"Exact search" (6-12 qubits)** means A\* with `w = 1` and the frontier-restricted action
+set. A completed run is optimal **only** with respect to that action set, for the fixed
+initial placement and the relaxed commutation DAG. A run that hit the node budget is a
+greedy fallback and is never counted as exact.
+
+**"Bounded variant" (15-30 qubits).** No beam search exists in the codebase and routing code
+is frozen this week, so the bounded variant is the only existing configuration that trades
+optimality for reach: **weighted A\*, `w = 2.0`, same 20,000-node budget, same action set**.
+
+It is declared **working** only if ALL of the following hold over its 15-30 qubit
+instances, both calibration samples pooled:
+
+1. It completes without greedy fallback on **at least 80%** of instances.
+2. Every routed circuit passes the legality check.
+3. On completed instances, its **median SWAP ratio against SABRE is at most 1.0**.
+
+If any criterion fails, it is reported as not working, with the measured values, and the
+recommendation is to drop it at the 2 January decision point and list it as future work.
+
+**Structure analysis.**
+- *Structure metric:* commuting fraction = 1 - (2Q-2Q pairs ordered in the commutation DAG)
+  / (2Q-2Q pairs ordered in program order), using the router's own `DependencyDAG`.
+- *Primary gain:* relative SWAP reduction against SABRE,
+  `(SABRE swaps - A*-noise+comm swaps) / SABRE swaps`, defined only when SABRE swaps > 0.
+- *Mechanism-isolating gain:* `A*-hop swaps - A*-hop+comm swaps`, the SWAPs saved by
+  commutation alone with noise held off.
+- *Exclusions:* any row where an A\* cell is a greedy fallback (not an A\* result); any row
+  where the gain is undefined. Both counts are reported.
+- *Statistic:* Spearman rank correlation, 95% percentile bootstrap CI with 2,000 resamples
+  and a fixed seed, **resampling whole circuits** (both calibration rows together), since
+  two calibrations of one circuit are not independent observations.
+- *Circuits:* a dedicated set of 8-qubit, 16-gate `tunable_commuting` circuits sweeping
+  `p_commute` from 0 to 1, because across natural families commuting fraction is
+  confounded with family (QAOA high, everything else low). The benchmark-set correlation
+  is reported alongside it, labelled as confounded.
+- A CI that includes zero is reported as "no detectable relationship", not as weak support.
+
+**Timings.** Every run is untraced. Timings are reported only as min-max ranges from the
+new Week 3 files; no runtime from any earlier file is quoted.
