@@ -161,3 +161,33 @@ what it is built to do. SWAP count alone understates it here.
 | Bounded regime, `w = 2` | 3.217-21.074 s |
 | Bounded regime, `w = 1` | 3.110-47.318 s |
 | SABRE, both regimes | 0.006-0.057 s |
+
+---
+
+## Step 4. IBM hardware test-job script (written, not submitted)
+
+`scripts/ibm_test_job.py`. Routes one small circuit (default QAOA-6) with `A*-noise+comm` and
+SABRE (level 0) from **the same initial layout**, measures each logical qubit from its final
+physical position, translates both to the backend's native gates through one shared
+`transpile(..., routing_method="none", optimization_level=0)` call, and submits both in one
+`SamplerV2` job.
+
+- **Credentials:** loaded only by `QiskitRuntimeService()` with no arguments. The script never
+  accepts, reads, writes or prints a key or token, and never prints the service or its account.
+  `tests/test_ibm_job_script.py` checks this from the source (14 tests). Injecting a token
+  argument and an `active_account()` print made 6 of them fail.
+- **Default is a dry run** on the local `FakeBrisbane` (127 qubits): nothing is submitted and no
+  account is needed. A real job needs `--submit --backend <name>`.
+- **Record:** each submitted job appends one line to `results/hardware/jobs.jsonl` with job ID,
+  backend, shots, UTC submission time, calibration timestamp, both routers' layouts and SWAP
+  counts, and the git commit.
+
+**Dry run, 18 December 2026** (fake backend, nothing submitted, no counts produced): both routers
+started from the same layout, both routed circuits passed the unitary check, and translation
+with routing disabled succeeded for both, so both are legal on the 127-qubit coupling map.
+The model-ESP and SWAP figures it prints come from fake-backend calibration snapshots and are
+not quoted as results.
+
+**Not done, and needs you:** creating the IBM account, saving it with
+`QiskitRuntimeService.save_account(...)` on your machine, and running the test job with
+`--submit`. I have not submitted anything.
