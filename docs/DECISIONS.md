@@ -473,3 +473,21 @@ recommendation is to drop it at the 2 January decision point and list it as futu
 
 **Timings.** Every run is untraced. Timings are reported only as min-max ranges from the
 new Week 3 files; no runtime from any earlier file is quoted.
+
+## D-29. The bounded variant is dropped (18 December 2026)
+
+**What changed.** Weighted A\* (`w = 2`) is no longer a candidate method for 15-30 qubits.
+
+**Why.** It failed two of the three criteria fixed in D-28 before the run: it completed 0 of 48
+instances (C1 requires at least 80%) and so has no completed SWAP ratio (C3). It passed legality
+(C2). Source: `results/week3/scaling_summary.csv`, `criterion:*` rows.
+
+**Why now rather than on 2 January.** The plan sets 2 January as the decision point. Routing code
+is frozen in Week 3 and no new algorithm is allowed in January (CLAUDE.md section 10), so no
+change that could rescue the variant is in scope before then. Waiting would not change the data.
+
+**Future work.** A bounded search that finishes at 15-30 qubits: beam search, or a node budget
+that scales with circuit size.
+
+**Kept.** The 16-30 qubit greedy-completion rows stay in the data as evidence about structure.
+They are labelled as greedy completions and never reported as A\* results.

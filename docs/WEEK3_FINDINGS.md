@@ -84,3 +84,80 @@ ignores coupler error. Neither comparison is the headline. Both belong in the li
 | `A*-noise+comm`, completed | 0.000-2.078 s |
 | `A*-noise+comm`, fell back | 0.980-7.407 s |
 | `Qiskit-Sabre` | 0.005-0.032 s |
+
+---
+
+## Step 2. Scaling sweep
+
+**Source:** `results/week3/scaling.csv` (240 rows) from `scripts/run_scaling_sweep.py`; every
+figure below is a row of `results/week3/scaling_summary.csv` from `scripts/summarise_scaling.py`.
+
+**Design (D-28):** QAOA (3-regular, p = 1, graph seeds 0-2) and random circuits (depth 6, seeds
+2000-2002) at 6, 8, 10, 12 qubits (exact regime) and 16, 20, 24, 30 qubits (bounded regime),
+both calibration samples: 48 instances per regime. Every instance is also routed by SABRE
+(level 0, same placement). No legality failures anywhere (`errors = 0` in every row).
+
+### Bounded variant: not working. Dropped.
+
+Weighted A\* (`w = 2`, 20,000-state budget) against the criteria fixed in D-28 before the run:
+
+| Criterion | Required | Measured | |
+|---|---|---|---|
+| C1 completes without fallback | >= 80% of 48 | **0 of 48** | FAIL |
+| C2 every routed circuit legal | 0 errors | 0 errors | pass |
+| C3 completed median SWAP ratio vs SABRE | <= 1.0 | undefined (nothing completed) | FAIL |
+
+**Verdict: not working** (summary row `criterion:VERDICT_bounded_variant_working = FAIL`).
+Inflating the heuristic does not let the search finish at 16-30 qubits within the budget; plain
+A\* at `w = 1` also completed 0 of 48 there. Routing code is frozen this week and no new
+algorithm is allowed in January, so nothing can change this before the 2 January decision
+point. Per the plan's stop rule it is **dropped** and goes to future work as "a bounded search
+that actually finishes at 15-30 qubits (beam search, or a budget that scales with circuit size)".
+
+Every 16-30 qubit QRoute row in this file is therefore a greedy completion, not an A\* result.
+
+### What the greedy completion does at scale, by structure
+
+This is the pipeline's actual behaviour at scale: A\* expands 20,000 states, then completes
+greedily from the most promising state. **None of these rows is an A\* result.** All rows
+against SABRE, `w = 2`:
+
+| Family | 16 qubits | 20 | 24 | 30 |
+|---|---|---|---|---|
+| QAOA, better/equal/worse | 5/0/1 | 4/0/2 | 6/0/0 | 6/0/0 |
+| QAOA, median SWAP ratio | 0.822 | 0.792 | 0.811 | 0.795 |
+| Random, better/equal/worse | 0/0/6 | 0/0/6 | 0/0/6 | 0/0/6 |
+| Random, median SWAP ratio | 1.471 | 1.486 | 1.611 | 1.546 |
+
+The split by structure is sharp. On QAOA, where every two-qubit gate commutes, the
+commutation-aware greedy completion uses fewer SWAPs than SABRE on 21 of 24 instances. On
+random circuits it is worse on all 24, by about half again. This is a structure effect on a
+greedy completion, not evidence for A\*. It is the clearest structure-dependence in the data so
+far, and it is the reason step 3 measures structure directly.
+
+### Exact regime (6-12 qubits)
+
+`A*-noise+comm`, `w = 1`, frontier-restricted. A completed run is optimal **only** with respect to
+that action set, for the fixed greedy placement and the relaxed commutation DAG.
+
+| | Instances | Completed | Completed vs SABRE better/equal/worse | Completed median ratio | All rows median ratio |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Pooled | 48 | 24 | 20 / 3 / 1 | 0.750 | 0.873 |
+
+Completion falls with size: QAOA completes 6/6 at 6 and 8 qubits, 2/6 at 10, **0/6 at 12**;
+random completes 4/6, 3/6, 2/6, 1/6 at 6, 8, 10, 12. "Exact search on 6-12 qubits" reaches 12
+qubits only for 1 of 12 instances within the budget.
+
+**The one completed loss is expected behaviour, not a defect.** Random-10 (seed 2000, calibration 0):
+QRoute inserts 5 SWAPs against SABRE's 4 but has the higher ESP, 0.245 against 0.175. A\*
+minimises noise-weighted cost, not SWAP count, so trading one extra SWAP for better couplers is
+what it is built to do. SWAP count alone understates it here.
+
+### Timings (ranges only)
+
+| | Routing time per run |
+|---|---|
+| Exact regime, `A*-noise+comm` | 0.000-7.520 s |
+| Bounded regime, `w = 2` | 3.217-21.074 s |
+| Bounded regime, `w = 1` | 3.110-47.318 s |
+| SABRE, both regimes | 0.006-0.057 s |
