@@ -45,6 +45,7 @@ __qiskit_cache__/
 results/*
 !results/results.csv
 !results/run-manifest.txt
+!results/restriction_gap.csv
 *.docx
 *.pdf
 ~$*.docx

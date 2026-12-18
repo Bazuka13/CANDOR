@@ -859,3 +859,68 @@ clock stop an environment failure.
 
 Until then: A\* fallback rows are reproducible **on comparable hardware only**, and the
 README says so.
+
+## K-13 / fix item 17: the restriction gap, measured (partially closed)
+
+`astar.py` claimed "99%+ optimality" for frontier-restricted pruning with no measurement
+behind it. `scripts/measure_restriction_gap.py` now produces one, over the same 200
+instances the property tests use. Raw output: `results/restriction_gap.csv` (committed).
+
+| Quantity | Value |
+|---|---|
+| Instances compared | 200 of 200 (reference search capped on none) |
+| **Zero SWAP-gap instances** | **200/200 = 100%** |
+| SWAP gap: median / 90th / worst | 0 / 0 / **0** |
+| Noise-weighted cost gap: median / mean / worst | 0.0 / 0.001098 / **0.219653** |
+
+Two findings, and they point in different directions.
+
+**The restriction never costs a SWAP on these instances.** Not once in 200.
+
+**It is not free in noise-weighted cost.** The worst case pays 0.2197 extra while inserting
+the *same* number of SWAPs: restriction sometimes forces an equally short but slightly
+noisier route. Any claim about restriction being lossless must say "in SWAP count", because
+in cost it is not.
+
+### Why this does not close K-13
+
+The restriction prunes far harder on the device the study reports on than on the devices
+where the gap is measurable:
+
+| | Action set kept |
+|---|---|
+| These 200 small instances (5–9 qubits) | **62.9%** (median 60.0%, 865 states sampled) |
+| Reference device, 68 qubits, `qaoa_8` root | **14.5%** (11 of 76 actions) |
+
+That is about **4.3x more aggressive** on the reference device. The gap was measured
+precisely where the pruning is weakest, because that is where exhaustive search is
+tractable — a 68-qubit instance cannot be solved exactly for comparison, which is the whole
+reason K-13 was open.
+
+**So: a zero SWAP gap on 5–9 qubit devices is consistent with a real gap on the 68-qubit
+device, and is evidence neither for nor against one.** The honest statement is the
+conditional one, with the pruning strengths attached. It is emphatically not the withdrawn
+"99%+ optimality" claim, which cited no measurement and carried none of these conditions.
+
+**Still open:** bounding the gap on the reference device. Options are a larger tractable
+device that still permits exhaustive search, or a lower bound from a relaxation rather than
+an exact optimum. Not attempted here.
+
+## Fix item 14: commutation-only ablation added (closed)
+
+`A*-hop+comm` completes the 2x2 over (noise-aware, commutation-aware). First measurement,
+`qaoa_8`, 68-qubit device, `region=False`, β=10:
+
+| Method | Noise | Comm | SWAPs | ESP |
+|---|:---:|:---:|:---:|:---:|
+| `A*-hop` | ✗ | ✗ | 10 | 0.453 |
+| `A*-hop+comm` | ✗ | ✓ | **6** | 0.584 |
+| `A*-noise` | ✓ | ✗ | 10 | 0.521 |
+| `A*-noise+comm` | ✓ | ✓ | **6** | 0.588 |
+
+On this circuit the two effects separate cleanly: **commutation accounts for the entire SWAP
+reduction** (10 → 6, with or without noise-awareness), and **noise-awareness acts at fixed
+SWAP count**, moving ESP 0.453 → 0.521 without commutation and 0.584 → 0.588 with it.
+
+One circuit, one seed. The suite-wide version is in the regenerated `results/results.csv`,
+and no claim should rest on this single row.

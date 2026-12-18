@@ -50,9 +50,70 @@ sys.path.insert(0, os.path.join(
 from test_properties_vs_exhaustive import (  # noqa: E402
     INSTANCES,
     exhaustive_optimum,
+    replay,
 )
 
 CAP = 400_000
+
+
+def pruning_strength(sample: int = 400) -> dict:
+    """How much the restriction actually removes, here and on the reference device.
+
+    A zero gap means nothing if the restriction barely prunes. This measures the
+    fraction of the action set it keeps, on the small instances the gap is measured
+    on and on the 68-qubit device the study actually reports, so the two can be
+    compared instead of assumed equivalent.
+    """
+    import statistics
+
+    kept = []
+    for name, circ, hw, l2p0, commute in INSTANCES:
+        dag = DependencyDAG(prepare_circuit(circ), commutative=commute)
+        problem = RoutingProblem(hw, dag, beta=5.0)
+        node = problem.initial_node(l2p0)
+        frontier = [node]
+        seen = {(node.l2p, node.done)}
+        for _ in range(2):
+            nxt = []
+            for nd in frontier:
+                if not nd.frontier:
+                    continue
+                u = len(problem.candidates(nd, restrict=False))
+                r = len(problem.candidates(nd, restrict=True))
+                if u:
+                    kept.append(r / u)
+                for a, b in problem.candidates(nd, restrict=False)[:6]:
+                    c = problem.apply_swap(nd, a, b)
+                    k = (c.l2p, c.done)
+                    if k not in seen:
+                        seen.add(k)
+                        nxt.append(c)
+            frontier = nxt[:10]
+        if len(kept) > sample * 4:
+            break
+
+    out = {
+        "small_kept_mean": statistics.mean(kept) if kept else float("nan"),
+        "small_kept_median": statistics.median(kept) if kept else float("nan"),
+        "small_states": len(kept),
+    }
+
+    # The device the study reports on.
+    try:
+        from qroute import load_backend
+        from qroute.benchmarks import SUITE
+        from qroute.placement import greedy_placement
+
+        hw68 = load_backend("synthetic")
+        dag = DependencyDAG(prepare_circuit(SUITE["qaoa_8"]()), commutative=True)
+        p68 = RoutingProblem(hw68, dag, beta=10.0)
+        n68 = p68.initial_node(greedy_placement(dag, hw68))
+        u = len(p68.candidates(n68, restrict=False))
+        r = len(p68.candidates(n68, restrict=True))
+        out.update(ref_unrestricted=u, ref_restricted=r, ref_kept=r / u if u else float("nan"))
+    except Exception as exc:  # pragma: no cover
+        out["ref_error"] = str(exc)
+    return out
 
 
 def _count_swaps(ops) -> int:
@@ -79,7 +140,15 @@ def measure() -> Tuple[List[dict], int]:
             problem, l2p0, weight=1.0, restrict_swaps=True,
             max_nodes=CAP, name="A*-restricted",
         )
-        if not restricted.success:
+        # astar_route leaves swaps/swap_cost unset; replay the schedule to get the
+        # cost it actually achieved under the problem's own pricing.
+        if restricted.success:
+            r_cost, r_swaps, r_done = replay(problem, l2p0, restricted.ops)
+        else:
+            r_cost = r_swaps = None
+            r_done = False
+
+        if not restricted.success or not r_done:
             rows.append(dict(
                 instance=name, device=hw.name, commute=commute,
                 optimal_cost=round(opt_cost, 6), optimal_swaps=opt_swaps,
@@ -92,10 +161,10 @@ def measure() -> Tuple[List[dict], int]:
         rows.append(dict(
             instance=name, device=hw.name, commute=commute,
             optimal_cost=round(opt_cost, 6), optimal_swaps=opt_swaps,
-            restricted_cost=round(restricted.swap_cost, 6),
-            restricted_swaps=restricted.swaps,
-            gap_cost=round(restricted.swap_cost - opt_cost, 6),
-            gap_swaps=restricted.swaps - opt_swaps,
+            restricted_cost=round(r_cost, 6),
+            restricted_swaps=r_swaps,
+            gap_cost=round(r_cost - opt_cost, 6),
+            gap_swaps=r_swaps - opt_swaps,
             status="fallback" if restricted.fallback else "ok",
         ))
 
@@ -147,15 +216,37 @@ def summarise(rows: List[dict], skipped: int) -> None:
         bar = "#" * max(1, round(40 * dist[g] / len(usable)))
         print(f"  +{g:<3} {dist[g]:>4} ({dist[g]/len(usable):5.1%}) {bar}")
 
+    ps = pruning_strength()
+    print()
+    print("How hard the restriction is actually pruning:")
+    print(f"  on these instances  : keeps {ps['small_kept_mean']:.1%} of the action set "
+          f"(median {ps['small_kept_median']:.1%}, {ps['small_states']} states)")
+    if "ref_kept" in ps:
+        print(f"  on the 68q device   : keeps {ps['ref_kept']:.1%} "
+              f"({ps['ref_restricted']} of {ps['ref_unrestricted']} actions at the qaoa_8 root)")
+
     print()
     print("Reading this honestly:")
     print(f"  Restriction returns the unrestricted optimum on {exact/len(usable):.1%} of")
-    print("  these instances. That is a statement about small random CX circuits on")
-    print("  5-9 qubit devices, not about the benchmark suite, and certainly not the")
-    print("  withdrawn '99%+ optimality' claim, which cited no measurement at all.")
+    print("  these instances, in SWAP count.")
+    if max(gaps_c) > 0:
+        print(f"  It is NOT free in noise-weighted cost: mean gap {statistics.mean(gaps_c):.6f},")
+        print(f"  worst {max(gaps_c):.6f}. Same SWAP count, slightly noisier route.")
+    if "ref_kept" in ps and ps["ref_kept"] == ps["ref_kept"]:
+        factor = ps["small_kept_mean"] / ps["ref_kept"] if ps["ref_kept"] else float("nan")
+        print()
+        print("  *** This does NOT transfer to the benchmark device. *** On these small")
+        print(f"  devices the restriction keeps {ps['small_kept_mean']:.0%} of actions; on the 68-qubit")
+        print(f"  device it keeps {ps['ref_kept']:.0%} - about {factor:.1f}x more aggressive. The gap was")
+        print("  measured where the pruning is weakest, because that is where exhaustive")
+        print("  search is tractable. A zero gap here is consistent with a real gap there,")
+        print("  and says nothing either way about it.")
+    print()
+    print("  This is emphatically not the withdrawn '99%+ optimality' claim, which cited")
+    print("  no measurement at all and was stated without any of these conditions.")
     if max(gaps_s) > 0:
         worst = max(usable, key=lambda r: r["gap_swaps"])
-        print(f"  Worst case costs {worst['gap_swaps']} extra SWAP(s) on {worst['instance']}")
+        print(f"  Worst SWAP gap: {worst['gap_swaps']} extra on {worst['instance']}")
         print(f"  ({worst['device']}, commute={worst['commute']}).")
 
 

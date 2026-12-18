@@ -8,3 +8,4 @@
 results/results.csv      text eol=lf
 results/run-manifest.txt text eol=lf
 reproduce.sh             text eol=lf
+results/restriction_gap.csv text eol=lf
