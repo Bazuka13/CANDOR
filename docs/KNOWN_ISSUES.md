@@ -982,3 +982,71 @@ fallbacks.
 One instance and one seed per family, one synthetic device, generated coupler errors. Six
 completed circuits. No confidence intervals. The ESP differences on four of the six
 circuits are at the third decimal place and no significance claim attaches to them.
+
+## K-10. Depth measured differently for the two sides (FIXED, with a correction)
+
+**The issue text as written was already partly out of date.** It said every depth
+comparison "compares an optimized circuit against an unoptimized one", which was true when
+SABRE ran at `optimization_level=1`. The fair column moved to level 0 in commit `34aa1a5`,
+and level 0 applies no optimization passes. Measured before changing anything, on `qaoa_8`:
+
+| Method | `info["depth"]` (Qiskit's own) | `build_routed_circuit(...).depth()` |
+|---|:---:|:---:|
+| `A*-noise+comm` | 0 (absent) | 16 |
+| `Qiskit-Sabre` | 21 | 21 |
+| `Qiskit-Sabre-L1` | 18 | 18 |
+| `Qiskit-Lookahead-L1` | 18 | 18 |
+
+The two paths agreed exactly. **So this fix does not remove a numerical bias from the fair
+comparison; that bias was already gone, and no headline depth number changes because of
+it.** Saying otherwise would be claiming credit for a correction that had already happened.
+
+### What was actually still wrong
+
+1. **Two code paths.** Qiskit methods reported `transpiled.depth()` via `info["depth"]`;
+   QRoute methods reported `build_routed_circuit(...).depth()`, computed in the runner only
+   when `info["depth"]` was zero or absent. They agreed by coincidence of the protocol, not
+   by construction, and nothing stopped them diverging again.
+2. **No stated definition.** "Depth" meant whatever Qiskit's `depth()` happened to do.
+3. **Single-qubit gates counted equally.** On superconducting hardware the two-qubit gates
+   dominate error, and the reported figure did not separate them.
+
+### The fix
+
+`qroute/depth.py` defines one ASAP layering and the runner applies it to every method,
+through `build_routed_circuit` in both cases. `info["depth"]` is no longer read, and a test
+asserts the runner does not read it again. Three columns are now recorded:
+
+| Column | Meaning |
+|---|---|
+| `depth` | ASAP over all timed instructions, SWAP = 1 layer. Equals Qiskit's `depth()`, so continuous with the historical column. |
+| `depth_2q` | ASAP over two-qubit instructions only, SWAP = 1 layer. |
+| `depth_2q_cx` | ASAP over two-qubit instructions, SWAP = 3 layers, which is what the hardware runs. |
+
+The implementation was checked against Qiskit's own `depth()` on 16 circuit/method pairs
+and agreed on all 16, which is what makes `depth` continuous rather than a redefinition.
+
+### What the two-qubit column immediately shows
+
+| Circuit | QRoute `depth` | SABRE L0 `depth` | QRoute `depth_2q` | SABRE L0 `depth_2q` |
+|---|:---:|:---:|:---:|:---:|
+| qaoa_6 | 14 | 16 | 10 | 13 |
+| qaoa_8 | 16 | 21 | 12 | 16 |
+| **qft_6** | **72** | **61** | **33** | **33** |
+| rand_8 | 29 | 32 | 11 | 13 |
+
+**`qft_6` is the interesting row.** On total depth QRoute looks clearly worse (72 against
+61). On two-qubit depth the two are **tied at 33**, so the entire gap is single-qubit
+rotations, which cost far less. The README's statement that SABRE produces shallower
+circuits on QFT-6 is true as written, and now needs the qualifier that it is not true of
+the gates that dominate the error.
+
+This is a finding, not a defence: it also means QRoute emits many more single-qubit gates
+there, which is worth understanding rather than explaining away.
+
+### Still not equalised, and cannot be by measurement
+
+`Qiskit-Sabre-L1` and `Qiskit-Lookahead-L1` run at level 1, so cancellation and commutation
+passes shorten the circuit **before** it is measured. One ruler applied to both does not
+change that: the circuits differ, not the measurement. A depth comparison against an L1
+column is still not a routing-quality comparison, and the README says so.

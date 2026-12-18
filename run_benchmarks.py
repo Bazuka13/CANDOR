@@ -32,6 +32,7 @@ import matplotlib.pyplot as plt
 
 from qroute import load_backend, route, METHODS
 from qroute.pipeline import build_routed_circuit
+from qroute.depth import depth_metrics
 from qroute.benchmarks import SUITE
 from qroute.problem import RouteResult
 
@@ -48,9 +49,14 @@ def build_row(
     completion can never be read as a search result (KNOWN_ISSUES K-3) and a
     skipped unitary check can never be read as a pass (K-6).
     """
-    depth = info.get("depth", 0)
-    if depth == 0 and res.success:
-        depth = build_routed_circuit(res, info).depth()
+    # One depth scheme for every method (K-10). Both the Qiskit and the QRoute path
+    # go through build_routed_circuit and then the same ASAP layering, rather than
+    # Qiskit reporting transpiled.depth() and QRoute reporting something computed
+    # here. info["depth"] is deliberately ignored; see qroute/depth.py.
+    if res.success:
+        metrics = depth_metrics(build_routed_circuit(res, info))
+    else:
+        metrics = {"depth": 0, "depth_2q": 0, "depth_2q_cx": 0}
 
     row: Dict[str, Any] = {
         "circuit": cname,
@@ -59,7 +65,9 @@ def build_row(
         "fallback": res.fallback,
         "unitary_check": res.unitary_check,
         "swaps": res.swaps,
-        "depth": depth,
+        "depth": metrics["depth"],
+        "depth_2q": metrics["depth_2q"],
+        "depth_2q_cx": metrics["depth_2q_cx"],
         "noise_cost": round(res.swap_cost, 3),
         "esp": res.esp,
         "expanded": res.nodes_expanded,
@@ -69,7 +77,8 @@ def build_row(
         "note": res.note,
     }
     if not res.success:
-        row.update(swaps=None, depth=None, noise_cost=None, esp=None)
+        row.update(swaps=None, depth=None, depth_2q=None, depth_2q_cx=None,
+                   noise_cost=None, esp=None)
     return row
 
 
