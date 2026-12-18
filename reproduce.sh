@@ -14,6 +14,7 @@
 #   ./reproduce.sh                 # all four stages
 #   ./reproduce.sh env             # one stage only (env|tests|results|figures)
 #   QROUTE_FIDELITY=0 ./reproduce.sh   # skip the Aer noisy simulation (faster)
+#   QROUTE_PROFILE=timing ./reproduce.sh  # one untraced pass; mem_kb left empty
 #
 # What this script does NOT touch:
 #   The tracked pilot file `results.csv` in the repository root. That is the
@@ -46,6 +47,9 @@ WEIGHT="${QROUTE_WEIGHT:-1.0}"
 MAX_NODES="${QROUTE_MAX_NODES:-20000}"
 TIME_LIMIT="${QROUTE_TIME_LIMIT:-30.0}"
 FIDELITY="${QROUTE_FIDELITY:-1}"
+# timing and memory are measured in separate passes (K-12): tracemalloc inflates
+# runtime by 4-8x on the search-heavy rows, so one pass cannot report both honestly.
+PROFILE="${QROUTE_PROFILE:-both}"
 
 STAGE="${1:-all}"
 
@@ -225,12 +229,14 @@ stage_results() {
     fi
 
     info "running benchmarks: backend=$BACKEND beta=$BETA weight=$WEIGHT max_nodes=$MAX_NODES"
+    info "profile=$PROFILE (timing and memory come from separate passes; K-12)"
     "$py" run_benchmarks.py \
         --backend "$BACKEND" \
         --beta "$BETA" \
         --weight "$WEIGHT" \
         --max-nodes "$MAX_NODES" \
         --time-limit "$TIME_LIMIT" \
+        --profile "$PROFILE" \
         --out "$OUT_DIR" \
         "${fidelity_flag[@]}" \
         || die "run_benchmarks.py failed"
@@ -258,6 +264,9 @@ stage_results() {
         echo "max_nodes       : $MAX_NODES"
         echo "time_limit_s    : $TIME_LIMIT"
         echo "fidelity        : $FIDELITY"
+        # Which costs were measured and under what instrumentation. Without this a
+        # reader cannot tell whether runtime_s was traced (K-12).
+        echo "profile         : $PROFILE"
         echo "rows            : $(( $(wc -l < "$OUT_DIR/results.csv") - 1 ))"
         echo
         echo "All fidelity and ESP values in results.csv are SIMULATION, not hardware."

@@ -82,6 +82,70 @@ def build_row(
     return row
 
 
+def run_pass(
+    hw: Any,
+    args: Any,
+    methods: List[str],
+    *,
+    measure_memory: bool,
+    with_fidelity: bool,
+    label: str,
+) -> List[Dict[str, Any]]:
+    """Run the whole suite once, either traced or untraced (KNOWN_ISSUES K-12).
+
+    `tracemalloc` hooks every allocation, so a traced pass cannot report an honest
+    runtime. Keeping the pass as a unit, rather than toggling tracing per row, is
+    what makes `runtime_s` and `mem_kb` attributable to known conditions.
+
+    Args:
+        measure_memory: run under tracemalloc. Populates `mem_kb` and inflates
+            `runtime_s`.
+        with_fidelity: run Aer noisy simulation. Skipped on a memory-only pass,
+            where it would dominate the runtime without affecting allocation counts.
+        label: recorded in `timing_source` so each row states how it was measured.
+    """
+    rows: List[Dict[str, Any]] = []
+    for cname, make_circuit in SUITE.items():
+        circ = make_circuit()
+        for method_name in methods:
+            try:
+                res, info = route(
+                    circ,
+                    hw,
+                    method=method_name,
+                    beta=args.beta,
+                    weight=args.weight,
+                    max_nodes=args.max_nodes,
+                    time_limit=args.time_limit,
+                    measure_memory=measure_memory,
+                )
+                row = build_row(cname, method_name, res, info)
+                row["timing_source"] = "traced" if measure_memory else "untraced"
+                if not measure_memory:
+                    # Untraced: peak_mem_kb is 0.0 because nothing measured it, which
+                    # would read as "used no memory". Leave it empty instead.
+                    row["mem_kb"] = None
+                depth = row["depth"] or 0
+
+                if with_fidelity and res.success and circ.num_qubits <= 10:
+                    attach_fidelity(row, info["circ"], res, info)
+                    if row["sim_fidelity_note"]:
+                        print(
+                            f"[{cname:7s}] {method_name:18s} | fidelity "
+                            f"{row['sim_fidelity_note']}"
+                        )
+
+                rows.append(row)
+                print(
+                    f"[{cname:7s}] {method_name:18s} | Success={str(res.success):5s} | "
+                    f"SWAPs={str(res.swaps):3s} | Depth={depth:3d} | ESP={res.esp:.4f} | "
+                    f"Time={res.runtime:.3f}s [{label}]"
+                )
+            except Exception as e:
+                print(f"[{cname:7s}] {method_name:18s} | FAILED: {e}")
+    return rows
+
+
 def attach_fidelity(
     row: Dict[str, Any],
     original: Any,
@@ -128,6 +192,18 @@ def main() -> None:
     parser.add_argument("--time-limit", type=float, default=30.0, help="Timeout in seconds")
     parser.add_argument("--methods", nargs="*", default=None, help="Subset of methods to benchmark (defaults to all)")
     parser.add_argument("--fidelity", action="store_true", help="Run Aer noisy simulator to compute Hellinger fidelity")
+    parser.add_argument(
+        "--profile",
+        choices=("timing", "memory", "both"),
+        default="both",
+        help=(
+            "Which cost to measure (KNOWN_ISSUES K-12). tracemalloc instruments every "
+            "allocation, so one pass cannot report an honest runtime and an honest peak "
+            "memory at once. 'timing': one untraced pass, mem_kb empty. 'memory': one "
+            "traced pass, runtime_s inflated. 'both' (default): two separate passes, "
+            "runtime_s from the untraced one and mem_kb from the traced one."
+        ),
+    )
     parser.add_argument("--out", default="results", help="Output directory for CSV and plots")
     args = parser.parse_args()
 
@@ -136,40 +212,34 @@ def main() -> None:
     active_methods = args.methods if args.methods else list(METHODS.keys())
     print(f"Target Hardware: {hw.name} | Qubits: {hw.n} | Mean Coupler Error: {hw.mean_error():.4f}")
     print(f"Evaluating Methods: {active_methods}")
+    print(f"Profile mode: {args.profile}"
+          + ("  (timing untraced, memory from a separate pass)" if args.profile == "both"
+             else "  (runtime_s is inflated by tracemalloc)" if args.profile == "memory"
+             else "  (no memory figures; runtime_s is untraced)"))
 
-    rows: List[Dict[str, Any]] = []
-    for cname, make_circuit in SUITE.items():
-        circ = make_circuit()
-        for method_name in active_methods:
-            try:
-                res, info = route(
-                    circ,
-                    hw,
-                    method=method_name,
-                    beta=args.beta,
-                    weight=args.weight,
-                    max_nodes=args.max_nodes,
-                    time_limit=args.time_limit,
-                    measure_memory=True,
-                )
-                row = build_row(cname, method_name, res, info)
-                depth = row["depth"] or 0
+    rows = run_pass(
+        hw, args, active_methods,
+        measure_memory=(args.profile == "memory"),
+        with_fidelity=args.fidelity,
+        label="timing" if args.profile != "memory" else "memory",
+    )
 
-                if args.fidelity and res.success and circ.num_qubits <= 10:
-                    attach_fidelity(row, info["circ"], res, info)
-                    if row["sim_fidelity_note"]:
-                        print(
-                            f"[{cname:7s}] {method_name:18s} | fidelity "
-                            f"{row['sim_fidelity_note']}"
-                        )
-
-                rows.append(row)
-                print(
-                    f"[{cname:7s}] {method_name:18s} | Success={str(res.success):5s} | "
-                    f"SWAPs={str(res.swaps):3s} | Depth={depth:3d} | ESP={res.esp:.4f} | Time={res.runtime:.3f}s"
-                )
-            except Exception as e:
-                print(f"[{cname:7s}] {method_name:18s} | FAILED: {e}")
+    if args.profile == "both":
+        # A SECOND, SEPARATE pass for memory (K-12). tracemalloc instruments every
+        # allocation, so a row cannot carry an honest runtime and an honest peak
+        # memory at the same time. The timing pass above ran untraced; this one
+        # runs traced and contributes only mem_kb. Fidelity is skipped here: it is
+        # a property of the routed circuit, already measured, and Aer dominates the
+        # runtime of a pass that is only after allocation counts.
+        print()
+        print("=== second pass: memory (tracemalloc on; runtimes here are discarded) ===")
+        mem_rows = run_pass(
+            hw, args, active_methods,
+            measure_memory=True, with_fidelity=False, label="memory",
+        )
+        mem_by_key = {(r["circuit"], r["method"]): r["mem_kb"] for r in mem_rows}
+        for row in rows:
+            row["mem_kb"] = mem_by_key.get((row["circuit"], row["method"]))
 
     df = pd.DataFrame(rows)
     csv_path = os.path.join(args.out, "results.csv")

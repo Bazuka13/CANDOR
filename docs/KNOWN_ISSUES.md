@@ -1050,3 +1050,53 @@ there, which is worth understanding rather than explaining away.
 passes shorten the circuit **before** it is measured. One ruler applied to both does not
 change that: the circuits differ, not the measurement. A depth comparison against an L1
 column is still not a routing-quality comparison, and the README says so.
+
+## K-12. Timing measured with `tracemalloc` running (FIXED)
+
+`run_benchmarks.py` hard-coded `measure_memory=True` for every row, with no way to turn
+it off. `tracemalloc` hooks every allocation, so `runtime_s` was inflated on exactly the
+methods that allocate most.
+
+### How large the bias actually was
+
+Measured on this machine, same code and same instance, untraced against traced:
+
+| Circuit | Method | Untraced | Traced | Inflation |
+|---|---|---:|---:|---:|
+| qft_6 | `A*-hop` | 0.32 s | 2.59 s | **8.0x** |
+| qft_6 | `A*-noise+comm` | 1.29 s | 7.84 s | **6.1x** |
+| qaoa_10 | `A*-hop` | 1.58 s | 8.04 s | **5.1x** |
+| qaoa_10 | `A*-noise+comm` | 3.15 s | 12.27 s | **3.9x** |
+| qaoa_8 | `A*-hop` | 0.34 s | 1.22 s | 3.6x |
+
+The issue called this "inflated". It was 4 to 8 times on the search-heavy rows, not a
+margin. **Every `runtime_s` in every CSV committed before this fix, `3064f4e` and
+`e9a9696` included, is a traced number and overstates the search cost several-fold.**
+No runtime figure from those files should be quoted as a cost of the algorithm.
+
+The routing results themselves are unaffected: tracing changes allocation accounting, not
+the search. A test asserts the traced and untraced runs return the same SWAP count and the
+same `nodes_expanded`, so the earlier SWAP, depth and ESP numbers still stand.
+
+### The fix
+
+`--profile {timing,memory,both}`, default `both`:
+
+| Mode | Passes | `runtime_s` | `mem_kb` |
+|---|---|---|---|
+| `timing` | 1, untraced | honest | empty |
+| `memory` | 1, traced | inflated | honest |
+| `both` | 2, separate | from the untraced pass | from the traced pass |
+
+In `both`, the second pass contributes `mem_kb` only, and skips Aer simulation, which
+would roughly double its cost for numbers the first pass already has. Every row records
+`timing_source` (`traced` / `untraced`), and `reproduce.sh` records `profile` in the run
+manifest, so no future reader has to guess the instrumentation conditions.
+
+An untraced row now leaves `mem_kb` empty rather than writing `0.0`, which would read as
+"allocated nothing".
+
+### Cost
+
+The second pass adds roughly one routing sweep. It is skipped entirely with
+`QROUTE_PROFILE=timing`.
