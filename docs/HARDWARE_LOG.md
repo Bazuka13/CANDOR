@@ -138,3 +138,21 @@ upper bound on the evidence, not a guarantee.
 **Known bias.** Eligibility requires A\* to complete, the regime most favourable to QRoute (D-33).
 
 **Predicted ESP is a model prediction, not a hardware result (D-31).**
+
+## Day 1 of the plan: job `dcing41kg2os73eju370` (HARDWARE, submitted with the user's approval)
+
+| Field | Value |
+|---|---|
+| Backend | `ibm_fez` |
+| Submitted (UTC) | 2026-12-18T18:14:39 |
+| Calibration timestamp | 2026-12-18T23:03:06+05:30 (same calibration the plan was made on) |
+| Shots | 4,000 per pub, 12 pubs (6 circuits × 2 routers), 48,000 in total |
+| Skipped circuits | none (no A\* fallback on this calibration) |
+| Pub order seed | 20261219 (order recorded in `results/hardware/jobs.jsonl`) |
+| Code | `scripts/ibm_day_run.py` at commit `26df926` |
+| Status | DONE; ran 18:14:42–18:15:00 UTC |
+| Charge | 15 QPU s, 0.245102 RU (plan estimated 72–109 s: linear scaling overestimates) |
+| Quota after | 582 of 600 QPU s remaining |
+
+Quota was checked before submission: 597 of 600 QPU s remaining. The usage window rolls (its end moves
+to the query time), so no cycle reset was involved. Results not yet retrieved or analysed.
