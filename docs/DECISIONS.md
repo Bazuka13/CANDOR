@@ -505,3 +505,22 @@ exclusion alone could produce a correlation. The check is how to tell.
 and it does not replace the pre-registered figure. It agreed in direction (primary ρ = +0.548,
 CI [+0.461, +0.624]); had it disagreed, that would have been reported as a limitation of the
 pre-registered result.
+
+## D-31. Model ESP beside a hardware job is always labelled a prediction
+
+**Rule.** Wherever ESP computed from a device's reported calibration appears next to a hardware
+job (the log, the report, the poster, a figure, a caption), it is labelled **predicted** or
+**model**, and it is never placed where a measured value belongs. The hardware result is
+whatever the hardware returns. If the two disagree, the measured value stands and the gap is
+reported as a finding, not corrected away.
+
+**Why.** For the first test job the model predicted 0.9444 for QRoute and 0.9314 for SABRE.
+Those figures look like results and are exactly the kind of number that drifts into a summary
+sentence. The model ignores crosstalk, readout error, coherent errors and drift, so it cannot
+stand in for a measurement. This extends CLAUDE.md rule 3 (simulation is labelled as simulation)
+to the one case where simulation and hardware sit in the same table.
+
+**Kept as is.** The `esp_model` field name in `results/hardware/jobs.jsonl` is unchanged, so the
+test job and the real runs share one record format; `docs/HARDWARE_LOG.md` defines it. The
+script's printed label now reads `predicted_ESP(model)` and adds a line saying it is not a
+hardware result.

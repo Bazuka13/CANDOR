@@ -158,9 +158,10 @@ def main() -> None:
 
     jobs = build_jobs(backend, args.circuit)
     for j in jobs:
-        print(f"  {j['router']:15s} swaps={j['swaps']:3d} model_ESP={j['esp_model']:.4f} "
+        print(f"  {j['router']:15s} swaps={j['swaps']:3d} predicted_ESP(model)={j['esp_model']:.4f} "
               f"native_depth={j['native_depth']} unitary_check={j['unitary_check']}")
     print(f"  same initial layout for both routers: {jobs[0]['l2p_initial'] == jobs[1]['l2p_initial']}")
+    print("  predicted_ESP is a model prediction from reported calibration, NOT a hardware result.")
 
     if not live:
         print("\nDRY RUN: nothing was submitted. Use --submit --backend <name> to send the job.")

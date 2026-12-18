@@ -24,14 +24,18 @@ are retrieved and matched to their job record.
 **What was submitted:** QAOA-6 routed twice from the **same initial layout**, as two circuits in
 one SamplerV2 job, in this order:
 
-| Pub | Router | SWAPs | Native depth | Unitary check | Model ESP (not a hardware result) |
-|:---:|---|:---:|:---:|---|:---:|
-| 0 | `A*-noise+comm` | 5 | 101 | passed | 0.9444 |
-| 1 | `Qiskit-Sabre` (level 0) | 8 | 135 | passed | 0.9314 |
+| Pub | Router | SWAPs | Native depth | Unitary check | **Predicted** ESP (model) | **Measured on hardware** |
+|:---:|---|:---:|:---:|---|:---:|:---:|
+| 0 | `A*-noise+comm` | 5 | 101 | passed | 0.9444 *(prediction)* | pending |
+| 1 | `Qiskit-Sabre` (level 0) | 8 | 135 | passed | 0.9314 *(prediction)* | pending |
 
-Model ESP is computed from the device's reported calibration at submission time. It is a
-prediction, not a measurement, and is listed only so the measured result can later be compared
-with it.
+**The predicted ESP is not a result.** It is the product of (1 - reported gate error) over
+the routed circuit, computed from `ibm_fez`'s calibration data at submission time
+(field `esp_model` in `jobs.jsonl`). It says what the error model expects, nothing about what
+happened. **The result is whatever the hardware returns** when the counts are retrieved, and it
+goes in the "Measured on hardware" column. The two will differ: the model ignores crosstalk,
+readout error, coherent errors and calibration drift. If they disagree, the hardware number
+stands and the gap is reported.
 
 **Results: not yet retrieved.** No counts, fidelities or success rates from this job exist in
 the repository, and none may be quoted until they are retrieved, matched to this record, and
