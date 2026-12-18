@@ -192,6 +192,7 @@ Standard compilers enforce sequential dependencies based solely on qubit indices
 |---|---|:---:|:---:|---|
 | **`A*-noise+comm`** *(Proposed)* | Informed A\* | ✅ Yes | ✅ Yes | Full algorithm with calibration-weighted step costs and commutativity DAG relaxation. |
 | **`A*-noise`** *(Ablation)* | Informed A\* | ✅ Yes | ❌ No | Noise-aware step costs under strict sequential program order. |
+| **`A*-hop+comm`** *(Ablation)* | Informed A\* | ❌ No | ✅ Yes | Commutation only: unit-cost SWAPs with the relaxed dependency DAG. |
 | **`A*-hop`** *(Ablation)* | Informed A\* | ❌ No | ❌ No | Classic unit-cost A\* minimizing raw SWAP distance under strict order. |
 | **`Greedy`** *(Baseline)* | Heuristic Local | ❌ No | ❌ No | Fast $O(n)$ router moving nearest ready gates; susceptible to topological thrashing. |
 | **`BFS`** *(Baseline)* | Uninformed | ❌ No | ❌ No | Exhaustive layer-by-layer exploration; optimal for tiny circuits but scales exponentially. |

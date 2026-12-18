@@ -1,7 +1,7 @@
 """Batch Benchmark Runner and Performance Visualizer.
 
 Executes routing algorithms across the standard benchmark suite, including
-QRoute algorithms (A*-noise+comm, A*-noise, A*-hop, Greedy, BFS) and
+QRoute algorithms (A*-noise+comm, A*-noise, A*-hop+comm, A*-hop, Greedy, BFS) and
 Qiskit's built-in transpiler routing passes (Qiskit-Sabre, Qiskit-Lookahead-L1),
 plus QRoute's own randomized trial baseline (QRoute-Randomized).
 

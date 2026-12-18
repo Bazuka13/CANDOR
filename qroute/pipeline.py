@@ -7,6 +7,9 @@ Includes registry of baseline and ablation compiler configurations:
 - 'A*-noise+comm': Proposed full algorithm (noise-weighted costs + commutativity-aware DAG).
 - 'A*-noise': Ablation (noise-weighted costs under strict per-qubit sequential order).
 - 'A*-hop': Ablation (unit-cost SWAPs under strict per-qubit sequential order).
+- 'A*-hop+comm': Ablation (commutation only: unit-cost SWAPs, relaxed order).
+  The four A* entries form a complete 2x2 over (noise-aware, commutation-aware),
+  so the contribution of each mechanism can be separated (fix item 14).
 - 'Greedy': Local heuristic baseline moving nearest ready gates.
 - 'BFS': Uninformed breadth-first search baseline.
 - 'QRoute-Randomized': QRoute's own randomized trial baseline. NOT Qiskit's
@@ -53,7 +56,11 @@ from .verify import (
 METHODS: Dict[str, Tuple[str, bool, bool]] = {
     "BFS": ("bfs", False, False),
     "Greedy": ("greedy", False, False),
+    # The four A* cells below are a complete 2x2 over (noise-aware, commutation-aware).
+    # Without the commutation-only cell the two effects cannot be separated: any gain
+    # from A*-noise+comm over A*-hop could be attributed to either one (fix item 14).
     "A*-hop": ("astar", False, False),          # Unit-cost SWAPs, strict program order
+    "A*-hop+comm": ("astar", True, False),      # Commutation ONLY: unit cost, relaxed order
     "A*-noise": ("astar", False, True),         # Calibration error weighted, strict order
     "A*-noise+comm": ("astar", True, True),     # Full proposed method: noise + commutation
     "Qiskit-Sabre": ("qiskit_sabre", False, False),          # SabreSwap, fair protocol (level 0, matched layout)
