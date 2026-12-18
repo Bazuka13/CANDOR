@@ -13,7 +13,7 @@ Provides two standard reference implementations:
 from __future__ import annotations
 import time
 from collections import deque
-from typing import Any, List, Tuple
+from typing import Any, List, Optional, Tuple
 
 from .problem import RoutingProblem, RouteResult, Node
 
@@ -82,13 +82,23 @@ def bfs_route(
     l2p0: Tuple[int, ...],
     *,
     max_nodes: int = 50_000,
-    time_limit: float = 60.0,
+    time_limit: Optional[float] = None,
     name: str = "BFS",
 ) -> RouteResult:
     """Execute uninformed Breadth-First Search over SWAP sequences.
 
     Treats every SWAP as cost 1 and explores layer-by-layer. Guarantees minimal
     SWAP count on small problem instances but lacks noise awareness and scalability.
+
+    The search is bounded by `max_nodes` **only**. Expansion order is fully
+    determined by `hw.edges`, which is sorted, so the same instance and the same
+    `max_nodes` always produce the same result regardless of machine speed or load.
+
+    `time_limit` defaults to None, meaning no clock bound. It exists only as an
+    escape hatch for interactive use; if it fires, the result is reported as an
+    **environment failure**, not as a routing outcome, because a wall-clock bound
+    makes the row depend on machine load (KNOWN_ISSUES K-24). Do not set it for
+    any run whose output is committed.
     """
     t0 = time.perf_counter()
     root = problem.initial_node(l2p0)
@@ -110,14 +120,32 @@ def bfs_route(
                 runtime=time.perf_counter() - t0,
             )
 
-        if expanded >= max_nodes or (time.perf_counter() - t0) > time_limit:
+        # Node bound. Deterministic: depends only on the instance and max_nodes.
+        if expanded >= max_nodes:
             return RouteResult(
                 method=name,
                 success=False,
                 nodes_expanded=expanded,
                 nodes_generated=generated,
                 runtime=time.perf_counter() - t0,
-                note="BFS budget exhausted",
+                note=f"BFS stopped: node limit reached ({expanded} states expanded, "
+                f"max_nodes={max_nodes})",
+            )
+
+        # Clock bound, off by default. Non-deterministic by construction, so it is
+        # labelled an environment failure and never reads as a routing result (K-24).
+        if time_limit is not None and (time.perf_counter() - t0) > time_limit:
+            elapsed = time.perf_counter() - t0
+            return RouteResult(
+                method=name,
+                success=False,
+                nodes_expanded=expanded,
+                nodes_generated=generated,
+                runtime=elapsed,
+                note=f"ENVIRONMENT FAILURE: BFS stopped by the wall-clock limit after "
+                f"{elapsed:.2f}s (time_limit={time_limit}s) with {expanded} states "
+                f"expanded of max_nodes={max_nodes}. This is not a routing result: "
+                f"it depends on machine load and will not reproduce (K-24).",
             )
 
         expanded += 1
@@ -129,8 +157,15 @@ def bfs_route(
                 seen.add(k)
                 q.append(c)
 
+    # Queue drained: the reachable state space was exhausted below max_nodes.
+    # This is a property of the instance, not of the budget, and it reproduces.
     return RouteResult(
         method=name,
         success=False,
-        note="no solution found in reachable space",
+        nodes_expanded=expanded,
+        nodes_generated=generated,
+        runtime=time.perf_counter() - t0,
+        note=f"BFS stopped: reachable state space exhausted after {expanded} states "
+        f"expanded (below max_nodes={max_nodes}); no routing exists under this "
+        f"action set from this initial layout",
     )

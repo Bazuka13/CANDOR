@@ -610,9 +610,38 @@ memory runs are still not separated.
 Not fixed here: performance work during a results regeneration is how the above went
 wrong in the first place. Week 2.
 
-## K-24. The 30-second time limit makes BFS results non-deterministic (open)
+## K-24. The 30-second time limit makes BFS results non-deterministic (FIXED)
 
-> **Status 18 December 2026: still open. The fix below is not implemented** — BFS is still bounded by wall clock as well as nodes, and the committed CSV still contains BFS rows a slower machine will not reproduce.
+> **Status 18 December 2026: FIXED.** BFS is now bounded by states explored only.
+> `bfs_route`'s `time_limit` defaults to `None` and `pipeline.route` no longer forwards one,
+> so the result depends on the instance and `max_nodes` alone. The stop reason is named in
+> the note. Eleven regression tests in `tests/test_bfs_determinism.py` pin this; two of them
+> were confirmed to fail when the old default was temporarily restored.
+>
+> **This changes BFS rows.** qaoa_6 now completes deterministically at 17,696 states with 6
+> SWAPs. Under the clock bound, 30 s reached only about 13,900 states on a quiet machine and
+> fewer on a busy one, which is why it flipped. See the regeneration note below.
+
+### What the fix changed
+
+| | Before (clock + nodes) | After (nodes only) |
+|---|---|---|
+| Bound | `expanded >= max_nodes or elapsed > 30 s` | `expanded >= max_nodes` |
+| qaoa_6 | ok / failed / ok / failed across four runs | **ok, 6 SWAPs, 17,696 states, every run** |
+| Stop note | `"BFS budget exhausted"` for both bounds | names the bound and gives the counts |
+| Clock stop | indistinguishable from a node stop | `ENVIRONMENT FAILURE: ...` and never a result |
+| BFS wall time, all 7 circuits | about 120 s (4 rows x 30 s) | **about 23 s** |
+
+The speed-up is a side effect worth noting: the failing rows now stop at 20,000 states,
+which they reach in about 4 s, instead of spinning for the full 30 s.
+
+Three stop reasons are now distinguishable, which they were not before:
+
+1. `BFS stopped: node limit reached (N states expanded, max_nodes=M)` — reproducible.
+2. `BFS stopped: reachable state space exhausted after N states expanded ...` — a property
+   of the instance, also reproducible.
+3. `ENVIRONMENT FAILURE: BFS stopped by the wall-clock limit ...` — only reachable if a
+   caller passes `time_limit` explicitly, and labelled so it cannot be read as a result.
 
 **Found by** comparing two runs of the same code on the same machine.
 

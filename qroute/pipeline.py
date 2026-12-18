@@ -244,7 +244,11 @@ def route(
             "qiskit_initial_layout": qinfo.get("initial_layout"),
         }
     elif algo == "bfs":
-        res = bfs_route(problem, l2p0, max_nodes=max_nodes, time_limit=time_limit, name=method)
+        # BFS is bounded by nodes only; `time_limit` is deliberately NOT forwarded.
+        # A wall-clock bound made BFS rows depend on machine load, so the same code
+        # produced different results across runs (K-24). The node bound is a property
+        # of the instance and reproduces.
+        res = bfs_route(problem, l2p0, max_nodes=max_nodes, name=method)
     elif algo == "greedy":
         res = greedy_route(problem, l2p0, name=method)
     else:
