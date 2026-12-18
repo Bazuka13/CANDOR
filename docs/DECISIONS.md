@@ -573,3 +573,14 @@ only.
 **On each submission day.** Every circuit is rerouted on that day's calibration (the noise-aware
 router is meant to use current calibration). If A\* falls back for a circuit that day, the circuit
 is skipped that day and recorded as skipped; it is not replaced.
+
+### D-33 addendum. Rule 2 implementation fixed before the plan was shown (18 Dec 2026)
+
+The first planner run compared the two routed circuits with `QuantumCircuit ==`. That counts
+gate emission order and global phase, so three zero-SWAP circuits (`rand_7_s1001`,
+`rand_6_s1020`, `rand_7_s1026`) were wrongly marked "different" and `rand_7_s1001` was selected.
+The check now compares dependency graphs with global phase cleared
+(`_same_physical_circuit`, tested in `tests/test_ibm_job_script.py`). The rule itself is
+unchanged. The first run's output was discarded and the planner rerun; only the rerun is
+committed. Selection after the fix replaces `rand_7_s1001` with `rand_7_s1006`, the next
+eligible circuit in fixed listed order.

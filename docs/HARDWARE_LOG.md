@@ -110,3 +110,31 @@ both routers, shared native translation, submission and record-keeping. With one
 shots and one calibration window, it is not evidence that either router performs better on
 hardware. The real runs (4-6 circuits, at least 4,000 shots, repeated over 2-3 days) are still
 to be submitted, by 2 January.
+
+## Plan for the remaining runs (NOT SUBMITTED, awaiting approval)
+
+Produced by `scripts/plan_hardware_runs.py` (read-only, cannot submit) on `ibm_fez` calibration
+2026-12-18T23:03:06+05:30. Source files: `results/hardware/plan_candidates.csv`,
+`results/hardware/plan_summary.json`. Rules: D-33.
+
+**Selection.** 37 candidates, 12 eligible, 6 selected in fixed listed order: `qaoa_6`, `qaoa_8`,
+`rand_8`, `rand_6_s1000`, `rand_6_s1005`, `rand_7_s1006`. Exclusions: 20 A\* fallbacks, 4 with
+identical routed circuits (zero SWAPs for both routers), 1 too close to uniform (`qft_6`), and
+`qft_5` outside 6-10 qubits.
+
+**Protocol.** One job per day on 3 different days, all before 2 January. Each job holds 12 circuits
+(6 circuits × both routers, same initial layout) at 4,000 shots. Every circuit is rerouted on that
+day's calibration; a circuit whose A\* run falls back that day is skipped and recorded, not replaced.
+
+**Budget.** 144,000 shots in total. Scaled linearly from the test job (3 QPU s, 0.043773 RU for
+2,000 shots): 216 QPU s / 3.152 RU; upper estimate 327 QPU s / 4.771 RU. Quota at planning time:
+597 of 600 QPU s remaining; the console showed 10.00 RU per cycle. The cycle on record ended
+2026-12-18 (UTC) and must be rechecked before the first submission.
+
+**Power.** 18 paired comparisons (circuit × day). A two-sided sign test needs 14 or more pairs in
+the same direction for p < 0.05. Days are not independent replicates of circuits, so this is an
+upper bound on the evidence, not a guarantee.
+
+**Known bias.** Eligibility requires A\* to complete, the regime most favourable to QRoute (D-33).
+
+**Predicted ESP is a model prediction, not a hardware result (D-31).**

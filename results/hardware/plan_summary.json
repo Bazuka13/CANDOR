@@ -1,0 +1,49 @@
+{
+ "backend": "ibm_fez",
+ "planned_on_calibration": "2026-12-18T23:03:06+05:30",
+ "rules": "docs/DECISIONS.md D-33",
+ "candidates": 37,
+ "eligible": 12,
+ "selected": [
+  "qaoa_6",
+  "qaoa_8",
+  "rand_8",
+  "rand_6_s1000",
+  "rand_6_s1005",
+  "rand_7_s1006"
+ ],
+ "meets_minimum": true,
+ "shots_per_circuit": 4000,
+ "routers": [
+  "A*-noise+comm",
+  "Qiskit-Sabre"
+ ],
+ "days": 3,
+ "circuits_per_job": 12,
+ "jobs": 3,
+ "total_shots": 144000,
+ "test_job": {
+  "job_id": "dcimrksf4m3s73cdnik0",
+  "shots": 2000,
+  "qpu_charge_seconds": 3.0,
+  "charge_resource_units": 0.043773
+ },
+ "estimated_resource_units_linear": 3.152,
+ "estimated_resource_units_upper": 4.771,
+ "plan_resource_units_per_cycle_from_console": 10.0,
+ "estimated_qpu_seconds_linear": 216.0,
+ "estimated_qpu_seconds_upper": 327.0,
+ "quota": {
+  "usage_consumed_seconds": 3,
+  "usage_limit_seconds": 600,
+  "usage_remaining_seconds": 597,
+  "usage_limit_reached": false,
+  "usage_period": {
+   "start_time": "2026-11-20T18:05:40.336Z",
+   "end_time": "2026-12-18T18:05:40.336Z"
+  }
+ },
+ "paired_comparisons": 18,
+ "sign_test_pairs_needed_same_direction": 14,
+ "note": "Estimates scale the one measured test job linearly in shots. predicted_esp_*_MODEL columns are model predictions, not hardware results."
+}

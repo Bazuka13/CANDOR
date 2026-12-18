@@ -21,6 +21,7 @@ SCRIPT = os.path.join(_SCRIPTS_DIR, "ibm_test_job.py")
 IBM_SCRIPTS = {
     "ibm_test_job.py": {"backend"},     # fetch a backend to submit to
     "analyse_ibm_job.py": {"job"},      # fetch an existing job by ID; submits nothing
+    "plan_hardware_runs.py": {"backend", "usage", "job"},   # read-only planning
 }
 
 
@@ -144,7 +145,32 @@ def test_service_is_used_only_for_its_one_purpose(name):
     assert used == IBM_SCRIPTS[name], f"{name}: service used for {used}, allowed {IBM_SCRIPTS[name]}"
 
 
-def test_the_analysis_script_cannot_submit():
-    code = _code_only(_read("analyse_ibm_job.py"))
+@pytest.mark.parametrize("name", ["analyse_ibm_job.py", "plan_hardware_runs.py"])
+def test_read_only_scripts_cannot_submit(name):
+    code = _code_only(_read(name))
     for forbidden in ("SamplerV2", "EstimatorV2", "Sampler(", ".run(", "Session(", "Batch("):
-        assert forbidden not in code, f"analyse_ibm_job.py contains {forbidden!r}"
+        assert forbidden not in code, f"{name} contains {forbidden!r}"
+
+
+def test_planner_reads_only_named_quota_numbers():
+    """service.usage() also returns instance and plan identifiers; they must never be read."""
+    code = _code_only(_read("plan_hardware_runs.py"))
+    for ident in ("instance_id", "plan_id", "usage_consumed_ru", "usage_limit_ru"):
+        assert ident not in code, f"planner references {ident}"
+    assert "for k in QUOTA_FIELDS if k in quota_raw" in code, "quota must be read through the allowlist"
+
+
+def test_planner_identity_ignores_emission_order_and_global_phase():
+    """D-33 rule 2: zero-SWAP circuits that differ only in gate interleaving or global
+    phase are the same physical circuit; a moved SWAP is not."""
+    import importlib, sys as _sys
+    from qiskit import QuantumCircuit
+    _sys.path.insert(0, _SCRIPTS_DIR)
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(_SCRIPTS_DIR)))
+    same = importlib.import_module("plan_hardware_runs")._same_physical_circuit
+    a = QuantumCircuit(3); a.h(0); a.x(1); a.global_phase = 0.0
+    b = QuantumCircuit(3); b.x(1); b.h(0); b.global_phase = 1.144
+    assert same(a, b)
+    c = QuantumCircuit(3); c.swap(0, 1); c.cx(1, 2)
+    d = QuantumCircuit(3); d.swap(1, 2); d.cx(1, 2)
+    assert not same(c, d)
