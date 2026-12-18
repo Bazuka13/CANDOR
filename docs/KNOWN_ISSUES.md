@@ -612,6 +612,8 @@ wrong in the first place. Week 2.
 
 ## K-24. The 30-second time limit makes BFS results non-deterministic (open)
 
+> **Status 18 December 2026: still open. The fix below is not implemented** — BFS is still bounded by wall clock as well as nodes, and the committed CSV still contains BFS rows a slower machine will not reproduce.
+
 **Found by** comparing two runs of the same code on the same machine.
 
 `run_benchmarks.py` passes `time_limit=30.0` alongside `max_nodes=20000`. BFS on qaoa_6
