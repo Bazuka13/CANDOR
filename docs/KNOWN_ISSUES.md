@@ -334,12 +334,12 @@ Test suite at the end of this pass: **67 passed**, up from 11 at baseline.
 | K-4 | 68 qubits documented as 24 | **Fixed.** Docs corrected; constant pins the figure |
 | K-5 | Silent synthetic-noise substitution | **Fixed.** Recorded on the object and logged |
 | K-6 | `check_unitary` silently passes | **Fixed.** `UnitaryCheckStatus` with skipped state |
-| K-7 | Qiskit path skips verification | **Open.** Now *visible*: `unitary_check=not-run` |
+| K-7 | Qiskit path skips verification | **Fixed** in `34aa1a5`. `check_physical_circuit` + `check_unitary_transpiled` |
 | K-8 | Stochastic baseline mislabelled | **Fixed.** Renamed; real pass is unavailable (see below) |
-| K-9 | SABRE layout confound | **Open.** Week 2 |
-| K-10 | Inconsistent depth measurement | **Open.** Week 2 |
+| K-9 | SABRE layout confound | **Fixed** in `34aa1a5`. SABRE at level 0 with QRoute's placement |
+| K-10 | Inconsistent depth measurement | **Fixed.** One ASAP scheme for all methods; changed no number (see entry) |
 | K-11 | Inconsistent region setting | **Fixed.** One device, one region setting |
-| K-12 | Timing biased by tracing | **Open.** Week 2 |
+| K-12 | Timing biased by tracing | **Fixed.** Separate passes; prior runtimes were 4-8x inflated |
 | K-13 | Unsupported "99%+" claim | **Fixed.** Claim removed from `astar.py` |
 | K-14 | `t1`/`t2` unused | **Open.** Low priority |
 | Fix 12 | Depolarizing convention | **Resolved, no change needed.** See K-16 |
@@ -1169,3 +1169,18 @@ so it was measured on the qaoa_10 budget stop before being reported as one:
 
 Selecting by lowest `h` is the better rule for a greedy completion, and the popped node
 would not have been chosen even if it were a candidate. **No defect; no change made.**
+
+
+## Roll-up table correction (18 December 2026)
+
+The summary table near the top of this file still listed `K-7` and `K-9` as **Open** after
+they were closed in `34aa1a5`, while the "Week 2 closures" table further down recorded both
+as closed. The file contradicted itself for two issues. The summary table now matches the
+detailed records.
+
+`K-10` and `K-12` are also marked fixed there, with the qualifier that K-10 changed no
+published number -- see its entry for why claiming otherwise would overstate the fix.
+
+Open issues after this branch: **K-14** only (`t1`/`t2` loaded but unused, low priority),
+plus the partially-closed `K-13` (restriction gap measured on small instances, not bounded on
+the 68-qubit reference device).
