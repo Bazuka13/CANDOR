@@ -540,3 +540,36 @@ estimate of shot-noise variability; only their centre is biased.
 across calibration windows or variation across circuits. A perfect-device ceiling, computed by
 sampling the ideal distribution with the same shot count, is reported beside every hardware
 fidelity, because with 1,000 shots it is about 0.98, not 1.0.
+
+## D-33. Hardware run selection rules, fixed before any candidate was evaluated
+
+Written on 18 December 2026 before `scripts/plan_hardware_runs.py` was run on any circuit.
+
+**Candidates.** Every 6-10 qubit circuit already in the study: the Week 2 suite (`qaoa_6`,
+`qaoa_8`, `qaoa_10`, `qft_5`, `qft_6`, `ghz_8`, `rand_8`) and the 30 Week 3 random circuits.
+No new circuits.
+
+**Eligible only if all hold, routed on `ibm_fez`'s current calibration:**
+1. `A*-noise+comm` completes without greedy fallback (a fallback is not an A\* result).
+2. The two routers' native circuits are not identical (otherwise there is nothing to compare).
+3. The ideal output is far enough from uniform for Hellinger fidelity to register noise:
+   the uniform distribution must score **below 0.90** against the ideal. If a fully
+   depolarised device would already score 0.90 or more, the metric has too little headroom
+   to separate two routers. Fixed before computing any ideal distribution.
+
+**Choice among eligible circuits, not by expected advantage.**
+- `qaoa_6` first, if eligible, for continuity with the test job.
+- At most two QAOA circuits in total, so one family cannot dominate.
+- Remaining places filled from the other eligible circuits **in their fixed listed order**
+  (suite order, then random seeds ascending), never by SWAP difference, predicted ESP or any
+  other measure of how well QRoute is expected to do.
+- Target 6 circuits; fewer if fewer are eligible, minimum 4.
+
+**Known bias, stated rather than hidden.** Rule 1 keeps only circuits where A\* finishes, and in
+simulation completed A\* never used more SWAPs than SABRE (Week 3 step 1). The hardware set is
+therefore the regime most favourable to QRoute by construction. Results apply to that regime
+only.
+
+**On each submission day.** Every circuit is rerouted on that day's calibration (the noise-aware
+router is meant to use current calibration). If A\* falls back for a circuit that day, the circuit
+is skipped that day and recorded as skipped; it is not replaced.
