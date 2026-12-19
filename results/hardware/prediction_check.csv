@@ -1,0 +1,8 @@
+circuit,predicted_esp_difference_MODEL,hardware_difference_mean,hardware_difference_dcing41kg2os73eju370,hardware_difference_dcj6uue3bgfs73dols90,n_circuits,spearman_rho,bootstrap_ci95_low,bootstrap_ci95_high,bootstrap_resamples,bootstrap_undefined_dropped,bootstrap_seed,exact_permutation_p_two_sided,label,jobs
+qaoa_6,0.012969,0.001195,-0.003245,0.005634,,,,,,,,,,
+qaoa_8,0.03237,0.041304,0.027125,0.055483,,,,,,,,,,
+rand_6_s1000,0.012056,0.028942,0.047386,0.010499,,,,,,,,,,
+rand_6_s1005,0.01324,0.020383,0.008139,0.032626,,,,,,,,,,
+rand_7_s1006,0.00942,0.058133,0.030751,0.085516,,,,,,,,,,
+rand_8,0.000594,-0.00283,-0.009785,0.004125,,,,,,,,,,
+SUMMARY,,,,,6,0.2571,-1.0,1.0,2000,3,20261219,0.6583,"HYPOTHESIS, weak test (n = 6 circuits). Predictor: noise-model predicted ESP difference (model prediction, not hardware, not Aer simulation). Outcome: HARDWARE Hellinger-fidelity difference averaged over the listed day runs, which share the same two-qubit calibration data (D-34).",dcing41kg2os73eju370 dcj6uue3bgfs73dols90

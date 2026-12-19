@@ -282,3 +282,22 @@ SABRE's circuit has more two-qubit gates on 5 of 6 circuits (equal on `rand_8`) 
 5 of 6 (shallower on `rand_6_s1005`). One possible explanation is that longer, gate-heavier circuits
 are more exposed to the single-qubit, readout and coherence changes between the days, but this is a
 hypothesis; two runs of six circuits cannot establish it, and it is not claimed here.
+
+### Prediction check: simulated advantage vs hardware difference (HYPOTHESIS, weak test)
+
+Source: `results/hardware/prediction_check.csv` (`scripts/prediction_check.py`, local files only).
+
+- **Predictor (simulation side):** noise-model predicted ESP of QRoute's circuit minus SABRE's, as
+  recorded at submission time. A model prediction, not a hardware result and not an Aer simulation.
+  It is identical on both days because the two-qubit errors were identical.
+- **Outcome (hardware):** Hellinger-fidelity difference, QRoute minus SABRE, averaged over day 1 and
+  day 2.
+- **Result:** Spearman ρ = +0.2571 over n = 6 circuits; bootstrap 95% interval [−1.0, +1.0]
+  (2,000 resamples of whole circuits, seed 20261219, 3 undefined resamples dropped); exact
+  permutation p = 0.6583 (two-sided).
+
+n = 6 makes this a weak test: the interval spans every possible value, so the data neither support
+nor rule out that the model's predicted advantage tracks the hardware advantage. This is a
+hypothesis to test with more circuits, not a finding. Example of the mismatch: `rand_7_s1006` has
+the second-smallest predicted ESP advantage (+0.0094) but the largest mean hardware advantage
+(+0.0581).
