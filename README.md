@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-239%20passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-341%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -78,7 +78,7 @@ When an abstract quantum algorithm specifies an entangling operation between two
 
 - **🛡️ Noise-Adaptive Step Costs:** Prices each SWAP by the two-qubit error rate of the coupler it uses, $c(u, v) = 1 + \beta \cdot \varepsilon(u, v)$, steering routes through higher-fidelity couplers. On the reference device $\varepsilon$ is **generated, not measured** (see [Supported Hardware Topologies](#-supported-hardware-topologies)); only the Brisbane snapshot carries measured calibration data, and no result in this README comes from hardware.
 - **🔄 Commutativity-Aware Dependency DAG:** Identifies commuting operators (Z-basis diagonal gates like $R_{ZZ}, CZ, CP$, X-basis flips, and CX control-target independence) to unlock early gate execution, expanding the search frontier. Measured effect on SWAP count is in [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
-- **📐 Admissible & Consistent Heuristic:** A lower bound on remaining SWAP distance, proved admissible and consistent below. **This does not establish cost-minimal routing.** A\* returns a least-cost solution only *within* the model it searches: a fixed initial placement, the relaxed commutation DAG, and the frontier-restricted SWAP action set. The restriction gap against unrestricted search is **not yet measured** (`K-13`, fix item 17), and budget-exhausted runs fall back to greedy and carry no guarantee at all.
+- **📐 Admissible & Consistent Heuristic:** A lower bound on remaining SWAP distance, proved admissible and consistent below. **This does not establish cost-minimal routing.** A\* returns a least-cost solution only *within* the model it searches: a fixed initial placement, the relaxed commutation DAG, and the frontier-restricted SWAP action set. The restriction gap against unrestricted search is **measured on small devices only**: 0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits (`results/restriction_gap.csv`). It remains **partially open for the 68-qubit device**, where the restriction prunes much harder and no exact comparison is tractable (`K-13`). Budget-exhausted runs fall back to greedy and carry no guarantee at all.
 
 ---
 
@@ -243,7 +243,7 @@ Check `hw.synthetic_noise` before describing any error rates as calibration data
 Every number in this section comes from **`results/results.csv`, which is committed to this
 repository**, so each figure below can be checked without running anything. The run that
 produced it is described in **`results/run-manifest.txt`** (also committed): commit hash,
-Python and Qiskit versions, backend, β, w, node budget, time limit, and row count.
+Python and Qiskit versions, backend, β, w, node budget (`time_limit_s` is recorded as `inert`), and row count.
 
 **All figures are simulation. No hardware was used.**
 
@@ -258,8 +258,15 @@ To regenerate the file from scratch and confirm it still matches:
 
 ```bash
 ./reproduce.sh            # environment, tests, results, figures
-git diff --stat results/  # empty: verified identical over three consecutive runs
+git diff results/        # NOT empty: timing and memory columns change on every run (see below)
 ```
+
+A rerun does **not** leave `git diff` empty. Two columns of `results/results.csv` are
+machine measurements and change on every run: **`runtime_s`** (wall-clock timing) and
+**`mem_kb`** (peak memory). In `results/run-manifest.txt`, `generated_utc`, `git_commit` and
+`git_describe` change too. Every other column is deterministic: a clean-clone rerun on
+19 December 2026 reproduced all 70 rows with zero differing cells outside `runtime_s` and
+`mem_kb`. Compare those columns, not the raw diff.
 
 The figures (`results/*.png`) are **not** committed — `reproduce.sh` rebuilds them from the
 CSV. The `results.csv` at the repository **root** is the old superseded pilot file and is a
@@ -269,8 +276,8 @@ different thing; see
 **Protocol.** Device: `heavy_hex(3,3)`, **68 physical qubits**, `region=False` — one
 device for every circuit. Both routers receive the **identical initial layout** (QRoute's
 greedy interaction-graph placement). SABRE runs at `optimization_level=0` so the measured
-result comes from the routing pass alone. β = 10.0, w = 1.0, node budget 20,000,
-time limit 30 s.
+result comes from the routing pass alone. β = 10.0, w = 1.0, node budget 20,000.
+No search has a time limit: the node budget is the only bound (`K-24`, `K-29`, both closed).
 
 **The Qiskit comparison is SABRE only.** This is forced, not a scoping choice:
 
@@ -278,7 +285,7 @@ time limit 30 s.
 |---|:---:|---|
 | **SabreSwap** | ✅ | — |
 | StochasticSwap | ❌ | Removed in Qiskit 2.x; the pass does not exist (`K-8`) |
-| LookaheadSwap | ❌ | Does not terminate: 0.36 s at level 1 vs **>90 s abandoned** at level 0 (`K-21`) |
+| LookaheadSwap | ❌ | Does not terminate at level 0: **abandoned after >90 s** (`K-21`) |
 
 `Qiskit-Sabre-L1` below is SABRE as Qiskit runs it by **default** (level 1, Qiskit picks
 its own layout). It is shown because `optimization_level=0` fixes the layout *and*
@@ -385,8 +392,8 @@ explaining away.
 - ~~The 30-second time limit makes BFS non-deterministic (`K-24`).~~ ~~A\* still carries a
   30 s clock bound (`K-29`).~~ **Both fixed.** No search is bounded by the clock any more;
   `max_nodes` is the only budget, and it is a property of the instance rather than of the
-  machine. The full table was verified identical across three consecutive runs of
-  `reproduce.sh`. Removing the A\* clock bound changed no routing result — it never fired
+  machine. Every non-timing column was verified identical across three consecutive runs of
+  `reproduce.sh` (`runtime_s` and `mem_kb` vary by design). Removing the A\* clock bound changed no routing result — it never fired
   — only the four QAOA-10 fallback notes, which now name the limit that stopped the search.
 - **Every `runtime_s` published before this release overstates the search cost by 4-8x**
   (`K-12`, fixed). `tracemalloc` was running during every timed row. Timing and memory now
@@ -442,10 +449,9 @@ This is the *mechanism*; it is not by itself a result. For measured SWAP and dep
 see [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
 Two cautions apply to any depth claim drawn from it:
 
-- ~~**Depth is still measured inconsistently between the two sides** (`K-10`).~~ **Fixed:**
-  one ASAP layering is now applied to every method. Previously SABRE's depth
-  is read after Qiskit's own passes; QRoute's is read on the raw emitted order. A uniform
-  ASAP-layer scheme for both is Week 2 work and is not done.
+- **Depth is measured the same way for both sides** (`K-10`, fixed): one ASAP layering
+  (`qroute/depth.py`) is applied to every method. Before the fix, SABRE's depth was read after
+  Qiskit's own passes and QRoute's on the raw emitted order.
 - Under the fair protocol QRoute is **not** uniformly shallower: SABRE-L1 is shallower on
   QFT-6 and Random-8. The depth percentages previously quoted here came from the
   superseded pilot protocol and are now in
@@ -581,7 +587,7 @@ qroute/
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
-├── tests/                              # 239 tests
+├── tests/                              # 341 tests
 │   ├── test_ablation_matrix.py         # The 2x2 over (noise-aware, commutation-aware) (fix item 14)
 │   ├── test_astar_determinism.py       # A* is bounded by states, not the clock (K-29)
 │   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)
@@ -856,7 +862,7 @@ Each of these appeared in an earlier README, CV bullet, or both. All are withdra
 | **97.0% search pruning** | Compares the expansion count of BFS against that of A\*-noise+comm. That measures two different algorithms, not pruning within one. Listed in `CLAUDE.md` §9. |
 | **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol QRoute does *not* beat SABRE at Qiskit's default settings. Listed in `CLAUDE.md` §9. |
 | **"127Q IBM Eagle" hardware results** | **No hardware was ever used.** All figures are simulation on a synthetic heavy-hex device with generated coupler errors. Listed in `CLAUDE.md` §9. |
-| **"Guarantees cost-minimal routing"** | A\* is least-cost only within the searched model (fixed placement, relaxed DAG, frontier-restricted action set). The restriction gap is unmeasured (`K-13`), and fallback runs carry no guarantee. |
+| **"Guarantees cost-minimal routing"** | A\* is least-cost only within the searched model (fixed placement, relaxed DAG, frontier-restricted action set). The restriction gap is measured on small devices only (0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits) and partially open for the 68-qubit device (`K-13`); fallback runs carry no guarantee. |
 | **"Sub-millisecond interactive visualization ... zero UI latency"** | No latency was ever measured. There is no benchmark, no results file, and no test for dashboard render time. The dashboard is also outside the research question (ground rule 4), so this will not be measured rather than measured later. |
 
 ### Pilot benchmark table (superseded)

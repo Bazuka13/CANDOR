@@ -213,7 +213,7 @@ thing that varies. Measured commuting fraction spans 0.15-1.00.
 **Statistic:** Spearman ρ with a 95% bootstrap CI (2,000 resamples, seed 12345), resampling whole
 circuits so the two calibration points of one circuit stay together.
 
-### Result: a clear positive relationship
+### Result (observation, not a proven effect)
 
 | Dataset | Gain | ρ | 95% CI | Circuits | Points | Excluded (fallback) |
 |---|---|:---:|:---:|:---:|:---:|:---:|
@@ -222,13 +222,35 @@ circuits so the two calibration points of one circuit stay together.
 | Benchmark set | primary | +0.621 | [+0.186, +0.890] | 13 | 25 | 37 |
 | Benchmark set | mechanism | +0.799 | [+0.480, +0.944] | 15 | 27 | 39 |
 
-The more of a circuit's two-qubit ordering the commutation analysis releases, the more SWAPs
-QRoute saves against SABRE. The mechanism gain shows the same direction **without SABRE in the
-comparison**, so this is not an artefact of how SABRE handles these circuits: releasing
-orderings is what saves the SWAPs.
+Observed: on these circuits, the more of a circuit's two-qubit ordering the commutation analysis
+releases, the more SWAPs QRoute saves against SABRE. The mechanism gain shows the same direction
+**without SABRE in the comparison**, which is consistent with the released orderings being what
+saves the SWAPs. It is a correlation on one circuit generator at one size, not a demonstrated
+causal effect.
 
 The benchmark-set rows agree but carry little weight on their own: 13-15 circuits, wide intervals,
 and commuting fraction there is confounded with family (QAOA at 1.0, everything else lower).
+
+### Every benchmark-set circuit (added 19 December 2026, D-35)
+
+The analysis plan for the benchmark-set row above was written down before the run: D-28 was
+committed (90e7530, 21:52 on 18 Dec, no results) before the benchmark set (4cbbaef, 22:10) and the
+structure runs (f1b5c0f, 22:50). The all-circuit row below was added afterwards and is **not**
+pre-registered. Both are observations, not proven effects; commuting fraction is confounded with
+circuit family in the benchmark set (QAOA 1.0, QFT 0.35-0.37, random 0-0.27).
+Source: `results/week3/structure_benchmark_correlation.csv`; per-circuit values with each row's
+status: `results/week3/structure_benchmark_circuits.csv`.
+
+| Benchmark set, simulation | Spearman ρ | 95% interval | Circuits / points |
+|---|:---:|:---:|:---:|
+| Circuits where A\* finished | **+0.62** | **[+0.19, +0.89]** | 13 / 25 |
+| All non-trivial circuits, fallback rows kept | **−0.03** | **[−0.40, +0.33]** | 31 / 62 |
+
+Observation: the positive relationship appears only among circuits where A\* finished. With the
+greedy-fallback rows kept, there is no detectable relationship. In the benchmark set, unlike the
+controlled sweep, fallbacks are frequent (37 of 68 circuit-calibration rows) and fall mostly on
+the larger random circuits, so the two rows answer different questions: how the gain relates to
+commuting fraction when the search finishes, and what the full pipeline delivers.
 
 ### By commuting-fraction bin
 
