@@ -1252,13 +1252,14 @@ counts must never be presented as A* results (K-3).
 ## Status roll-up, 19 December 2026 (supersedes the earlier roll-ups in this file)
 
 The previous roll-up ("Open issues after this branch: K-14 only, plus the partially-closed K-13")
-omitted K-23 and K-25, which were never closed, and K-30. Current status:
+omitted K-20, K-23 and K-25, which were never closed, and K-30. Current status:
 
 | ID | Issue | Status |
 |---|---|---|
 | K-13 | Restriction gap on the 68-qubit device | **Partially open.** Measured on small instances only; documented as a limitation |
 | K-14 | `t1`/`t2` loaded, never used | **Open**, low priority |
 | K-15 | ESP and noise model use two conventions for one number | Open (modelling note; report labels ESP as a model prediction) |
+| K-20 | Fair protocol changes SABRE's numbers substantially | **Open, must be disclosed** in the report (level-0 SABRE vs default level-1 column) |
 | K-23 | Per-row overhead (68-qubit allocation, double build) | **Partially addressed**, open, low priority; blocks no result |
 | K-25 | Hellinger cannot discriminate on QFT | **Diagnosed**; mitigated in analysis; not fixed in the metric |
 | K-30 | `SamplerV2` deprecated | Open, low; all hardware jobs used it consistently |
