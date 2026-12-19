@@ -207,3 +207,21 @@ on the same device about a day apart, during which single-qubit, readout and coh
 reported to have changed. Day 1 and day 2 results for the same circuit are therefore not independent
 replicates of the routing decision; the planned 18-pair count (D-33) overstates the independent
 evidence.
+
+## Day 2 of the plan: job `dcj6uue3bgfs73dols90` (HARDWARE; a REPEAT under similar conditions, D-34)
+
+| Field | Value |
+|---|---|
+| Backend | `ibm_fez` (156 qubits, operational, checked before submission) |
+| Submitted (UTC) | 2026-12-19T11:50:16 |
+| Calibration timestamp | 2026-12-19T16:44:09+05:30 (refreshed, but two-qubit errors identical to day 1) |
+| Circuits | qaoa_6, qaoa_8, rand_8, rand_6_s1000, rand_6_s1005, rand_7_s1006; both routers each |
+| Shots | 4,000 per pub, 12 pubs, 48,000 in total |
+| Skipped circuits | none |
+| Pub order seed | 20261220 (order recorded in `results/hardware/jobs.jsonl`) |
+| Code | `scripts/ibm_day_run.py` unchanged, at commit `85c7a9c` |
+| Quota before | 582 of 600 QPU s remaining |
+
+Routing is identical to day 1 because the two-qubit errors did not change. Day 2 therefore tests
+whether the hardware gives the same results when the same circuits run again, under single-qubit,
+readout and coherence properties that were reported to have changed. It is not a new calibration.
