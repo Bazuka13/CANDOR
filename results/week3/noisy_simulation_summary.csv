@@ -1,0 +1,7 @@
+subset,metric,pairs,qroute_higher,equal,sabre_higher,median_difference,min_difference,max_difference,note
+completed A* only,esp_MODEL,26,17,9,0,0.018354,0.0,0.151239,"QRoute minus SABRE, per (circuit, calibration). SIMULATION. Model prediction."
+completed A* only,hellinger_SIMULATION,26,12,13,1,0.0,-0.001824,0.070746,"QRoute minus SABRE, per (circuit, calibration). SIMULATION. Aer noisy simulation; insensitive where uniform_vs_ideal_F is high (K-25)."
+A* fallback rows only (greedy completion),esp_MODEL,16,0,0,16,-0.10757,-0.309856,-0.002125,"QRoute minus SABRE, per (circuit, calibration). SIMULATION. Model prediction."
+A* fallback rows only (greedy completion),hellinger_SIMULATION,0,0,0,0,,,,"QRoute minus SABRE, per (circuit, calibration). SIMULATION. Aer noisy simulation; insensitive where uniform_vs_ideal_F is high (K-25)."
+"completed A* only, uniform_vs_ideal_F < 0.9 (Hellinger can discriminate)",hellinger_SIMULATION,22,12,9,1,0.011727,-0.001824,0.070746,Same threshold as hardware rule D-33 rule 3. SIMULATION.
+completed A* only,ESP and Hellinger agree on which router is higher,26,21,,,,,,qroute_higher column here = number of pairs where the two metrics agree in sign.
