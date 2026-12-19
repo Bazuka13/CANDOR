@@ -225,3 +225,48 @@ evidence.
 Routing is identical to day 1 because the two-qubit errors did not change. Day 2 therefore tests
 whether the hardware gives the same results when the same circuits run again, under single-qubit,
 readout and coherence properties that were reported to have changed. It is not a new calibration.
+
+### Day 2 results (HARDWARE, job `dcj6uue3bgfs73dols90`; a REPEAT under similar conditions, D-34)
+
+Ran 2026-12-19 12:02:24-12:02:42 UTC after about 12 minutes in the queue. Charge 15 QPU s, 0.245102 RU
+(the same as day 1); 567 of 600 QPU s remain. All 12 pubs passed router identity, bit mapping and the
+noiseless end-to-end check (F = 1.0), with the same checks and settings as day 1.
+Source: `results/hardware/dcj6uue3bgfs73dols90_fidelity.csv`.
+
+| Circuit | QRoute F | SABRE F | Difference (95% CI, shot noise only) | Verdict |
+|---|---|---|---|---|
+| qaoa_6 | 0.9550 | 0.9494 | +0.0056 [−0.0038, +0.0151] | no detectable difference |
+| qaoa_8 | 0.9476 | 0.8921 | +0.0555 [+0.0429, +0.0681] | QRoute higher |
+| rand_8 | 0.8849 | 0.8808 | +0.0041 [−0.0101, +0.0183] | no detectable difference |
+| rand_6_s1000 | 0.9079 | 0.8974 | +0.0105 [−0.0026, +0.0236] | no detectable difference |
+| rand_6_s1005 | 0.6981 | 0.6655 | +0.0326 [+0.0121, +0.0532] | QRoute higher |
+| rand_7_s1006 | 0.8715 | 0.7860 | +0.0855 [+0.0685, +0.1025] | QRoute higher |
+
+### Day 1 vs day 2 (HARDWARE, same circuits, same reported two-qubit errors)
+
+Source: `results/hardware/day1_vs_day2_hardware.csv` (`scripts/compare_hardware_days.py`). A change is
+"within shot noise" when the 95% interval of (day 2 − day 1), SEs combined in quadrature, includes 0.
+
+| Circuit | QRoute F d1 → d2 | SABRE F d1 → d2 | Verdict d1 → d2 |
+|---|---|---|---|
+| qaoa_6 | 0.9531 → 0.9550 (noise) | 0.9563 → 0.9494 (noise) | none → none |
+| qaoa_8 | 0.9462 → 0.9476 (noise) | 0.9190 → 0.8921 (**changed**) | QRoute → QRoute |
+| rand_8 | 0.8857 → 0.8849 (noise) | 0.8955 → 0.8808 (**changed**) | none → none |
+| rand_6_s1000 | 0.9155 → 0.9079 (noise) | 0.8682 → 0.8974 (**changed**) | QRoute → none |
+| rand_6_s1005 | 0.7057 → 0.6981 (noise) | 0.6975 → 0.6655 (**changed**) | none → QRoute |
+| rand_7_s1006 | 0.8708 → 0.8715 (noise) | 0.8400 → 0.7860 (**changed**) | QRoute → QRoute |
+
+Counts (summary rows of the same CSV):
+- Router verdict the same on both days: 4 of 6. QRoute higher on both days: 2 of 6 (`qaoa_8`,
+  `rand_7_s1006`). SABRE higher on either day: 0 of 6.
+- Fidelity change within shot noise: QRoute 6 of 6, SABRE 1 of 6.
+
+**Reading, with limits.** Repeatability is mixed: two circuits keep a clear QRoute lead, two flip
+between "QRoute higher" and "no detectable difference", and two show no difference on either day.
+The day-to-day changes are mostly larger than shot noise, so single-job intervals understate the real
+uncertainty, and any per-circuit claim needs the run-to-run spread, not the shot-noise CI.
+The asymmetry (QRoute's fidelities stable, SABRE's moving) is an OBSERVATION from two runs of six
+circuits, not an explained effect. The two-qubit errors were identical on both days, so it cannot be
+attributed to two-qubit calibration; the routers' circuits use partly different physical qubits and
+couplers, whose single-qubit, readout and coherence values did change. Whether QRoute's placements
+are systematically more stable would need more runs and a per-qubit analysis; it is not claimed here.

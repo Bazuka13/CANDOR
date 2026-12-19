@@ -1,0 +1,533 @@
+{
+ "job_id": "dcj6uue3bgfs73dols90",
+ "backend": "ibm_fez",
+ "circuit": [
+  "qaoa_6",
+  "rand_6_s1000",
+  "rand_8",
+  "rand_7_s1006",
+  "qaoa_8",
+  "rand_6_s1005"
+ ],
+ "bit_order": "Qiskit little-endian: rightmost key character is classical bit 0, which holds logical qubit 0",
+ "pubs": [
+  {
+   "pub": 0,
+   "circuit": "qaoa_6",
+   "router": "A*-noise+comm",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 111,
+    "sx": 84,
+    "cz": 33,
+    "measure": 6,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 117,
+    "1": 104,
+    "2": 105,
+    "3": 106,
+    "4": 124,
+    "5": 125
+   },
+   "l2p_final": [
+    117,
+    104,
+    105,
+    106,
+    124,
+    125
+   ],
+   "l2p_initial": [
+    105,
+    117,
+    125,
+    106,
+    124,
+    104
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 1,
+   "circuit": "rand_6_s1000",
+   "router": "A*-noise+comm",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 157,
+    "sx": 110,
+    "cz": 35,
+    "measure": 6,
+    "x": 2,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 104,
+    "1": 106,
+    "2": 105,
+    "3": 107,
+    "4": 117,
+    "5": 103
+   },
+   "l2p_final": [
+    104,
+    106,
+    105,
+    107,
+    117,
+    103
+   ],
+   "l2p_initial": [
+    107,
+    105,
+    104,
+    106,
+    117,
+    103
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 2,
+   "circuit": "rand_8",
+   "router": "Qiskit-Sabre",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 154,
+    "sx": 105,
+    "cz": 30,
+    "measure": 8,
+    "x": 2,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 107,
+    "1": 105,
+    "2": 104,
+    "3": 103,
+    "4": 140,
+    "5": 80,
+    "6": 117,
+    "7": 106
+   },
+   "l2p_final": [
+    107,
+    105,
+    104,
+    103,
+    140,
+    80,
+    117,
+    106
+   ],
+   "l2p_initial": [
+    105,
+    104,
+    107,
+    103,
+    140,
+    80,
+    106,
+    117
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 3,
+   "circuit": "rand_7_s1006",
+   "router": "Qiskit-Sabre",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 306,
+    "sx": 203,
+    "cz": 62,
+    "measure": 7,
+    "x": 3,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 87,
+    "1": 97,
+    "2": 105,
+    "3": 107,
+    "4": 106,
+    "5": 117,
+    "6": 108
+   },
+   "l2p_final": [
+    87,
+    97,
+    105,
+    107,
+    106,
+    117,
+    108
+   ],
+   "l2p_initial": [
+    97,
+    106,
+    105,
+    107,
+    108,
+    117,
+    87
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 4,
+   "circuit": "qaoa_8",
+   "router": "A*-noise+comm",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 148,
+    "sx": 120,
+    "cz": 48,
+    "measure": 8,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 125,
+    "1": 103,
+    "2": 106,
+    "3": 117,
+    "4": 124,
+    "5": 107,
+    "6": 104,
+    "7": 105
+   },
+   "l2p_final": [
+    125,
+    103,
+    106,
+    117,
+    124,
+    107,
+    104,
+    105
+   ],
+   "l2p_initial": [
+    105,
+    125,
+    107,
+    124,
+    117,
+    106,
+    104,
+    103
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 5,
+   "circuit": "rand_6_s1000",
+   "router": "Qiskit-Sabre",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 157,
+    "sx": 122,
+    "cz": 41,
+    "measure": 6,
+    "x": 2,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 106,
+    "1": 104,
+    "2": 103,
+    "3": 107,
+    "4": 117,
+    "5": 105
+   },
+   "l2p_final": [
+    106,
+    104,
+    103,
+    107,
+    117,
+    105
+   ],
+   "l2p_initial": [
+    107,
+    105,
+    104,
+    106,
+    117,
+    103
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 6,
+   "circuit": "qaoa_8",
+   "router": "Qiskit-Sabre",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "sx": 156,
+    "rz": 148,
+    "cz": 66,
+    "measure": 8,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 117,
+    "1": 125,
+    "2": 106,
+    "3": 103,
+    "4": 124,
+    "5": 107,
+    "6": 104,
+    "7": 105
+   },
+   "l2p_final": [
+    117,
+    125,
+    106,
+    103,
+    124,
+    107,
+    104,
+    105
+   ],
+   "l2p_initial": [
+    105,
+    125,
+    107,
+    124,
+    117,
+    106,
+    104,
+    103
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 7,
+   "circuit": "rand_8",
+   "router": "A*-noise+comm",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 154,
+    "sx": 105,
+    "cz": 30,
+    "measure": 8,
+    "x": 2,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 105,
+    "1": 107,
+    "2": 104,
+    "3": 103,
+    "4": 140,
+    "5": 80,
+    "6": 106,
+    "7": 117
+   },
+   "l2p_final": [
+    105,
+    107,
+    104,
+    103,
+    140,
+    80,
+    106,
+    117
+   ],
+   "l2p_initial": [
+    105,
+    104,
+    107,
+    103,
+    140,
+    80,
+    106,
+    117
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 8,
+   "circuit": "rand_7_s1006",
+   "router": "A*-noise+comm",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 306,
+    "sx": 197,
+    "cz": 59,
+    "measure": 7,
+    "x": 3,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 107,
+    "1": 108,
+    "2": 105,
+    "3": 97,
+    "4": 106,
+    "5": 117,
+    "6": 87
+   },
+   "l2p_final": [
+    107,
+    108,
+    105,
+    97,
+    106,
+    117,
+    87
+   ],
+   "l2p_initial": [
+    97,
+    106,
+    105,
+    107,
+    108,
+    117,
+    87
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 9,
+   "circuit": "rand_6_s1005",
+   "router": "A*-noise+comm",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 211,
+    "sx": 153,
+    "cz": 57,
+    "measure": 6,
+    "x": 1,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 106,
+    "1": 105,
+    "2": 104,
+    "3": 117,
+    "4": 125,
+    "5": 107
+   },
+   "l2p_final": [
+    106,
+    105,
+    104,
+    117,
+    125,
+    107
+   ],
+   "l2p_initial": [
+    107,
+    105,
+    106,
+    125,
+    117,
+    104
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 10,
+   "circuit": "qaoa_6",
+   "router": "Qiskit-Sabre",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 111,
+    "sx": 102,
+    "cz": 42,
+    "measure": 6,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 124,
+    "1": 106,
+    "2": 105,
+    "3": 104,
+    "4": 125,
+    "5": 117
+   },
+   "l2p_final": [
+    124,
+    106,
+    105,
+    104,
+    125,
+    117
+   ],
+   "l2p_initial": [
+    105,
+    117,
+    125,
+    106,
+    124,
+    104
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  },
+  {
+   "pub": 11,
+   "circuit": "rand_6_s1005",
+   "router": "Qiskit-Sabre",
+   "identified_by": "native gate counts, native depth and measured qubits of the executed circuit",
+   "native_ops": {
+    "rz": 211,
+    "sx": 171,
+    "cz": 66,
+    "measure": 6,
+    "x": 1,
+    "barrier": 1
+   },
+   "clbit_to_physical_qubit": {
+    "0": 104,
+    "1": 107,
+    "2": 106,
+    "3": 125,
+    "4": 117,
+    "5": 105
+   },
+   "l2p_final": [
+    104,
+    107,
+    106,
+    125,
+    117,
+    105
+   ],
+   "l2p_initial": [
+    107,
+    105,
+    106,
+    125,
+    117,
+    104
+   ],
+   "check_router_identity": "passed",
+   "check_bit_mapping": "passed",
+   "check_end_to_end_noiseless_fidelity": 1.0
+  }
+ ]
+}
