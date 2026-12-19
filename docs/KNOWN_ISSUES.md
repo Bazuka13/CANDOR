@@ -257,6 +257,13 @@ turn it off. `tracemalloc` instruments every allocation, so `runtime_s` in the c
 ### K-13. Unsupported optimality claim in the `astar.py` docstring
 **Fix list 17. Severity: medium (honesty).**
 
+> **Status 19 December 2026: PARTIALLY OPEN, documented as a limitation.** The "99%+" claim is
+> removed. The restriction gap is measured as 0 SWAPs on 200 of 200 small instances (5-9 qubits),
+> but the action-set restriction prunes about 4.3x harder on the 68-qubit reference device, where
+> no exact comparison is tractable. Any report statement about the restriction being lossless must
+> say "in SWAP count, on small instances"; on the 68-qubit device it is an unmeasured limitation.
+> See "K-13 / fix item 17: the restriction gap, measured".
+
 `astar.py:8-10` claims "Guaranteed global cost-optimal routing under the cost model" and
 "achieves 99%+ optimality". Nothing in the repository measures a restriction gap. The
 code is more careful than its docstring: `astar.py:116` sets
@@ -267,6 +274,9 @@ figure has no supporting measurement.
 
 ### K-14. `t1` and `t2` are loaded and never used
 **Fix list 16. Severity: low.**
+
+> **Status 19 December 2026: OPEN, low priority.** Still true: nothing reads `t1`/`t2`. It blocks no
+> result; the cost model is coupler-error only and the report says so.
 
 `hardware.py:42-43, 257-264` populate `t1`/`t2` from backend qubit properties and carry
 them through `best_region` relabelling (lines 139-140). No module reads them. The cost
@@ -340,8 +350,8 @@ Test suite at the end of this pass: **67 passed**, up from 11 at baseline.
 | K-10 | Inconsistent depth measurement | **Fixed.** One ASAP scheme for all methods; changed no number (see entry) |
 | K-11 | Inconsistent region setting | **Fixed.** One device, one region setting |
 | K-12 | Timing biased by tracing | **Fixed.** Separate passes; prior runtimes were 4-8x inflated |
-| K-13 | Unsupported "99%+" claim | **Fixed.** Claim removed from `astar.py` |
-| K-14 | `t1`/`t2` unused | **Open.** Low priority |
+| K-13 | Unsupported "99%+" claim | **Partially open** (19 Dec). Claim removed; gap measured on small instances only; a limitation on the 68-qubit device. See "Status roll-up, 19 December 2026" |
+| K-14 | `t1`/`t2` unused | **Open.** Low priority (re-confirmed 19 Dec) |
 | Fix 12 | Depolarizing convention | **Resolved, no change needed.** See K-16 |
 
 ## New findings from the fix pass
@@ -592,6 +602,14 @@ noticed, because its completion notification never arrived.
 
 ## K-23. Per-row benchmark overhead is unexplained and probably structural (open)
 
+> **Status 19 December 2026: PARTIALLY ADDRESSED, open, low priority. Blocks no result.**
+> The tracing contributor is fixed: timing and memory are separate passes (K-12), so reported
+> runtimes are untraced. The two structural suspects are unchanged and confirmed in the code:
+> `build_routed_circuit` still allocates `QuantumCircuit(hw.n)` (68 qubits, `qroute/pipeline.py:337`),
+> and `run_benchmarks.py` still builds the routed circuit twice per row when fidelity is on
+> (lines 57 and 171). Both cost time only; neither changes any number. Not fixed, per the
+> instruction to fix only what blocks a result.
+
 Measured: routing 0.01-10s, legality check 0.00s, unitary check <=2.2s, Aer fidelity
 <=0.53s. Those do not add up to the observed ~5s per row.
 
@@ -700,6 +718,21 @@ rather than a result. Not changed now: altering the budget changes every BFS row
 that belongs in a deliberate regeneration, not in a bug-fix pass.
 
 ## K-25. `sim_fidelity` is identical across methods on QFT circuits (open, needs diagnosis)
+
+> **Status 19 December 2026: DIAGNOSED (cause confirmed). Mitigated in analysis; not fixed in the
+> metric.** `results/week3/noisy_simulation.csv` reports, for every circuit, the Hellinger fidelity
+> of a perfectly uniform distribution against the ideal output (`uniform_vs_ideal_F`). For qft_5
+> and qft_6 it is **1.0**: QFT applied to |0...0> produces an exactly uniform output, and
+> depolarising noise maps a uniform distribution to itself, so the noisy output stays uniform
+> whatever the routing. Confirmation: the simulated Hellinger fidelity is identical across **both
+> routers and both calibration samples** (qft_5: 0.999154 in all four rows; qft_6: 0.997754 in all
+> four), while ESP differs across the same rows by up to 0.094. The remaining shortfall from 1 is
+> finite-shot sampling of the uniform distribution, not noise.
+> Mitigation in place: hardware circuits are selected only if `uniform_vs_ideal_F < 0.9` (D-33),
+> and `results/week3/noisy_simulation_summary.csv` reports the Hellinger comparison with and without
+> those circuits. Rule for the report: Hellinger fidelity is not a routing metric on QFT-from-|0>;
+> use ESP there, labelled as a model prediction. Not fixed (e.g. by a non-trivial input state)
+> because it blocks no result once QFT is excluded from Hellinger comparisons.
 
 In the regenerated results, `sim_fidelity` agrees to six decimal places across methods
 whose routing differs substantially:
@@ -835,6 +868,9 @@ The `ok=True` count moved 59 -> 60 and `passed` moved 58 -> 59 for this reason. 
 counts are now stable across runs and may be quoted.
 
 ## K-29. A\* carries the same clock bound BFS did (open, latent)
+
+> **Status: FIXED** (Week 2). Superseded by "K-29. A* carried the same wall-clock bound as BFS
+> (FIXED)" below; this entry is kept as the original record.
 
 `astar.py:89` terminates on `expanded >= max_nodes or (time.perf_counter() - t0) > time_limit`
 — the same construction, with the same ambiguous note, that made BFS non-deterministic.
@@ -1196,3 +1232,38 @@ Not fixed now: the old class is still supported, and switching sampler implement
 middle of the hardware runs would mean the test job and the real runs went through different
 submission code. Decide before the real runs whether to stay on `SamplerV2` for all of them
 (pinned by `requirements.lock.txt`) or switch first and rerun the test job.
+
+
+## K-31. A greedy-fallback route can spread a small circuit over many physical qubits (new, 19 Dec)
+
+**Severity: low (cost of simulation; no result affected). Open.**
+
+Found while running `scripts/noisy_simulation.py`. On calibration sample 1, the greedy completion
+for `rand_8_s1007` (A* budget exhausted) inserts 68 SWAPs and touches **21 physical qubits** for an
+8-qubit circuit; on calibration sample 0 the same circuit touches 14. SABRE's route for it touches 8.
+Aer simulates every touched qubit, so the noisy simulation of that row is a 21-qubit simulation at
+8,192 shots, which stalled the first run.
+
+Handled, not fixed: fallback rows get the model ESP only, with Hellinger marked "not simulated:
+greedy fallback". They are not A* results and are excluded from router comparisons anyway. The
+wandering itself is a property of the greedy completion and is one more reason fallback SWAP
+counts must never be presented as A* results (K-3).
+
+## Status roll-up, 19 December 2026 (supersedes the earlier roll-ups in this file)
+
+The previous roll-up ("Open issues after this branch: K-14 only, plus the partially-closed K-13")
+omitted K-23 and K-25, which were never closed, and K-30. Current status:
+
+| ID | Issue | Status |
+|---|---|---|
+| K-13 | Restriction gap on the 68-qubit device | **Partially open.** Measured on small instances only; documented as a limitation |
+| K-14 | `t1`/`t2` loaded, never used | **Open**, low priority |
+| K-15 | ESP and noise model use two conventions for one number | Open (modelling note; report labels ESP as a model prediction) |
+| K-23 | Per-row overhead (68-qubit allocation, double build) | **Partially addressed**, open, low priority; blocks no result |
+| K-25 | Hellinger cannot discriminate on QFT | **Diagnosed**; mitigated in analysis; not fixed in the metric |
+| K-30 | `SamplerV2` deprecated | Open, low; all hardware jobs used it consistently |
+| K-31 | Greedy fallback can touch many physical qubits | Open, low; fallback rows not simulated |
+
+Closed and not listed above: K-1 to K-12, K-16, K-18, K-24 and K-29 (see their entries).
+
+No open issue blocks a reported result.
