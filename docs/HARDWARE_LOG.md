@@ -221,6 +221,10 @@ evidence.
 | Pub order seed | 20261220 (order recorded in `results/hardware/jobs.jsonl`) |
 | Code | `scripts/ibm_day_run.py` unchanged, at commit `85c7a9c` |
 | Quota before | 582 of 600 QPU s remaining |
+| Ran (UTC) | 2026-12-19T12:02:24 – 12:02:42 |
+| Charge | 15 QPU s, 0.245102 RU (same as day 1) |
+| Quota after | 567 of 600 QPU s remaining |
+| Label | **Repeat under similar conditions**: the two-qubit error values were identical on both days (D-34) |
 
 Routing is identical to day 1 because the two-qubit errors did not change. Day 2 therefore tests
 whether the hardware gives the same results when the same circuits run again, under single-qubit,
@@ -247,14 +251,16 @@ Source: `results/hardware/dcj6uue3bgfs73dols90_fidelity.csv`.
 Source: `results/hardware/day1_vs_day2_hardware.csv` (`scripts/compare_hardware_days.py`). A change is
 "within shot noise" when the 95% interval of (day 2 − day 1), SEs combined in quadrature, includes 0.
 
-| Circuit | QRoute F d1 → d2 | SABRE F d1 → d2 | Verdict d1 → d2 |
-|---|---|---|---|
-| qaoa_6 | 0.9531 → 0.9550 (noise) | 0.9563 → 0.9494 (noise) | none → none |
-| qaoa_8 | 0.9462 → 0.9476 (noise) | 0.9190 → 0.8921 (**changed**) | QRoute → QRoute |
-| rand_8 | 0.8857 → 0.8849 (noise) | 0.8955 → 0.8808 (**changed**) | none → none |
-| rand_6_s1000 | 0.9155 → 0.9079 (noise) | 0.8682 → 0.8974 (**changed**) | QRoute → none |
-| rand_6_s1005 | 0.7057 → 0.6981 (noise) | 0.6975 → 0.6655 (**changed**) | none → QRoute |
-| rand_7_s1006 | 0.8708 → 0.8715 (noise) | 0.8400 → 0.7860 (**changed**) | QRoute → QRoute |
+Generated from the CSV, not typed by hand. **Every interval is shot noise only** (one job per day); none includes run-to-run or calibration variation.
+
+| Circuit | QRoute F, day 1 → day 2 | SABRE F, day 1 → day 2 | QRoute − SABRE, day 1 → day 2 | Verdict day 1 → day 2 |
+|---|---|---|---|---|
+| qaoa_6 | 0.9531 → 0.9550; change +0.0020 [−0.0074, +0.0114], within shot noise | 0.9563 → 0.9494; change −0.0069 [−0.0162, +0.0024], within shot noise | −0.0032 → +0.0056; change +0.0089 [−0.0045, +0.0222] | no detectable difference → no detectable difference |
+| qaoa_8 | 0.9462 → 0.9476; change +0.0014 [−0.0093, +0.0122], within shot noise | 0.9190 → 0.8921; change −0.0269 [−0.0403, −0.0136], **beyond shot noise** | +0.0271 → +0.0555; change +0.0284 [+0.0111, +0.0456] | QRoute higher → QRoute higher |
+| rand_8 | 0.8857 → 0.8849; change −0.0008 [−0.0148, +0.0131], within shot noise | 0.8955 → 0.8808; change −0.0147 [−0.0288, −0.0006], **beyond shot noise** | −0.0098 → +0.0041; change +0.0139 [−0.0056, +0.0335] | no detectable difference → no detectable difference |
+| rand_6_s1000 | 0.9155 → 0.9079; change −0.0076 [−0.0200, +0.0048], within shot noise | 0.8682 → 0.8974; change +0.0293 [+0.0148, +0.0437], **beyond shot noise** | +0.0474 → +0.0105; change −0.0369 [−0.0558, −0.0180] | QRoute higher → no detectable difference |
+| rand_6_s1005 | 0.7057 → 0.6981; change −0.0075 [−0.0277, +0.0127], within shot noise | 0.6975 → 0.6655; change −0.0320 [−0.0523, −0.0117], **beyond shot noise** | +0.0081 → +0.0326; change +0.0245 [−0.0044, +0.0534] | no detectable difference → QRoute higher |
+| rand_7_s1006 | 0.8708 → 0.8715; change +0.0007 [−0.0140, +0.0154], within shot noise | 0.8400 → 0.7860; change −0.0540 [−0.0714, −0.0366], **beyond shot noise** | +0.0308 → +0.0855; change +0.0548 [+0.0318, +0.0778] | QRoute higher → QRoute higher |
 
 Counts (summary rows of the same CSV):
 - Router verdict the same on both days: 4 of 6. QRoute higher on both days: 2 of 6 (`qaoa_8`,
