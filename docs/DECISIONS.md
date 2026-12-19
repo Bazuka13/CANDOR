@@ -593,5 +593,5 @@ two-qubit (CZ) error values did; single-qubit, readout and T1/T2 values did chan
 two-qubit errors only, so it produced identical circuits. Decision (the user's): the report states
 that the calibration was refreshed but the reported errors didn't change, so day 2 is a repeat under
 similar conditions, not an independent calibration, and makes no claim about day-to-day drift from
-it. Day 2 is still submitted as one 12-pub job, identical in protocol to day 1. The same comparison
+it. Day 2, when submitted, is one 12-pub job, identical in protocol to day 1. The same comparison
 is run before day 3.
