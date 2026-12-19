@@ -1,0 +1,6 @@
+analysis,spearman_rho,ci95_low,ci95_high,verdict,circuits,points,bootstrap_valid,bootstrap_resamples,bootstrap_seed,gain_median,excluded_fallback,excluded_undefined,excluded_trivial,excluded_missing,note,commuting_fraction_min,commuting_fraction_max
+pre-registered (D-28): completed A* only,0.6212,0.1862,0.8895,positive,13,25,2000,2000,12345,0.1667,37,4,2,0,"Fixed before results were seen. OBSERVATION, confounded by circuit family.",,
+"all non-trivial circuits, fallback rows kept",-0.0301,-0.3989,0.3287,no detectable relationship,31,62,2000,2000,12345,-0.1332,0,4,2,0,"NOT pre-registered. Fallback SWAPs come from greedy completion, not A*. OBSERVATION.",,
+family qaoa: commuting fraction range and gain (completed A* only),,,,,2,2,,,,0.4773,2,,,,Descriptive only.,1.0,1.0
+family qft: commuting fraction range and gain (completed A* only),,,,,2,4,,,,0.3077,0,,,,Descriptive only.,0.3529,0.3733
+family random: commuting fraction range and gain (completed A* only),,,,,30,19,,,,0.1429,35,,,,Descriptive only.,0.0,0.2712

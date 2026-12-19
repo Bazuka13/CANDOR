@@ -604,3 +604,12 @@ errors re-measured. Day 2 was routed on two-qubit data identical to day 1 but ex
 The log is corrected (HARDWARE_LOG, "CORRECTION (19 Dec)"). The draft hardware section keeps the user's
 agreed headline unchanged and carries a flagged note until the user decides on the wording. For future
 runs: compare the calibration at submission and at execution for every job, not only at submission.
+
+## D-35. Structure analysis over every benchmark-set circuit (19 Dec 2026)
+
+`scripts/structure_benchmark_set.py` writes the commuting fraction and simulated SWAP gain for every
+benchmark-set circuit and calibration (68 rows, with each row's status), and two correlations: the
+pre-registered D-28 row (completed A* only; reproduces `structure_summary.csv` exactly) and an
+all-non-trivial row that keeps greedy-fallback rows. The second is NOT pre-registered and was added
+because the request asked for every circuit; it is reported beside the first, never instead of it.
+Both are observations, not proven effects: commuting fraction is confounded with circuit family.
