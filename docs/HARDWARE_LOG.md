@@ -267,6 +267,12 @@ The day-to-day changes are mostly larger than shot noise, so single-job interval
 uncertainty, and any per-circuit claim needs the run-to-run spread, not the shot-noise CI.
 The asymmetry (QRoute's fidelities stable, SABRE's moving) is an OBSERVATION from two runs of six
 circuits, not an explained effect. The two-qubit errors were identical on both days, so it cannot be
-attributed to two-qubit calibration; the routers' circuits use partly different physical qubits and
-couplers, whose single-qubit, readout and coherence values did change. Whether QRoute's placements
-are systematically more stable would need more runs and a per-qubit analysis; it is not claimed here.
+attributed to two-qubit calibration. Nor can it be attributed to different hardware: on both days
+the two routers' executed circuits used exactly the same physical qubits and the same couplers for
+every circuit (`results/hardware/<job>_resources.json`, `scripts/router_resources.py`; corrected
+19 Dec, an earlier draft of this paragraph wrongly said they used partly different qubits). The
+routers differ only in how many two-qubit gates they place on those couplers and in what order:
+SABRE's circuit has more two-qubit gates on 5 of 6 circuits (equal on `rand_8`) and is deeper on
+5 of 6 (shallower on `rand_6_s1005`). One possible explanation is that longer, gate-heavier circuits
+are more exposed to the single-qubit, readout and coherence changes between the days, but this is a
+hypothesis; two runs of six circuits cannot establish it, and it is not claimed here.

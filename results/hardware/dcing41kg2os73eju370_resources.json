@@ -1,0 +1,288 @@
+{
+ "job_id": "dcing41kg2os73eju370",
+ "backend": "ibm_fez",
+ "source": "executed circuits from IBM job inputs",
+ "circuits": {
+  "qaoa_8": {
+   "A*-noise+comm": {
+    "qubits": [
+     103,
+     104,
+     105,
+     106,
+     107,
+     117,
+     124,
+     125
+    ],
+    "two_qubit_gates": 48,
+    "couplers": {
+     "103-104": 5,
+     "104-105": 8,
+     "105-106": 8,
+     "105-117": 9,
+     "106-107": 5,
+     "117-125": 8,
+     "124-125": 5
+    },
+    "native_depth": 162
+   },
+   "Qiskit-Sabre": {
+    "qubits": [
+     103,
+     104,
+     105,
+     106,
+     107,
+     117,
+     124,
+     125
+    ],
+    "two_qubit_gates": 66,
+    "couplers": {
+     "103-104": 8,
+     "104-105": 12,
+     "105-106": 10,
+     "105-117": 16,
+     "106-107": 7,
+     "117-125": 8,
+     "124-125": 5
+    },
+    "native_depth": 190
+   },
+   "qubits_only_qroute": [],
+   "qubits_only_sabre": [],
+   "couplers_only_qroute": [],
+   "couplers_only_sabre": []
+  },
+  "qaoa_6": {
+   "A*-noise+comm": {
+    "qubits": [
+     104,
+     105,
+     106,
+     117,
+     124,
+     125
+    ],
+    "two_qubit_gates": 33,
+    "couplers": {
+     "104-105": 5,
+     "105-106": 6,
+     "105-117": 8,
+     "117-125": 8,
+     "124-125": 6
+    },
+    "native_depth": 101
+   },
+   "Qiskit-Sabre": {
+    "qubits": [
+     104,
+     105,
+     106,
+     117,
+     124,
+     125
+    ],
+    "two_qubit_gates": 42,
+    "couplers": {
+     "104-105": 7,
+     "105-106": 3,
+     "105-117": 12,
+     "117-125": 13,
+     "124-125": 7
+    },
+    "native_depth": 135
+   },
+   "qubits_only_qroute": [],
+   "qubits_only_sabre": [],
+   "couplers_only_qroute": [],
+   "couplers_only_sabre": []
+  },
+  "rand_6_s1000": {
+   "A*-noise+comm": {
+    "qubits": [
+     103,
+     104,
+     105,
+     106,
+     107,
+     117
+    ],
+    "two_qubit_gates": 35,
+    "couplers": {
+     "103-104": 6,
+     "104-105": 10,
+     "105-106": 8,
+     "105-117": 6,
+     "106-107": 5
+    },
+    "native_depth": 156
+   },
+   "Qiskit-Sabre": {
+    "qubits": [
+     103,
+     104,
+     105,
+     106,
+     107,
+     117
+    ],
+    "two_qubit_gates": 41,
+    "couplers": {
+     "103-104": 8,
+     "104-105": 12,
+     "105-106": 7,
+     "105-117": 6,
+     "106-107": 8
+    },
+    "native_depth": 165
+   },
+   "qubits_only_qroute": [],
+   "qubits_only_sabre": [],
+   "couplers_only_qroute": [],
+   "couplers_only_sabre": []
+  },
+  "rand_8": {
+   "A*-noise+comm": {
+    "qubits": [
+     80,
+     103,
+     104,
+     105,
+     106,
+     107,
+     117,
+     140
+    ],
+    "two_qubit_gates": 30,
+    "couplers": {
+     "103-104": 3,
+     "104-105": 6,
+     "105-106": 5,
+     "105-117": 6,
+     "106-107": 10
+    },
+    "native_depth": 98
+   },
+   "Qiskit-Sabre": {
+    "qubits": [
+     80,
+     103,
+     104,
+     105,
+     106,
+     107,
+     117,
+     140
+    ],
+    "two_qubit_gates": 30,
+    "couplers": {
+     "103-104": 3,
+     "104-105": 5,
+     "105-106": 9,
+     "105-117": 7,
+     "106-107": 6
+    },
+    "native_depth": 127
+   },
+   "qubits_only_qroute": [],
+   "qubits_only_sabre": [],
+   "couplers_only_qroute": [],
+   "couplers_only_sabre": []
+  },
+  "rand_7_s1006": {
+   "A*-noise+comm": {
+    "qubits": [
+     87,
+     97,
+     105,
+     106,
+     107,
+     108,
+     117
+    ],
+    "two_qubit_gates": 59,
+    "couplers": {
+     "87-97": 7,
+     "97-107": 12,
+     "105-106": 8,
+     "105-117": 10,
+     "106-107": 11,
+     "107-108": 11
+    },
+    "native_depth": 245
+   },
+   "Qiskit-Sabre": {
+    "qubits": [
+     87,
+     97,
+     105,
+     106,
+     107,
+     108,
+     117
+    ],
+    "two_qubit_gates": 62,
+    "couplers": {
+     "87-97": 8,
+     "97-107": 12,
+     "105-106": 8,
+     "105-117": 10,
+     "106-107": 11,
+     "107-108": 13
+    },
+    "native_depth": 264
+   },
+   "qubits_only_qroute": [],
+   "qubits_only_sabre": [],
+   "couplers_only_qroute": [],
+   "couplers_only_sabre": []
+  },
+  "rand_6_s1005": {
+   "A*-noise+comm": {
+    "qubits": [
+     104,
+     105,
+     106,
+     107,
+     117,
+     125
+    ],
+    "two_qubit_gates": 57,
+    "couplers": {
+     "104-105": 8,
+     "105-106": 10,
+     "105-117": 16,
+     "106-107": 17,
+     "117-125": 6
+    },
+    "native_depth": 233
+   },
+   "Qiskit-Sabre": {
+    "qubits": [
+     104,
+     105,
+     106,
+     107,
+     117,
+     125
+    ],
+    "two_qubit_gates": 66,
+    "couplers": {
+     "104-105": 11,
+     "105-106": 14,
+     "105-117": 13,
+     "106-107": 19,
+     "117-125": 9
+    },
+    "native_depth": 218
+   },
+   "qubits_only_qroute": [],
+   "qubits_only_sabre": [],
+   "couplers_only_qroute": [],
+   "couplers_only_sabre": []
+  }
+ },
+ "same_qubits_and_couplers_for_every_circuit": true
+}
