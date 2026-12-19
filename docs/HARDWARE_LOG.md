@@ -176,5 +176,34 @@ could not tell them apart, and the check refused to proceed until this was fixed
 
 Hellinger fidelity of HARDWARE counts against the exact ideal distribution, 4,000 shots each.
 The intervals cover shot noise within this one job only. They say nothing about day-to-day or
-calibration variation, which is what days 2 and 3 are for. Day 1 alone is not the planned test
+calibration variation. (Corrected 19 Dec: days 2 and 3 were meant to cover that, but the reported
+two-qubit errors did not change between day 1 and day 2; see "Calibration between day 1 and day 2".) Day 1 alone is not the planned test
 (18 pairs, D-33); no significance claim is made from it.
+
+## Calibration between day 1 and day 2 (checked before day 2 was submitted)
+
+Source: `results/hardware/calibration_compare_day1_vs_day2.json`, from `ibm_fez` backend properties
+at the day-1 submission time (2026-12-18T18:14:39Z) and on 19 Dec before submission
+(`scripts/compare_calibrations.py`, read-only).
+
+| Reported property | Day 1 | Day 2 | Differs? |
+|---|---|---|---|
+| Calibration timestamp | 2026-12-18T23:03:06+05:30 | 2026-12-19T16:44:09+05:30 | yes |
+| Two-qubit (CZ) gate errors, 352 entries | | | **0 changed** |
+| Single-qubit gate errors (sx, x) | | | 298 of 312 changed |
+| Readout error / T1 / T2 | | | 152 of 156 / 152 of 156 / 153 of 155 changed |
+
+The CZ error values were not re-measured between the two days. 340 of the 352 entries carry the
+same measurement date on both days (346 on day 1 were dated 18 Dec, mostly 19:14-19:23 IST, about
+four hours before the day-1 submission). The only 6 entries with a new date belong to three couplers
+(32-33, 71-72, 72-73) whose reported error is 1.0 on both days; the value did not change.
+
+**What this means for the report.** The calibration was refreshed but the reported two-qubit errors
+didn't change, so day 2 is a repeat under similar conditions, not an independent calibration.
+QRoute routes on the two-qubit errors only, so it produced the same circuits on both days (identical
+SWAP counts, depths and predicted ESP in the dry runs). The report must not describe day 2 as a test
+of day-to-day calibration drift. What day 2 can show is run-to-run repeatability of the same circuits
+on the same device about a day apart, during which single-qubit, readout and coherence properties were
+reported to have changed. Day 1 and day 2 results for the same circuit are therefore not independent
+replicates of the routing decision; the planned 18-pair count (D-33) overstates the independent
+evidence.

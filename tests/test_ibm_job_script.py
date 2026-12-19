@@ -23,6 +23,7 @@ IBM_SCRIPTS = {
     "analyse_ibm_job.py": {"job"},      # fetch an existing job by ID; submits nothing
     "plan_hardware_runs.py": {"backend", "usage", "job"},   # read-only planning
     "ibm_day_run.py": {"backend"},      # one planned day; submits only with --submit
+    "compare_calibrations.py": {"backend"},   # read-only calibration comparison
 }
 
 

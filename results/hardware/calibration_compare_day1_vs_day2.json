@@ -1,0 +1,123 @@
+{
+ "backend": "ibm_fez",
+ "label": "day1_vs_day2",
+ "source": "IBM backend properties (reported calibration)",
+ "query_a": "2026-12-18T18:14:39Z",
+ "query_b": "now",
+ "calibration_timestamp_a": "2026-12-18T23:03:06+05:30",
+ "calibration_timestamp_b": "2026-12-19T16:44:09+05:30",
+ "timestamps_differ": true,
+ "two_qubit": {
+  "gates": [
+   "cz"
+  ],
+  "compared": 352,
+  "changed": 0,
+  "measured_on_by_day_a": {
+   "2026-12-16": 4,
+   "2026-12-17": 2,
+   "2026-12-18": 346
+  },
+  "measured_on_by_day_b": {
+   "2026-12-16": 4,
+   "2026-12-17": 2,
+   "2026-12-18": 340,
+   "2026-12-19": 6
+  },
+  "measured_span_a": [
+   "2026-12-16T18:25:21+05:30",
+   "2026-12-18T23:15:07.655256+05:30"
+  ],
+  "measured_span_b": [
+   "2026-12-16T18:25:21+05:30",
+   "2026-12-19T16:48:07.280012+05:30"
+  ],
+  "restamped_with_new_date": [
+   {
+    "gate": "cz",
+    "qubits": [
+     32,
+     33
+    ],
+    "error_a": 1.0,
+    "error_b": 1.0,
+    "date_a": "2026-12-18T23:15:07.655250+05:30",
+    "date_b": "2026-12-19T16:48:07.280006+05:30"
+   },
+   {
+    "gate": "cz",
+    "qubits": [
+     33,
+     32
+    ],
+    "error_a": 1.0,
+    "error_b": 1.0,
+    "date_a": "2026-12-18T23:15:07.655256+05:30",
+    "date_b": "2026-12-19T16:48:07.280012+05:30"
+   },
+   {
+    "gate": "cz",
+    "qubits": [
+     71,
+     72
+    ],
+    "error_a": 1.0,
+    "error_b": 1.0,
+    "date_a": "2026-12-18T23:15:06.585593+05:30",
+    "date_b": "2026-12-19T16:48:06.202275+05:30"
+   },
+   {
+    "gate": "cz",
+    "qubits": [
+     72,
+     71
+    ],
+    "error_a": 1.0,
+    "error_b": 1.0,
+    "date_a": "2026-12-18T23:15:06.585599+05:30",
+    "date_b": "2026-12-19T16:48:06.202282+05:30"
+   },
+   {
+    "gate": "cz",
+    "qubits": [
+     72,
+     73
+    ],
+    "error_a": 1.0,
+    "error_b": 1.0,
+    "date_a": "2026-12-18T23:15:06.265264+05:30",
+    "date_b": "2026-12-19T16:48:05.880501+05:30"
+   },
+   {
+    "gate": "cz",
+    "qubits": [
+     73,
+     72
+    ],
+    "error_a": 1.0,
+    "error_b": 1.0,
+    "date_a": "2026-12-18T23:15:06.265271+05:30",
+    "date_b": "2026-12-19T16:48:05.880508+05:30"
+   }
+  ]
+ },
+ "single_qubit_gate_error": {
+  "changed": 298,
+  "compared": 312
+ },
+ "qubit_properties": {
+  "readout_error": {
+   "changed": 152,
+   "compared": 156
+  },
+  "T1": {
+   "changed": 152,
+   "compared": 156
+  },
+  "T2": {
+   "changed": 153,
+   "compared": 155
+  }
+ },
+ "note": "QRoute's noise model uses the two-qubit gate errors only. If they are unchanged, QRoute routes identically even though the calibration timestamp moved."
+}

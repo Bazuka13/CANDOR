@@ -584,3 +584,14 @@ The check now compares dependency graphs with global phase cleared
 unchanged. The first run's output was discarded and the planner rerun; only the rerun is
 committed. Selection after the fix replaces `rand_7_s1001` with `rand_7_s1006`, the next
 eligible circuit in fixed listed order.
+
+## D-34. Day 2 is labelled a repeat, not an independent calibration (19 Dec 2026)
+
+Before day 2 was submitted, `scripts/compare_calibrations.py` compared `ibm_fez`'s backend properties
+at the day-1 submission time and on 19 Dec. The calibration timestamp changed, but none of the 352
+two-qubit (CZ) error values did; single-qubit, readout and T1/T2 values did change. QRoute routes on
+two-qubit errors only, so it produced identical circuits. Decision (the user's): the report states
+that the calibration was refreshed but the reported errors didn't change, so day 2 is a repeat under
+similar conditions, not an independent calibration, and makes no claim about day-to-day drift from
+it. Day 2 is still submitted as one 12-pub job, identical in protocol to day 1. The same comparison
+is run before day 3.
