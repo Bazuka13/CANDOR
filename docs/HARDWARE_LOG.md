@@ -301,3 +301,30 @@ nor rule out that the model's predicted advantage tracks the hardware advantage.
 hypothesis to test with more circuits, not a finding. Example of the mismatch: `rand_7_s1006` has
 the second-smallest predicted ESP advantage (+0.0094) but the largest mean hardware advantage
 (+0.0581).
+
+## CORRECTION (19 Dec): day 2 was ROUTED on day-1 two-qubit data but EXECUTED after a two-qubit refresh
+
+Found while running the pre-day-3 calibration check (`scripts/compare_calibrations.py`). Sources:
+`results/hardware/calibration_compare_day2_submit_vs_day2_execution.json`,
+`results/hardware/calibration_compare_day1_execution_vs_day2_execution.json`,
+`results/hardware/calibration_compare_day2_vs_now.json`.
+
+| Moment | UTC | Reported calibration | Two-qubit errors vs day 1 |
+|---|---|---|---|
+| Day 1 executed | 2026-12-18 18:14:42 | 2026-12-18T23:03:06+05:30 | (reference) |
+| Day 2 routed and submitted | 2026-12-19 11:50:16 | 2026-12-19T16:44:09+05:30 | identical (0 of 352 changed) |
+| New calibration published | 2026-12-19 11:52:30 | 2026-12-19T17:22:30+05:30 | 338 of 352 changed |
+| Day 2 executed | 2026-12-19 12:02:24 | 2026-12-19T17:22:30+05:30 | 338 of 352 changed |
+
+The earlier statement "the two-qubit error values were identical on both days" is true of the data the
+routers saw at submission (so routing was identical), and **not** true of the device as it ran: at
+execution `ibm_fez` reported freshly measured two-qubit errors (344 of 352 dated 19 Dec). On the
+couplers the six circuits actually used, the reported error changed between day-1 execution and day-2
+execution by less than 8% on most couplers, but by +52% on 106-107 (0.00184 to 0.00280; used by five of
+the six circuits) and by −34% on 87-97 (used by `rand_7_s1006` only).
+
+Corrected label: day 2 is a **repeat of the same routed circuits**, routed on the same two-qubit data as
+day 1 and executed after a two-qubit recalibration. It is neither a clean "identical conditions" repeat
+nor an independent re-routing on new calibration. Comparisons of day 1 and day 2 hardware results must
+be read with that in mind. Statements above that call the two-qubit conditions identical refer to the
+routing inputs only.

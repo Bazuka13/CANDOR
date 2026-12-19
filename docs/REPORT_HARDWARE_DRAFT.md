@@ -12,6 +12,14 @@ On ibm_fez, QRoute's circuits scored higher than SABRE's on two of six circuits 
 
 (`rand_7` is `rand_7_s1006`.)
 
+> **FLAG FOR THE AUTHOR, wording not yet agreed (19 Dec).** "Under similar two-qubit error conditions"
+> is only partly accurate. Both runs were *routed* on identical two-qubit data, but run 2 *executed*
+> after `ibm_fez` published a two-qubit recalibration (338 of 352 values changed). On the couplers used,
+> most changed by under 8%, but 106-107 rose by 52% and 87-97 fell by 34%
+> (`results/hardware/calibration_compare_day1_execution_vs_day2_execution.json`). A possible
+> replacement: "...in both of two repeated runs of the same routed circuits, executed under two
+> different two-qubit calibrations." The headline above is left as agreed until the author decides.
+
 ## What was run
 
 - Device `ibm_fez` (156 qubits). Two runs, one job each: run 1 `dcing41kg2os73eju370` (submitted 2026-12-18 18:14 UTC),
@@ -22,10 +30,13 @@ On ibm_fez, QRoute's circuits scored higher than SABRE's on two of six circuits 
   translated to native gates the same way, 4,000 shots each, both routers in the same job.
 - On both runs the two routers' circuits used exactly the same physical qubits and couplers; they
   differ in how many two-qubit gates they place there and in what order.
-- **Similar, not independent, conditions.** The calibration timestamp changed between the runs, but
-  none of the 352 reported two-qubit error values did (`results/hardware/calibration_compare_day1_vs_day2.json`).
-  Routing was therefore identical on both runs. Run 2 is a repeat under similar conditions, not an
-  independent calibration, and this section makes no claim about day-to-day calibration drift.
+- **Same routed circuits, two calibrations.** At submission the reported two-qubit errors were identical
+  for both runs (`results/hardware/calibration_compare_day1_vs_day2.json`), so routing was identical.
+  But `ibm_fez` published a two-qubit recalibration between run 2's submission and its execution, so
+  run 2 executed under re-measured two-qubit errors
+  (`results/hardware/calibration_compare_day2_submit_vs_day2_execution.json`). Run 2 is a repeat of the
+  same circuits, not a re-routing on new calibration; this section makes no claim about how routing
+  would respond to calibration drift.
 - Every executed circuit passed three checks against IBM's own copy of what ran: router identity,
   bit-order mapping, and a noiseless replay reproducing the ideal distribution (F = 1.0).
 

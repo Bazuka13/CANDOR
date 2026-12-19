@@ -595,3 +595,12 @@ that the calibration was refreshed but the reported errors didn't change, so day
 similar conditions, not an independent calibration, and makes no claim about day-to-day drift from
 it. Day 2, when submitted, is one 12-pub job, identical in protocol to day 1. The same comparison
 is run before day 3.
+
+### D-34 addendum (19 Dec 2026): the day-2 label is corrected
+
+The pre-day-3 calibration check found a new `ibm_fez` calibration (17:22:30 IST, 11:52:30 UTC) published
+between day 2's submission (11:50:16 UTC) and its execution (12:02:24 UTC), with 338 of 352 two-qubit
+errors re-measured. Day 2 was routed on two-qubit data identical to day 1 but executed after the refresh.
+The log is corrected (HARDWARE_LOG, "CORRECTION (19 Dec)"). The draft hardware section keeps the user's
+agreed headline unchanged and carries a flagged note until the user decides on the wording. For future
+runs: compare the calibration at submission and at execution for every job, not only at submission.

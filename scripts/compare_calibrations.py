@@ -11,6 +11,10 @@ Writes results/hardware/calibration_compare_<label>.json.
 CREDENTIALS: only `QiskitRuntimeService()` with no arguments (tests/test_ibm_job_script.py).
 
     python scripts/compare_calibrations.py ibm_fez day1_vs_day2 2026-12-18T18:14:39Z now
+    python scripts/compare_calibrations.py ibm_fez <label> <t_a> <t_b> results/hardware/<job>_resources.json
+
+With a resources file (scripts/router_resources.py) it also reports, per circuit, the two-qubit
+error at both times on every coupler that circuit's executed pubs actually used.
 """
 
 from __future__ import annotations
@@ -50,6 +54,7 @@ def _qubit_prop(props, q, name):
 
 def main() -> None:
     backend_name, label, t_a, t_b = sys.argv[1:5]
+    resources_path = sys.argv[5] if len(sys.argv) > 5 else None
     from qiskit_ibm_runtime import QiskitRuntimeService
     backend = QiskitRuntimeService().backend(backend_name)   # the ONLY credential path
     snaps = {}
@@ -99,6 +104,26 @@ def main() -> None:
         note=("QRoute's noise model uses the two-qubit gate errors only. If they are unchanged, "
               "QRoute routes identically even though the calibration timestamp moved."),
     )
+    if resources_path:
+        with io.open(resources_path, encoding="utf-8") as f:
+            res = json.load(f)
+        def _err(d, a, b):
+            vals = [d[k][0] for k in d if set(k[1]) == {a, b}]
+            return min(vals) if vals else None
+        used = {}
+        for cname, v in res["circuits"].items():
+            cps = sorted({c for r in ("A*-noise+comm", "Qiskit-Sabre") for c in v[r]["couplers"]})
+            per = []
+            for c in cps:
+                a, b = map(int, c.split("-"))
+                ea, eb = _err(a2, a, b), _err(b2, a, b)
+                per.append(dict(coupler=c, error_a=ea, error_b=eb,
+                                relative_change=None if not ea else round((eb - ea) / ea, 4)))
+            rel = [abs(x["relative_change"]) for x in per if x["relative_change"] is not None]
+            used[cname] = dict(couplers=per, n_couplers=len(per), n_changed=sum(
+                abs((x["error_b"] or 0) - (x["error_a"] or 0)) > 1e-12 for x in per),
+                max_abs_relative_change=max(rel) if rel else None)
+        out["used_couplers"] = dict(resources=resources_path, circuits=used)
     os.makedirs(OUT_DIR, exist_ok=True)
     path = os.path.join(OUT_DIR, f"calibration_compare_{label}.json")
     with io.open(path, "w", encoding="utf-8", newline="\n") as f:
