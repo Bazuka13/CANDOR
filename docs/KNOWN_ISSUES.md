@@ -56,7 +56,7 @@ lock was frozen from. Both environments agree.
 
 This is a finding, not a clean bill of health. Section 3 lists ten defects that are
 present in the code *and that this green suite does not detect*. The suite's weakness is
-issue 15 in `CLAUDE.md` section 5, and the baseline measurement for it is: zero of the
+issue 15 in `PROJECT_BRIEF.md` section 5, and the baseline measurement for it is: zero of the
 defects below are caught.
 
 ### T-1. Test docstring count is wrong (cosmetic, open)
@@ -71,7 +71,7 @@ it does cover all 8; only the docstring is stale.
 
 Each item below was reproduced in this session against `v0.1-baseline`. Probe scripts
 were run outside the repository and changed no project code. "Fix list" refers to the
-numbering in `CLAUDE.md` section 5.
+numbering in `PROJECT_BRIEF.md` section 5.
 
 ### K-1. Safety asserts vanish under `python -O` — verification becomes a no-op
 **Fix list 3. Severity: high.**
@@ -161,7 +161,7 @@ fake_kyoto:    n=127 edges=144 synthetic_fallback=True
       Applying synthetic calibration noise model to real processor topology."
 ```
 
-So the two named backends behave differently, and `CLAUDE.md`'s suspicion holds for one
+So the two named backends behave differently, and `PROJECT_BRIEF.md`'s suspicion holds for one
 of them. `fake_brisbane` does carry usable calibration errors. `fake_kyoto` does not: its
 snapshot has placeholder rates, `from_backend` detects this, and replaces them with
 lognormal synthetic noise seeded at 0 — real topology, invented error rates.
@@ -225,7 +225,7 @@ classic StochasticSwap pass".
 therefore runs `SabreLayout` and picks a favourable placement, while QRoute is pinned to
 `greedy_placement`. The two routers are solving different problems.
 
-No current result table is a fair comparison. `CLAUDE.md` section 7 already says so; this
+No current result table is a fair comparison. `PROJECT_BRIEF.md` section 7 already says so; this
 is the mechanism.
 
 ### K-10. Depth is measured differently for the two sides
@@ -308,7 +308,7 @@ model is coupler-error only; nothing is decoherence-aware.
 - Produced with mismatched initial layouts (K-9), mismatched depth definitions (K-10),
   tracing-inflated timings (K-12), and an unrecorded `region` setting (K-11).
 
-These are pilot numbers. Per `CLAUDE.md` ground rule 1 they may be quoted only as pilot
+These are pilot numbers. Per `PROJECT_BRIEF.md` ground rule 1 they may be quoted only as pilot
 numbers, and per section 7 they are not a fair comparison.
 
 ---
@@ -709,7 +709,7 @@ Two further problems:
 - The note reads `"BFS budget exhausted"` whichever bound was hit, so the CSV does not
   record *why* a row failed. The node budget is deterministic; the time limit is not.
   They must be distinguishable.
-- BFS is the SWAP-count reference for small circuits (CLAUDE.md §4). A reference that
+- BFS is the SWAP-count reference for small circuits (PROJECT_BRIEF.md §4). A reference that
   intermittently returns nothing is not usable as one.
 
 **Proposed fix (Week 2, not done here):** bound BFS by nodes only, record which bound

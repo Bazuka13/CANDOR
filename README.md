@@ -494,7 +494,7 @@ quoting any of it:
   `sim_fidelity` use two different conventions for `hw.err` (`K-15`) and must never be
   mixed in one claim.
 - **The two ESP percentages previously quoted here are withdrawn.** One of them never had
-  a results file behind it at all; `CLAUDE.md` §9 lists it as unsupported. Both are
+  a results file behind it at all; `PROJECT_BRIEF.md` §9 lists it as unsupported. Both are
   recorded, with the reason each fails, in
   [Provenance](#-provenance-superseded-pilot-results-do-not-cite).
 
@@ -853,15 +853,15 @@ Each of these appeared in an earlier README, CV bullet, or both. All are withdra
 
 | Withdrawn claim | Why it does not hold |
 |---|---|
-| **54.5% SWAP reduction** | Compares QRoute against *Greedy*, not SABRE, and the Greedy figure (22 SWAPs on QAOA-8) is itself from a budget-exhausted run. Listed in `CLAUDE.md` §9. |
-| **−23.5% depth** (QAOA-8, 17 → 13 layers) | Mismatched layouts, and the two depths were measured by different definitions (`K-10`). Listed in `CLAUDE.md` §9. |
+| **54.5% SWAP reduction** | Compares QRoute against *Greedy*, not SABRE, and the Greedy figure (22 SWAPs on QAOA-8) is itself from a budget-exhausted run. Listed in `PROJECT_BRIEF.md` §9. |
+| **−23.5% depth** (QAOA-8, 17 → 13 layers) | Mismatched layouts, and the two depths were measured by different definitions (`K-10`). Listed in `PROJECT_BRIEF.md` §9. |
 | **−18.2% depth** (QAOA-10, 22 → 18 layers) | Same two defects, and the QRoute row is a budget-exhausted fallback. |
 | **−14.3% depth** (QAOA-6, 14 → 12 layers) | Same two defects. |
 | **+12.7% ESP** (QAOA-8, 56.9% → 64.2%) | Mismatched layouts; the two ESP values were computed on differently sized devices under `region=True`. |
-| **+98% ESP** | **No results file ever contained this figure.** It was not reproducible from any CSV in the repository. Listed in `CLAUDE.md` §9. |
-| **97.0% search pruning** | Compares the expansion count of BFS against that of A\*-noise+comm. That measures two different algorithms, not pruning within one. Listed in `CLAUDE.md` §9. |
-| **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol QRoute does *not* beat SABRE at Qiskit's default settings. Listed in `CLAUDE.md` §9. |
-| **"127Q IBM Eagle" hardware results** | **No hardware was ever used.** All figures are simulation on a synthetic heavy-hex device with generated coupler errors. Listed in `CLAUDE.md` §9. |
+| **+98% ESP** | **No results file ever contained this figure.** It was not reproducible from any CSV in the repository. Listed in `PROJECT_BRIEF.md` §9. |
+| **97.0% search pruning** | Compares the expansion count of BFS against that of A\*-noise+comm. That measures two different algorithms, not pruning within one. Listed in `PROJECT_BRIEF.md` §9. |
+| **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol QRoute does *not* beat SABRE at Qiskit's default settings. Listed in `PROJECT_BRIEF.md` §9. |
+| **"127Q IBM Eagle" hardware results** | **No hardware was ever used.** All figures are simulation on a synthetic heavy-hex device with generated coupler errors. Listed in `PROJECT_BRIEF.md` §9. |
 | **"Guarantees cost-minimal routing"** | A\* is least-cost only within the searched model (fixed placement, relaxed DAG, frontier-restricted action set). The restriction gap is measured on small devices only (0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits) and partially open for the 68-qubit device (`K-13`); fallback runs carry no guarantee. |
 | **"Sub-millisecond interactive visualization ... zero UI latency"** | No latency was ever measured. There is no benchmark, no results file, and no test for dashboard render time. The dashboard is also outside the research question (ground rule 4), so this will not be measured rather than measured later. |
 

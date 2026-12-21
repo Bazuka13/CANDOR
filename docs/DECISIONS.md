@@ -1,6 +1,6 @@
 # Decision Log
 
-Append-only. Every entry records what changed and why, per `CLAUDE.md` ground rule 8.
+Append-only. Every entry records what changed and why, per `PROJECT_BRIEF.md` ground rule 8.
 
 ---
 
@@ -36,7 +36,7 @@ section 7; the two newlines are still uncommitted.
 **D-4. Recorded verified defects, not just test failures, in `KNOWN_ISSUES.md`.**
 The test suite passes 11/11, so a literal "list of failures" would have been empty and
 would have read as a clean bill of health. The eleven green tests detect none of the
-defects in `CLAUDE.md` section 5. Six defects were reproduced directly with read-only
+defects in `PROJECT_BRIEF.md` section 5. Six defects were reproduced directly with read-only
 probe scripts run outside the repository (K-1 through K-6) and eight more were located in
 the baseline source (K-7 through K-14). No project code was changed.
 
@@ -211,7 +211,7 @@ A merge commit would also have been correct but would have added a branch point 
 history that has only ever had one author.
 
 **D-14. `reproduce.sh` regenerates into `results/`, and never touches the tracked `results.csv`.**
-`results/` is gitignored, so regeneration destroys no file of record (CLAUDE.md ground
+`results/` is gitignored, so regeneration destroys no file of record (PROJECT_BRIEF.md ground
 rule 7). The tracked `results.csv` at the repository root is the superseded pilot; the
 README already marks it do-not-cite, and it is kept rather than deleted. The script
 prints this distinction at the end of every run so nobody mistakes one for the other.
@@ -242,7 +242,7 @@ again, if any requirement loses its exact pin, or if the live environment drifts
 either file.
 
 **D-17. The headline Qiskit comparison is SABRE at optimization level 0 with QRoute's layout.**
-Resolves CLAUDE.md fix item 7 / K-9. `route()` now hands Qiskit the same
+Resolves PROJECT_BRIEF.md fix item 7 / K-9. `route()` now hands Qiskit the same
 `greedy_placement` result QRoute is given, and runs the transpiler at
 `optimization_level=0`.
 
@@ -483,7 +483,7 @@ instances (C1 requires at least 80%) and so has no completed SWAP ratio (C3). It
 (C2). Source: `results/week3/scaling_summary.csv`, `criterion:*` rows.
 
 **Why now rather than on 2 January.** The plan sets 2 January as the decision point. Routing code
-is frozen in Week 3 and no new algorithm is allowed in January (CLAUDE.md section 10), so no
+is frozen in Week 3 and no new algorithm is allowed in January (PROJECT_BRIEF.md section 10), so no
 change that could rescue the variant is in scope before then. Waiting would not change the data.
 
 **Future work.** A bounded search that finishes at 15-30 qubits: beam search, or a node budget
@@ -517,7 +517,7 @@ reported as a finding, not corrected away.
 **Why.** For the first test job the model predicted 0.9444 for QRoute and 0.9314 for SABRE.
 Those figures look like results and are exactly the kind of number that drifts into a summary
 sentence. The model ignores crosstalk, readout error, coherent errors and drift, so it cannot
-stand in for a measurement. This extends CLAUDE.md rule 3 (simulation is labelled as simulation)
+stand in for a measurement. This extends PROJECT_BRIEF.md rule 3 (simulation is labelled as simulation)
 to the one case where simulation and hardware sit in the same table.
 
 **Kept as is.** The `esp_model` field name in `results/hardware/jobs.jsonl` is unchanged, so the

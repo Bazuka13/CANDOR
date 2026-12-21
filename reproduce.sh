@@ -21,7 +21,7 @@
 #   superseded single-instance pilot (see README) and is kept for the record.
 #   Everything this script writes goes into `results/`, which is gitignored.
 #
-# Honesty notes (CLAUDE.md ground rules 1 and 3):
+# Honesty notes (PROJECT_BRIEF.md ground rules 1 and 3):
 #   - Every number in the report must trace to results/results.csv or to a
 #     test in this suite. This script is the only sanctioned way to produce them.
 #   - All fidelity and ESP numbers produced here are SIMULATION. No stage of

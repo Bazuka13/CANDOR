@@ -40,7 +40,7 @@ Thumbs.db
 __qiskit_cache__/
 
 # Benchmark outputs: the CSV and its manifest ARE tracked, so that every number
-# quoted in README.md can be checked against a committed file (CLAUDE.md rule 1).
+# quoted in README.md can be checked against a committed file (PROJECT_BRIEF.md rule 1).
 # The regenerated figures are not tracked; reproduce.sh rebuilds them.
 results/*
 !results/results.csv
@@ -52,7 +52,7 @@ results/*
 
 # Project-specific venvs
 .venv-pinned/
-# Week 3 outputs and IBM job records are evidence, so they are committed (CLAUDE.md
+# Week 3 outputs and IBM job records are evidence, so they are committed (PROJECT_BRIEF.md
 # rule 1). Job records hold job IDs and layouts only; the script never writes a key.
 !results/week3/
 !results/hardware/

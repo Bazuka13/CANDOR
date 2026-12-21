@@ -30,7 +30,7 @@ qiskit-aer==0.18.2
 
 # IBM backend calibration snapshots (fake_brisbane, fake_kyoto) and, later,
 # real hardware submission. The API token must come from an environment
-# variable, never from a tracked file (CLAUDE.md ground rule 5).
+# variable, never from a tracked file (PROJECT_BRIEF.md ground rule 5).
 qiskit-ibm-runtime==0.51.0
 
 # --- graphs and numerics ----------------------------------------------------
@@ -45,7 +45,7 @@ pytest==9.1.1
 # --- dashboard (app.py only) ------------------------------------------------
 # Not needed to reproduce any result. reproduce.sh never imports it. Kept
 # because app.py is part of the existing repository; the study itself does not
-# depend on it (CLAUDE.md ground rule 4).
+# depend on it (PROJECT_BRIEF.md ground rule 4).
 streamlit==1.66.1
 
 # --- optional, NOT installed by the lock file -------------------------------

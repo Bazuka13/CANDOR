@@ -1,6 +1,6 @@
-# CLAUDE.md: QRoute Research Project Handoff
+# QRoute Research Project Handoff
 
-Place this file at the root of the `qroute` repository (github.com/Bazuka13/qroute). Claude Code reads it at the start of every session.
+Project brief for the `qroute` repository (github.com/Bazuka13/qroute). Read it at the start of every working session.
 
 ---
 
@@ -173,8 +173,8 @@ section 7, with their labels (simulation or hardware) and conditions.
 - Hardware scope: 4–6 small circuits, two or three days, both routers under identical layouts.
 - Wording discipline: simulation labelled as simulation; no claims beyond frozen results.
 
-## 12. First session for Claude Code (suggested prompt)
+## 12. First session (suggested starting point)
 
-> Read CLAUDE.md. Start Week 1. First, create a pinned virtual environment and run the test suite, writing every failure into docs/KNOWN_ISSUES.md. Do not fix anything yet. Then create the tag v0.1-baseline and report back with the failure list before changing code.
+> Read this brief. Start Week 1. First, create a pinned virtual environment and run the test suite, writing every failure into docs/KNOWN_ISSUES.md. Do not fix anything yet. Then create the tag v0.1-baseline and report back with the failure list before changing code.
 
 Work in small, reviewable commits. After each change, run the tests and state what changed and what was verified.
