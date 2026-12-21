@@ -618,3 +618,19 @@ Both are observations, not proven effects: commuting fraction is confounded with
 (a draft property-test file was committed early); `15d4025` fixes it. The branch is pushed and
 merged, so rewriting history would require a force-push. A note in `docs/KNOWN_ISSUES.md` records
 it instead.
+
+**D-37. Day 3 is labelled a new calibration AND a new layout (21 Dec 2026).** Between day-2
+execution and day-3 execution, 342 of 352 reported CZ errors changed, including all ten couplers
+the day-2 circuits used. Routing responded: eight of twelve routings changed, and the greedy
+placement moved the whole job from around qubits 103-108 to around 100-124. Day 3 is therefore the
+first day that tests re-routing on fresh two-qubit data, but it changes two things at once, so a
+day 2 to day 3 difference cannot be attributed to calibration or layout alone. Unlike day 2 (D-34),
+day 3 was routed and executed on identical two-qubit data (0 of 352 changed between submission and
+execution). Recorded in `docs/HARDWARE_LOG.md`.
+
+**D-38. rand_7_s1006 on day 3 is reported, not excluded (21 Dec 2026).** Both routings cross
+coupler 102-103, whose reported error is 0.12205, about 49x the device median; QRoute crosses it 7
+times and SABRE 8. The hardware favoured SABRE (0.607903 against 0.437859) while the predicted ESP
+favoured QRoute (0.309404 against 0.354596). Excluding the circuit after seeing the result would be
+selection on the outcome, so it stays in the table with the coupler named. It is reported as a
+worked case for K-15: predicted ESP and measured Hellinger fidelity are different quantities.

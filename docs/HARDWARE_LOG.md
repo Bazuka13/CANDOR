@@ -328,3 +328,115 @@ day 1 and executed after a two-qubit recalibration. It is neither a clean "ident
 nor an independent re-routing on new calibration. Comparisons of day 1 and day 2 hardware results must
 be read with that in mind. Statements above that call the two-qubit conditions identical refer to the
 routing inputs only.
+
+---
+
+## Day 3 of the plan: job `dckkn6hkg2os73emh2v0` (HARDWARE; a NEW CALIBRATION and a NEW LAYOUT)
+
+| Field | Value |
+|---|---|
+| Backend | `ibm_fez` (156 qubits, operational, 1 pending job, checked before submission) |
+| Submitted (UTC) | 2026-12-21T15:53:58 |
+| Ran (UTC) | 2026-12-21T15:54:03 – 15:54:21 |
+| Calibration timestamp at submission | 2026-12-21T20:32:36+05:30 |
+| Calibration timestamp at execution | 2026-12-21T20:32:36+05:30 (identical) |
+| Circuits | qaoa_6, qaoa_8, rand_8, rand_6_s1000, rand_6_s1005, rand_7_s1006; both routers each |
+| Shots | 4,000 per pub, 12 pubs, 48,000 in total |
+| Skipped circuits | none (no A* routing fell back) |
+| Pub order seed | 20261221 (order recorded in `results/hardware/jobs.jsonl`) |
+| Code | `scripts/ibm_day_run.py` unchanged, at commit `c794403` |
+| Quota before | 33 of 600 QPU s consumed, 567 remaining |
+| Charge | 15 QPU s, 0.245051 RU |
+| Quota after | 48 of 600 QPU s consumed, 552 remaining |
+| Label | **New calibration and new layout**, not a repeat |
+
+### Why day 3 is labelled a new calibration
+
+Unlike day 2 (D-34), day 3 was routed and executed on the **same** two-qubit data: 0 of 352
+reported CZ errors changed between submission and execution
+(`results/hardware/calibration_compare_day3_submit_vs_day3_execution.json`).
+
+Against day 2's execution values, 342 of 352 changed
+(`results/hardware/calibration_compare_day2_execution_vs_day3_execution.json`, and the
+start-of-day reading in `calibration_compare_day2_execution_vs_day3_start.json`). All ten
+couplers the day-2 circuits used changed, the largest being 117-125 at +103.1%
+(0.001552 to 0.003152) and 106-107 at -40.1% (0.002801 to 0.001677). Single-qubit errors
+(304 of 312), readout (153 of 156), T1 (147 of 156) and T2 (154 of 155) also changed.
+
+### Routing counts, day 3 against day 2
+
+Day 3 re-routed on the new two-qubit data, so the SWAP counts are not day 2's:
+
+| Circuit | QRoute day 2 → day 3 | SABRE day 2 → day 3 |
+|---|:---:|:---:|
+| qaoa_6 | 5 → **4** | 8 → **7** |
+| qaoa_8 | 8 → **7** | 14 → **12** |
+| rand_8 | 5 → 5 | 5 → **6** |
+| rand_6_s1000 | 5 → 5 | 8 → 8 |
+| rand_6_s1005 | 7 → **8** | 12 → **13** |
+| rand_7_s1006 | 8 → 8 | 9 → 9 |
+
+Eight of the twelve routings changed in SWAP count or depth. This is the first day of the
+three on which routing responded to fresh two-qubit calibration.
+
+### Layout: day 3 occupies a different region of the device
+
+| Day | Physical qubits used (union over the six circuits) |
+|---|---|
+| Day 2 | 80, 87, 97, 103, 104, 105, 106, 107, 108, 117, 124, 125, 140 |
+| Day 3 | 100, 101, 102, 103, 116, 120, 121, 122, 123, 124, 136, 140, 141 |
+
+Day 3 sits around qubits 100-124; day 2 sat around 103-108 with 117 and 125. Only 103, 124
+and 140 are common. The greedy interaction-graph placement chose a different low-noise region
+once the calibration changed. **Day 3 therefore differs from day 2 in two ways at once**, new
+two-qubit values and a new layout, so a day 2 to day 3 difference cannot be attributed to
+either one alone.
+
+### Routing identity within day 3
+
+For every circuit, both routers received the identical initial layout and used the identical
+physical qubits and couplers (`results/hardware/dckkn6hkg2os73emh2v0_resources.json`,
+`same_qubits_and_couplers_for_every_circuit: true`). All 12 pubs passed the router-identity,
+bit-mapping and noiseless end-to-end checks in `scripts/analyse_ibm_job.py`.
+
+### Day 3 results (HARDWARE, job `dckkn6hkg2os73emh2v0`)
+
+Hellinger fidelity against the exact ideal distribution, 4,000 shots. Intervals cover shot
+noise only, from one job in one calibration window.
+
+| Circuit | QRoute F | SABRE F | QRoute − SABRE (95% CI) | Verdict |
+|---|:---:|:---:|:---:|---|
+| qaoa_6 | 0.967223 | 0.962284 | +0.004939 [−0.003059, +0.012937] | within shot noise |
+| qaoa_8 | 0.951561 | 0.937998 | **+0.013563 [+0.002509, +0.024617]** | QRoute higher |
+| rand_8 | 0.879259 | 0.868375 | +0.010884 [−0.004241, +0.026009] | within shot noise |
+| rand_6_s1000 | 0.895464 | 0.884563 | +0.010901 [−0.002800, +0.024602] | within shot noise |
+| rand_6_s1005 | 0.775298 | 0.756477 | +0.018821 [−0.000196, +0.037838] | within shot noise |
+| rand_7_s1006 | 0.437859 | 0.607903 | **−0.170044 [−0.190897, −0.149191]** | SABRE higher |
+
+QRoute scored higher on five of six circuits, but only qaoa_8's interval excludes zero.
+rand_7_s1006 is a clear loss and is discussed below.
+
+### Note: rand_7_s1006 is dominated by one bad coupler
+
+Both routings of rand_7_s1006 cross coupler **102-103, whose reported two-qubit error is
+0.12205** at the day-3 calibration, about 49 times the 0.00248 median across the device.
+QRoute crosses it 7 times and SABRE 8. No other circuit in the job touches it; their worst
+coupler is about 0.003. That coupler was already bad at day-2 execution (0.103201) and grew a
+further +18.3%.
+
+Two consequences. First, rand_7_s1006's absolute fidelity (0.44 and 0.61) is set by that
+coupler rather than by routing quality. Second, the **model mispredicted the direction**: the
+predicted ESP favoured QRoute (0.354596 against 0.309404) while the hardware favoured SABRE
+(0.437859 against 0.607903). Crossing a 0.12 coupler one fewer time did not compensate. This
+is a worked case for `K-15`: predicted ESP and measured Hellinger fidelity are different
+quantities and must not be mixed in one claim.
+
+Nothing was changed to avoid the coupler. The circuits, routing code and script settings were
+unchanged from days 1 and 2, so the job remains comparable.
+
+### Note: three couplers report a placeholder-looking error
+
+At the day-3 calibration, couplers **32-33, 71-72 and 72-73 each report a two-qubit error of
+0.999**, which looks like a placeholder or a non-operational coupler rather than a measurement.
+**None of the six circuits uses any of them** on either router. They are recorded here only so
+that a later reader does not mistake them for an error in the noise model.
