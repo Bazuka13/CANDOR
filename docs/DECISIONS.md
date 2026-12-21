@@ -613,3 +613,8 @@ pre-registered D-28 row (completed A* only; reproduces `structure_summary.csv` e
 all-non-trivial row that keeps greedy-fallback rows. The second is NOT pre-registered and was added
 because the request asked for every circuit; it is reported beside the first, never instead of it.
 Both are observations, not proven effects: commuting fraction is confounded with circuit family.
+
+**D-36. Commit 10eaa03 is documented, not rewritten (19 Dec 2026).** It fails 4 of its own tests
+(a draft property-test file was committed early); `15d4025` fixes it. The branch is pushed and
+merged, so rewriting history would require a force-push. A note in `docs/KNOWN_ISSUES.md` records
+it instead.

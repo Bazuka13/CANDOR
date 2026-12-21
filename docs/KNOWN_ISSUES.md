@@ -1268,3 +1268,10 @@ omitted K-20, K-23 and K-25, which were never closed, and K-30. Current status:
 Closed and not listed above: K-1 to K-12, K-16, K-18, K-24 and K-29 (see their entries).
 
 No open issue blocks a reported result.
+
+**History note, commit 10eaa03.** Commit `10eaa03` (18 Dec 2026, "results: regenerate under the
+node-bounded BFS") is an intermediate commit that fails its own tests: it accidentally included a
+draft of `tests/test_properties_vs_exhaustive.py`, and 4 tests fail at that commit (172 pass;
+re-run 19 Dec in a scratch clone). The next commit, `15d4025`, replaces the draft, and the full
+suite passes there (186 passed). Every later commit carries the fix. History is not rewritten;
+do not check out `10eaa03` to reproduce results.

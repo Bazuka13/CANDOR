@@ -285,7 +285,7 @@ No search has a time limit: the node budget is the only bound (`K-24`, `K-29`, b
 |---|:---:|---|
 | **SabreSwap** | ✅ | — |
 | StochasticSwap | ❌ | Removed in Qiskit 2.x; the pass does not exist (`K-8`) |
-| LookaheadSwap | ❌ | Does not terminate at level 0: **abandoned after >90 s** (`K-21`) |
+| LookaheadSwap | ❌ | Run at **level 1 only** (`Qiskit-Lookahead-L1`; 7 of 7 rows completed in `results/results.csv`). At level 0 with QRoute's layout it was tried on one circuit, qaoa_8, in two runs. Neither had a time limit configured. One run was stopped by hand after 90 s and the other, inside a full benchmark run, after more than 20 minutes; neither produced a result. The stopping point is a recorded condition of the measurement, not a crash. Neither run is in `results/` (`K-21`). |
 
 `Qiskit-Sabre-L1` below is SABRE as Qiskit runs it by **default** (level 1, Qiskit picks
 its own layout). It is shown because `optimization_level=0` fixes the layout *and*
