@@ -416,18 +416,32 @@ noise only, from one job in one calibration window.
 QRoute scored higher on five of six circuits, but only qaoa_8's interval excludes zero.
 rand_7_s1006 is a clear loss and is discussed below.
 
-### Note: rand_7_s1006 is dominated by one bad coupler
+### Note: rand_7_s1006 reversed, and the cause is not established
+
+> **Wording corrected 21 December 2026.** This block first read "rand_7_s1006 is dominated by one bad
+> coupler" and said its fidelity "is set by that coupler rather than by routing quality". That
+> attributed the reversal to coupler 102-103 alone, which the crossing counts do not support: QRoute
+> crosses it 7 times and SABRE 8, so the router touching it less often is the one that scored lower.
+> The coupler is recorded below as a possible contributor, not as the cause. Full treatment in
+> `docs/CASE_RAND7_S1006.md`.
 
 Both routings of rand_7_s1006 cross coupler **102-103, whose reported two-qubit error is
-0.12205** at the day-3 calibration, about 49 times the 0.00248 median across the device.
+0.12205** at the day-3 calibration, about 50 times the median of 0.002461 over the 348 re-measured values listed in
+`results/hardware/calibration_compare_day2_execution_vs_day3_execution.json`.
 QRoute crosses it 7 times and SABRE 8. No other circuit in the job touches it; their worst
 coupler is about 0.003. That coupler was already bad at day-2 execution (0.103201) and grew a
 further +18.3%.
 
-Two consequences. First, rand_7_s1006's absolute fidelity (0.44 and 0.61) is set by that
-coupler rather than by routing quality. Second, the **model mispredicted the direction**: the
+That coupler is the one grossly atypical element of the day-3 layout and is a **possible
+contributor** to both routers' collapse (QRoute 0.871517 to 0.437859, SABRE 0.786001 to 0.607903).
+It does not explain the reversal between them: QRoute crosses it less often, places fewer two-qubit
+gates in total (59 against 62) and has the shallower circuit (245 against 264), and still scored
+lower. Day 3 also changed calibration and layout together, so the circuit's change cannot be split
+between them. **The cause is unexplained.**
+
+Separately, the **model predicted the opposite direction**: the
 predicted ESP favoured QRoute (0.354596 against 0.309404) while the hardware favoured SABRE
-(0.437859 against 0.607903). Crossing a 0.12 coupler one fewer time did not compensate. This
+(0.437859 against 0.607903). This
 is a worked case for `K-15`: predicted ESP and measured Hellinger fidelity are different
 quantities and must not be mixed in one claim.
 

@@ -1,0 +1,300 @@
+{
+ "backend": "ibm_fez",
+ "label": "day1_submit_vs_day1_execution",
+ "source": "IBM backend properties (reported calibration)",
+ "query_a": "2026-12-18T18:14:39Z",
+ "query_b": "2026-12-18T18:15:00Z",
+ "calibration_timestamp_a": "2026-12-18T23:03:06+05:30",
+ "calibration_timestamp_b": "2026-12-18T23:03:06+05:30",
+ "timestamps_differ": false,
+ "two_qubit": {
+  "gates": [
+   "cz"
+  ],
+  "compared": 352,
+  "changed": 0,
+  "measured_on_by_day_a": {
+   "2026-12-16": 4,
+   "2026-12-17": 2,
+   "2026-12-18": 346
+  },
+  "measured_on_by_day_b": {
+   "2026-12-16": 4,
+   "2026-12-17": 2,
+   "2026-12-18": 346
+  },
+  "measured_span_a": [
+   "2026-12-16T18:25:21+05:30",
+   "2026-12-18T23:15:07.655256+05:30"
+  ],
+  "measured_span_b": [
+   "2026-12-16T18:25:21+05:30",
+   "2026-12-18T23:15:07.655256+05:30"
+  ],
+  "restamped_with_new_date": []
+ },
+ "single_qubit_gate_error": {
+  "changed": 0,
+  "compared": 312
+ },
+ "qubit_properties": {
+  "readout_error": {
+   "changed": 0,
+   "compared": 156
+  },
+  "T1": {
+   "changed": 0,
+   "compared": 156
+  },
+  "T2": {
+   "changed": 0,
+   "compared": 155
+  }
+ },
+ "note": "QRoute's noise model uses the two-qubit gate errors only. If they are unchanged, QRoute routes identically even though the calibration timestamp moved.",
+ "used_couplers": {
+  "resources": "results/hardware/dcing41kg2os73eju370_resources.json",
+  "circuits": {
+   "qaoa_8": {
+    "couplers": [
+     {
+      "coupler": "103-104",
+      "error_a": 0.0031668511749594064,
+      "error_b": 0.0031668511749594064,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "104-105",
+      "error_a": 0.0015308144360919318,
+      "error_b": 0.0015308144360919318,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-106",
+      "error_a": 0.0019200319571222035,
+      "error_b": 0.0019200319571222035,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-117",
+      "error_a": 0.001842556664855055,
+      "error_b": 0.001842556664855055,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "106-107",
+      "error_a": 0.0018410200887681027,
+      "error_b": 0.0018410200887681027,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "117-125",
+      "error_a": 0.0014385531282808395,
+      "error_b": 0.0014385531282808395,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "124-125",
+      "error_a": 0.0019524945407067007,
+      "error_b": 0.0019524945407067007,
+      "relative_change": 0.0
+     }
+    ],
+    "n_couplers": 7,
+    "n_changed": 0,
+    "max_abs_relative_change": 0.0
+   },
+   "qaoa_6": {
+    "couplers": [
+     {
+      "coupler": "104-105",
+      "error_a": 0.0015308144360919318,
+      "error_b": 0.0015308144360919318,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-106",
+      "error_a": 0.0019200319571222035,
+      "error_b": 0.0019200319571222035,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-117",
+      "error_a": 0.001842556664855055,
+      "error_b": 0.001842556664855055,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "117-125",
+      "error_a": 0.0014385531282808395,
+      "error_b": 0.0014385531282808395,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "124-125",
+      "error_a": 0.0019524945407067007,
+      "error_b": 0.0019524945407067007,
+      "relative_change": 0.0
+     }
+    ],
+    "n_couplers": 5,
+    "n_changed": 0,
+    "max_abs_relative_change": 0.0
+   },
+   "rand_6_s1000": {
+    "couplers": [
+     {
+      "coupler": "103-104",
+      "error_a": 0.0031668511749594064,
+      "error_b": 0.0031668511749594064,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "104-105",
+      "error_a": 0.0015308144360919318,
+      "error_b": 0.0015308144360919318,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-106",
+      "error_a": 0.0019200319571222035,
+      "error_b": 0.0019200319571222035,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-117",
+      "error_a": 0.001842556664855055,
+      "error_b": 0.001842556664855055,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "106-107",
+      "error_a": 0.0018410200887681027,
+      "error_b": 0.0018410200887681027,
+      "relative_change": 0.0
+     }
+    ],
+    "n_couplers": 5,
+    "n_changed": 0,
+    "max_abs_relative_change": 0.0
+   },
+   "rand_8": {
+    "couplers": [
+     {
+      "coupler": "103-104",
+      "error_a": 0.0031668511749594064,
+      "error_b": 0.0031668511749594064,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "104-105",
+      "error_a": 0.0015308144360919318,
+      "error_b": 0.0015308144360919318,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-106",
+      "error_a": 0.0019200319571222035,
+      "error_b": 0.0019200319571222035,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-117",
+      "error_a": 0.001842556664855055,
+      "error_b": 0.001842556664855055,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "106-107",
+      "error_a": 0.0018410200887681027,
+      "error_b": 0.0018410200887681027,
+      "relative_change": 0.0
+     }
+    ],
+    "n_couplers": 5,
+    "n_changed": 0,
+    "max_abs_relative_change": 0.0
+   },
+   "rand_7_s1006": {
+    "couplers": [
+     {
+      "coupler": "105-106",
+      "error_a": 0.0019200319571222035,
+      "error_b": 0.0019200319571222035,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-117",
+      "error_a": 0.001842556664855055,
+      "error_b": 0.001842556664855055,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "106-107",
+      "error_a": 0.0018410200887681027,
+      "error_b": 0.0018410200887681027,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "107-108",
+      "error_a": 0.0024075376892906397,
+      "error_b": 0.0024075376892906397,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "87-97",
+      "error_a": 0.0061223308564493095,
+      "error_b": 0.0061223308564493095,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "97-107",
+      "error_a": 0.001870965476419073,
+      "error_b": 0.001870965476419073,
+      "relative_change": 0.0
+     }
+    ],
+    "n_couplers": 6,
+    "n_changed": 0,
+    "max_abs_relative_change": 0.0
+   },
+   "rand_6_s1005": {
+    "couplers": [
+     {
+      "coupler": "104-105",
+      "error_a": 0.0015308144360919318,
+      "error_b": 0.0015308144360919318,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-106",
+      "error_a": 0.0019200319571222035,
+      "error_b": 0.0019200319571222035,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "105-117",
+      "error_a": 0.001842556664855055,
+      "error_b": 0.001842556664855055,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "106-107",
+      "error_a": 0.0018410200887681027,
+      "error_b": 0.0018410200887681027,
+      "relative_change": 0.0
+     },
+     {
+      "coupler": "117-125",
+      "error_a": 0.0014385531282808395,
+      "error_b": 0.0014385531282808395,
+      "relative_change": 0.0
+     }
+    ],
+    "n_couplers": 5,
+    "n_changed": 0,
+    "max_abs_relative_change": 0.0
+   }
+  }
+ }
+}

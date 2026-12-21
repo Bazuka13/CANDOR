@@ -1,0 +1,26 @@
+circuit,quantity,job_a,job_b,f_a,f_b,change_b_minus_a,change_se,change_ci95_low,change_ci95_high,change_within_shot_noise,source,verdict_a,verdict_b,same_verdict,same_sign
+qaoa_6,A*-noise+comm,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.955037,0.967223,0.012186,0.004432,0.0035,0.020872,False,HARDWARE,,,,
+qaoa_6,A*-noise+comm minus Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.005634,0.004939,-0.000695,0.006313,-0.013068,0.011678,True,HARDWARE,no detectable difference,no detectable difference,True,True
+qaoa_6,Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.949403,0.962284,0.012881,0.004568,0.003929,0.021833,False,HARDWARE,,,,
+qaoa_8,A*-noise+comm,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.947598,0.951561,0.003963,0.00544,-0.006699,0.014625,True,HARDWARE,,,,
+qaoa_8,A*-noise+comm minus Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.055483,0.013563,-0.04192,0.008557,-0.058691,-0.025149,False,HARDWARE,QRoute higher,QRoute higher,True,True
+qaoa_8,Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.892115,0.937998,0.045883,0.006642,0.032864,0.058902,False,HARDWARE,,,,
+rand_6_s1000,A*-noise+comm,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.907924,0.895464,-0.01246,0.006619,-0.025433,0.000513,True,HARDWARE,,,,
+rand_6_s1000,A*-noise+comm minus Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.010499,0.010901,0.000402,0.009662,-0.018535,0.019339,True,HARDWARE,no detectable difference,no detectable difference,True,True
+rand_6_s1000,Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.897425,0.884563,-0.012862,0.007026,-0.026633,0.000909,True,HARDWARE,,,,
+rand_6_s1005,A*-noise+comm,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.698147,0.775298,0.077151,0.009921,0.057705,0.096597,False,HARDWARE,,,,
+rand_6_s1005,A*-noise+comm minus Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.032626,0.018821,-0.013805,0.014278,-0.041791,0.014181,True,HARDWARE,QRoute higher,no detectable difference,False,True
+rand_6_s1005,Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.665521,0.756477,0.090956,0.010107,0.071145,0.110767,False,HARDWARE,,,,
+rand_7_s1006,A*-noise+comm,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.871517,0.437859,-0.433658,0.009353,-0.451991,-0.415325,False,HARDWARE,,,,
+rand_7_s1006,A*-noise+comm minus Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.085516,-0.170044,-0.25556,0.013718,-0.282447,-0.228673,False,HARDWARE,QRoute higher,SABRE higher,False,False
+rand_7_s1006,Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.786001,0.607903,-0.178098,0.010257,-0.198202,-0.157994,False,HARDWARE,,,,
+rand_8,A*-noise+comm,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.884892,0.879259,-0.005633,0.007391,-0.020118,0.008852,True,HARDWARE,,,,
+rand_8,A*-noise+comm minus Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.004125,0.010884,0.006759,0.010587,-0.013992,0.02751,True,HARDWARE,no detectable difference,no detectable difference,True,True
+rand_8,Qiskit-Sabre,dcj6uue3bgfs73dols90,dckkn6hkg2os73emh2v0,0.880767,0.868375,-0.012392,0.007625,-0.027338,0.002554,True,HARDWARE,,,,
+ALL,per-router fidelities with change within shot noise,,,,,5,12,,,,HARDWARE (count / of),,,,
+ALL,A*-noise+comm: fidelities with change within shot noise,,,,,3,6,,,,HARDWARE (count / of),,,,
+ALL,Qiskit-Sabre: fidelities with change within shot noise,,,,,2,6,,,,HARDWARE (count / of),,,,
+ALL,"router differences, SABRE higher on EITHER day (CI < 0)",,,,,1,6,,,,HARDWARE (count / of),,,,
+ALL,router differences with the same verdict on both days,,,,,4,6,,,,HARDWARE (count / of),,,,
+ALL,router differences with the same sign on both days,,,,,5,6,,,,HARDWARE (count / of),,,,
+ALL,"router differences, QRoute higher on BOTH days (CI > 0)",,,,,1,6,,,,HARDWARE (count / of),,,,

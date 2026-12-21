@@ -629,8 +629,33 @@ day 3 was routed and executed on identical two-qubit data (0 of 352 changed betw
 execution). Recorded in `docs/HARDWARE_LOG.md`.
 
 **D-38. rand_7_s1006 on day 3 is reported, not excluded (21 Dec 2026).** Both routings cross
-coupler 102-103, whose reported error is 0.12205, about 49x the device median; QRoute crosses it 7
+coupler 102-103, whose reported error is 0.12205, about 50x the median of 0.002461 over the 348
+re-measured values in `calibration_compare_day2_execution_vs_day3_execution.json`; QRoute crosses it 7
 times and SABRE 8. The hardware favoured SABRE (0.607903 against 0.437859) while the predicted ESP
 favoured QRoute (0.309404 against 0.354596). Excluding the circuit after seeing the result would be
 selection on the outcome, so it stays in the table with the coupler named. It is reported as a
 worked case for K-15: predicted ESP and measured Hellinger fidelity are different quantities.
+
+**D-39. The prediction check averages the predictor over runs, explicitly (21 Dec 2026).**
+`scripts/prediction_check.py` previously refused to run when the predicted ESP differed between
+days, by design, so that averaging could never happen silently. Day 3 re-routed (D-37), so the
+predictor is no longer constant. The script now averages the predicted ESP difference over the
+listed runs exactly as it already averaged the hardware difference, records each run's predicted
+value as its own column, and sets `predictor_varies_between_runs`. The statistic, resample count
+(2,000), bootstrap seed (20261219) and exact permutation test are unchanged, so the three-run result
+is comparable with the two-run one. Three days: rho 0.2571, bootstrap 95% CI [-1.0000, +1.0000],
+permutation p = 0.6583. With n = 6 this is inconclusive and is not reported as support for the model.
+
+**D-40. The rand_7_s1006 reversal is recorded as unexplained (21 Dec 2026).** Earlier wording in
+`docs/HARDWARE_LOG.md` said the circuit "is dominated by one bad coupler" and that its fidelity "is
+set by that coupler rather than by routing quality". That is not supported: QRoute crosses coupler
+102-103 seven times and SABRE eight, places fewer two-qubit gates (59 against 62) and is shallower
+(245 against 264), yet scored lower. The coupler is now recorded as a possible contributor and the
+cause as unexplained, in that file and in a new case study `docs/CASE_RAND7_S1006.md`. The earlier
+sentences are marked as corrected in place rather than deleted.
+
+**D-41. The 18-pair sign test planned in D-33 is not applied (21 Dec 2026).** The 18 circuit-run
+pairs are not independent: 12 of them come from two runs of the same routed circuits (D-34), and the
+remaining 6 differ from those in calibration and layout at once (D-37). Counts are reported instead
+(15 of 18 point estimates favouring QRoute, 7 intervals excluding zero for QRoute, 1 for SABRE), with
+the dependence stated. Recorded in `docs/REPORT_HARDWARE_DRAFT.md`.

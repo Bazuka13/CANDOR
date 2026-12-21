@@ -6,92 +6,193 @@ from the files named under each table; none is typed by hand. All fidelities are
 values are model predictions and are labelled as such. Wording rule for this section: nothing
 stronger than the headline paragraph.
 
-## Headline (agreed wording)
+## Headline (agreed wording, 21 December 2026)
 
-On ibm_fez, QRoute's circuits scored higher than SABRE's on two of six circuits (qaoa_8 and rand_7) in both of two repeated runs, under similar two-qubit error conditions. On the other four circuits there was no consistent difference, and two verdicts changed between runs.
+Across three runs of six routed circuits on ibm_fez, under two calibrations and different qubit layouts, QRoute's circuits scored higher than SABRE's on 15 of 18 circuit-run pairs. The qaoa_8 advantage was present in all three runs. On rand_7_s1006, the one large reversal, SABRE scored higher in the third run, and this is not yet explained.
 
-(`rand_7` is `rand_7_s1006`.)
+(`rand_7` is `rand_7_s1006`. "Higher" in the headline counts point estimates; which of those
+differences are larger than shot noise is given per circuit below.)
 
-> **FLAG FOR THE AUTHOR, wording not yet agreed (19 Dec).** "Under similar two-qubit error conditions"
-> is only partly accurate. Both runs were *routed* on identical two-qubit data, but run 2 *executed*
-> after `ibm_fez` published a two-qubit recalibration (338 of 352 values changed). On the couplers used,
-> most changed by under 8%, but 106-107 rose by 52% and 87-97 fell by 34%
-> (`results/hardware/calibration_compare_day1_execution_vs_day2_execution.json`). A possible
-> replacement: "...in both of two repeated runs of the same routed circuits, executed under two
-> different two-qubit calibrations." The headline above is left as agreed until the author decides.
+> **Superseded wording.** The earlier two-run headline ("...on two of six circuits (qaoa_8 and
+> rand_7) in both of two repeated runs, under similar two-qubit error conditions") and the flag
+> attached to it are replaced by the paragraph above. The flag's objection stands and is now
+> stated directly in "What was run": run 2 was *routed* on run 1's two-qubit data but *executed*
+> after a recalibration, so "similar two-qubit error conditions" was only partly accurate.
 
 ## What was run
 
-- Device `ibm_fez` (156 qubits). Two runs, one job each: run 1 `dcing41kg2os73eju370` (submitted 2026-12-18 18:14 UTC),
-  run 2 `dcj6uue3bgfs73dols90` (submitted 2026-12-19 11:50 UTC).
+- Device `ibm_fez` (156 qubits). Three runs, one job each:
+
+| Run | Job ID | Submitted (UTC) | Executed (UTC) | Calibration at submission vs execution |
+|---|---|---|---|---|
+| 1 | `dcing41kg2os73eju370` | 2026-12-18 18:14:39 | 2026-12-18 18:14:42 – 18:15:00 | identical (0 of 352 changed) |
+| 2 | `dcj6uue3bgfs73dols90` | 2026-12-19 11:50:16 | 2026-12-19 12:02:24 – 12:02:42 | **338 of 352 two-qubit values changed** |
+| 3 | `dckkn6hkg2os73emh2v0` | 2026-12-21 15:53:58 | 2026-12-21 15:54:03 – 15:54:21 | identical (0 of 352 changed) |
+
+Calibration comparisons: `results/hardware/calibration_compare_day1_submit_vs_day1_execution.json`,
+`calibration_compare_day2_submit_vs_day2_execution.json`,
+`calibration_compare_day3_submit_vs_day3_execution.json`.
+
 - Six circuits of 6 to 8 qubits, chosen by rules fixed before any candidate was evaluated (D-33):
   `qaoa_6`, `qaoa_8`, `rand_8`, `rand_6_s1000`, `rand_6_s1005`, `rand_7_s1006`.
 - Each circuit routed by QRoute (`A*-noise+comm`) and by SABRE from the **same initial layout**,
   translated to native gates the same way, 4,000 shots each, both routers in the same job.
-- On both runs the two routers' circuits used exactly the same physical qubits and couplers; they
-  differ in how many two-qubit gates they place there and in what order.
-- **Same routed circuits, two calibrations.** At submission the reported two-qubit errors were identical
-  for both runs (`results/hardware/calibration_compare_day1_vs_day2.json`), so routing was identical.
-  But `ibm_fez` published a two-qubit recalibration between run 2's submission and its execution, so
-  run 2 executed under re-measured two-qubit errors
-  (`results/hardware/calibration_compare_day2_submit_vs_day2_execution.json`). Run 2 is a repeat of the
-  same circuits, not a re-routing on new calibration; this section makes no claim about how routing
-  would respond to calibration drift.
+- On all three runs the two routers' circuits used exactly the same physical qubits and couplers as
+  each other; they differ in how many two-qubit gates they place there and in what order.
 - Every executed circuit passed three checks against IBM's own copy of what ran: router identity,
   bit-order mapping, and a noiseless replay reproducing the ideal distribution (F = 1.0).
 
-## Per-circuit results with day-to-day spread
+### The three runs are not three samples of one condition
 
-| Group | Circuit | Run 1: QRoute − SABRE [95% CI, shot noise only] | Run 2: QRoute − SABRE [95% CI, shot noise only] | Day-to-day spread (run 2 − run 1) [95% CI, shot noise only] | Range of the two runs |
-|---|---|---|---|---|---|
-| QRoute higher in both runs | `qaoa_8` | +0.0271 [+0.0154, +0.0389] (QRoute higher) | +0.0555 [+0.0429, +0.0681] (QRoute higher) | +0.0284 [+0.0111, +0.0456] | +0.0271 to +0.0555 |
-| QRoute higher in both runs | `rand_7_s1006` | +0.0308 [+0.0152, +0.0463] (QRoute higher) | +0.0855 [+0.0685, +0.1025] (QRoute higher) | +0.0548 [+0.0318, +0.0778] | +0.0308 to +0.0855 |
-| Verdict changed between runs | `rand_6_s1000` | +0.0474 [+0.0337, +0.0611] (QRoute higher) | +0.0105 [−0.0026, +0.0236] (no detectable difference) | −0.0369 [−0.0558, −0.0180] | +0.0105 to +0.0474 |
-| Verdict changed between runs | `rand_6_s1005` | +0.0081 [−0.0122, +0.0285] (no detectable difference) | +0.0326 [+0.0121, +0.0532] (QRoute higher) | +0.0245 [−0.0044, +0.0534] | +0.0081 to +0.0326 |
-| No detectable difference in either run | `qaoa_6` | −0.0032 [−0.0127, +0.0062] (no detectable difference) | +0.0056 [−0.0038, +0.0151] (no detectable difference) | +0.0089 [−0.0045, +0.0222] | −0.0032 to +0.0056 |
-| No detectable difference in either run | `rand_8` | −0.0098 [−0.0232, +0.0036] (no detectable difference) | +0.0041 [−0.0101, +0.0183] (no detectable difference) | +0.0139 [−0.0056, +0.0335] | −0.0098 to +0.0041 |
-
-Sources: `results/hardware/dcing41kg2os73eju370_fidelity.csv`, `results/hardware/dcj6uue3bgfs73dols90_fidelity.csv`,
-`results/hardware/day1_vs_day2_hardware.csv`. Hellinger fidelity difference, QRoute minus SABRE.
-**All intervals cover shot noise only**, within one job; they do not include run-to-run variation.
-The "day-to-day spread" column is the change between the two runs; where its interval excludes 0,
-the runs differ by more than shot noise explains, so a single run's interval understates the real
-uncertainty for that circuit.
-
-Per-router fidelities:
-
-| Circuit | QRoute F, run 1 → run 2 (change) | SABRE F, run 1 → run 2 (change) |
+| | Run 1 → run 2 | Run 2 → run 3 |
 |---|---|---|
-| `qaoa_6` | 0.9531 → 0.9550 (+0.0020) | 0.9563 → 0.9494 (−0.0069) |
-| `qaoa_8` | 0.9462 → 0.9476 (+0.0014) | 0.9190 → 0.8921 (−0.0269, beyond shot noise) |
-| `rand_8` | 0.8857 → 0.8849 (−0.0008) | 0.8955 → 0.8808 (−0.0147, beyond shot noise) |
-| `rand_6_s1000` | 0.9155 → 0.9079 (−0.0076) | 0.8682 → 0.8974 (+0.0293, beyond shot noise) |
-| `rand_6_s1005` | 0.7057 → 0.6981 (−0.0075) | 0.6975 → 0.6655 (−0.0320, beyond shot noise) |
-| `rand_7_s1006` | 0.8708 → 0.8715 (+0.0007) | 0.8400 → 0.7860 (−0.0540, beyond shot noise) |
+| Two-qubit data used for **routing** | identical, so routing identical | **342 of 352 changed**, so routing changed |
+| Layout | same | **moved** |
+| What the pair can show | repeatability of the same routed circuits | nothing attributable to one cause |
 
-Counts from the summary rows of `results/hardware/day1_vs_day2_hardware.csv`:
-- QRoute higher in both runs: 2 of 6.
-  SABRE higher in either run: 0 of 6.
-- Same verdict in both runs: 4 of 6.
-- Per-router fidelity change within shot noise: QRoute 6 of 6,
-  SABRE 1 of 6. This asymmetry is an observation from two
-  runs, not an explained effect.
+Runs 1 and 2 are a repeat of the **same routed circuits**: the reported two-qubit errors at
+submission were identical, so routing was identical
+(`results/hardware/calibration_compare_day1_vs_day2.json`). `ibm_fez` published a two-qubit
+recalibration between run 2's submission and its execution, so run 2 *executed* under re-measured
+two-qubit errors (`calibration_compare_day2_submit_vs_day2_execution.json`). Run 2 is therefore not
+a re-routing on new calibration (D-34).
 
-## Does the simulated advantage predict the hardware difference? (hypothesis)
+**Run 3 is a new calibration and a new layout, not a repeat.** Against run 2's execution values, 342
+of 352 reported CZ errors changed, including all ten couplers run 2's circuits used
+(`calibration_compare_day2_execution_vs_day3_execution.json`). Routing responded: eight of the twelve
+routings changed in SWAP count or depth, and the greedy placement moved the whole job from around
+qubits 103-108 to around 100-124:
+
+| Run | Physical qubits used (union over the six circuits) |
+|---|---|
+| 1 and 2 | 80, 87, 97, 103, 104, 105, 106, 107, 108, 117, 124, 125, 140 |
+| 3 | 100, 101, 102, 103, 116, 120, 121, 122, 123, 124, 136, 140, 141 |
+
+Only qubits 103, 124 and 140 are common. **Run 3 changed the two-qubit calibration and the layout at
+the same time, so no run 2 to run 3 difference can be attributed to either one alone** (D-37). Unlike
+run 2, run 3 was routed and executed on identical two-qubit data, so within run 3 the routing inputs
+and the execution conditions agree.
+
+## Per-circuit results, all three runs
+
+Hellinger fidelity difference, QRoute minus SABRE, per run. **Every interval covers shot noise only**,
+within one job: it excludes run-to-run variation, device drift and layout change. The spread columns
+are the change between consecutive runs, also shot noise only.
+
+| Circuit | Run 1 | Run 2 | Run 3 | Range over the three runs | Run 2 − run 1 | Run 3 − run 2 |
+|---|---|---|---|---|---|---|
+| `qaoa_8` | +0.027125 [+0.015357, +0.038893] | +0.055483 [+0.042869, +0.068097] | +0.013563 [+0.002509, +0.024617] | +0.013563 to +0.055483 | +0.028358 [+0.011108, +0.045608] | −0.041920 [−0.058691, −0.025149] |
+| `rand_6_s1000` | +0.047386 [+0.033701, +0.061071] | +0.010499 [−0.002573, +0.023571] | +0.010901 [−0.002800, +0.024602] | +0.010499 to +0.047386 | −0.036887 [−0.055813, −0.017961] | +0.000402 [−0.018535, +0.019339] |
+| `rand_6_s1005` | +0.008139 [−0.012188, +0.028466] | +0.032626 [+0.012095, +0.053157] | +0.018821 [−0.000196, +0.037838] | +0.008139 to +0.032626 | +0.024487 [−0.004404, +0.053378] | −0.013805 [−0.041791, +0.014181] |
+| `qaoa_6` | −0.003245 [−0.012679, +0.006189] | +0.005634 [−0.003807, +0.015075] | +0.004939 [−0.003059, +0.012937] | −0.003245 to +0.005634 | +0.008879 [−0.004468, +0.022226] | −0.000695 [−0.013068, +0.011678] |
+| `rand_8` | −0.009785 [−0.023218, +0.003648] | +0.004125 [−0.010081, +0.018331] | +0.010884 [−0.004241, +0.026009] | −0.009785 to +0.010884 | +0.013910 [−0.005642, +0.033462] | +0.006759 [−0.013992, +0.027510] |
+| `rand_7_s1006` | +0.030751 [+0.015237, +0.046265] | +0.085516 [+0.068543, +0.102489] | **−0.170044 [−0.190897, −0.149191]** | −0.170044 to +0.085516 | +0.054765 [+0.031770, +0.077760] | **−0.255560 [−0.282447, −0.228673]** |
+
+Sources: `results/hardware/dcing41kg2os73eju370_fidelity.csv`,
+`results/hardware/dcj6uue3bgfs73dols90_fidelity.csv`,
+`results/hardware/dckkn6hkg2os73emh2v0_fidelity.csv`,
+`results/hardware/day1_vs_day2_hardware.csv`, `results/hardware/day2_vs_day3_hardware.csv`.
+
+Per-router fidelity, run 1 → run 2 → run 3:
+
+| Circuit | QRoute | SABRE |
+|---|---|---|
+| `qaoa_6` | 0.953067 → 0.955037 → 0.967223 | 0.956312 → 0.949403 → 0.962284 |
+| `qaoa_8` | 0.946163 → 0.947598 → 0.951561 | 0.919038 → 0.892115 → 0.937998 |
+| `rand_8` | 0.885700 → 0.884892 → 0.879259 | 0.895485 → 0.880767 → 0.868375 |
+| `rand_6_s1000` | 0.915546 → 0.907924 → 0.895464 | 0.868160 → 0.897425 → 0.884563 |
+| `rand_6_s1005` | 0.705657 → 0.698147 → 0.775298 | 0.697518 → 0.665521 → 0.756477 |
+| `rand_7_s1006` | 0.870781 → 0.871517 → **0.437859** | 0.840030 → 0.786001 → **0.607903** |
+
+### Counts across the three runs
+
+Counted from the three `_fidelity.csv` files:
+
+- QRoute's point estimate higher: **15 of 18** circuit-run pairs — run 1: 4 of 6, run 2: 6 of 6,
+  run 3: 5 of 6. SABRE's higher in the other 3 (`qaoa_6` run 1, `rand_8` run 1, `rand_7_s1006` run 3).
+- Shot-noise interval excluding zero in QRoute's favour: **7 of 18** (`qaoa_8` all three runs,
+  `rand_6_s1000` run 1, `rand_7_s1006` runs 1 and 2, `rand_6_s1005` run 2).
+- Shot-noise interval excluding zero in SABRE's favour: **1 of 18** (`rand_7_s1006`, run 3).
+- The remaining 10 pairs have intervals containing zero: no difference detectable above shot noise.
+
+A point estimate being higher is not a measured difference. Of the 15, eight have intervals that
+contain zero even before run-to-run variation is counted.
+
+### `qaoa_8`: the one circuit with a consistent advantage
+
+QRoute was higher in **all three runs, and every run's interval excluded zero**: +0.027125
+[+0.015357, +0.038893], +0.055483 [+0.042869, +0.068097] and +0.013563 [+0.002509, +0.024617]. It is
+the only circuit of the six for which this holds. The advantage is not stable in size: run 2 to run 1
+is +0.028358 [+0.011108, +0.045608] and run 3 to run 2 is −0.041920 [−0.058691, −0.025149], both
+larger than shot noise, so the size varies between runs by more than one run's interval suggests. Run
+3 is also the smallest of the three and was measured on a different layout. The direction held across
+two calibrations and two layouts; the magnitude did not.
+
+### `rand_7_s1006`: a large reversal that is not explained
+
+QRoute was higher in runs 1 and 2 (+0.030751 and +0.085516, both intervals excluding zero) and
+**lower in run 3** (−0.170044 [−0.190897, −0.149191]). The change between runs 2 and 3 is −0.255560
+[−0.282447, −0.228673]. Both routers' absolute fidelity fell: QRoute 0.871517 → 0.437859 and SABRE
+0.786001 → 0.607903.
+
+**The cause is not established.** One possible contributor is coupler **102-103**, whose reported
+two-qubit error at run 3's calibration is **0.122049**, about 50 times the median of 0.002461 over
+the 348 re-measured values listed in
+`results/hardware/calibration_compare_day2_execution_vs_day3_execution.json`. Run 3's layout crosses
+it; runs 1 and 2 did not use it at all. But the coupler does not by
+itself explain the reversal: on run 3, **QRoute crosses 102-103 seven times and SABRE eight**
+(`results/hardware/dckkn6hkg2os73emh2v0_resources.json`), so the router that touches the bad coupler
+*less* is the one that scored *lower*. The model also predicted the opposite direction: predicted ESP
+favoured QRoute (0.354596 against SABRE's 0.309404) while the hardware favoured SABRE (0.437859
+against 0.607903).
+
+Because run 3 changed calibration and layout together, the circuit's own change cannot be separated
+into a calibration effect and a layout effect either. This is recorded as an open question, with a
+case study in `docs/CASE_RAND7_S1006.md`. It is not excluded from the tables: dropping a circuit
+after seeing its result would be selection on the outcome (D-38).
+
+### Device note: three couplers report a placeholder-looking error
+
+At run 3's calibration, couplers **32-33, 71-72 and 72-73 each report a two-qubit error of 0.999**,
+which looks like a placeholder or a non-operational coupler rather than a measurement. **None of the
+six circuits uses any of them** on either router, in any of the three runs. Recorded so that a later
+reader does not mistake the values for a fault in the noise model.
+
+## Does the simulated advantage predict the hardware difference? (hypothesis, inconclusive)
 
 Spearman ρ between the model-predicted ESP advantage (QRoute − SABRE, a model prediction) and the
-hardware fidelity difference averaged over both runs: **+0.2571**, bootstrap 95% interval
-[−1.0000, +1.0000], exact permutation p = 0.6583
-(`results/hardware/prediction_check.csv`). With n = 6 this is a weak test: the interval spans every
-possible value. It is reported as a hypothesis for future work, not as evidence either way.
+hardware fidelity difference averaged over the three runs: **ρ = 0.2571**, bootstrap 95% interval
+**[−1.0000, +1.0000]**, exact permutation **p = 0.6583**
+(`results/hardware/prediction_check.csv`; 2,000 whole-circuit resamples, seed 20261219, 3 dropped as
+undefined). Both the predictor and the outcome are averaged over the three runs; runs 1 and 2
+contribute the same predicted value because they routed on the same two-qubit data, while run 3
+contributes its own.
+
+**With n = 6 circuits this is inconclusive. It is not presented as support for the model.** The
+interval spans every value the statistic can take, and the p-value is far from any threshold. It is
+reported as a hypothesis for future work.
+
+**`rand_7_s1006` is the one circuit predicted in the wrong direction** (`predicted_sign_matches_hardware`
+is false for it and true for the other five): predicted ESP advantage +0.021344 averaged over the
+runs, against a hardware difference of −0.017926. See `docs/CASE_RAND7_S1006.md`.
+
+The three-run ρ happens to equal the earlier two-run value (0.2571, p = 0.6583). That is a
+coincidence of a discrete statistic, not stability: the rank sum of squared differences is 26 in both
+cases, while `rand_7_s1006`'s rank moved from the top of the outcome ordering to the bottom.
 
 ## Limits
 
-- Two runs, six circuits, one device. Not a significance test; the planned 18-pair test (D-33) is
-  incomplete, and the two runs share the same two-qubit calibration data.
+- Three runs, six circuits, one device, 18 circuit-run pairs. Runs 1 and 2 are the same routed
+  circuits, so the three runs are not three independent re-routings; only run 3 re-routed.
+- Run 3 changed two things at once, calibration and layout, so differences involving it cannot be
+  attributed to either.
 - Circuits were eligible only if QRoute's A* search completed (D-33): the regime most favourable to
   QRoute. The result says nothing about circuits where A* falls back.
-- Shot-noise intervals understate total uncertainty: several fidelities changed between runs by more
-  than shot noise explains.
+- Shot-noise intervals understate total uncertainty. Several fidelities changed between runs by more
+  than shot noise explains, and `rand_7_s1006` changed by an order of magnitude more.
 - Hellinger fidelity against the ideal distribution is one figure of merit; ESP is a model quantity
-  and is not compared with it directly except in the hypothesis check above.
+  and is not compared with it directly except in the hypothesis check above, where it predicted
+  `rand_7_s1006` in the wrong direction.
+- No significance test across circuits is reported. The planned 18-pair sign test (D-33) is not
+  applied here because the pairs are not independent: 12 of the 18 come from two runs of the same
+  routed circuits.
