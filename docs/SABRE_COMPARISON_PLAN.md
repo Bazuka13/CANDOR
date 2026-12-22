@@ -1,0 +1,249 @@
+# SABRE comparison plan
+
+**Written 22 December 2026, before any configuration was run.** No configuration in this plan has
+been executed. Nothing here reports a result.
+
+The purpose is to decide, in advance, exactly which SABRE configurations QRoute is compared against,
+what is measured, how the comparison is judged, and what would count as failure — so that the answer
+cannot be chosen after the numbers are seen.
+
+---
+
+## 1. Environment, and which SABRE this actually is
+
+Read from the pinned environment (`.venv-pinned`) on 22 December 2026:
+
+| Component | Version |
+|---|---|
+| qiskit | **2.6.1** |
+| qiskit-aer | 0.18.2 |
+| qiskit-ibm-runtime | 0.51.0 |
+
+**The default routing pass is `SabreSwap`.** The default routing stage plugin is
+`DefaultRoutingPassManager`, whose own source comments note it is the Sabre-based pass manager, and
+which delegates to `SabreSwapPassManager`. That instantiates
+`qiskit.transpiler.passes.SabreSwap` at every optimization level.
+
+**`SabreSwap` in this version *is* LightSABRE.** Its docstring states that it implements the
+qubit-mapping paper's Algorithm 1 "with the modifications from the LightSABRE" paper
+(arXiv:2409.08368), and the work is carried out by the Rust accelerator `qiskit._accelerate.sabre`,
+which exposes `sabre_routing` and `sabre_layout_and_routing`. There is **no separate LightSABRE
+class, and no `routing_method="lightsabre"` string**. The available routing stage plugins are
+`basic`, `default`, `lookahead`, `none`, `sabre`; the available layout plugins are `default`, `dense`,
+`sabre`, `trivial`.
+
+**Consequence for configuration (e).** Because LightSABRE is not separately selectable, "run
+LightSABRE" is not a distinct fifth configuration — it is already what every SABRE configuration in
+this plan runs. Configuration (e) is therefore retained in the list below only to record that it was
+considered and why it collapses into the others. Nothing extra will be executed for it.
+
+### 1.1 What each optimization level actually configures
+
+Extracted from `SabreSwapPassManager.pass_manager` and `DefaultLayoutPassManager.pass_manager`:
+
+| Level | Routing pass | `heuristic` | `trials` | Layout passes |
+|---|---|---|---:|---|
+| 0 | `SabreSwap` | **`"basic"`** | 5 | `TrivialLayout` |
+| 1 | `SabreSwap` | **`"decay"`** | 5 | `SabreLayout`, `VF2Layout`, `TrivialLayout` |
+| 2 | `SabreSwap` | `"decay"` | 20 | `SabreLayout`, `VF2Layout` |
+| 3 | `SabreSwap` | `"decay"` | 20 | `SabreLayout`, `VF2Layout` |
+
+`trials` comes from `_get_trial_count`, which returns the default (5 or 20) unless
+`sabre_all_threads` or `QISKIT_SABRE_ALL_THREADS` is set; neither is set here, so the counts above
+are the ones in force.
+
+### 1.2 The finding that motivates this plan
+
+**At optimization level 0, `SabreSwap` runs with `heuristic="basic"`.** The decay term — one of the
+two refinements the SABRE paper introduces, which discourages overlapping SWAPs and trades gate count
+against depth — is **off at level 0 and on from level 1 upward**.
+
+This means the repository's existing fair-protocol column, `Qiskit-Sabre`, differs from
+`Qiskit-Sabre-L1` in **three** ways at once, not one:
+
+1. the initial layout (QRoute's placement, versus Qiskit choosing its own),
+2. Qiskit's optimization passes (off at level 0, on at level 1),
+3. **the routing heuristic itself (`basic` at level 0, `decay` at level 1).**
+
+Only the first of these was an intended part of the fairness design. The third was not previously
+documented anywhere in this repository, and it is a confound in every existing comparison between the
+two columns. Separating the three is the main reason for this plan.
+
+### 1.3 What `qroute/qiskit_bench.py` currently uses
+
+The module does **not** instantiate pass classes. It calls Qiskit's top-level transpiler.
+
+| Item | Exact name |
+|---|---|
+| Imports | `from qiskit import QuantumCircuit, transpile`; `from qiskit.transpiler import CouplingMap` |
+| Entry point | `qiskit_route(circ, hw, routing_method="sabre", beta=..., seed=..., initial_layout=None, optimization_level=0, display_name=None)` |
+| Call made | `transpile(prepared, coupling_map=cm, initial_layout=initial_layout, routing_method=method_key, optimization_level=optimization_level, seed_transpiler=seed)` |
+| Accepted `routing_method` values | `"sabre"`, `"lookahead"`, `"basic"` |
+| Rejected | `"stochastic"` raises `ValueError` — Qiskit 2.x removed the `StochasticSwap` plugin |
+| Coupling map built by | `_build_coupling_map(hw)` |
+| Layout recovery | `_extract_layouts(transpiled, num_qubits)` |
+| Other baseline in the same module | `randomized_route(...)`, reported as `QRoute-Randomized`, which is **this repository's own router, not a Qiskit pass** |
+
+Reported column names and what produces them:
+
+| Column | `routing_method` | `optimization_level` | `initial_layout` |
+|---|---|---:|---|
+| `Qiskit-Sabre` | `"sabre"` | 0 | QRoute's greedy placement |
+| `Qiskit-Sabre-L1` | `"sabre"` | 1 | chosen by Qiskit |
+| `Qiskit-Lookahead-L1` | `"lookahead"` | 1 | chosen by Qiskit |
+| `Qiskit-Basic` | `"basic"` | 0 | QRoute's greedy placement |
+
+Because `transpile(optimization_level=...)` fixes the heuristic, **configurations that need
+`heuristic="decay"` at level 0 cannot be produced through `transpile` alone**. They require building a
+`PassManager` with `SabreSwap(coupling_map, heuristic="decay", seed=..., trials=5)` directly. This is
+a new code path and is called out as such in section 6.
+
+---
+
+## 2. Configurations
+
+Five labels, as specified. (e) collapses into the others for the reason in section 1.
+
+| ID | Configuration | How it is produced | What it isolates |
+|---|---|---|---|
+| **(a)** | SABRE default, optimization level 1 | `transpile(routing_method="sabre", optimization_level=1)`, Qiskit chooses the layout | How Qiskit is actually used. The honest "out of the box" baseline |
+| **(b)** | SABRE level 0 with QRoute's placement | `transpile(routing_method="sabre", optimization_level=0, initial_layout=<QRoute greedy>)` | The existing fair column. Layout matched, optimization passes off, heuristic `basic` |
+| **(c)** | SABRE level 0 with its own reverse-traversal layout | `SabreLayout` to obtain the layout, then routing at level 0 with that layout fixed | SABRE's published layout method, with optimization passes still off. Separates "lost layout" from "lost optimization passes" |
+| **(d)** | QRoute using the layout from (c) | QRoute's search, initial placement replaced by (c)'s layout | Whether QRoute's advantage survives when it is handed SABRE's layout instead of its own |
+| **(e)** | LightSABRE | **Not separately runnable.** `SabreSwap` is LightSABRE in Qiskit 2.6.1 | Nothing additional. Recorded so the question is not asked again |
+
+**Additional configuration (b-decay), added because of the finding in 1.2.** SABRE at level 0, with
+QRoute's placement, built from a `PassManager` with `SabreSwap(..., heuristic="decay", trials=5)`.
+Without it, (a) versus (b) cannot distinguish the heuristic change from the layout and optimization
+changes, and the existing fair column cannot be interpreted. This configuration is the one new piece
+of code the comparison requires.
+
+### 2.1 The comparison pairs that will be reported
+
+| Pair | Question it answers |
+|---|---|
+| QRoute vs (b) | The existing headline claim, unchanged |
+| QRoute vs (a) | Does QRoute beat Qiskit as it is actually used? |
+| (b) vs (b-decay) | **How much of the fair column is the `basic` heuristic?** |
+| (b-decay) vs (c) | How much is the layout? |
+| (c) vs (a) | How much is Qiskit's optimization passes? |
+| QRoute vs (d) | Does QRoute's advantage depend on its own placement? |
+
+---
+
+## 3. Circuits
+
+The **same 66 circuit–device pairs as the step 1 benchmark**: the Week 3 benchmark set of 34
+circuits × 2 synthetic calibration samples = 68 rows, less the 2 trivial rows that contain no
+two-qubit gates, as recorded in `results/week3/benchmark_set.csv` and summarised in
+`results/week3/benchmark_summary.csv`.
+
+No circuit is added, removed or reseeded. The device is the 68-qubit synthetic heavy-hex topology
+with calibration seeds 0 and 1, `region=False`, unchanged. QRoute's parameters are unchanged:
+β = 10.0, w = 1.0, node budget 20,000, no time limit.
+
+**Fallback rows are handled exactly as before:** a QRoute row whose search exhausted the node budget
+is flagged and is excluded from every claim about A\* behaviour. Completed and fallback subsets are
+reported separately, never pooled.
+
+---
+
+## 4. Metrics
+
+Four, recorded per circuit–device pair per configuration:
+
+| Metric | Definition | Label |
+|---|---|---|
+| **SWAP count** | SWAP operations inserted by routing | measured |
+| **Two-qubit gate count** | Native two-qubit gates in the routed circuit | measured |
+| **Depth** | One ASAP layering, applied identically to every method; two-qubit depth reported alongside total depth | measured |
+| **ESP** | Product of reported per-gate error rates | **MODEL PREDICTION**, never presented as a measurement |
+
+Total depth and two-qubit depth are both reported, because the existing results contain a case
+(`qft_6`) where the two disagree about which router is better.
+
+---
+
+## 5. Statistics
+
+Fixed now, before any run.
+
+- **Paired differences.** Every comparison is within a circuit–device pair. Configurations are never
+  compared by their marginal means.
+- **Bootstrap 95% intervals.** 2,000 resamples, resampling whole circuits (not rows), so the two
+  calibration samples of one circuit move together. Seed recorded in the output file. The same
+  procedure already used for the structure analysis.
+- **Win / tie / loss counts** per configuration pair, reported for the completed-A\* subset and the
+  fallback subset separately, with the denominator stated in each case and checked against the CSV
+  before it is written.
+- **No significance test across circuits** unless the pairs are independent. The 66 pairs are 33
+  circuits × 2 calibrations; a test treating them as 66 independent observations would be wrong, and
+  will not be reported.
+- **Ratios** are reported as medians with the count of pairs where the ratio is defined, since a
+  configuration that inserts zero SWAPs makes the ratio undefined.
+
+---
+
+## 6. What code has to change, and what must not
+
+**Must not change:** the routing algorithm, the cost function, the heuristic, the commutation rules,
+the benchmark set, the seeds, the device model, or any existing results file.
+
+**Must be added:** one function that builds a `PassManager` with `SabreSwap(coupling_map,
+heuristic=..., seed=..., trials=5)` so that the heuristic can be set independently of the
+optimization level, plus a `SabreLayout`-based layout extraction for configuration (c). Both are new
+code paths in `qroute/qiskit_bench.py` and both require:
+
+- a test that the routed circuit is legal on the coupling map,
+- a test that the unitary is preserved up to the final permutation, for circuits of at most 10 qubits,
+- a test pinning which `heuristic` string each configuration uses, so a future change cannot silently
+  alter it.
+
+Results will be written to a new file. No existing results file is overwritten.
+
+---
+
+## 7. Success criterion, written before any run
+
+The comparison is designed to answer one question: **is QRoute's reported advantage an artefact of the
+fair protocol's configuration, or does it survive once layout, optimization passes and routing
+heuristic are separated?**
+
+The criterion is stated so that it can fail.
+
+**The claim "QRoute matches or beats a fairly configured SABRE where its search completes" is
+upheld only if, on the completed-A\* subset:**
+
+1. QRoute's SWAP count is **lower than or equal to** configuration **(b-decay)** on at least
+   **80%** of pairs, with no pair losing by more than **2** SWAPs; and
+2. the median paired SWAP difference against **(b-decay)** is **≤ 0**, with a bootstrap 95% interval
+   whose upper bound does not exceed **+1** SWAP; and
+3. QRoute's advantage against **(d)** — SABRE's own layout handed to QRoute — has a bootstrap 95%
+   interval that **includes the (b-decay) comparison's point estimate**, which would indicate the
+   advantage does not depend on QRoute's placement.
+
+**The claim is weakened, and the report must say so, if:**
+
+- (b) versus (b-decay) shows that **more than half** of the existing fair-column advantage is
+  attributable to the `basic` heuristic rather than to routing quality. In that case the existing
+  headline must be restated against (b-decay), not (b).
+
+**The claim fails, and the report must record it as failed, if:**
+
+- QRoute loses to **(b-decay)** on more pairs than it wins on the completed-A\* subset; or
+- QRoute's advantage disappears when handed SABRE's layout in **(d)**, meaning the result was a
+  placement effect rather than a routing effect.
+
+Against **(a)**, default-settings SABRE, **no success criterion is set**, because the existing results
+already show QRoute losing on some circuits there. That comparison is reported for honesty, not as a
+test to be passed.
+
+---
+
+## 8. Status
+
+**No configuration in this plan has been run.** Nothing will be run until this plan is approved.
+
+On approval, the order of work is: add the two code paths and their tests; run the five
+configurations over the 66 pairs; write the results to a new file; then report against the criterion
+in section 7 exactly as written above, including if it fails.
