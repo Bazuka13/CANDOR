@@ -1,0 +1,1097 @@
+# QRoute: noise- and commutation-aware qubit routing
+
+**End-to-end project report.** 22 December 2026.
+
+Every number is followed by the file it comes from, or appears in the source table in section 16.
+Every result carries one of four labels:
+
+| Label | Meaning |
+|---|---|
+| **SIMULATION** | Router plus noise model run on this machine. No quantum hardware. |
+| **MODEL PREDICTION (ESP)** | Estimated success probability: a product of reported gate error rates. A calculation from a calibration table, not a measurement. |
+| **HARDWARE** | Measured counts from the IBM Quantum device `ibm_fez`. |
+| **OBSERVATION / HYPOTHESIS** | A pattern in the data that the data does not establish as an effect. |
+
+Figures attributed to published papers are that paper's own reported results, obtained on different
+devices, benchmarks and metrics. They are **not** directly comparable with the numbers measured here.
+Section 3 says so for each, and separates the papers read directly from those summarised from
+abstracts.
+
+---
+
+## 1. Summary
+
+**The question.** When does commutation- and noise-aware routing beat Qiskit's SABRE router, and how
+does that benefit depend on circuit structure and scale?
+
+**The method.** QRoute is an A\* search over qubit permutations. It differs from SABRE in two ways:
+it prices each SWAP by the measured error rate of the coupler it uses, rather than treating all
+couplers alike; and it relaxes the circuit's dependency graph where gates provably commute, so gates
+can be executed out of program order. Both routers get the **same initial qubit placement**, which is
+the fairness condition earlier versions of this work got wrong.
+
+**The main results.**
+
+- **Small circuits, simulation.** On the seven-circuit headline suite, QRoute inserts fewer or equal
+  SWAPs than SABRE at optimization level 0 on all six non-fallback circuits, five strictly fewer, and
+  has higher or equal estimated success probability on all six (`results/results.csv`).
+- **Where the search finishes.** Across 66 circuit–calibration pairs, A\* completed on 29 and
+  exhausted its node budget on 37. Where it completed, QRoute's median SWAP count is **0.83×**
+  SABRE's; where it fell back to greedy, **1.69×** (`results/week3/benchmark_summary.csv`).
+  **The benefit exists only where the search completes.**
+- **Commutation is the active ingredient.** With the cost function held fixed, turning commutation on
+  never made a completed routing worse: fewer SWAPs on 9 of 26 pairs, equal on 17, worse on none
+  (`results/week3/benchmark_set.csv`).
+- **Structure.** In a controlled sweep holding circuit width and gate count fixed, the fraction of
+  commuting gates correlates with QRoute's advantage: Spearman ρ **+0.63, 95% interval +0.55 to
+  +0.70**, 178 circuits (`results/week3/structure_summary.csv`). OBSERVATION, not a demonstrated
+  cause.
+- **Hardware.** Across three runs of six circuits on `ibm_fez`, QRoute scored a higher Hellinger
+  fidelity than SABRE in **15 of 18** circuit-run pairs. **7 of 18** had a shot-noise interval
+  excluding zero in QRoute's favour; **1 of 18** excluded zero in SABRE's favour. Only `qaoa_8` was
+  ahead in all three runs with every interval excluding zero.
+- **The model does not reliably predict the hardware.** Rank correlation between predicted ESP
+  advantage and measured hardware difference is **ρ = 0.2571, 95% interval [−1.0000, +1.0000],
+  permutation p = 0.6583** over n = 6 circuits (`results/hardware/prediction_check.csv`).
+  **Inconclusive.**
+
+**Where this sits in the literature.** Neither mechanism is new. Noise-weighted routing costs come
+from Murali et al. (2019) and commutation-aware mapping from Itoko et al. (2019); the search is close
+to Zulehner et al. (2018), including the same restriction of candidate SWAPs to the circuit frontier.
+What this project adds is a measurement of two things those papers leave open: how much that frontier
+restriction actually costs, and whether a clean within-algorithm ablation reproduces the benefit that
+cross-algorithm comparisons report. On the second it does not — QRoute's commutation effect is
+smaller than Itoko's reported figure, and section 3.4 gives the reasons.
+
+---
+
+## 2. Motivation and background
+
+A quantum processor does not let every pair of qubits interact. Its **coupling map** is a graph:
+two-qubit gates are only possible between connected physical qubits. A circuit written over logical
+qubits must therefore be *routed*: SWAP gates are inserted to bring interacting qubits next to each
+other. Each SWAP compiles to three CNOT gates on this hardware, so routing overhead is expensive in
+both depth and error.
+
+**SABRE** (Li, Ding and Xie, 2019) is Qiskit's production router and the baseline here. It
+repeatedly scores candidate SWAPs by how much they reduce the distance of gates at the front of the
+circuit, with a decayed lookahead term. It is fast and good, and it is the right thing to be measured
+against.
+
+Two things SABRE's default scoring does not use:
+
+1. **Calibration.** Coupler error rates on a real device are not uniform. On `ibm_fez` at the
+   21 December calibration the two-qubit error rates ranged over roughly two orders of magnitude, with
+   a median of 0.002461 and individual couplers as bad as 0.122049
+   (`results/hardware/calibration_compare_day2_execution_vs_day3_execution.json`). A router treating
+   all edges as equal will sometimes cross a bad one when a slightly longer path through good
+   couplers would be better.
+2. **Commutation.** Many two-qubit gates commute. In QAOA, all the $R_{ZZ}$ phase gates commute, so
+   they may be executed in any order. A router that insists on program order gives up freedom it does
+   not need to give up.
+
+**What is new here is not an algorithm.** A\* routing, noise-weighted costs and commutation-aware
+scheduling all exist. The contribution is a careful, reproducible measurement of *when the
+combination helps*, under a protocol where the comparison is actually fair, with every claim traced
+to a file and every failure mode disclosed.
+
+---
+
+## 3. Prior work this project builds on, and how it compares
+
+### 3.0 How these papers were read
+
+Two were read directly from their own text, and the figures below are quoted from it: **Zulehner,
+Paler and Wille (2018)** and **Itoko, Raymond, Imamichi and Matsuo (2019)**. These matter most,
+because QRoute's search is close to the first and its commutation handling is a weaker version of the
+second.
+
+The rest were summarised from abstracts, publisher listings and secondary sources, not full text.
+Their figures are attributed claims and should be checked against the originals before being quoted
+elsewhere. One carries a known version discrepancy, noted in 3.5.
+
+### 3.1 The six works
+
+| Work | What it contributes | QRoute's relationship |
+|---|---|---|
+| **Zulehner, Paler & Wille (2018)**, IEEE TCAD 38(7):1226–1236 ([arXiv:1712.04722](https://arxiv.org/abs/1712.04722)) | A\* over layer mappings, max-over-frontier distance heuristic, candidate SWAPs restricted to the current layer | **Closest ancestor.** Same search, heuristic and restriction. Section 3.2 |
+| **Li, Ding & Xie (2019)**, ASPLOS '19, 1001–1014 ([arXiv:1809.02573](https://arxiv.org/abs/1809.02573)) | SABRE: bidirectional heuristic search, reverse traversal for the initial mapping, decay term | **The baseline.** Section 3.3 |
+| **Itoko, Raymond, Imamichi & Matsuo (2019)**, *Integration* ([arXiv:1907.02686](https://arxiv.org/abs/1907.02686)) | Commutation rules relaxing gate order, plus Bridge gates as a SWAP alternative | **The commutation mechanism.** QRoute implements a weaker version and no Bridge gates. Section 3.4 |
+| **Murali et al. (2019)**, ASPLOS '19 ([arXiv:1901.11054](https://arxiv.org/abs/1901.11054)) | Compilation driven by measured calibration data | **The noise mechanism.** Section 3.5 |
+| **Tan & Cong (2020)** ([arXiv:2002.09783](https://arxiv.org/abs/2002.09783)) | Benchmarks with known optimal depth; layout synthesis proved NP-complete | **Why optimality claims need conditions.** Section 3.6 |
+| **Cowtan et al. (2019)**, TQC 2019 ([arXiv:1902.08091](https://arxiv.org/abs/1902.08091)); **Siraichi et al. (2018)**, CGO 2018 | Architecture-agnostic routing (tket); exact and heuristic qubit allocation | Context, not baselines. Section 3.7 |
+
+### 3.2 Zulehner, Paler and Wille — the search QRoute reproduces
+
+**Their logic.** The circuit is partitioned into layers by greedy ASAP scheduling. For each layer, A\*
+searches over logical-to-physical mappings; a transition applies a set of SWAPs performable
+concurrently. Each SWAP is priced at 7 elementary operations (3 CNOTs plus 4 Hadamards), so $f = g +
+h$ with $g$ = 7 × SWAPs so far. Their heuristic is
+
+$$h(\sigma) = \max_{g \in l_i}\left( (|\hat{p}| - 1) \times 7 \right)$$
+
+the **maximum** over the current layer's CNOTs of shortest coupling-path length minus one, plus 4 when
+no edge on the path points the required way. They use the maximum rather than the sum because, in
+their words, one SWAP can reduce the distance for more than one CNOT, so a sum might overestimate.
+
+**Their restriction.** Expansion is restricted to SWAPs affecting at least one qubit occurring in a
+CNOT of the current layer, justified on the grounds that only those qubits influence whether the
+successor mapping satisfies the layer's constraints.
+
+**What QRoute does identically.** The state space, the max-over-frontier heuristic with distance
+minus one, and the frontier restriction are the same construction. QRoute measures distance in SWAP
+units rather than elementary operations, and adds the noise term in section 4.2.
+
+**What their paper leaves open, and what this project measured.**
+
+| Open point | What this project did |
+|---|---|
+| Admissibility is argued informally — no proof or lemma — and their look-ahead variant is deliberately **not** admissible; the paper says it "might lead to an over-estimation" | QRoute's heuristic is argued admissible (4.3) and the two properties the optimality argument rests on are tested against unrestricted uniform-cost search on ~200 random small instances |
+| The paper does **not** claim the restriction is free. It claims only local optimality per layer, and its justification covers compliance of the current layer, not whether a SWAP touching no current-layer qubit could help a later one | QRoute measures it: on 200 instances across five topologies of 5–9 qubits, the restricted search matched the unrestricted optimum in **200 of 200 cases** (`results/restriction_gap.csv`). Evidence the restriction is cheap on small devices; silent about 68 qubits |
+| No node limit, depth limit or fallback appears in the method. The only bound is a one-hour experimental timeout, which makes outcomes depend on machine speed and load | QRoute replaces the wall-clock bound with a 20,000-node budget and an explicit greedy fallback flagged in every output row, so a budget-exhausted run is never reported as a search result |
+
+**Their reported results, context only.** On IBM QX5 (16 qubits), over RevLib, Quipper and ScaffCC
+benchmarks of at most 16 qubits: **24.0% fewer gates and 18.3% lower depth** than IBM's Qiskit mapper
+taking the minimum over five runs (27.5% and 22.0% against Qiskit's average), with Qiskit hitting
+their one-hour timeout in 10 of 60 cases while their method finished all. Not comparable with
+anything here: different device, benchmarks, and gate counts rather than SWAP counts.
+
+### 3.3 Li, Ding and Xie — SABRE, the baseline
+
+**Their logic.** A heuristic search scoring candidate SWAPs by the distance reduction they produce for
+front-layer gates, with two refinements: **reverse traversal**, a pass over the reversed circuit whose
+resulting mapping becomes the forward pass's initial mapping, giving more weight to gates near the
+start; and a **decay** term that slightly increases the cost of SWAPs overlapping recently used
+qubits, so the search prefers non-overlapping SWAPs and trades gate count against depth.
+
+**Their reported results.** With the reverse-traversal initial mapping, roughly **10% fewer additional
+gates on average** than the prior best-known algorithm given the same initial mapping, and optimal
+mappings on small benchmarks. One aggregator page claims up to 91%; that figure was not found in the
+paper and is not relied on.
+
+**How QRoute relates.** SABRE is the comparison, not an input. One consequence matters throughout:
+reverse traversal is a method for choosing a *good initial layout*, and the fair protocol here
+**removes that advantage deliberately** by giving SABRE QRoute's layout. Section 6.3 explains why, and
+why default-settings SABRE is always reported too.
+
+### 3.4 Itoko, Raymond, Imamichi and Matsuo — commutation, and the gap to QRoute
+
+**Their logic.** They formulate Minimum CNOT Gate Mapping and relax the dependency graph with
+commutation rules, so gates may be reordered rather than resolved strictly layer by layer — their
+stated criticism of approaches like Zulehner's. They use **four commutation rules** over
+$\{R_x, R_z, \text{CNOT}\}$, which they state are **complete for rules involving two consecutive
+gates** from that set. They also introduce the **Bridge gate**: executing a CNOT across a
+distance-two pair without permuting the logical qubits. A Bridge costs four CNOTs against a SWAP's
+three, but the Bridge executes the CNOT whereas the SWAP only moves qubits, so the total added CNOT
+count is equal; the difference is that a SWAP permutes the mapping and a Bridge does not.
+
+**Their reported results.** On 44 RevLib circuits with ≥10 qubits and ≤50,000 gates, mapped to the
+16-qubit `ibmqx3` architecture, against Zulehner et al.'s A\* ("ZPW"):
+
+| Their configuration | Reduction in added gates vs ZPW |
+|---|---|
+| Full method (commutation + Bridge) | **34.7% average**, range 10.9%–48.8% |
+| Commutation only, no Bridge | **23.8% average**, range 7.1%–42.1% |
+| Bridge's own contribution | 14.2% average over the no-Bridge configuration |
+
+All heuristic runs finished under 15 minutes. They used a trivial initial layout and note a better one
+— for instance Li et al.'s reverse traversal — could reduce the counts further.
+
+**QRoute's equivalent measurement, and it is smaller.** QRoute's ablation isolates commutation by
+holding the cost function fixed and switching only the dependency-graph relaxation. On pairs where
+both configurations completed the A\* search and the circuit is non-trivial
+(`results/week3/benchmark_set.csv`):
+
+| Cost function | Pairs | Commutation fewer SWAPs | Equal | Worse | Mean reduction | Range |
+|---|---:|---:|---:|---:|---:|---|
+| Noise-aware | 26 | 9 | 17 | **0** | **8.4%** | 0%–40% |
+| Hop-count only | 27 | 10 | 17 | **0** | **9.4%** | 0%–40% |
+
+On the headline suite the effect is larger — median **16.7%**, up to **40%** on `qaoa_8`, where
+commutation takes the count from 10 SWAPs to 6 (`results/results.csv`).
+
+**Why QRoute's figure falls below their 23.8%.** Four differences, three of them real limitations of
+this implementation:
+
+1. **QRoute's commutation rules are a sufficient condition, not a complete one.** They prove four
+   rules complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$. QRoute's are role-based
+   (4.4): they find the commutation they can prove and miss the rest. This is the most likely single
+   cause and a concrete, testable gap.
+2. **No Bridge gates.** QRoute has no Bridge operation, so the 14.2% they attribute to Bridges is
+   simply absent.
+3. **Different circuits.** Their 44 circuits have ≥10 qubits and up to 50,000 gates. The circuits here
+   are 5–10 qubits with 0–41 two-qubit gates. On circuits this small there is much less to gain:
+   **17 of 26 pairs are exactly equal**, because there was no slack for reordering to exploit.
+4. **A different comparison.** Theirs is one algorithm against another, bundling commutation with
+   their look-ahead scheme and whole formulation. QRoute's is a within-algorithm ablation with
+   everything else fixed, which isolates commutation but cannot produce the same number.
+
+One thing the ablation establishes that a cross-algorithm comparison cannot: **commutation never made
+a completed routing worse, on any of the 53 pairs across both cost functions.** That is the behaviour
+a sound relaxation should show.
+
+### 3.5 Murali et al. — noise-adaptive compilation
+
+**Their logic.** Compilation decisions driven by measured, spatially and temporally varying
+calibration data rather than topology alone: which physical qubits to use, which couplers to cross,
+and when.
+
+**Their reported results.** An average **2.9× improvement, up to 18×**, in program success rate over
+the IBM Qiskit compiler. **Version discrepancy:** a ResearchGate copy states 9× rather than 2.9×, and
+another version reports different per-platform geomeans. The 2.9×/18× pair is what the arXiv and ACM
+versions give and is what is cited here; confirm against the version you hold.
+
+**How QRoute compares, and why its effect is far smaller by construction.** QRoute's hardware
+differences are of order 0.01–0.03 in Hellinger fidelity (section 8), nowhere near a 2.9×
+success-rate improvement. This is mostly not a failure of the mechanism but a consequence of the
+design: **Murali et al. are free to choose which physical qubits to use, and that allocation is where
+most of the benefit lives.** The fair protocol here pins both routers to the same placement on the
+same physical qubits, so the only remaining lever is which couplers the SWAPs cross — a far smaller
+effect. QRoute measures the residual after the largest term has been deliberately held constant. Any
+comparison of the two magnitudes that ignores this is meaningless.
+
+### 3.6 Tan and Cong — why optimality claims need conditions
+
+**Their logic.** Benchmarks whose optimal depth is known by construction, so a tool's optimality gap
+can be measured rather than estimated; and a proof that layout synthesis is NP-complete.
+
+**Their reported results.** Depth optimality gaps averaging **1.5×–12× on a smaller device and 5×–45×
+on a larger one**, with Qiskit around 5× and tket around 1.5× on the smaller device. These are depth
+gaps, not SWAP-count gaps, and come from secondary summaries.
+
+**How QRoute relates.** Their result is why this report never states optimality without its
+conditions. QRoute's own gap measurement is far narrower but direct: on 200 instances of 5–9 qubits
+the restricted search matched the unrestricted optimum every time (`results/restriction_gap.csv`).
+Their work is the evidence that such a result must not be extrapolated to larger devices, and this
+report does not extrapolate it.
+
+### 3.7 Cowtan et al. and Siraichi et al. — context
+
+Cowtan et al. give an architecture-agnostic routing method implemented in tket, evaluated on two-qubit
+gate depth and count. Siraichi et al. formulate qubit allocation with exact and heuristic algorithms.
+Neither is a baseline here: tket is not in the pinned environment, and a second toolchain was outside
+the research question. Their main relevance is that two-qubit gate depth and count — not total gate
+count — are the right things to measure, which is why those columns are reported throughout.
+
+### 3.8 Summary of the comparison
+
+| Mechanism | Source | Their reported effect | QRoute's measured effect | Verdict |
+|---|---|---|---|---|
+| A\* with frontier-restricted SWAPs | Zulehner et al. | 24.0% fewer gates than Qiskit, 16-qubit device | Median 0.83× SABRE's SWAPs where the search completes | Reproduces the qualitative result on a different device and metric; adds the restriction-gap measurement their paper leaves open |
+| Commutation-aware dependency graph | Itoko et al. | 23.8% fewer added gates than ZPW, commutation alone | Mean 8.4%, median 0%, up to 40%; never worse | **Falls well short.** Rules incomplete, no Bridge gates, far smaller circuits |
+| Noise-weighted routing costs | Murali et al. | 2.9× average success-rate gain over Qiskit | Fidelity differences of 0.01–0.03 on hardware | Not comparable: the fair protocol holds qubit allocation fixed, removing the largest term |
+| Measuring the optimality gap | Tan & Cong | Depth gaps 1.5×–45× for production tools | 0 extra SWAPs on 200 of 200 small instances | Consistent in approach; far smaller scope, not extrapolated |
+
+---
+
+## 4. The QRoute method
+
+### 4.1 The search
+
+Routing is cast as a shortest-path problem. A **state** is an assignment of logical qubits to physical
+qubits (a permutation) together with the set of gates already executed. A **transition** applies one
+SWAP on a hardware edge. The search is A\*: it expands the state with the lowest $f = g + h$, where
+$g$ is the cost paid so far and $h$ estimates the cost remaining.
+
+### 4.2 The cost function
+
+Each SWAP on the coupler $(u,v)$ costs
+
+$$c(u,v) = 1 + \beta \cdot \varepsilon(u,v)$$
+
+where $\varepsilon(u,v)$ is the reported two-qubit error rate of that coupler. With $\beta = 0$ this
+reduces to counting SWAPs. The parameters used in every result here (`results/run-manifest.txt`):
+
+| Parameter | Value |
+|---|---|
+| β (noise weight) | 10.0 |
+| w (heuristic weight) | 1.0 |
+| Node budget (`max_nodes`) | 20,000 |
+| Time limit | **none.** `time_limit_s` is recorded as `inert`; the node budget is the only bound |
+| Region selection | `region=False` — one 68-qubit device for every circuit |
+
+The absence of a time limit matters for reproducibility: a wall-clock bound makes results depend on
+machine load, the weakness noted in 3.2. Every non-timing column was verified identical across three
+consecutive runs.
+
+### 4.3 The heuristic and its admissibility
+
+$$h(n) = \max_{g \in F} \left( d(\pi(g.q_1), \pi(g.q_2)) - 1 \right)$$
+
+the largest "distance minus one" over the gates at the circuit frontier $F$, where $d$ is hop distance
+in the coupling graph.
+
+**Admissibility argument.** One SWAP changes any single gate's qubit distance by at most one hop. A
+gate whose qubits are $d$ hops apart therefore needs at least $d-1$ SWAPs before it can execute. Every
+SWAP costs at least 1, since $\varepsilon \ge 0$. So $h$ never exceeds the true remaining cost:
+$h \le h^*$. The bound is in SWAP-count units and deliberately ignores the noise term, which is what
+makes it safe — a tighter admissible bound would be $(d-1)\cdot c_{\min}$.
+
+**What this does and does not give.** With an admissible and consistent heuristic, A\* returns a
+least-cost solution **within the model it searches**: a fixed initial placement, the relaxed
+dependency graph, and the restricted action set in 4.5. It is **not** global optimality, and a run
+that exhausts its budget (4.6) carries no guarantee at all. Consistency is checked empirically, not
+proved, against unrestricted Dijkstra on about 200 random small instances.
+
+### 4.4 The commutation-aware dependency graph
+
+Instead of a strict program-order chain, QRoute builds a graph in which two gates are unordered when
+they provably commute. The rules are role-based (`qroute/circuit.py`):
+
+| Rule | Example |
+|---|---|
+| Z-basis diagonal gates commute with each other | $[R_{ZZ}(\gamma), CZ] = 0$, $[CZ, CZ] = 0$, $[P(\lambda), CZ] = 0$ |
+| X-basis gates commute along a shared axis | $[R_X(\beta), X] = 0$, $[SX, X] = 0$ |
+| Control/target independence | $[CX(c,t), R_Z(c)] = 0$, $[CX(c,t), R_X(t)] = 0$ |
+
+This is a **sufficient condition, not a complete one**: it finds the commutation it can prove and
+misses the rest — the safe direction to err, but also the main suspected reason the measured effect
+falls short of Itoko et al.'s (3.4). Soundness is pinned by a unitary regression test on every small
+benchmark, so a wrong rule would show up as a changed circuit, not a silently wrong answer.
+
+### 4.5 Frontier-restricted candidates
+
+At each expansion the search considers only SWAPs touching a qubit involved in a frontier gate. This
+prunes the branching factor hard and is the reason the search is tractable at all — but the action set
+is restricted, so "least cost" is relative to that restriction. The measured size of the gap is in
+10.3.
+
+### 4.6 The settle phase and the greedy fallback
+
+**Settle phase.** When a frontier gate's qubits become adjacent, the gate executes immediately and
+atomically, along with any other gate that has become executable, before the next SWAP is considered.
+This keeps the state space over permutations rather than interleavings.
+
+**Greedy fallback.** If the search expands 20,000 nodes without completing, it stops and a greedy
+router finishes by repeatedly moving the nearest executable gate together. **A fallback result is
+never reported as an A\* result.** Every row carries a `fallback` flag (`results/results.csv`,
+`results/week3/benchmark_set.csv`), and fallbacks are excluded from every claim about A\* behaviour.
+
+---
+
+## 5. Verification
+
+Three independent checks run on routed circuits.
+
+**Legality.** `check_routing` confirms every two-qubit gate in the output acts on a physically
+connected pair, and that the permutation bookkeeping is consistent.
+
+**Unitary equivalence.** `check_unitary` builds the full unitary of the original and the routed
+circuit and compares them up to the final permutation. This is exponential in qubit count, so it runs
+**only up to 10 qubits**. Above that it returns an explicit `skipped` status, and a skipped check is
+never counted as a pass. In the headline run: 66 passed, 3 not-run, 1 skipped out of 70 rows
+(`results/results.csv`, `unitary_check` column).
+
+**The same checks on Qiskit's output.** This matters for fairness. Qiskit's transpiled circuits are
+verified to the same standard as QRoute's, through `check_physical_circuit` and
+`check_unitary_transpiled`, against the transpiled circuit rather than an operation schedule.
+
+### What verification caught
+
+Each of these was a real defect the checks or their accompanying tests exposed. Each, left in place,
+would have produced a wrong number in this report.
+
+| Defect | Consequence if undetected |
+|---|---|
+| `assert` statements used for verification are stripped under `python -O` | Checks would silently no-op. Replaced with an explicit exception hierarchy; the suite now runs twice, normally and under `-O` |
+| Fidelity evaluation crashed on Qiskit results because the final layout was empty, and those rows were dropped | Qiskit rows would vanish from comparisons, biasing every aggregate |
+| A budget-exhausted greedy fallback was reported as a successful A\* result | Greedy results counted as search results — the most damaging error available here. Now flagged per row and excluded from A\* claims |
+| The documented device size was 24 qubits; the actual device is 68 | Every statement about device scale would be wrong |
+| One backend silently substituted synthetic noise for real calibration data | "Real calibration" wording would have been false. The substitution is now recorded on the hardware object and logged |
+| `check_unitary` returned `True` above 10 qubits without checking anything | Unverified circuits counted as verified |
+| The Qiskit path returned before any verification ran | A verified QRoute result tabulated against an unverified Qiskit result |
+| Depth was measured inconsistently between methods | Depth comparisons meaningless. All methods now use one ASAP layering |
+| Timing was inflated 4–8× by memory tracing running in the same pass | Every runtime figure wrong. Timing and memory now run in separate passes |
+
+---
+
+## 6. Experimental setup
+
+### 6.1 Benchmark suite (seeds fixed)
+
+| Set | Contents | Seeds |
+|---|---|---|
+| Headline suite (7 circuits) | `qaoa_6`, `qaoa_8`, `qaoa_10`, `qft_5`, `qft_6`, `ghz_8`, `rand_8` | one fixed seed each |
+| Week 3 benchmark set (34 circuits) | QAOA-8, QAOA-10, QFT-5, QFT-6, plus **30 random circuits** | QAOA graph seeds 2 and 3; random seeds `range(1000, 1030)`, widths cycled over 6, 7, 8, 9, 10 |
+
+Every seed is recorded in the CSV, so any row can be rebuilt.
+
+### 6.2 Devices
+
+| Device | Role | Calibration |
+|---|---|---|
+| `heavy_hex(3,3)`, **68 qubits** | The simulation device for every simulation result | **Synthetic.** Log-normal coupler errors from a seeded generator. Two samples, seeds **0 and 1**, used as the two "calibration samples" |
+| `ibm_fez`, 156 qubits | The hardware device, three runs | Real, read from the backend at submission and execution |
+| `fake_brisbane` | Carries usable calibration data | **Feeds no result in this report** — see the flag below |
+| `fake_kyoto` | Does **not** carry usable calibration: all 144 couplers report ≥ 0.5 error | A synthetic noise model is substituted onto the real topology, and this is recorded and warned about |
+
+**Flag.** No file under `results/` refers to `brisbane` or `kyoto`. The `fake_brisbane` calibration
+appears only in the device-provenance investigation and is selectable in `run_benchmarks.py`, but
+**it is not the source of any number in this report**. The simulation "calibration samples" are
+synthetic heavy-hex seeds 0 and 1, not device snapshots. This corrects how the setup has sometimes
+been described.
+
+### 6.3 The fair protocol
+
+| Column | Setting | Why |
+|---|---|---|
+| `A*-noise+comm` | QRoute, β = 10, commutation on, 20,000-node budget | the proposed method |
+| `Qiskit-Sabre` | SABRE at **optimization level 0**, with **QRoute's initial placement** | the fair comparison: same starting layout, routing pass only, no Qiskit optimization passes |
+| `Qiskit-Sabre-L1` | SABRE at level 1, Qiskit choosing its own layout | **how Qiskit is actually used by default.** A separate labelled column |
+| `Qiskit-Lookahead-L1` | LookaheadSwap at **level 1 only** | it does not terminate under the fair protocol — see below |
+
+Reporting both SABRE columns is mandatory, not optional: level 0 fixes the layout *and* disables
+Qiskit's cancellation and commutation passes, so the fair column alone cannot be read as "SABRE's
+routing quality". It also removes SABRE's reverse-traversal layout advantage (3.3), a real part of the
+published method. Where QRoute is compared with default SABRE it loses on some circuits, and section 7
+says so.
+
+**LookaheadSwap** runs at level 1 only, completing 7 of 7 rows. At level 0 with QRoute's layout it was
+attempted on one circuit, `qaoa_8`, in two runs; neither had a time limit configured; one was stopped
+by hand after 90 s and the other, inside a full benchmark run, after more than 20 minutes, and neither
+produced a result. Qiskit's removal of `StochasticSwap` in 2.x and this non-termination together mean
+**SABRE is the only Qiskit router that can run the fair protocol at all**. Forced, not chosen.
+
+### 6.4 Ablations
+
+| Method | Noise-aware | Commutation-aware |
+|---|---|---|
+| `A*-noise+comm` | yes | yes |
+| `A*-noise` | yes | no |
+| `A*-hop+comm` | no | yes |
+| `A*-hop` | no | no |
+
+---
+
+## 7. Simulation results
+
+All **SIMULATION** on the synthetic 68-qubit device. No hardware.
+
+### 7.1 Headline suite, seven circuits
+
+SWAPs inserted (`results/results.csv`):
+
+| Circuit | QRoute | SABRE L0 (fair) | SABRE L1 (default) | QRoute status |
+|---|---:|---:|---:|---|
+| qaoa_6 | **5** | 9 | 5 | completed A\* |
+| qft_6 | **9** | 13 | 9 | completed A\* |
+| ghz_8 | **0** | **0** | 3 | completed A\* |
+| qaoa_8 | **6** | 11 | 8 | completed A\* |
+| rand_8 | 5 | 6 | **3** | completed A\* |
+| qft_5 | **5** | 8 | 5 | completed A\* |
+| qaoa_10 | 15 | 20 | **11** | ⚠️ greedy fallback |
+
+Depth and ESP, same file (ESP is a **MODEL PREDICTION**):
+
+| Circuit | QRoute depth | SABRE L0 | SABRE L1 | QRoute ESP | SABRE L0 | SABRE L1 |
+|---|---:|---:|---:|---:|---:|---:|
+| qaoa_6 | **14** | 16 | 15 | **0.662** | 0.590 | 0.651 |
+| qft_6 | 72 | 61 | **51** | **0.472** | 0.400 | 0.214 |
+| ghz_8 | **8** | **8** | 10 | **0.928** | **0.928** | 0.708 |
+| qaoa_8 | **16** | 21 | 18 | **0.588** | 0.436 | 0.296 |
+| rand_8 | 29 | 32 | **12** | **0.620** | 0.543 | 0.304 |
+| qaoa_10 ⚠️ | **17** | 28 | 21 | **0.490** | 0.377 | 0.250 |
+| qft_5 | **46** | **46** | 37 | 0.635 | 0.569 | **0.647** |
+
+Against the **fair** column, QRoute inserts fewer or equal SWAPs on all six completed circuits — five
+strictly fewer, `ghz_8` equal at zero — and has higher or equal ESP on all six. Against **default**
+SABRE it ties on `qaoa_6` and `qft_6`, wins on `qaoa_8` and `ghz_8`, and **loses on `rand_8`
+(5 vs 3) and `qaoa_10` (15 vs 11)**. `qaoa_10` is a fallback row and carries no A\* guarantee.
+
+`qft_6` deserves attention: on total depth QRoute is clearly worse (72 against 61), but on
+**two-qubit** depth the two tie at 33, so the whole gap is single-qubit rotations, of which QRoute
+emits many more. A real cost, not a measurement artefact.
+
+### 7.2 The benchmark set: 66 circuit–calibration pairs
+
+34 circuits × 2 synthetic calibration samples = 68 rows, less 2 trivial (no two-qubit gates), leaving
+**66 comparison pairs** (`results/week3/benchmark_summary.csv`, method `A*-noise+comm`).
+
+| Subset | Pairs | SWAP win / tie / loss vs SABRE | ESP win / tie / loss | Median SWAP ratio |
+|---|---:|---|---|---:|
+| **A\* completed** | **29** | 20 / 9 / 0 | 22 / 7 / 0 | **0.8333** (n = 25 defined ratios) |
+| **A\* fell back to greedy** | **37** | 3 / 1 / 33 | 3 / 0 / 34 | **1.6875** |
+| All | 66 | 23 / 10 / 33 | 25 / 7 / 34 | 1.1332 |
+
+**The single most important table in the report.** Where the search completes, QRoute never loses on
+SWAPs and never loses on predicted ESP. Where it exhausts its budget it loses on 33 of 37 and inserts
+about 69% *more* SWAPs than SABRE. The benefit and the failure mode are both large, and they are
+separated by whether the search finished.
+
+Ratios are undefined for 4 pairs where SABRE inserted 0 SWAPs, hence n = 25 rather than 29.
+
+### 7.3 Which circuits the search finished on
+
+From `results/week3/benchmark_set.csv`, rows with `method = A*-noise+comm`:
+
+| | Finished | Fell back |
+|---|---|---|
+| Rows (including the 2 trivial) | 31 | 37 |
+| Two-qubit gate count, range | 0 to 30 | 15 to 41 |
+| Logical qubits, range | 5 to 10 | 7 to 10 |
+| Families | random 25, qft 4, qaoa 2 | random 35, qaoa 2 |
+
+The transition is **not a clean threshold.** All 4 pairs at 24 two-qubit gates finished and both at 30
+finished, while both at 15 and both at 23 fell back, and only 1 of 6 at 28 finished. Nothing above 30
+two-qubit gates finished.
+
+### 7.4 Scaling
+
+From `results/week3/scaling_summary.csv`, exact regime, 48 instances over 6–12 qubits: A\* completed
+on **24 of 48**. On the completed subset the median SWAP ratio against SABRE is **0.75**; across all
+instances, 0.873. By width, completion falls off sharply: 6 qubits 10 of 12, 8 qubits 9 of 12,
+10 qubits 4 of 12, 12 qubits 1 of 12.
+
+The **bounded variant** for 16–30 qubits was dropped: every bounded-regime row shows 0 completed of 6.
+Documented as future work, not presented as a result.
+
+### 7.5 The ablation: which mechanism is doing the work
+
+Commutation with the cost function held fixed — repeated from 3.4 because it is a result in its own
+right (`results/week3/benchmark_set.csv`, pairs where both configurations completed and the circuit is
+non-trivial):
+
+| Cost function | Pairs | Commutation fewer SWAPs | Equal | Worse | Mean reduction |
+|---|---:|---:|---:|---:|---:|
+| Noise-aware | 26 | 9 | 17 | 0 | 8.4% |
+| Hop-count only | 27 | 10 | 17 | 0 | 9.4% |
+
+Small in the median, never negative. On the headline suite it is larger: median 16.7%, and 10 SWAPs
+down to 6 on `qaoa_8`.
+
+The noise term cannot be isolated the same way on this device, because the synthetic calibration
+determines which couplers are cheap and the two samples differ. What the grid does show is that the
+two mechanisms are not substitutes: the commutation effect is about the same size with and without
+noise-weighted costs.
+
+### 7.6 Structure: does commuting-gate fraction predict the advantage?
+
+Both results are **OBSERVATIONS**. The analysis rules, including the bootstrap and the exclusion of
+fallback rows, were fixed **before any of these results existed**.
+
+**Controlled sweep** (`results/week3/structure_summary.csv`, `structure_sweep` / `primary`): width and
+gate count held fixed while commuting fraction varies. Spearman **ρ = +0.6291, 95% interval +0.5468 to
++0.7015**, 178 circuits / 318 points, 2,000 cluster bootstrap resamples. The cleaner of the two
+designs, because family is not free to vary with the predictor.
+
+**Benchmark set** (`results/week3/structure_benchmark_correlation.csv`), flagged in its own file as
+**CONFOUNDED: commuting fraction tracks circuit family**:
+
+| Analysis | ρ | 95% interval | Circuits / points |
+|---|---:|---|---|
+| Pre-registered: A\* completed only | **+0.6212** | +0.1862 to +0.8895 | 13 / 25 |
+| All non-trivial circuits, fallback rows kept | **−0.0301** | −0.3989 to +0.3287 | 31 / 62 |
+
+The two disagree, and the reason is in the same file: commuting fraction is almost perfectly nested
+inside family — qaoa 1.0, qft 0.3529–0.3733, random 0.0–0.2712 — and the fallbacks are overwhelmingly
+the larger random circuits (35 of 37). So the second row is not a refutation of the first; it mixes
+greedy-fallback SWAP counts, which are not A\* results, into an A\* claim. Both are reported because
+reporting only the favourable one would be selection on the outcome.
+
+**What this supports:** a hypothesis that commutation freedom is where the advantage comes from,
+consistent across two designs and with the ablation in 7.5. **What it does not support:** a causal
+claim, or any effect size.
+
+### 7.7 Noisy simulation, 21 circuits of 8 qubits or fewer
+
+`results/week3/noisy_simulation.csv` (84 rows = 21 circuits × 2 calibrations × 2 routers) and
+`noisy_simulation_summary.csv`. Two quantities, reported **separately and never mixed**:
+
+- **ESP** — MODEL PREDICTION, a product of reported error rates.
+- **Hellinger fidelity** — SIMULATION, from Aer with a depolarizing noise model, 8,192 shots, seed 7.
+  The depolarizing parameter uses the convention **p = 4e/3**, verified by measurement rather than
+  assumed.
+
+| Subset | Metric | Pairs | QRoute higher | Equal | SABRE higher | Median difference |
+|---|---|---:|---:|---:|---:|---:|
+| A\* completed | ESP (model) | 26 | **17** | 9 | 0 | +0.018354 |
+| A\* completed | Hellinger (simulation) | 26 | 12 | 13 | 1 | 0.0 |
+| A\* completed, excluding uninformative rows | Hellinger | 22 | 12 | 9 | 1 | +0.011727 |
+| A\* fell back | ESP (model) | 16 | 0 | 0 | **16** | −0.107570 |
+| A\* fell back | Hellinger | **0** | — | — | — | not simulated |
+
+The two metrics agree on which router is higher in **21 of 26** completed pairs.
+
+Two cautions. The **13 "equal" Hellinger pairs** are mostly an artefact: QFT circuits started from
+$|0\rangle$ produce a near-uniform output distribution, against which Hellinger fidelity cannot
+discriminate between routers. The fourth row applies the same threshold used for hardware circuit
+selection and drops those, after which the median difference becomes positive. And **no fallback row
+was simulated**: a greedy fallback route spread one 8-qubit circuit over 21 physical qubits, making
+Aer simulation intractable, so those rows report ESP only and say so.
+
+---
+
+## 8. Hardware results on `ibm_fez`
+
+All **HARDWARE** unless a row says otherwise. Six circuits, both routers, 4,000 shots per circuit, one
+job per run, three runs. Fidelity is Hellinger fidelity of the measured counts against the exact
+noiseless ideal distribution.
+
+### 8.1 The three runs
+
+| Run | Job ID | Submitted (UTC) | Executed (UTC) | Calibration at submission vs execution |
+|---|---|---|---|---|
+| 1 | `dcing41kg2os73eju370` | 2026-12-18 18:14:39 | 18:14:42 – 18:15:00 | identical, 0 of 352 changed |
+| 2 | `dcj6uue3bgfs73dols90` | 2026-12-19 11:50:16 | 12:02:24 – 12:02:42 | **338 of 352 two-qubit values changed** |
+| 3 | `dckkn6hkg2os73emh2v0` | 2026-12-21 15:53:58 | 15:54:03 – 15:54:21 | identical, 0 of 352 changed |
+
+Each job cost 15 QPU-seconds. Every executed circuit passed three checks against IBM's own record of
+what ran: router identity, bit-order mapping, and a noiseless replay reproducing the ideal
+distribution at fidelity 1.0. On every run the two routers used **identical physical qubits and
+couplers** as each other; they differ only in how many two-qubit gates they place and in what order.
+
+**Qubit layouts used** (`*_resources.json`):
+
+| Run | Physical qubits, union over the six circuits |
+|---|---|
+| 1 and 2 | 80, 87, 97, 103, 104, 105, 106, 107, 108, 117, 124, 125, 140 |
+| 3 | 100, 101, 102, 103, 116, 120, 121, 122, 123, 124, 136, 140, 141 |
+
+Only qubits 103, 124 and 140 are common to both layouts.
+
+### 8.2 What each pair of runs can and cannot show
+
+**Runs 1 and 2 are the same routed circuits.** The reported two-qubit errors were identical at both
+submissions, so routing was identical. But `ibm_fez` published a recalibration between run 2's
+submission and its execution, so run 2 **executed** under re-measured two-qubit errors. Run 2 is a
+repeat of the same circuits under different execution conditions — **not** a re-routing on new
+calibration.
+
+**Run 3 re-routed on new data.** Against run 2's execution values, 342 of 352 reported CZ errors
+changed, including all ten couplers the earlier circuits used. Routing responded: eight of the twelve
+routings changed in SWAP count or depth. But the greedy placement also moved the job to a different
+region of the device.
+
+**Run 3 therefore changed the calibration and the layout at the same time.** No difference between
+runs 2 and 3 can be attributed to one rather than the other. A design weakness, stated plainly:
+separating them would require routing the same circuits onto the old layout under the new
+calibration, which was not done.
+
+### 8.3 Per-circuit results
+
+QRoute minus SABRE, per run. **Every interval covers shot noise only, within one job.** It excludes
+run-to-run variation, device drift and layout change. The spread columns give the change between
+consecutive runs, also shot noise only.
+
+| Circuit | Run 1 | Run 2 | Run 3 | Run 2 − run 1 | Run 3 − run 2 |
+|---|---|---|---|---|---|
+| `qaoa_8` | **+0.027125** [+0.015357, +0.038893] | **+0.055483** [+0.042869, +0.068097] | **+0.013563** [+0.002509, +0.024617] | +0.028358 [+0.011108, +0.045608] | −0.041920 [−0.058691, −0.025149] |
+| `rand_6_s1000` | **+0.047386** [+0.033701, +0.061071] | +0.010499 [−0.002573, +0.023571] | +0.010901 [−0.002800, +0.024602] | −0.036887 [−0.055813, −0.017961] | +0.000402 [−0.018535, +0.019339] |
+| `rand_6_s1005` | +0.008139 [−0.012188, +0.028466] | **+0.032626** [+0.012095, +0.053157] | +0.018821 [−0.000196, +0.037838] | +0.024487 [−0.004404, +0.053378] | −0.013805 [−0.041791, +0.014181] |
+| `qaoa_6` | −0.003245 [−0.012679, +0.006189] | +0.005634 [−0.003807, +0.015075] | +0.004939 [−0.003059, +0.012937] | +0.008879 [−0.004468, +0.022226] | −0.000695 [−0.013068, +0.011678] |
+| `rand_8` | −0.009785 [−0.023218, +0.003648] | +0.004125 [−0.010081, +0.018331] | +0.010884 [−0.004241, +0.026009] | +0.013910 [−0.005642, +0.033462] | +0.006759 [−0.013992, +0.027510] |
+| `rand_7_s1006` | **+0.030751** [+0.015237, +0.046265] | **+0.085516** [+0.068543, +0.102489] | **−0.170044** [−0.190897, −0.149191] | +0.054765 [+0.031770, +0.077760] | **−0.255560** [−0.282447, −0.228673] |
+
+Bold marks an interval excluding zero. Per-router fidelities:
+
+| Circuit | QRoute, run 1 → 2 → 3 | SABRE, run 1 → 2 → 3 |
+|---|---|---|
+| `qaoa_6` | 0.953067 → 0.955037 → 0.967223 | 0.956312 → 0.949403 → 0.962284 |
+| `qaoa_8` | 0.946163 → 0.947598 → 0.951561 | 0.919038 → 0.892115 → 0.937998 |
+| `rand_8` | 0.885700 → 0.884892 → 0.879259 | 0.895485 → 0.880767 → 0.868375 |
+| `rand_6_s1000` | 0.915546 → 0.907924 → 0.895464 | 0.868160 → 0.897425 → 0.884563 |
+| `rand_6_s1005` | 0.705657 → 0.698147 → 0.775298 | 0.697518 → 0.665521 → 0.756477 |
+| `rand_7_s1006` | 0.870781 → 0.871517 → **0.437859** | 0.840030 → 0.786001 → **0.607903** |
+
+### 8.4 Summary counts
+
+Counted directly from the three `_fidelity.csv` files, denominators checked:
+
+- QRoute's point estimate higher in **15 of 18** circuit-run pairs — run 1: 4 of 6, run 2: 6 of 6,
+  run 3: 5 of 6. SABRE's higher in the other 3: `qaoa_6` run 1, `rand_8` run 1, `rand_7_s1006` run 3.
+- Interval excluding zero **in QRoute's favour: 7 of 18** — `qaoa_8` all three runs, `rand_6_s1000`
+  run 1, `rand_7_s1006` runs 1 and 2, `rand_6_s1005` run 2.
+- Interval excluding zero **in SABRE's favour: 1 of 18** — `rand_7_s1006`, run 3.
+- The remaining **10 of 18** have intervals containing zero: no difference detectable above shot noise.
+
+A higher point estimate is not a measured difference. Of the 15, eight have intervals containing zero
+before run-to-run variation is even counted.
+
+**No significance test across circuits is reported.** The pairs are not independent: 12 of the 18 are
+two runs of the same routed circuits, and the other 6 differ from them in calibration and layout at
+once.
+
+### 8.5 `qaoa_8`: the one consistent result
+
+QRoute was higher in **all three runs, and every run's interval excluded zero** — the only circuit of
+the six for which this holds, and also the circuit with the greatest commutation freedom, which
+connects it to 7.5 and 7.6.
+
+The **direction** held across two calibrations and two layouts. The **magnitude** did not: run 2 minus
+run 1 is +0.028358 [+0.011108, +0.045608] and run 3 minus run 2 is −0.041920 [−0.058691, −0.025149],
+both larger than shot noise. A single run's interval understates the real uncertainty, so the
+advantage should be quoted as a direction, not a number.
+
+### 8.6 `rand_7_s1006`: the one large reversal
+
+QRoute was ahead in runs 1 and 2 and **behind by −0.170044 [−0.190897, −0.149191] in run 3**. Both
+routers' absolute fidelity collapsed: QRoute 0.871517 → 0.437859, SABRE 0.786001 → 0.607903. QRoute
+lost about 2.4 times as much.
+
+**What is known.** Run 3's layout crosses coupler **102-103**, whose reported two-qubit error at that
+calibration is **0.122049** — about **50 times** the median of 0.002461 over the 348 re-measured
+values in the calibration file. Runs 1 and 2 did not touch it. Every other coupler the circuit used is
+within a factor of about 1.4 of the median.
+
+**Why the coupler is not the explanation.** From `dckkn6hkg2os73emh2v0_resources.json`, run 3:
+
+| | QRoute | SABRE |
+|---|---:|---:|
+| Crossings of coupler 102-103 | **7** | **8** |
+| Total two-qubit gates | 59 | 62 |
+| Native depth | 245 | 264 |
+
+QRoute crosses the bad coupler **fewer** times, places fewer two-qubit gates and is shallower — and
+still scored lower. Any account resting on crossing counts predicts the wrong router.
+
+**The model predicted the opposite direction.** Predicted ESP favoured QRoute, 0.354596 against
+0.309404; the hardware favoured SABRE, 0.437859 against 0.607903. The clearest case in the project of
+ESP and measured fidelity disagreeing in **direction**, not merely in size.
+
+**Status: unexplained.** The coupler is a possible contributor and the one grossly atypical element of
+run 3's layout. Four things block a cleaner answer: run 3 changed calibration and layout together; the
+reversal rests on one job; reported per-coupler error does not capture gate ordering, idle time or
+crosstalk; and which term of the ESP model inverted has not been isolated. The circuit is **not
+excluded** from any table — dropping it after seeing the result would be selection on the outcome.
+Full treatment in `docs/CASE_RAND7_S1006.md`.
+
+### 8.7 Device data issue
+
+At run 3's calibration, couplers **32-33, 71-72 and 72-73 each report a two-qubit error of 0.999** —
+placeholder data or a non-operational coupler, not a measurement. **No circuit in any of the three
+runs uses any of them**, on either router. Recorded so a later reader does not mistake the values for
+a fault in the noise model, and as a caution: a router that trusts a calibration table uncritically
+can be steered by numbers like these.
+
+---
+
+## 9. Model versus hardware
+
+**Question.** Does the simulated advantage predict the hardware advantage?
+
+**Predictor:** the ESP difference, QRoute minus SABRE, recorded at submission before any hardware
+result existed. MODEL PREDICTION. **Outcome:** the measured hardware fidelity difference. Both are
+averaged over the three runs; runs 1 and 2 contribute the same predicted value because they routed on
+the same data, while run 3 contributes its own.
+
+**Result** (`results/hardware/prediction_check.csv`): Spearman **ρ = 0.2571**, bootstrap 95% interval
+**[−1.0000, +1.0000]**, exact permutation **p = 0.6583**. 2,000 whole-circuit resamples, seed
+20261219, 3 dropped as undefined.
+
+**This is inconclusive and is not evidence that the model works.** With n = 6 circuits the interval
+spans the entire range the statistic can take, and the p-value is nowhere near any threshold.
+
+`rand_7_s1006` is the **only** circuit predicted in the wrong direction: predicted +0.021344 against a
+measured −0.017926. The other five agree in sign.
+
+One caution: this ρ is numerically identical to the earlier two-run value. That is a coincidence of a
+discrete statistic — the rank sum of squared differences is 26 in both cases — not evidence of
+stability. `rand_7_s1006`'s outcome rank moved from top to bottom between the two.
+
+---
+
+## 10. Results: what this project establishes
+
+Drawn from sections 7 to 9, and subject to section 11.
+
+### 10.1 The method works where its search completes, and the boundary is sharp
+
+The clearest result is not the size of the advantage but its **conditionality**. On the 66 benchmark
+pairs the completed and fallback subsets behave like two different tools:
+
+| | Completed A\* (29 pairs) | Greedy fallback (37 pairs) |
+|---|---|---|
+| SWAPs vs SABRE | 20 win, 9 tie, **0 loss** | 3 win, 1 tie, **33 loss** |
+| Predicted ESP vs SABRE | 22 win, 7 tie, **0 loss** | 3 win, 0 tie, **34 loss** |
+| Median SWAP ratio | **0.83×** | **1.69×** |
+
+Within the completed subset the method **never loses** on either metric — a stronger statement than a
+median, and it holds across both synthetic calibration samples, three circuit families and widths of
+5 to 10 qubits. On the headline suite the same pattern holds against the fair baseline: fewer or equal
+SWAPs on all six completed circuits, higher or equal ESP on all six.
+
+### 10.2 Commutation is the mechanism, and three independent lines of evidence agree
+
+| Evidence | Result |
+|---|---|
+| **Ablation** — commutation on/off, cost function fixed | Fewer SWAPs on 9 of 26 pairs, equal on 17, **worse on none**; mean reduction 8.4%. Same effect with hop-only costs (10 of 27, 9.4%), so it is not an artefact of the noise term |
+| **Controlled structure sweep** — width and gate count fixed, commuting fraction varied | ρ = **+0.6291**, 95% interval +0.5468 to +0.7015, 178 circuits |
+| **Hardware** — the one circuit consistently ahead | `qaoa_8`, the circuit with the greatest commutation freedom, is the only one of six ahead in all three runs with every interval excluding zero |
+
+No one of these establishes causation. Together they are a consistent story across three different
+kinds of measurement, which is the strongest form the evidence here takes.
+
+### 10.3 The frontier restriction is cheap on small devices
+
+The restriction that makes the search tractable is the part of the design most likely to cost
+optimality, and the part Zulehner et al. leave unquantified. Measured directly, on 200 instances
+across five topologies of 5 to 9 qubits, the restricted search returned a routing of **identical SWAP
+count to the unrestricted optimum in 200 of 200 cases**, with `gap_swaps` zero and status `ok` in
+every row (`results/restriction_gap.csv`). On small devices the restriction costs nothing measurable.
+Section 11 states why this must not be read as a result about the 68-qubit device.
+
+### 10.4 The hardware direction is consistent; the magnitude is not
+
+Across three runs under two calibrations and two different qubit layouts, QRoute scored higher on 15
+of 18 pairs, with 7 intervals excluding zero in its favour against 1 against. The direction survived a
+recalibration and a change of device region. The magnitude did not: for `qaoa_8` the run-to-run
+changes (+0.028 and −0.042) are both larger than the shot-noise interval of any single run. **The
+defensible claim is a direction, not a number.**
+
+### 10.5 The methodological results
+
+Three results are about measurement rather than routing, and they are what make the rest worth
+reading.
+
+1. **The fairness protocol.** Giving both routers the same initial placement changes SABRE's numbers
+   substantially. Any comparison letting each tool pick its own layout measures layout selection as
+   much as routing. This project reports both the fair column and the default-settings column every
+   time, and the two disagree on which router wins on some circuits.
+2. **Separating what is measured from what is modelled.** ESP and Hellinger fidelity are reported in
+   separate columns and never combined. On `rand_7_s1006` they disagree in direction — exactly the
+   error a combined metric would hide.
+3. **A search result and a fallback are different objects.** Every row carries a fallback flag, and no
+   fallback row contributes to an A\* claim. Without that separation the benchmark-set result would
+   read as a 1.13× median — a mild loss — instead of the two sharply different regimes actually there.
+
+### 10.6 Honest placement against the literature
+
+| Claim | Status |
+|---|---|
+| Reproduces the qualitative benefit of A\* routing with a frontier restriction | **Yes**, on a different device and metric from Zulehner et al. |
+| Quantifies the cost of that restriction, which the original leaves open | **Yes**, on small devices only |
+| Reproduces the size of the commutation benefit reported by Itoko et al. | **No.** 8.4% mean here against their reported 23.8%, for the reasons in 3.4 |
+| Reproduces the size of the noise-adaptive benefit reported by Murali et al. | **Not tested.** The fair protocol holds qubit allocation fixed, removing the mechanism their result depends on |
+| Demonstrates a statistically significant hardware advantage | **No.** One circuit of six, and no valid across-circuit test |
+
+---
+
+## 11. Limitations
+
+1. **Small circuits only.** The A\* search completes up to **30 two-qubit gates** and becomes
+   unreliable from about 15 upward; nothing above 30 completed (`results/week3/benchmark_set.csv`).
+   By width: 10 of 12 instances complete at 6 qubits, 1 of 12 at 12
+   (`results/week3/scaling_summary.csv`).
+2. **The fallback is a loss, not a graceful degradation.** On the 37 pairs where the budget ran out,
+   greedy completion lost to SABRE on 33 and inserted a median of **1.69×** as many SWAPs. Flagged
+   everywhere and excluded from A\* claims, but it is what the tool would actually do on a larger
+   circuit today.
+3. **One device, three runs, six circuits.** 18 circuit-run pairs, 12 of which are two runs of the
+   same routed circuits. Not an independent sample of 18.
+4. **Hardware intervals cover shot noise only.** Several circuits changed between runs by more than
+   shot noise explains, and `rand_7_s1006` by two orders of magnitude more.
+5. **The restriction gap is measured only on small devices.** 0 extra SWAPs on 200 of 200 instances of
+   5–9 qubits across five small topologies, but on the 68-qubit device the restriction prunes much
+   harder and no exact comparison is tractable. The result in 10.3 does not transfer.
+6. **Optimality is conditional.** Least-cost only within the searched model: fixed initial placement,
+   relaxed dependency graph, frontier-restricted action set. Not global, and not at all for fallback
+   runs. Consistency of the heuristic is supported by property tests, not proved.
+7. **The commutation rules are incomplete.** A sufficient condition only, where Itoko et al. give a
+   set proved complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$. Commutation that
+   exists in the circuit and is not detected is simply lost.
+8. **Only one Qiskit router can be compared fairly.** LookaheadSwap runs at level 1 only and does not
+   terminate under the fair protocol; `StochasticSwap` does not exist in Qiskit 2.x. The comparison is
+   SABRE alone. No second toolchain (tket, Cirq) was evaluated.
+9. **ESP is a model prediction, not a measurement.** A product of reported error rates, using a
+   different error convention from the noise model, and on `rand_7_s1006` it predicted the wrong
+   direction on hardware.
+10. **Timing is reported as ranges only.** Runtimes measure this machine; `runtime_s` and `mem_kb` are
+    the only columns that change between runs.
+11. **Simulation calibrations are synthetic** — seeded log-normal draws on a synthetic heavy-hex
+    topology, not device snapshots.
+12. **The structure result is confounded on the benchmark set**, where commuting fraction tracks
+    circuit family almost perfectly. The controlled sweep is the stronger design; neither establishes
+    causation.
+13. **Calibration and layout changed together on the third hardware run**, so nothing that differs
+    between runs 2 and 3 can be attributed to one of them.
+
+---
+
+## 12. What this project does not show
+
+- It does **not** show that QRoute beats SABRE as Qiskit is normally used. Against default level-1
+  SABRE it loses on `rand_8` and `qaoa_10`.
+- It does **not** show a benefit on circuits large enough to matter in practice. Above about 30
+  two-qubit gates the search does not complete, and the fallback loses.
+- It does **not** show that noise-awareness is the mechanism. The ablation separates commutation
+  cleanly; no hardware result isolates the noise term.
+- It does **not** reproduce the magnitude of the published commutation benefit, and 3.4 gives the
+  reasons rather than explaining them away.
+- It does **not** test the noise-adaptive benefit Murali et al. report, because the fair protocol
+  deliberately holds qubit allocation fixed.
+- It does **not** show that commuting-gate fraction *causes* the advantage. Both structure results are
+  correlations, and the benchmark-set one is confounded with circuit family.
+- It does **not** show that the ESP model predicts hardware behaviour. n = 6, the interval spans
+  everything, and one circuit was predicted backwards.
+- It does **not** show a statistically significant hardware advantage. One circuit of six, and no
+  valid across-circuit test on these pairs.
+- It does **not** establish global optimality, only least-cost within a restricted model, and nothing
+  at all for budget-exhausted runs.
+- It does **not** measure day-to-day calibration drift, because the third run changed layout at the
+  same time.
+
+---
+
+## 13. Future work
+
+Ordered by how directly each addresses a limitation above.
+
+### 13.1 Close the commutation gap (limitation 7, section 3.4)
+
+Replace the role-based rules with the set Itoko et al. prove complete for two consecutive gates over
+$\{R_x, R_z, \text{CNOT}\}$, then re-run the ablation unchanged. The most informative next experiment,
+because the prediction is sharp: if rule incompleteness is the main cause, the mean reduction should
+move from 8.4% toward their 23.8% on comparable circuits. If it does not, the cause is circuit size,
+and that is worth knowing too. The ablation grid, benchmark set and analysis script already exist, so
+this is one module plus a re-run.
+
+### 13.2 Add Bridge gates (section 3.4)
+
+A Bridge executes a CNOT across a distance-two pair without permuting the mapping, at the same total
+added-CNOT cost as a SWAP. Itoko et al. attribute 14.2% to Bridges on average. QRoute has no such
+operation, so this is a missing action in the search rather than a tuning question. It enlarges the
+action set, so the node budget and the restriction gap would both need re-measuring.
+
+### 13.3 A better initial layout, and measuring what it is worth (section 6.3)
+
+QRoute places qubits greedily on the interaction graph. SABRE's published method uses reverse
+traversal; Itoko et al. note explicitly that a trivial initial layout leaves gains on the table. Two
+experiments follow: implement reverse traversal for QRoute's placement, and — more interesting —
+measure how much of the fair protocol's effect on SABRE is the lost layout rather than the lost
+optimization passes. At present those two are confounded in the `Qiskit-Sabre` column.
+
+### 13.4 Replace the greedy fallback with something that degrades gracefully (limitation 2)
+
+The fallback is the method's worst behaviour and what a larger circuit actually meets. Bounded beam
+search, iterative deepening, or restarting A\* on sub-circuits would each keep some search quality
+past the budget. Any of them must keep the fallback flag and be reported as a distinct method, not
+folded into the A\* column.
+
+### 13.5 Measure the restriction gap on a large device (limitation 5)
+
+Exact comparison is intractable on 68 qubits, but the gap can be bounded from below by comparing
+against a relaxed action set on the device's sub-topologies, or by integer programming on instances
+small enough to solve on the real coupling graph. Until then 10.3 applies to small devices only.
+
+### 13.6 Separate calibration from layout on hardware (limitation 13)
+
+Route the run-1 circuits onto the run-1 layout under the run-3 calibration, and submit that alongside
+a repeat of run 3. That one additional job would break the confound making the run-2 to run-3
+comparison uninterpretable, and would also test whether the `rand_7_s1006` reversal follows the layout
+or the calibration.
+
+### 13.7 Make the model-versus-hardware check capable of a conclusion (limitation 3)
+
+n = 6 cannot support an inference. The circuit-selection rules are already fixed, so the sample can be
+enlarged without re-deciding anything: the same protocol over 20 or more circuits would give the rank
+correlation a usable interval. A question of device time, not of method.
+
+### 13.8 Smaller items
+
+- **Unify the error conventions.** ESP and the noise model use two different conventions for the same
+  calibration number. They are never mixed in a claim, but one convention would be better than a
+  disclosure.
+- **Use the coherence data already loaded.** `t1` and `t2` are read from the backend and never used.
+  An idle-time term in the cost function is the obvious next refinement, and several published ESP
+  variants include exactly that.
+- **Add readout error** to the model; it is currently outside the cost function entirely.
+- **A second toolchain.** tket would give a baseline that is not Qiskit, which matters given that Tan
+  and Cong report tket's depth optimality gap as the smallest of the tools they measured.
+
+---
+
+## 14. Conclusion
+
+**The question this study set out to answer** was when commutation- and noise-aware routing beats
+Qiskit's SABRE router, and how that benefit depends on circuit structure and scale. The study answers
+it, within a narrow range.
+
+**When it wins: when the search finishes.** On circuits small enough for the A\* search to complete —
+in practice up to about 30 two-qubit gates — QRoute never lost to the fair SABRE baseline, on either
+SWAP count or predicted success probability, across all 29 such pairs. It used about 17% fewer SWAPs
+at the median.
+
+**When it loses: when the search runs out.** Past that size the search exhausts its budget and a
+greedy fallback finishes the job. Those runs lost to SABRE on 33 of 37 pairs and used about 69% more
+SWAPs. The method does not degrade gently; it has a working range and a failure range, and the two
+are sharply separated.
+
+**Where the benefit comes from: commutation, not noise-weighting.** Switching commutation off, with
+everything else fixed, costs performance on a third of the pairs and never helps. Circuits with more
+commuting gates gain more. The noise term could not be isolated the same way, and no result here
+shows it doing independent work.
+
+**What the hardware showed.** Across three runs on `ibm_fez`, under two calibrations and two different
+qubit layouts, QRoute's circuits scored higher on 15 of 18 pairs. But only one circuit of six was
+clearly ahead every time, and run-to-run variation exceeded the shot-noise intervals. The honest
+reading is that the *direction* held and the *size* is not established. The success-probability model
+used to predict these results did not predict them reliably.
+
+**How this stands against the published work.** The search reproduces Zulehner et al.'s method and
+adds the measurement their paper leaves out — the cost of restricting candidate SWAPs, which on small
+devices is zero. The commutation benefit is real but well short of the published figure, for reasons
+traced in section 3.4 rather than explained away. The noise-adaptive claim was never tested here,
+because the fairness protocol holds fixed the very thing that claim depends on.
+
+**In one sentence.** On small circuits where its search completes, the method reliably matches or
+beats a fairly configured SABRE and the gain tracks how much the circuit's gates commute; everywhere
+else, it does not — and that boundary, not the size of the gain, is the result.
+
+---
+
+## 15. Reproducibility
+
+- **Pinned environment.** `requirements.lock.txt`, 76 packages, exact versions. Python 3.12.7,
+  Qiskit 2.6.1, qiskit-aer 0.18.2, qiskit-ibm-runtime 0.51.0.
+- **`reproduce.sh`** runs four stages from a clean clone: environment check against the lock file, the
+  test suite twice (normally and under `python -O`), results regeneration, and figures.
+- **Test count: 341**, passing both normally and under `-O`.
+- **Bit-exact regeneration.** From a clean clone, `results/results.csv` regenerates with **0 differing
+  cells outside `runtime_s` and `mem_kb`**, and 107 of 107 numeric claims checked against the
+  regenerated CSV matched.
+- **Manifest.** `results/run-manifest.txt` records the Python and Qiskit versions, backend, β, w, node
+  budget, the inert time limit and the row count, and states that every fidelity and ESP value in
+  `results.csv` is simulation.
+- **Hardware records.** For each job: raw counts, the router and bit mapping, per-pub fidelity with
+  intervals, per-circuit resources, the submission record, and five calibration comparison files. The
+  IBM token appears nowhere — credentials load only through `QiskitRuntimeService()` with no
+  arguments, pinned by a dedicated test module.
+
+---
+
+## 16. Appendix: source table
+
+Every number in sections 1, 7, 8, 9 and 10 traces to one of these files.
+
+| Claim | File |
+|---|---|
+| SWAPs, depth, ESP, fallback flags, unitary status, 70 rows, 10 methods | `results/results.csv` |
+| β = 10, w = 1, node budget 20,000, inert time limit | `results/run-manifest.txt` |
+| 29 completed / 37 fallback of 66 pairs; medians 0.8333 and 1.6875; win/tie/loss counts | `results/week3/benchmark_summary.csv` |
+| Commutation ablation (9 of 26, 17 equal, 0 worse, mean 8.4%; 10 of 27, 9.4%); two-qubit gate ranges for completed and fallback runs | `results/week3/benchmark_set.csv` |
+| ρ +0.6291 [+0.5468, +0.7015], 178 circuits | `results/week3/structure_summary.csv` |
+| ρ +0.6212 [+0.1862, +0.8895] and −0.0301 [−0.3989, +0.3287] | `results/week3/structure_benchmark_correlation.csv` |
+| ESP 17 of 26, Hellinger 12 of 26 and 12 of 22, fallback 0 of 16 | `results/week3/noisy_simulation_summary.csv` |
+| Hardware differences and intervals, 15 of 18, 7 of 18, 1 of 18 | `results/hardware/dcing41kg2os73eju370_fidelity.csv`, `dcj6uue3bgfs73dols90_fidelity.csv`, `dckkn6hkg2os73emh2v0_fidelity.csv` |
+| Run-to-run spreads | `results/hardware/day1_vs_day2_hardware.csv`, `day2_vs_day3_hardware.csv` |
+| Coupler 102-103 error 0.122049; median 0.002461 over 348 values; 342 of 352 changed | `results/hardware/calibration_compare_day2_execution_vs_day3_execution.json` |
+| Submission-vs-execution calibration per run | `results/hardware/calibration_compare_day1_submit_vs_day1_execution.json`, `..._day2_submit_vs_day2_execution.json`, `..._day3_submit_vs_day3_execution.json` |
+| Crossing counts, two-qubit gate totals, native depth, qubit layouts | the three `results/hardware/*_resources.json` files |
+| ρ 0.2571, [−1.0000, +1.0000], p 0.6583 | `results/hardware/prediction_check.csv` |
+| Restriction gap 0 on 200 of 200 instances | `results/restriction_gap.csv` |
+| Scaling completion by width; bounded regime 0 of 6 | `results/week3/scaling_summary.csv` |
+| Job IDs, times, calibration timestamps, shots | `results/hardware/jobs.jsonl`, `docs/HARDWARE_LOG.md` |
+| Test count 341; bit-exact regeneration | `reproduce.sh` output |
+
+### Published figures quoted in section 3
+
+Other authors' reported results, on other devices and benchmarks. **Not** comparable with the
+measurements above.
+
+| Figure | Source | How it was obtained |
+|---|---|---|
+| Max-over-layer heuristic, 7-operation SWAP cost, frontier restriction, local optimality only, one-hour timeout; 24.0% fewer gates and 18.3% lower depth vs Qiskit on QX5; Qiskit timed out in 10 of 60 cases | Zulehner, Paler & Wille (2018) | Read from the paper's own text |
+| Four commutation rules complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$; Bridge gate; 44 RevLib circuits ≥10 qubits on `ibmqx3`; 34.7% avg (10.9–48.8%) vs ZPW with Bridge, 23.8% avg (7.1–42.1%) without, 14.2% from Bridges; trivial initial layout; runs under 15 minutes | Itoko, Raymond, Imamichi & Matsuo (2019) | Read from the paper's own text |
+| Reverse traversal, decay term, ~10% fewer additional gates than the prior best algorithm, optimal on small benchmarks | Li, Ding & Xie (2019) | Abstract and secondary sources; full text not read |
+| Average 2.9× (up to 18×) success-rate improvement over Qiskit — **version discrepancy, see 3.5** | Murali et al. (2019) | Abstract and secondary sources; full text not read |
+| Depth optimality gaps 1.5×–12× (smaller device) and 5×–45× (larger); layout synthesis NP-complete | Tan & Cong (2020) | Secondary summaries; full text not read |
