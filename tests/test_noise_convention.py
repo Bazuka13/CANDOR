@@ -1,4 +1,4 @@
-"""Pins the depolarizing-parameter convention (CLAUDE.md fix item 12).
+"""Pins the depolarizing-parameter convention (PROJECT_BRIEF.md fix item 12).
 
 Resolved numerically, not by assumption. `qroute.quantum_eval` converts a coupler
 calibration error `e` into Qiskit's depolarizing parameter with p = 4e/3. Fix item

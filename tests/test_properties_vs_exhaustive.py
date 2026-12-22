@@ -1,7 +1,7 @@
 """Property tests for the heuristic and the search, against exhaustive search.
 
 Replaces the single-instance assertions in `test_core.py` for the two properties the
-optimality argument rests on (CLAUDE.md section 6, fix item 15). Roughly 200 random
+optimality argument rests on (PROJECT_BRIEF.md section 6, fix item 15). Roughly 200 random
 small instances are generated; each is small enough that an exhaustive uniform-cost
 search over the *unrestricted* action set is tractable, giving a ground-truth optimum
 to compare against.

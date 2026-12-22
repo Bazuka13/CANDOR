@@ -73,7 +73,7 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     # SabreSwap as Qiskit would run it by default: it picks its own layout and
     # applies optimization passes. Kept as a SEPARATELY LABELLED column so the
     # effect of the fairness change is visible, never as the headline
-    # comparison (KNOWN_ISSUES K-9, CLAUDE.md fix item 7).
+    # comparison (KNOWN_ISSUES K-9, PROJECT_BRIEF.md fix item 7).
     "Qiskit-Sabre-L1": ("qiskit_sabre_l1", False, False),
 }
 

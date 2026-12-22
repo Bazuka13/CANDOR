@@ -1,4 +1,4 @@
-"""The A* ablation grid must be a complete 2x2 (CLAUDE.md fix item 14).
+"""The A* ablation grid must be a complete 2x2 (PROJECT_BRIEF.md fix item 14).
 
 Without the commutation-only cell, a gain by `A*-noise+comm` over `A*-hop` cannot be
 attributed: it could come from noise-aware costs, from commutation, or from either
