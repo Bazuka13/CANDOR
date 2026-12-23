@@ -1,0 +1,59 @@
+{
+  "completed": [
+    "a",
+    "b",
+    "b-decay",
+    "c",
+    "d",
+    "qroute"
+  ],
+  "qiskit_version": "2.6.1",
+  "config_a": {
+    "method": "Qiskit-Sabre-L1",
+    "description": "SABRE default, optimization level 1, Qiskit's own layout",
+    "rows": 68,
+    "ok": 68,
+    "errored": 0,
+    "elapsed_s": 30.2
+  },
+  "config_b": {
+    "method": "Qiskit-Sabre",
+    "description": "SABRE level 0, QRoute's placement, heuristic basic",
+    "rows": 68,
+    "ok": 68,
+    "errored": 0,
+    "elapsed_s": 82.7
+  },
+  "config_b-decay": {
+    "method": "Qiskit-Sabre-L0-decay",
+    "description": "SABRE level 0, QRoute's placement, heuristic decay",
+    "rows": 68,
+    "ok": 68,
+    "errored": 0,
+    "elapsed_s": 138.2
+  },
+  "config_c": {
+    "method": "Qiskit-Sabre-L0-ownlayout",
+    "description": "SABRE level 0, SABRE's reverse-traversal layout",
+    "rows": 68,
+    "ok": 68,
+    "errored": 0,
+    "elapsed_s": 184.2
+  },
+  "config_d": {
+    "method": "A*-noise+comm",
+    "description": "QRoute using the layout from configuration (c)",
+    "rows": 68,
+    "ok": 68,
+    "errored": 0,
+    "elapsed_s": 369.5
+  },
+  "config_qroute": {
+    "method": "A*-noise+comm",
+    "description": "QRoute with its own greedy interaction-graph placement",
+    "rows": 68,
+    "ok": 68,
+    "errored": 0,
+    "elapsed_s": 253.5
+  }
+}

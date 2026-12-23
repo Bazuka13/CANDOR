@@ -444,9 +444,14 @@ def test_only_sabre_runs_under_the_fair_protocol(hw) -> None:
 
     Two SABRE configurations now run at level 0: 'Qiskit-Sabre', which takes
     Qiskit's level-0 preset as it comes and so routes with heuristic='basic', and
-    'Qiskit-Sabre-L0-decay', which pins heuristic='decay' so that the heuristic can
-    be separated from the layout and the optimization passes
-    (docs/SABRE_COMPARISON_PLAN.md). Both are SABRE; no other router joins them.
+    'Qiskit-Sabre-L0-decay', which pins heuristic='decay', and
+    'Qiskit-Sabre-L0-ownlayout', which keeps level 0 but hands SABRE its own
+    reverse-traversal layout instead of QRoute's. Together they separate the
+    layout, the optimization passes and the heuristic
+    (docs/SABRE_COMPARISON_PLAN.md). All three are SABRE; no other router joins them.
+
+    Only the first two match QRoute's layout, so only those two are the fair protocol
+    in the strict sense; (c) is listed here because it too runs at level 0.
     """
     from qroute.pipeline import _QISKIT_METHODS
 
@@ -455,9 +460,11 @@ def test_only_sabre_runs_under_the_fair_protocol(hw) -> None:
         for name, (algo, _, _) in METHODS.items()
         if algo.startswith("qiskit_") and _QISKIT_METHODS[algo][1] == 0
     )
-    assert fair == ["Qiskit-Sabre", "Qiskit-Sabre-L0-decay"], (
-        f"expected SABRE to be the only fair-protocol Qiskit router, got {fair}"
-    )
+    assert fair == [
+        "Qiskit-Sabre",
+        "Qiskit-Sabre-L0-decay",
+        "Qiskit-Sabre-L0-ownlayout",
+    ], f"expected SABRE to be the only level-0 Qiskit router, got {fair}"
     # The guard that matters: a fair-protocol column must be a SABRE column.
     for name in fair:
         assert name.startswith("Qiskit-Sabre"), (

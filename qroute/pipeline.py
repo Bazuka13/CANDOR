@@ -86,6 +86,11 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     # Isolates the heuristic from the layout and the optimization passes
     # (docs/SABRE_COMPARISON_PLAN.md configuration (b-decay)).
     "Qiskit-Sabre-L0-decay": ("qiskit_sabre_l0_decay", False, False),
+    # SabreSwap at level 0 with SABRE's OWN reverse-traversal layout rather than
+    # QRoute's. Level 0, so the optimization passes stay off, but the layout is not
+    # matched -- this is the column that separates "lost layout" from "lost
+    # optimization passes" (docs/SABRE_COMPARISON_PLAN.md configuration (c)).
+    "Qiskit-Sabre-L0-ownlayout": ("qiskit_sabre_l0_ownlayout", False, False),
 }
 
 # Methods routed through Qiskit's transpiler, mapped to the pass name and the
@@ -99,6 +104,9 @@ _QISKIT_METHODS: Dict[str, Tuple[str, int]] = {
     # Not reached through transpile(): level 0 would pin heuristic='basic', so this
     # one is built from an explicit pass manager instead (see the dispatch below).
     "qiskit_sabre_l0_decay": ("sabre", 0),
+    # Level 0, but the layout comes from SabreLayout rather than from QRoute, so the
+    # dispatch below skips the matched-layout step for it.
+    "qiskit_sabre_l0_ownlayout": ("sabre", 0),
 }
 
 
@@ -120,6 +128,7 @@ def route(
     verify: bool = True,
     measure_memory: bool = False,
     match_qiskit_layout: bool = True,
+    initial_layout: Optional[Tuple[int, ...]] = None,
 ) -> Tuple[RouteResult, Dict[str, Any]]:
     """Compile and route an input quantum circuit onto target hardware coupling constraints.
 
@@ -150,6 +159,13 @@ def route(
             outcome in `RouteResult.unitary_check`. Applies to every method,
             including the Qiskit ones (KNOWN_ISSUES K-7).
         measure_memory: Measure peak heap allocation in kilobytes.
+        initial_layout: Explicit logical-to-physical placement to use instead of
+            the one `placement` would compute. Index q holds the physical qubit
+            logical qubit q starts on. Used to hand one router another router's
+            layout, which is how configuration (d) of
+            docs/SABRE_COMPARISON_PLAN.md tests whether QRoute's advantage depends
+            on its own placement. Defaults to None, which leaves placement
+            selection exactly as it was.
         match_qiskit_layout: Hand Qiskit the same initial placement QRoute was
             given, so the two routers are compared on identical layouts. True by
             default; setting it False reintroduces the layout confound recorded
@@ -182,8 +198,25 @@ def route(
     active_gw = gate_weight if noisy else 0.0
     problem = RoutingProblem(sub, dag, beta=active_beta, gate_weight=active_gw)
 
-    placement_fn = greedy_placement if placement == "greedy" else trivial_placement
-    l2p0 = placement_fn(dag, sub)
+    if initial_layout is not None:
+        # An externally supplied placement. Validated here rather than trusted: a
+        # malformed layout would otherwise surface as a confusing routing failure
+        # much later, or worse, as a silently wrong result.
+        if len(initial_layout) != dag.n_qubits:
+            raise ValueError(
+                f"initial_layout has {len(initial_layout)} entries but the circuit has "
+                f"{dag.n_qubits} logical qubits."
+            )
+        if len(set(initial_layout)) != len(initial_layout):
+            raise ValueError("initial_layout maps two logical qubits to one physical qubit.")
+        if any(p < 0 or p >= sub.n for p in initial_layout):
+            raise ValueError(
+                f"initial_layout contains a physical qubit outside 0..{sub.n - 1}."
+            )
+        l2p0 = tuple(initial_layout)
+    else:
+        placement_fn = greedy_placement if placement == "greedy" else trivial_placement
+        l2p0 = placement_fn(dag, sub)
 
     if measure_memory:
         tracemalloc.start()
@@ -219,7 +252,11 @@ def route(
 
     if algo.startswith("qiskit_"):
         pass_name, opt_level = _QISKIT_METHODS[algo]
-        from .qiskit_bench import qiskit_route, qiskit_sabre_decay_route
+        from .qiskit_bench import (
+            qiskit_route,
+            qiskit_sabre_decay_route,
+            qiskit_sabre_own_layout_route,
+        )
 
         # Hand Qiskit the identical initial placement. Without this Qiskit picks
         # its own layout and the comparison measures layout selection as much as
@@ -227,7 +264,17 @@ def route(
         # regardless, which is why that column is labelled separately.
         qiskit_layout = list(l2p0) if (match_qiskit_layout and opt_level == 0) else None
 
-        if algo == "qiskit_sabre_l0_decay":
+        if algo == "qiskit_sabre_l0_ownlayout":
+            # The one Qiskit column that deliberately does NOT take QRoute's
+            # placement: it runs SABRE's own reverse-traversal layout, so that the
+            # layout's contribution can be told apart from the router's.
+            res, qinfo = qiskit_sabre_own_layout_route(
+                prepared,
+                sub,
+                beta=beta,
+                display_name=method,
+            )
+        elif algo == "qiskit_sabre_l0_decay":
             # transpile() cannot express this: optimization_level=0 pins
             # heuristic='basic'. An explicit pass manager is the only way to hold
             # level 0 and 'decay' at the same time.
@@ -284,6 +331,8 @@ def route(
             # whose heuristic is whatever their optimization level implies.
             "sabre_heuristic": qinfo.get("sabre_heuristic"),
             "sabre_trials": qinfo.get("sabre_trials"),
+            "sabre_own_layout": qinfo.get("sabre_own_layout"),
+            "layout_source": qinfo.get("layout_source"),
         }
     elif algo == "bfs":
         # BFS is bounded by nodes only; `time_limit` is deliberately NOT forwarded.

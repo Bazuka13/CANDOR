@@ -37,7 +37,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import networkx as nx
 from qiskit import QuantumCircuit, transpile
 from qiskit.transpiler import CouplingMap, PassManager
-from qiskit.transpiler.passes import CheckMap, SabreSwap
+from qiskit.transpiler.passes import CheckMap, SabreLayout, SabreSwap
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from .circuit import CX_COUNT, DependencyDAG, prepare_circuit
@@ -535,6 +535,112 @@ def qiskit_sabre_decay_route(
         "sabre_trials": SABRE_DECAY_TRIALS,
         "prepared": prepared,
     }
+
+
+# Configuration (c) of docs/SABRE_COMPARISON_PLAN.md.
+#
+# SABRE's published method chooses its own initial layout by reverse traversal:
+# SabreLayout routes the circuit forwards and backwards, using the final mapping of
+# one pass as the initial mapping of the next. The fair protocol replaces that with
+# QRoute's placement, which is the intended fairness change but also means SABRE
+# never runs the layout its own paper proposes. This configuration gives it back,
+# while keeping optimization level 0, so that "lost layout" and "lost optimization
+# passes" can be separated.
+SABRE_LAYOUT_TRIALS = 5
+
+
+def sabre_reverse_traversal_layout(
+    circ: QuantumCircuit,
+    hw: Hardware,
+    *,
+    seed: int = 42,
+) -> Tuple[int, ...]:
+    """Compute SabreLayout's reverse-traversal placement, without routing.
+
+    `skip_routing=True` makes the pass set a layout and stop, so the layout can be
+    handed to another router unchanged. The circuit is NOT routed here.
+
+    Args:
+        circ: Input circuit, prepared or not.
+        hw: Target hardware.
+        seed: Seed for the layout trials.
+
+    Returns:
+        Tuple where index q is the physical qubit that logical qubit q starts on,
+        in the same convention as `trivial_placement` and `greedy_placement`.
+    """
+    cm = _build_coupling_map(hw)
+    prepared = prepare_circuit(circ)
+
+    pm = PassManager(
+        [
+            SabreLayout(
+                cm,
+                seed=seed,
+                swap_trials=SABRE_LAYOUT_TRIALS,
+                layout_trials=SABRE_LAYOUT_TRIALS,
+                skip_routing=True,
+            )
+        ]
+    )
+    pm.run(prepared)
+
+    layout = pm.property_set["layout"]
+    if layout is None:
+        raise RuntimeError("SabreLayout produced no layout")
+
+    # Layout maps virtual bits to physical indices; invert it into QRoute's order.
+    virtual = layout.get_virtual_bits()
+    placement = [0] * prepared.num_qubits
+    for bit, phys in virtual.items():
+        try:
+            q = prepared.find_bit(bit).index
+        except Exception:
+            continue
+        if q < prepared.num_qubits:
+            placement[q] = phys
+    return tuple(placement)
+
+
+def qiskit_sabre_own_layout_route(
+    circ: QuantumCircuit,
+    hw: Hardware,
+    beta: float = 5.0,
+    seed: int = 42,
+    display_name: str = "Qiskit-Sabre-L0-ownlayout",
+) -> Tuple[RouteResult, Dict[str, Any]]:
+    """Configuration (c): SABRE at level 0 with its own reverse-traversal layout.
+
+    Routes with the stock level-0 preset -- so the heuristic is Qiskit's own
+    "basic", exactly as configuration (b) gets it -- but with SabreLayout's placement
+    pinned instead of QRoute's. (b) against this isolates the layout; this against
+    (a) isolates the optimization passes.
+
+    Args:
+        circ: Input circuit.
+        hw: Target hardware.
+        beta: Noise penalty multiplier for the noise-weighted SWAP cost.
+        seed: Seed for both the layout trials and the router.
+        display_name: Column name reported in results.
+
+    Returns:
+        Tuple of (RouteResult, info dict), including the layout under
+        "sabre_own_layout" so a row can be traced to the placement it used.
+    """
+    placement = sabre_reverse_traversal_layout(circ, hw, seed=seed)
+    res, info = qiskit_route(
+        circ,
+        hw,
+        routing_method="sabre",
+        beta=beta,
+        seed=seed,
+        initial_layout=list(placement),
+        optimization_level=0,
+        display_name=display_name,
+    )
+    info["sabre_own_layout"] = placement
+    info["layout_source"] = "SabreLayout reverse traversal"
+    return res, info
 
 
 def compare_with_qiskit(
