@@ -46,6 +46,10 @@ results/*
 !results/results.csv
 !results/run-manifest.txt
 !results/restriction_gap.csv
+# The SABRE comparison matrix is tracked too: docs/SABRE_COMPARISON_PLAN.md and
+# tests/test_sabre_decay_config.py both cite pass_config_check.txt as the evidence
+# for which heuristic each optimization level uses, so it has to survive a clean clone.
+!results/sabre_matrix/
 *.docx
 *.pdf
 ~$*.docx

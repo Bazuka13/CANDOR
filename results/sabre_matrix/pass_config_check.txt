@@ -1,0 +1,111 @@
+pass configuration check
+generated : 2026-12-22T11:49:22+00:00
+qiskit    : 2.6.1
+
+circuit   : qaoa_6  (6 qubits, 21 ops)
+device    : heavy_hex_3x3  (68 qubits, 68 coupling-map nodes)
+
+========================================================================
+transpile(..., optimization_level=0, routing_method="sabre")
+========================================================================
+  init stage:
+    - UnitarySynthesis
+    - HighLevelSynthesis
+    - BasisTranslator
+  layout stage:
+    - SetLayout
+    - TrivialLayout
+    - FullAncillaAllocation
+    - EnlargeWithAncilla
+    - ApplyLayout
+  routing stage:
+    - CheckMap
+    - BarrierBeforeFinalMeasurements
+    - SabreSwap
+        heuristic = 'basic'
+        trials    = 5
+        seed      = 1234
+        fake_run  = False
+    - FilterOpNodes
+  translation stage:
+    - UnitarySynthesis
+    - HighLevelSynthesis
+    - BasisTranslator
+  scheduling stage:
+    - ContainsInstruction
+    - TimeUnitConversion
+
+========================================================================
+transpile(..., optimization_level=1, routing_method="sabre")
+========================================================================
+  init stage:
+    - UnitarySynthesis
+    - HighLevelSynthesis
+    - BasisTranslator
+    - InverseCancellation
+    - ContractIdleWiresInControlFlow
+  layout stage:
+    - SetLayout
+    - TrivialLayout
+    - CheckMap
+    - VF2Layout
+    - BarrierBeforeFinalMeasurements
+    - SabreLayout
+        swap_trials   = 5
+        layout_trials = 5
+        seed          = 1234
+        skip_routing  = False
+    - FullAncillaAllocation
+    - EnlargeWithAncilla
+    - ApplyLayout
+  routing stage:
+    - CheckMap
+    - BarrierBeforeFinalMeasurements
+    - SabreSwap
+        heuristic = 'decay'
+        trials    = 5
+        seed      = 1234
+        fake_run  = False
+    - VF2PostLayout
+    - ApplyLayout
+    - FilterOpNodes
+  translation stage:
+    - UnitarySynthesis
+    - HighLevelSynthesis
+    - BasisTranslator
+  optimization stage:
+    - Size
+    - Depth
+    - FixedPoint
+    - FixedPoint
+    - Optimize1qGatesDecomposition
+    - InverseCancellation
+    - ContractIdleWiresInControlFlow
+    - GatesInBasis
+    - UnitarySynthesis
+    - HighLevelSynthesis
+    - BasisTranslator
+    - Size
+    - Depth
+    - FixedPoint
+    - FixedPoint
+  scheduling stage:
+    - ContainsInstruction
+    - TimeUnitConversion
+
+========================================================================
+SUMMARY
+========================================================================
+level 0:
+  routing passes : ['CheckMap', 'BarrierBeforeFinalMeasurements', 'SabreSwap', 'FilterOpNodes']
+  layout passes  : ['SetLayout', 'TrivialLayout', 'FullAncillaAllocation', 'EnlargeWithAncilla', 'ApplyLayout']
+  SabreSwap heuristic(s) : ["'basic'"]
+  SabreSwap trials       : [5]
+
+level 1:
+  routing passes : ['CheckMap', 'BarrierBeforeFinalMeasurements', 'SabreSwap', 'VF2PostLayout', 'ApplyLayout', 'FilterOpNodes']
+  layout passes  : ['SetLayout', 'TrivialLayout', 'CheckMap', 'VF2Layout', 'BarrierBeforeFinalMeasurements', 'SabreLayout', 'FullAncillaAllocation', 'EnlargeWithAncilla', 'ApplyLayout']
+  SabreSwap heuristic(s) : ["'decay'"]
+  SabreSwap trials       : [5]
+  SabreLayout swap_trials/layout_trials : [(5, 5)]
+
