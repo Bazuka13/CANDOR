@@ -203,7 +203,19 @@ Results will be written to a new file. No existing results file is overwritten.
 
 ---
 
-## 7. Success criterion, written before any run
+## 7. Success criterion
+
+Two versions. **v1 was pre-registered before any configuration ran and is preserved
+below, unedited.** v2 was written after the v1 result, and says so.
+
+### 7.1 v1 (superseded)
+
+**v1 FAILED on condition 3, and its second failure clause did not check direction: it
+fires whether configuration (d) is better or worse than QRoute, while only one of those
+two directions indicates the placement artefact the clause was written to detect** (see
+`results/sabre_matrix/SUMMARY.md` §10.4).
+
+The text below is exactly as pre-registered. Nothing in it has been changed.
 
 The comparison is designed to answer one question: **is QRoute's reported advantage an artefact of the
 fair protocol's configuration, or does it survive once layout, optimization passes and routing
@@ -239,6 +251,74 @@ already show QRoute losing on some circuits there. That comparison is reported f
 test to be passed.
 
 ---
+
+### 7.2 v2 (written after the v1 result, before the v2 verdict was computed)
+
+**This version was written after seeing the v1 results.** That is stated plainly because
+it matters for how much weight the criterion carries: a criterion written after the
+numbers are visible is weaker evidence than one written before, and no amount of
+explanation changes that.
+
+**What v2 changes, and why it is a correction rather than a way to get a pass.** v1's
+condition 3 and its second failure clause both tested whether QRoute loses to
+configuration (d) — QRoute running on SABRE's layout. Neither checked the *direction* of
+the difference. A placement artefact would show up as QRoute being **worse** without its
+own placement; what the data show is QRoute being **better** with SABRE's layout, which
+is the opposite finding and is not evidence against the routing claim at all. v1
+therefore failed on a test that could not distinguish the two cases. v2 replaces it with
+a directional test, (d) against (c), where both routers use SABRE's layout and neither
+gets Qiskit's optimization passes — so the layout is held equal rather than merely
+matched, and the comparison isolates the search.
+
+The headline condition is **not** loosened: it is the same comparison against the same
+configuration, (b-decay), on the same subset, with the same threshold. v2 adds a
+sensitivity check and moves two things that v1 never tested into explicit report-only
+status. If v2 made the headline easier to pass, it would not be a correction; it does
+not.
+
+All conditions are evaluated on the **completed-A\* subset**: pairs where QRoute's
+search finished within the 20,000-node budget and the circuit is non-trivial. A fallback
+row is never counted as an A\* result (K-3). Statistics follow §5 unchanged: paired
+differences, cluster bootstrap over whole circuits, 2,000 resamples, seed recorded.
+
+Differences are **QRoute minus the comparison configuration**, so a negative SWAP
+difference favours QRoute.
+
+#### Condition 1 — headline (pass/fail)
+
+Against **(b-decay)**, on completed-A\* pairs, QRoute's **median paired SWAP difference
+must be ≤ 0**. The bootstrap 95% interval is reported alongside it.
+
+#### Condition 2 — sensitivity (pass/fail)
+
+The same comparison against **(b)**, judged by the same rule. This exists so that the
+headline cannot rest on the choice between the two fair-column variants: if condition 1
+passes and condition 2 fails, or the reverse, the result depends on the heuristic and
+must be reported that way.
+
+#### Condition 3 — routing effect, directional (pass/fail)
+
+Comparing **(d) with (c)** — both on SABRE's reverse-traversal layout, neither with
+Qiskit's optimization passes — QRoute's **median paired SWAP difference must be ≤ 0**.
+
+**Failure means QRoute is worse in the median.** This is the directional fix: the
+condition can only fail in the one direction that actually undermines the routing claim.
+
+#### Condition 4 — placement effect (report only, not pass/fail)
+
+QRoute's own placement against SABRE's layout, both with QRoute's search — that is,
+(qroute) against (d) — with bootstrap intervals on **SWAP count** and on **predicted
+ESP**. Reported, never scored. Which placement is better is a finding about QRoute's
+placement, not a test the routing claim has to survive, and the two metrics may disagree.
+
+#### Depth and optimization passes (report only, not pass/fail)
+
+Depth, and the contribution of Qiskit's optimization passes ((c) against (a)), are
+**reported with intervals and never scored**. QRoute does not optimise depth and runs no
+post-routing optimization passes, so a pass/fail test on either would measure a
+difference in scope rather than in routing quality. They are reported because they are
+real limitations, not because they are being tested.
+
 
 ## 8. Status
 

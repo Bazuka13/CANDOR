@@ -241,6 +241,11 @@ before it is applied to new data.
 What the criterion got right: conditions 1 and 2, and the first failure test, all
 discriminated as intended, and the weakening test correctly did not fire.
 
+**A corrected criterion, v2, was registered afterwards and is recorded separately in
+[`VERDICT_V2.md`](VERDICT_V2.md); the v1 verdict above stands and is not withdrawn.** v2
+fixes the direction defect, was written after this result was known, and says so. It
+carries less evidential weight than a pre-registered criterion for exactly that reason.
+
 ---
 
 ## 11. What this result does and does not show
