@@ -13,6 +13,12 @@ can present it as a Qiskit result (KNOWN_ISSUES K-8).
 3. 'Qiskit-Lookahead-L1' (LookaheadSwap: multi-step lookahead heuristic). Run at
    optimization level 1 only; at level 0 with a fixed layout its search does not
    terminate in usable time on a 68-qubit device (KNOWN_ISSUES K-21).
+4. 'Qiskit-Sabre-L0-decay' (SabreSwap with heuristic='decay' at optimization
+   level 0, matched layout). Qiskit's own level-0 preset pins heuristic='basic',
+   so the fair-protocol column differs from level 1 in the routing heuristic as
+   well as the layout and the optimization passes. This configuration holds the
+   heuristic at 'decay' so those factors can be separated
+   (docs/SABRE_COMPARISON_PLAN.md).
 
 Computes identical, rigorous evaluation metrics on the target hardware:
 - SWAP gate overhead
@@ -30,7 +36,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import networkx as nx
 from qiskit import QuantumCircuit, transpile
-from qiskit.transpiler import CouplingMap
+from qiskit.transpiler import CouplingMap, PassManager
+from qiskit.transpiler.passes import CheckMap, SabreSwap
+from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from .circuit import CX_COUNT, DependencyDAG, prepare_circuit
 from .hardware import Hardware
@@ -241,6 +249,55 @@ def randomized_route(
     )
 
 
+def _metrics_from_transpiled(
+    transpiled: QuantumCircuit,
+    hw: Hardware,
+    beta: float,
+) -> Tuple[int, float, float, List[Tuple[Any, ...]]]:
+    """Read SWAP count, noise-weighted cost, ESP and the op sequence off a transpiled circuit.
+
+    Shared by every Qiskit-routed baseline so that each one is scored by exactly the
+    same accounting. ESP here is a MODEL PREDICTION -- a product of reported per-gate
+    error rates -- and is never a measured fidelity.
+
+    Args:
+        transpiled: Circuit produced by Qiskit, already mapped to physical qubits.
+        hw: Hardware whose calibration supplies the per-coupler error rates.
+        beta: Noise penalty multiplier used for the noise-weighted SWAP cost.
+
+    Returns:
+        Tuple of (swaps, noise_cost, esp, ops).
+    """
+    swaps = 0
+    noise_cost = 0.0
+    logesp = 0.0
+    ops: List[Tuple[Any, ...]] = []
+
+    for inst in transpiled.data:
+        op = inst.operation
+        qs = inst.qubits
+        if op.name == "swap":
+            u = transpiled.find_bit(qs[0]).index
+            v = transpiled.find_bit(qs[1]).index
+            e = hw.err(u, v)
+            swaps += 1
+            noise_cost += 1.0 + beta * e
+            logesp += 3 * math.log1p(-e)
+            ops.append(("swap", u, v))
+        elif len(qs) == 2:
+            u = transpiled.find_bit(qs[0]).index
+            v = transpiled.find_bit(qs[1]).index
+            e = hw.err(u, v)
+            cnot_mult = CX_COUNT.get(op.name, 1)
+            logesp += cnot_mult * math.log1p(-e)
+            ops.append(("gate", -1, (u, v)))
+        elif len(qs) == 1:
+            u = transpiled.find_bit(qs[0]).index
+            ops.append(("gate", -1, (u,)))
+
+    return swaps, noise_cost, math.exp(logesp), ops
+
+
 def qiskit_route(
     circ: QuantumCircuit,
     hw: Hardware,
@@ -319,35 +376,7 @@ def qiskit_route(
     )
     runtime = time.perf_counter() - t0
 
-    # Extract metrics from transpiled circuit
-    swaps = 0
-    noise_cost = 0.0
-    logesp = 0.0
-    ops: List[Tuple[Any, ...]] = []
-
-    for inst in transpiled.data:
-        op = inst.operation
-        qs = inst.qubits
-        if op.name == "swap":
-            u = transpiled.find_bit(qs[0]).index
-            v = transpiled.find_bit(qs[1]).index
-            e = hw.err(u, v)
-            swaps += 1
-            noise_cost += 1.0 + beta * e
-            logesp += 3 * math.log1p(-e)
-            ops.append(("swap", u, v))
-        elif len(qs) == 2:
-            u = transpiled.find_bit(qs[0]).index
-            v = transpiled.find_bit(qs[1]).index
-            e = hw.err(u, v)
-            cnot_mult = CX_COUNT.get(op.name, 1)
-            logesp += cnot_mult * math.log1p(-e)
-            ops.append(("gate", -1, (u, v)))
-        elif len(qs) == 1:
-            u = transpiled.find_bit(qs[0]).index
-            ops.append(("gate", -1, (u,)))
-
-    esp = math.exp(logesp)
+    swaps, noise_cost, esp, ops = _metrics_from_transpiled(transpiled, hw, beta)
     depth = transpiled.depth()
 
     l2p_init, l2p_final = _extract_layouts(transpiled, prepared.num_qubits)
@@ -375,6 +404,135 @@ def qiskit_route(
         "method": display_name,
         "optimization_level": optimization_level,
         "initial_layout": None if initial_layout is None else tuple(initial_layout),
+        "prepared": prepared,
+    }
+
+
+# Configuration (b-decay) of docs/SABRE_COMPARISON_PLAN.md.
+#
+# Qiskit's level-0 preset instantiates SabreSwap with heuristic="basic" and the
+# level-1 preset with heuristic="decay" (verified by pass-manager introspection;
+# see results/sabre_matrix/pass_config_check.txt). So 'Qiskit-Sabre' and
+# 'Qiskit-Sabre-L1' differ in three ways at once: the initial layout, Qiskit's
+# optimization passes, and the routing heuristic. Only the first was an intended
+# part of the fairness design. This configuration fixes the heuristic at "decay"
+# while keeping level 0 and the matched layout, so the heuristic's contribution
+# can be measured on its own.
+SABRE_DECAY_HEURISTIC = "decay"
+SABRE_DECAY_TRIALS = 5
+
+
+def build_sabre_decay_pass_manager(
+    cm: CouplingMap,
+    *,
+    seed: int = 42,
+    initial_layout: Optional[List[int]] = None,
+) -> PassManager:
+    """Build the level-0 pass manager whose routing heuristic is pinned to "decay".
+
+    Starts from Qiskit's own optimization-level-0 preset, so the layout and
+    translation stages are exactly the ones the fair protocol already uses, then
+    replaces only the routing stage. The replacement keeps `CheckMap` ahead of the
+    router, as the preset does. The preset's barrier passes are omitted because the
+    benchmark circuits carry no final measurements, which makes them no-ops.
+
+    Args:
+        cm: Coupling map of the target device.
+        seed: Transpiler seed, forwarded to SabreSwap for determinism.
+        initial_layout: Logical-to-physical placement to pin. Pass QRoute's
+            placement to hold the layout constant across routers.
+
+    Returns:
+        A PassManager whose routing stage is a single SabreSwap with
+        heuristic="decay" and trials=SABRE_DECAY_TRIALS.
+    """
+    pm = generate_preset_pass_manager(
+        optimization_level=0,
+        coupling_map=cm,
+        initial_layout=initial_layout,
+        routing_method="sabre",
+        seed_transpiler=seed,
+    )
+    pm.routing = PassManager(
+        [
+            CheckMap(cm),
+            SabreSwap(
+                cm,
+                heuristic=SABRE_DECAY_HEURISTIC,
+                seed=seed,
+                trials=SABRE_DECAY_TRIALS,
+            ),
+        ]
+    )
+    return pm
+
+
+def qiskit_sabre_decay_route(
+    circ: QuantumCircuit,
+    hw: Hardware,
+    beta: float = 5.0,
+    seed: int = 42,
+    initial_layout: Optional[List[int]] = None,
+    display_name: str = "Qiskit-Sabre-L0-decay",
+) -> Tuple[RouteResult, Dict[str, Any]]:
+    """Route with SabreSwap at optimization level 0 and heuristic="decay".
+
+    Configuration (b-decay). Identical to the 'Qiskit-Sabre' column in every
+    respect except the routing heuristic, which Qiskit's level-0 preset would
+    otherwise pin to "basic". Scored through the same accounting as every other
+    Qiskit baseline, so the two columns are directly comparable.
+
+    Args:
+        circ: Input circuit.
+        hw: Target hardware.
+        beta: Noise penalty multiplier for the noise-weighted SWAP cost.
+        seed: Transpiler seed. A fixed seed gives a deterministic circuit.
+        initial_layout: Placement to pin, normally QRoute's greedy placement.
+        display_name: Column name reported in results.
+
+    Returns:
+        Tuple of (RouteResult, info dict). The info dict records the heuristic and
+        trial count actually used, so a results row can be traced to its
+        configuration.
+    """
+    cm = _build_coupling_map(hw)
+    prepared = prepare_circuit(circ)
+    pm = build_sabre_decay_pass_manager(cm, seed=seed, initial_layout=initial_layout)
+
+    t0 = time.perf_counter()
+    transpiled = pm.run(prepared)
+    runtime = time.perf_counter() - t0
+
+    swaps, noise_cost, esp, ops = _metrics_from_transpiled(transpiled, hw, beta)
+    depth = transpiled.depth()
+    l2p_init, l2p_final = _extract_layouts(transpiled, prepared.num_qubits)
+
+    res = RouteResult(
+        method=display_name,
+        success=True,
+        ops=ops,
+        l2p_init=l2p_init,
+        l2p_final=l2p_final,
+        swaps=swaps,
+        swap_cost=noise_cost,
+        esp=esp,
+        runtime=runtime,
+        note=(
+            f"Qiskit sabre (depth={depth}, optimization_level=0, "
+            f"heuristic={SABRE_DECAY_HEURISTIC}, trials={SABRE_DECAY_TRIALS}, "
+            f"layout={'matched to QRoute' if initial_layout is not None else 'chosen by Qiskit'})"
+        ),
+    )
+
+    return res, {
+        "routed_qc": transpiled,
+        "depth": depth,
+        "hw": hw,
+        "method": display_name,
+        "optimization_level": 0,
+        "initial_layout": None if initial_layout is None else tuple(initial_layout),
+        "sabre_heuristic": SABRE_DECAY_HEURISTIC,
+        "sabre_trials": SABRE_DECAY_TRIALS,
         "prepared": prepared,
     }
 

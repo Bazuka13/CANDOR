@@ -437,21 +437,32 @@ def test_lookahead_runs_at_level_1_only(hw) -> None:
 
 
 def test_only_sabre_runs_under_the_fair_protocol(hw) -> None:
-    """The headline Qiskit comparison is SABRE alone.
+    """Only SABRE runs the fair protocol, in one or another of its configurations.
 
     Qiskit 2.x has no randomized router (K-8), and Lookahead cannot run the fair
     protocol (K-21). Every other Qiskit column is a labelled level-1 reference.
+
+    Two SABRE configurations now run at level 0: 'Qiskit-Sabre', which takes
+    Qiskit's level-0 preset as it comes and so routes with heuristic='basic', and
+    'Qiskit-Sabre-L0-decay', which pins heuristic='decay' so that the heuristic can
+    be separated from the layout and the optimization passes
+    (docs/SABRE_COMPARISON_PLAN.md). Both are SABRE; no other router joins them.
     """
     from qroute.pipeline import _QISKIT_METHODS
 
-    fair = [
+    fair = sorted(
         name
         for name, (algo, _, _) in METHODS.items()
         if algo.startswith("qiskit_") and _QISKIT_METHODS[algo][1] == 0
-    ]
-    assert fair == ["Qiskit-Sabre"], (
-        f"expected SABRE to be the only fair-protocol Qiskit method, got {fair}"
     )
+    assert fair == ["Qiskit-Sabre", "Qiskit-Sabre-L0-decay"], (
+        f"expected SABRE to be the only fair-protocol Qiskit router, got {fair}"
+    )
+    # The guard that matters: a fair-protocol column must be a SABRE column.
+    for name in fair:
+        assert name.startswith("Qiskit-Sabre"), (
+            f"{name} runs the fair protocol but is not a SABRE configuration"
+        )
 
     for name, (algo, _, _) in METHODS.items():
         if algo.startswith("qiskit_") and _QISKIT_METHODS[algo][1] != 0:

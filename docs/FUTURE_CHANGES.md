@@ -18,6 +18,12 @@ See `docs/SABRE_COMPARISON_PLAN.md`. Not run; awaiting approval.
 
 ## C. Circuits and hardware
 
+C. Circuits and hardware. Choose 20 to 30 new circuits in advance (QAOA, QFT and
+random, 7 to 8 qubits), with fixed seeds written down before any run. Run four to five
+hardware jobs, each with the same protocol as days 1 to 3. Record the two-qubit
+calibration at submission and at execution for every job. Use a second device if one is
+available. Quota is not the constraint; time is.
+
 ---
 
 ## D. Algorithm changes C1–C6

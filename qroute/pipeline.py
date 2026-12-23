@@ -19,6 +19,12 @@ Includes registry of baseline and ablation compiler configurations:
 - 'Qiskit-Sabre-L1': SabreSwap as Qiskit runs it by default (level 1, Qiskit
   picks its own layout). A separately labelled reference column, not the
   headline comparison (KNOWN_ISSUES K-9).
+- 'Qiskit-Sabre-L0-decay': SabreSwap at level 0 with the matched layout and
+  heuristic='decay'. Qiskit's level-0 preset pins heuristic='basic' and its
+  level-1 preset uses 'decay', so 'Qiskit-Sabre' and 'Qiskit-Sabre-L1' differ in
+  the routing heuristic as well as in layout and optimization passes. This
+  column holds the heuristic at 'decay' so the three factors can be separated
+  (docs/SABRE_COMPARISON_PLAN.md configuration (b-decay)).
 - 'Qiskit-Lookahead-L1': LookaheadSwap at level 1, the only setting in which it
   terminates in usable time on this device (KNOWN_ISSUES K-21). Also a labelled
   reference column, not a fair-protocol row.
@@ -75,6 +81,11 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     # effect of the fairness change is visible, never as the headline
     # comparison (KNOWN_ISSUES K-9, PROJECT_BRIEF.md fix item 7).
     "Qiskit-Sabre-L1": ("qiskit_sabre_l1", False, False),
+    # SabreSwap at level 0 with the matched layout, but with the routing heuristic
+    # held at 'decay' instead of the 'basic' that Qiskit's level-0 preset pins.
+    # Isolates the heuristic from the layout and the optimization passes
+    # (docs/SABRE_COMPARISON_PLAN.md configuration (b-decay)).
+    "Qiskit-Sabre-L0-decay": ("qiskit_sabre_l0_decay", False, False),
 }
 
 # Methods routed through Qiskit's transpiler, mapped to the pass name and the
@@ -85,6 +96,9 @@ _QISKIT_METHODS: Dict[str, Tuple[str, int]] = {
     "qiskit_sabre_l1": ("sabre", 1),
     # Level 1 is not a preference here, it is the only tractable setting (K-21).
     "qiskit_lookahead": ("lookahead", 1),
+    # Not reached through transpile(): level 0 would pin heuristic='basic', so this
+    # one is built from an explicit pass manager instead (see the dispatch below).
+    "qiskit_sabre_l0_decay": ("sabre", 0),
 }
 
 
@@ -205,7 +219,7 @@ def route(
 
     if algo.startswith("qiskit_"):
         pass_name, opt_level = _QISKIT_METHODS[algo]
-        from .qiskit_bench import qiskit_route
+        from .qiskit_bench import qiskit_route, qiskit_sabre_decay_route
 
         # Hand Qiskit the identical initial placement. Without this Qiskit picks
         # its own layout and the comparison measures layout selection as much as
@@ -213,15 +227,27 @@ def route(
         # regardless, which is why that column is labelled separately.
         qiskit_layout = list(l2p0) if (match_qiskit_layout and opt_level == 0) else None
 
-        res, qinfo = qiskit_route(
-            prepared,
-            sub,
-            routing_method=pass_name,
-            beta=beta,
-            initial_layout=qiskit_layout,
-            optimization_level=opt_level,
-            display_name=method,
-        )
+        if algo == "qiskit_sabre_l0_decay":
+            # transpile() cannot express this: optimization_level=0 pins
+            # heuristic='basic'. An explicit pass manager is the only way to hold
+            # level 0 and 'decay' at the same time.
+            res, qinfo = qiskit_sabre_decay_route(
+                prepared,
+                sub,
+                beta=beta,
+                initial_layout=qiskit_layout,
+                display_name=method,
+            )
+        else:
+            res, qinfo = qiskit_route(
+                prepared,
+                sub,
+                routing_method=pass_name,
+                beta=beta,
+                initial_layout=qiskit_layout,
+                optimization_level=opt_level,
+                display_name=method,
+            )
         if measure_memory:
             res.peak_mem_kb = tracemalloc.get_traced_memory()[1] / 1024.0
             tracemalloc.stop()
@@ -254,6 +280,10 @@ def route(
             "depth": qinfo.get("depth", 0),
             "optimization_level": qinfo.get("optimization_level"),
             "qiskit_initial_layout": qinfo.get("initial_layout"),
+            # Present only for the pinned-heuristic column; None for the others,
+            # whose heuristic is whatever their optimization level implies.
+            "sabre_heuristic": qinfo.get("sabre_heuristic"),
+            "sabre_trials": qinfo.get("sabre_trials"),
         }
     elif algo == "bfs":
         # BFS is bounded by nodes only; `time_limit` is deliberately NOT forwarded.
