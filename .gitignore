@@ -34,6 +34,12 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
+# Claude Code's local development config, if one is ever created here. The brief that used
+# to be CLAUDE.md was renamed to PROJECT_BRIEF.md by commit b88bc6a and is tracked on
+# purpose: it is a project document, not an assistant config. This entry only keeps a
+# future CLAUDE.md out of the published repository (docs/DECISIONS.md D-43).
+CLAUDE.md
+
 # Project-specific
 *.log
 *.tmp

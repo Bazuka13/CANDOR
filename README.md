@@ -45,7 +45,8 @@
     - [Running the Test Suite](#running-the-test-suite)
 11. [**Provenance: superseded pilot results**](#-provenance-superseded-pilot-results-do-not-cite) ← **withdrawn claims live here**
 12. [Scientific Literature & References](#-scientific-literature--references)
-13. [Author & License](#-author--license)
+13. [Use of AI development tools](#-use-of-ai-development-tools)
+14. [Author & License](#-author--license)
 
 ---
 
@@ -961,12 +962,48 @@ timing and memory runs are not yet separated.*
 
 ## 📚 Scientific Literature & References
 
-1. **Cowtan, A., Dilkes, R., Duncan, R., Krajenbrink, A., Simmons, W., & Sivarajah, S. (2019).** *On the Qubit Routing Problem.* 14th Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2019). [arXiv:1902.08091](https://arxiv.org/abs/1902.08091).
-2. **Li, G., Ding, Y., & Xie, Y. (2019).** *Tackling the Qubit Mapping Problem for NISQ-Era Quantum Devices.* In *Proceedings of the Twenty-Fourth International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS '19)*, 1001–1014. [DOI: 10.1145/3297858.3304023](https://doi.org/10.1145/3297858.3304023).
-3. **Zulehner, A., Paler, A., & Wille, R. (2018).** *An Efficient Methodology for Mapping Quantum Circuits to the IBM QX Architectures.* *IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems*, 38(7), 1226–1236. [DOI: 10.1109/TCAD.2018.2846658](https://doi.org/10.1109/TCAD.2018.2846658).
-4. **Siraichi, M. Y., Santos, V. F. d., Oliveira, C., & Pereira, F. M. Q. (2018).** *Qubit Allocation.* In *Proceedings of the 2018 International Symposium on Code Generation and Optimization (CGO 2018)*, 113–125. [DOI: 10.1145/3168822](https://doi.org/10.1145/3168822).
-5. **Wille, R., Burgholzer, L., & Zulehner, A. (2019).** *Mapping Quantum Circuits to IBM QX Architectures Using the Minimal Number of SWAP and H Operations.* In *Proceedings of the 56th Annual Design Automation Conference (DAC '19)*, 1–6. [DOI: 10.1145/3316781.3317859](https://doi.org/10.1145/3316781.3317859).
-6. **Botea, A., Kishimoto, A., & Marinescu, R. (2018).** *On the Complexity of Quantum Circuit Compilation to Restricted Architectures.* *Proceedings of the 28th International Conference on Automated Planning and Scheduling (ICAPS)*, 28, 419–427.
+**[docs/REFERENCES.md](docs/REFERENCES.md) is this project's single bibliography.** It carries every
+work cited anywhere in the repository, each with a status field saying whether its identifiers were
+checked against a publisher or arXiv metadata record, and whether the figures quoted from it were read
+in the paper's own text. Where any document here disagrees with that file, that file is correct.
+
+The works below are the ones this README refers to directly. Entry numbers in brackets are the
+reference IDs in that file.
+
+1. **Cowtan, A., Dilkes, S., Duncan, R., Krajenbrink, A., Simmons, W., & Sivarajah, S. (2019).** *On the Qubit Routing Problem.* 14th Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2019). [arXiv:1902.08091](https://arxiv.org/abs/1902.08091). [R29]
+2. **Li, G., Ding, Y., & Xie, Y. (2019).** *Tackling the Qubit Mapping Problem for NISQ-Era Quantum Devices.* In *Proceedings of the Twenty-Fourth International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS '19)*, 1001–1014. [DOI: 10.1145/3297858.3304023](https://doi.org/10.1145/3297858.3304023). [R4]
+3. **Zulehner, A., Paler, A., & Wille, R. (2019).** *An Efficient Methodology for Mapping Quantum Circuits to the IBM QX Architectures.* *IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems*, 38(7), 1226–1236, July 2019. [DOI: 10.1109/TCAD.2018.2846658](https://doi.org/10.1109/TCAD.2018.2846658). Preprint [arXiv:1712.04722](https://arxiv.org/abs/1712.04722) (2017). [R1]
+4. **Siraichi, M. Y., Santos, V. F. dos, Collange, C., & Pereira, F. M. Q. (2018).** *Qubit Allocation.* In *Proceedings of the 2018 International Symposium on Code Generation and Optimization (CGO 2018)*, 113–125. [DOI: 10.1145/3168822](https://doi.org/10.1145/3168822). [R24]
+5. **Wille, R., Burgholzer, L., & Zulehner, A. (2019).** *Mapping Quantum Circuits to IBM QX Architectures Using the Minimal Number of SWAP and H Operations.* In *Proceedings of the 56th Annual Design Automation Conference (DAC '19)*, 1–6. [DOI: 10.1145/3316781.3317859](https://doi.org/10.1145/3316781.3317859). [R16]
+6. **Botea, A., Kishimoto, A., & Marinescu, R. (2018).** *On the Complexity of Quantum Circuit Compilation to Restricted Architectures.* Venue recorded here as *Proceedings of the 28th International Conference on Automated Planning and Scheduling (ICAPS)*, 28, 419–427 — **but the venue is in dispute** (SoCS 2018 elsewhere) and the author list has not been confirmed against a metadata record. [R26]
+7. **Itoko, T., Raymond, R., Imamichi, T., & Matsuo, A. (2020).** *Optimization of quantum circuit mapping using gate transformation and commutation.* *Integration*, 70, 43–50. [DOI: 10.1016/j.vlsi.2019.10.004](https://doi.org/10.1016/j.vlsi.2019.10.004). The formulation this project adopts. [R3]
+8. **Murali, P., Baker, J. M., Javadi-Abhari, A., Chong, F. T., & Martonosi, M. (2019).** *Noise-Adaptive Compiler Mappings for NISQ Computers.* ASPLOS '19, 1015–1029. [DOI: 10.1145/3297858.3304075](https://doi.org/10.1145/3297858.3304075). [R7] — see [R7]/[R8] in [docs/REFERENCES.md](docs/REFERENCES.md#2-the-noise-weighted-cost) for **which Murali paper carries the log-fidelity objective, which is unresolved.**
+9. **Zhang, C., Hayes, A. B., Qiu, L., et al. (2021).** *Time-optimal Qubit mapping.* ASPLOS '21, 360–374. [DOI: 10.1145/3445814.3446706](https://doi.org/10.1145/3445814.3446706). TOQM: an admissible max-over-remaining-gates heuristic **with an optimality proof**. [R6]
+10. **Wille, R., & Burgholzer, L. (2023).** *MQT QMAP: Efficient Quantum Circuit Mapping.* [arXiv:2301.11935](https://arxiv.org/abs/2301.11935). The independent exact solver used in [docs/OPTIMALITY_CHECK.md](docs/OPTIMALITY_CHECK.md). [R15]
+11. **Tan, B., & Cong, J. (2021).** *Optimality Study of Existing Quantum Computing Layout Synthesis Tools.* *IEEE Transactions on Computers*, 70(9), 1363–1373. [DOI: 10.1109/TC.2020.3009140](https://doi.org/10.1109/TC.2020.3009140). Preprint [arXiv:2002.09783](https://arxiv.org/abs/2002.09783) (2020). [R17]
+12. **Xu, H.-Z., et al. (2025).** *QSteed: A Resource-Virtualized and Hardware-Aware Quantum Compilation Framework.* [arXiv:2501.06993](https://arxiv.org/abs/2501.06993). The closest prior art to this project's cost function. [R10]
+
+---
+
+## 🤖 Use of AI development tools
+
+The research question, the router design, the experimental design and the claims in this work
+are the author's own. Claude Code was used as a development tool for implementing and
+refactoring the routing package, authoring the test suite, writing the benchmark, scaling,
+structure and comparison harnesses, scheduling and scoring the IBM Quantum hardware runs,
+building the reproduction pipeline, and drafting the documentation — including the project
+report, the issue and decision logs, and this README. All generated output was reviewed,
+tested and verified by the author, who takes full responsibility for the correctness and
+originality of this work.
+
+The list above is not an estimate. It comes from an audit of the repository's own history —
+`docs/AI_USE_AUDIT.md` — which classifies every commit by the files it touched and names the
+commits behind each category. 57 of this repository's 70 commits carry a `Co-Authored-By`
+trailer. Those trailers remain in history and were deliberately **not** rewritten: doing so
+would change every subsequent commit hash and break the hashes cited in
+`docs/HARDWARE_LOG.md` and `results/run-manifest.txt`, which are the reproducibility record.
+New commits carry no trailer. The policy is recorded as `docs/DECISIONS.md` D-43, and the
+paper's version of this paragraph is `docs/DISCLOSURE.md`.
 
 ---
 
