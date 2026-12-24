@@ -56,11 +56,11 @@ the fairness condition earlier versions of this work got wrong.
   **Inconclusive.**
 
 **Where this sits in the literature.** Neither mechanism is new. Noise-weighted routing costs come
-from Murali et al. (2019) and commutation-aware mapping from Itoko et al. (2019); the search is close
-to Zulehner et al. (2018), including the same restriction of candidate SWAPs to the circuit frontier.
+from Murali et al. (2019) and commutation-aware mapping from Itoko et al. (2020); the search is close
+to Zulehner et al. (2019), including the same restriction of candidate SWAPs to the circuit frontier.
 What this project adds is a measurement of two things those papers leave open: how much that frontier
 restriction actually costs, and whether a clean within-algorithm ablation reproduces the benefit that
-cross-algorithm comparisons report. On the second it does not — QRoute's commutation effect is
+cross-algorithm comparisons report. On the second it does not — CANDOR's commutation effect is
 smaller than Itoko's reported figure, and section 3.4 gives the reasons.
 
 ---
@@ -188,16 +188,22 @@ count is equal; the difference is that a SWAP permutes the mapping and a Bridge 
 **Their reported results.** On 44 RevLib circuits with ≥10 qubits and ≤50,000 gates, mapped to the
 16-qubit `ibmqx3` architecture, against Zulehner et al.'s A\* ("ZPW"):
 
-| Their configuration | Reduction in added gates vs ZPW |
-|---|---|
-| Full method (commutation + Bridge) | **34.7% average**, range 10.9%–48.8% |
-| Commutation only, no Bridge | **23.8% average**, range 7.1%–42.1% |
-| Bridge's own contribution | 14.2% average over the no-Bridge configuration |
+| Their configuration | Reduction in added gates | **Measured against** |
+|---|---|---|
+| Full method (commutation + Bridge) | **34.7% average**, range 10.9%–48.8% | Zulehner et al.'s A\* (ZPW) |
+| Commutation only, no Bridge | **23.8% average**, range 7.1%–42.1% | Zulehner et al.'s A\* (ZPW) |
+| Commutation only, no Bridge | **45.5% average** | **Qiskit's randomized router** |
+| Bridge's own contribution | **14.2% average** | **their own Bridge-less variant** |
+
+Every figure above is a reduction against a *named* baseline, and the baselines differ. In particular
+the 14.2% is an **internal ablation of their own method**, not a comparison against another group's
+router, and the 45.5% is against a weaker baseline than the 23.8%. Quoting any of these without its
+baseline misrepresents the paper.
 
 All heuristic runs finished under 15 minutes. They used a trivial initial layout and note a better one
 — for instance Li et al.'s reverse traversal — could reduce the counts further.
 
-**QRoute's equivalent measurement, and it is smaller.** QRoute's ablation isolates commutation by
+**CANDOR's equivalent measurement, and it is smaller.** CANDOR's ablation isolates commutation by
 holding the cost function fixed and switching only the dependency-graph relaxation. On pairs where
 both configurations completed the A\* search and the circuit is non-trivial
 (`results/week3/benchmark_set.csv`):
@@ -362,9 +368,11 @@ is restricted, so "least cost" is relative to that restriction. The measured siz
 atomically, along with any other gate that has become executable, before the next SWAP is considered.
 This keeps the state space over permutations rather than interleavings.
 
-**Greedy fallback.** If the search expands 20,000 nodes without completing, it stops and a greedy
-router finishes by repeatedly moving the nearest executable gate together. **A fallback result is
-never reported as an A\* result.** Every row carries a `fallback` flag (`results/results.csv`,
+**Greedy fallback.** A bounded fallback is standard practice in this literature: FIDLS, HAIL, TANGO,
+Duostra and TOQM all use one. CANDOR's exists so that the router terminates on instances its budget
+cannot search, not as a contribution. If the search expands 20,000 nodes without completing, it stops
+and a greedy router finishes by repeatedly moving the nearest executable gate together. **A fallback
+result is never reported as an A\* result.** Every row carries a `fallback` flag (`results/results.csv`,
 `results/week3/benchmark_set.csv`), and fallbacks are excluded from every claim about A\* behaviour.
 
 ---
@@ -1090,8 +1098,11 @@ measurements above.
 
 | Figure | Source | How it was obtained |
 |---|---|---|
-| Max-over-layer heuristic, 7-operation SWAP cost, frontier restriction, local optimality only, one-hour timeout; 24.0% fewer gates and 18.3% lower depth vs Qiskit on QX5; Qiskit timed out in 10 of 60 cases | Zulehner, Paler & Wille (2018) | Read from the paper's own text |
-| Four commutation rules complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$; Bridge gate; 44 RevLib circuits ≥10 qubits on `ibmqx3`; 34.7% avg (10.9–48.8%) vs ZPW with Bridge, 23.8% avg (7.1–42.1%) without, 14.2% from Bridges; trivial initial layout; runs under 15 minutes | Itoko, Raymond, Imamichi & Matsuo (2019) | Read from the paper's own text |
+| Max-over-layer heuristic, 7-operation SWAP cost, frontier restriction, local optimality only, one-hour timeout; 24.0% fewer gates and 18.3% lower depth vs Qiskit on QX5; Qiskit timed out in 10 of 60 cases | Zulehner, Paler & Wille (2019), IEEE TCAD 38(7) | Read from the paper's own text |
+| Four commutation rules complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$; Bridge gate; 44 RevLib circuits ≥10 qubits on `ibmqx3`; 34.7% avg (10.9–48.8%) **vs ZPW** with Bridge, 23.8% avg (7.1–42.1%) **vs ZPW** without, 45.5% avg **vs Qiskit's randomized router** without, 14.2% **vs their own Bridge-less variant**; trivial initial layout; runs under 15 minutes | Itoko, Raymond, Imamichi & Matsuo (2020), *Integration* 70:43–50 | Read from the paper's own text |
 | Reverse traversal, decay term, ~10% fewer additional gates than the prior best algorithm, optimal on small benchmarks | Li, Ding & Xie (2019) | Abstract and secondary sources; full text not read |
 | Average 2.9× (up to 18×) success-rate improvement over Qiskit — **version discrepancy, see 3.5** | Murali et al. (2019) | Abstract and secondary sources; full text not read |
-| Depth optimality gaps 1.5×–12× (smaller device) and 5×–45× (larger); layout synthesis NP-complete | Tan & Cong (2020) | Secondary summaries; full text not read |
+| Depth optimality gaps 1.5×–12× (smaller device) and 5×–45× (larger); layout synthesis NP-complete | Tan & Cong (2021), IEEE Trans. Comput. 70(9) | Secondary summaries; full text not read |
+| Admissible max-over-remaining-gates heuristic with an optimality proof | Zhang et al. (2021), TOQM, ASPLOS '21, 360–374 | Identifier resolved 24 Dec 2026; full text not read |
+| Product-of-two-qubit-fidelities cost inside SABRE's routing search, validated on hardware | Xu et al. (2025), QSteed, arXiv:2501.06993 | Identifier resolved 24 Dec 2026; full text not read |
+| Gate errors ≈16× more likely than coherence errors to cause failure on `bv-20` | Tannu & Qureshi (2019), ASPLOS '19, 987–999 | Owner's reading; not re-read this session |

@@ -55,7 +55,14 @@ class RouteResult:
     Attributes:
         method: Name of the compiler algorithm (e.g., 'A*-noise+comm', 'Greedy', 'BFS').
         success: Whether the routing terminated successfully with a complete schedule.
-        optimal: True if the result is mathematically guaranteed cost-optimal.
+        optimal: True only when the search returned a goal state and the run was
+            admissible with respect to our cost model, over the SWAP-only action
+            space, at weight 1.0 with unrestricted candidates. It is False for the
+            default configuration, which restricts candidates to frontier-touching
+            couplers, and for every weighted (w > 1) or budget-exhausted run. It is
+            not a claim of global optimality: the fixed initial placement and the
+            relaxed dependency graph are part of the model, not results of it
+            (docs/ADMISSIBILITY.md, docs/OPTIMALITY_CHECK.md).
         ops: Reconstructed chronological sequence of SWAP and gate operations.
         l2p_init: Initial logical-to-physical qubit mapping.
         l2p_final: Final logical-to-physical qubit mapping after all SWAPs.
@@ -212,7 +219,12 @@ class RoutingProblem:
 
         When `restrict=True` (Frontier-Restricted Pruning), only couplers touching at least
         one physical qubit currently hosting a gate in the ready frontier are considered.
-        This prunes the effective branching factor from ~30 down to 4-8 with negligible optimality loss.
+        This prunes the effective branching factor from ~30 down to 4-8. What that pruning
+        costs is measured, not assumed: 0 extra SWAPs on 200 of 200 instances of 5 to 9
+        qubits (`results/restriction_gap.csv`, scripts/measure_restriction_gap.py). It is
+        unmeasured on the 68-qubit device, where the restriction prunes much harder and no
+        exact comparison is tractable (KNOWN_ISSUES K-13). `RouteResult.optimal` is left
+        False whenever this restriction is on, which is the default.
         """
         if not restrict:
             return self.hw.edges

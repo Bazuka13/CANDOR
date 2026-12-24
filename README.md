@@ -1,13 +1,13 @@
 <div align="center">
 
-# ⚛️ QRoute: Noise-Adaptive & Commutativity-Aware A\* Qubit Routing Engine
+# ⚛️ CANDOR: Noise-Adaptive & Commutativity-Aware A\* Qubit Routing Engine
 
 **A high-performance quantum circuit compilation framework that resolves physical coupling constraints on NISQ superconducting quantum processors via calibration-weighted heuristic search and quantum gate commutation analysis.**
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-341%20passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-362%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -18,7 +18,7 @@
 ## 📑 Table of Contents
 
 1. [Overview & Motivation](#-overview--motivation)
-2. [Key Innovations](#-key-innovations)
+2. [Mechanisms, and what is prior art](#-mechanisms-and-what-is-prior-art)
 3. [Architecture Overview](#-architecture-overview)
 4. [Theoretical Foundations & Mathematical Formulations](#-theoretical-foundations--mathematical-formulations)
    - [State-Space Formulation](#state-space-formulation)
@@ -166,7 +166,10 @@ where $\text{dist}_H(u, v)$ is the shortest path distance on the hardware coupli
 
 ### Commutativity-Aware Dependency DAG
 
-Standard compilers enforce sequential dependencies based solely on qubit indices. QRoute relaxes these constraints using algebraic commutation theorems:
+We adopt the search formulation of Itoko et al. (Integration, 2020), which searches over (layout,
+blocking-gate set) with a commutation-relaxed dependency graph, and extend it with a noise-weighted
+step cost. Standard compilers enforce sequential dependencies based solely on qubit indices; CANDOR
+relaxes these constraints using algebraic commutation theorems:
 
 <div align="center">
 
@@ -470,10 +473,13 @@ Notice that $\text{Cost}_{\text{SABRE}}$ is **completely blind to physical coupl
 
 Because `SabreSwap` optimizes purely for graph distance, it frequently routes qubits across defective or noisy couplers if doing so saves a single graph hop.
 
-In contrast, QRoute's step cost explicitly penalizes physical coupler noise:
+A log-fidelity routing cost is established prior art (Murali et al., ASPLOS 2020; Sadlier & Humble).
+QSteed places a product-of-fidelities cost inside SABRE's routing search and validates it on
+hardware. Our cost is of the same family. In contrast to SABRE's distance-only score, CANDOR's step
+cost explicitly penalizes physical coupler noise:
 $$c(s, \text{SWAP}(u, v), s') = 1 + \beta \cdot \varepsilon(u, v)$$
 
-When $\beta > 0$, QRoute deliberately takes slightly longer paths along clean, high-coherence couplers to circumvent defect hotspots. 
+When $\beta > 0$, CANDOR deliberately takes slightly longer paths along clean, high-coherence couplers to circumvent defect hotspots. 
 
 SWAPs executed on noisy couplers carry a compounding $3 \times$ error penalty from the
 3-CNOT decomposition ($1 - (1 - \varepsilon)^3 \approx 3\varepsilon$), so steering SWAPs away
@@ -549,7 +555,7 @@ claim.
 1. **🔄 Interactive SWAP Replay:** Step through circuit compilation step-by-step with First/Previous/Next/Last controls. Highlights active SWAP couplers in glowing cyan and color-codes coupler error rates (Green $\to$ Red).
 2. **📊 Compilation Overview & Topology:** Inspect physical processor metrics, sub-region extraction, and coupler calibration error histograms.
 3. **🧠 A\* Search Frontier & Heuristics:** View live convergence curves of $g(n)$, $h(n)$, and $f(n)$ with interactive search node inspection.
-4. **🔬 Benchmark All Methods:** Execute side-by-side benchmark comparisons on the current circuit with one click. The registry currently holds **nine** methods (`qroute.pipeline.METHODS`): BFS, Greedy, the three A\* variants, `QRoute-Randomized`, and three Qiskit routers. Earlier text said five.
+4. **🔬 Benchmark All Methods:** Execute side-by-side benchmark comparisons on the current circuit with one click. The registry currently holds **twelve** methods (`candor.pipeline.METHODS`): BFS, Greedy, the four A\* variants, `CANDOR-Randomized`, and five Qiskit routers. Earlier text said five, then nine.
 5. **📜 Routed Circuit & OpenQASM:** Foldable ASCII circuit diagrams and one-click `.qasm` file download.
 6. **📖 Quantum Architecture Guide:** Educational guide explaining heavy-hex coupling, NISQ calibration noise, and commutativity reordering.
 
@@ -587,7 +593,7 @@ candor/
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
-├── tests/                              # 341 tests
+├── tests/                              # 362 tests
 │   ├── test_ablation_matrix.py         # The 2x2 over (noise-aware, commutation-aware) (fix item 14)
 │   ├── test_astar_determinism.py       # A* is bounded by states, not the clock (K-29)
 │   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)
