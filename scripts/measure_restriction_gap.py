@@ -39,9 +39,9 @@ from typing import List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from qroute.astar import astar_route  # noqa: E402
-from qroute.circuit import DependencyDAG, prepare_circuit  # noqa: E402
-from qroute.problem import RoutingProblem  # noqa: E402
+from candor.astar import astar_route  # noqa: E402
+from candor.circuit import DependencyDAG, prepare_circuit  # noqa: E402
+from candor.problem import RoutingProblem  # noqa: E402
 
 # Reuse the exact instance set and reference solver the property tests use, so the
 # gap numbers and the property results describe the same population.
@@ -100,9 +100,9 @@ def pruning_strength(sample: int = 400) -> dict:
 
     # The device the study reports on.
     try:
-        from qroute import load_backend
-        from qroute.benchmarks import SUITE
-        from qroute.placement import greedy_placement
+        from candor import load_backend
+        from candor.benchmarks import SUITE
+        from candor.placement import greedy_placement
 
         hw68 = load_backend("synthetic")
         dag = DependencyDAG(prepare_circuit(SUITE["qaoa_8"]()), commutative=True)

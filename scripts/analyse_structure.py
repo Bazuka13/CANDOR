@@ -1,4 +1,4 @@
-"""Week 3 step 3b: commuting fraction against QRoute's gain, with confidence intervals.
+"""Week 3 step 3b: commuting fraction against CANDOR's gain, with confidence intervals.
 
 Pure analysis: reads routed rows, routes nothing. Rules fixed in docs/DECISIONS.md D-28.
 
@@ -22,11 +22,18 @@ import argparse
 import csv
 import io
 import os
+import sys
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 from scipy.stats import spearmanr
+
+# Rows written before the 24 December 2026 rename carry the old project name in the
+# `method` column. The frozen results files are deliberately not rewritten, so every
+# label read from one is mapped onto its current name (candor/pipeline.py, D-42).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from candor.pipeline import canonical_method_name  # noqa: E402
 
 N_BOOT = 2000
 BOOT_SEED = 12345
@@ -41,7 +48,11 @@ def _b(v: str) -> bool:
 
 
 def load(path: str) -> List[Dict[str, str]]:
-    return list(csv.DictReader(io.open(path, encoding="utf-8")))
+    rows = list(csv.DictReader(io.open(path, encoding="utf-8")))
+    for r in rows:
+        if "method" in r:
+            r["method"] = canonical_method_name(r["method"])
+    return rows
 
 
 def per_circuit_points(rows, gain: str, keep_fallback: bool = False):

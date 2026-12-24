@@ -1,4 +1,4 @@
-"""Commuting fraction against QRoute's simulated gain over SABRE, for every benchmark-set circuit.
+"""Commuting fraction against CANDOR's simulated gain over SABRE, for every benchmark-set circuit.
 
 Pure analysis of results/week3/benchmark_set.csv (34 circuits x 2 calibration samples): routes
 nothing, simulates nothing new. Reuses the D-28 definitions and bootstrap from
@@ -79,6 +79,8 @@ def main() -> None:
         circ_rows.append(dict(
             circuit=circ, family=a["family"], calibration=cal, n_qubits=a["n_qubits"],
             n_2q=a["n_2q"], commuting_fraction=round(float(a["commuting_fraction"]), 4),
+            # `qroute_swaps` and `qroute_fallback` keep their old spelling: they name
+            # columns in the frozen results/week3/structure_*.csv records (D-42).
             sabre_swaps=sw_s, qroute_swaps=sw_q, qroute_fallback=fb,
             gain_simulation=None if gain is None else round(gain, 4), status=status,
             source="SIMULATION (routing on synthetic calibration sample), not hardware"))

@@ -67,7 +67,7 @@ circuits (`job.inputs`), not from the submission order alone: pub 0's native gat
 
    | Classical bit | 0 | 1 | 2 | 3 | 4 | 5 |
    |---|:---:|:---:|:---:|:---:|:---:|:---:|
-   | pub 0 (QRoute) physical qubit | 117 | 104 | 105 | 106 | 124 | 125 |
+   | pub 0 (CANDOR) physical qubit | 117 | 104 | 105 | 106 | 124 | 125 |
    | pub 1 (SABRE) physical qubit | 124 | 106 | 105 | 104 | 125 | 117 |
 
 2. Convention: Qiskit little-endian. In a key such as `100101` the **rightmost** character is
@@ -85,13 +85,13 @@ As a plain sanity check, the two most frequent hardware outcomes for both pubs, 
 |---|:---:|:---:|
 | `A*-noise+comm` (pub 0) | **0.9551** | 0.9412-0.9690 |
 | `Qiskit-Sabre` (pub 1) | **0.9472** | 0.9329-0.9615 |
-| Difference, QRoute minus SABRE | +0.0080 | **-0.0116 to +0.0275** |
+| Difference, CANDOR minus SABRE | +0.0080 | **-0.0116 to +0.0275** |
 | *Perfect device, 1,000 shots (computed, not hardware)* | *0.9815* | *0.9753-0.9861* |
 
 **What this does and does not show.**
 
 - **No detectable difference between the routers.** The interval for the difference includes zero.
-  QRoute's higher point estimate, like its higher predicted ESP, is not supported by this job.
+  CANDOR's higher point estimate, like its higher predicted ESP, is not supported by this job.
 - **The interval covers shot noise only.** It comes from one job, in one calibration window, on
   one circuit. Day-to-day drift and circuit-to-circuit variation are not in it; the real runs
   over 2-3 days are what can measure those.
@@ -101,7 +101,7 @@ As a plain sanity check, the two most frequent hardware outcomes for both pubs, 
 
 **Interval method.** Observed value plus or minus 1.96 bootstrap standard errors (2,000
 multinomial resamples of the counts). The percentile bootstrap was tried first and rejected:
-it gave QRoute [0.9267, 0.9541] around an observed 0.9551, excluding its own point estimate,
+it gave CANDOR [0.9267, 0.9541] around an observed 0.9551, excluding its own point estimate,
 because resampling an already-sampled distribution adds shot noise twice and Hellinger
 fidelity falls as noise rises. See D-32.
 
@@ -135,7 +135,7 @@ day's calibration; a circuit whose A\* run falls back that day is skipped and re
 the same direction for p < 0.05. Days are not independent replicates of circuits, so this is an
 upper bound on the evidence, not a guarantee.
 
-**Known bias.** Eligibility requires A\* to complete, the regime most favourable to QRoute (D-33).
+**Known bias.** Eligibility requires A\* to complete, the regime most favourable to CANDOR (D-33).
 
 **Predicted ESP is a model prediction, not a hardware result (D-31).**
 
@@ -165,7 +165,7 @@ noiseless end-to-end check (F = 1.0). Router identity now uses native gate count
 measured qubits: on `rand_8` both routers had identical gate counts (5 SWAPs each), so counts alone
 could not tell them apart, and the check refused to proceed until this was fixed.
 
-| Circuit | QRoute F | SABRE F | Difference (95% CI, shot noise only) | Perfect-device ceiling |
+| Circuit | CANDOR F | SABRE F | Difference (95% CI, shot noise only) | Perfect-device ceiling |
 |---|---|---|---|---|
 | qaoa_6 | 0.9531 | 0.9563 | −0.0032 [−0.0127, +0.0062] | 0.9954 |
 | qaoa_8 | 0.9462 | 0.9190 | +0.0271 [+0.0154, +0.0389] | 0.9818 |
@@ -200,7 +200,7 @@ four hours before the day-1 submission). The only 6 entries with a new date belo
 
 **What this means for the report.** The calibration was refreshed but the reported two-qubit errors
 didn't change, so day 2 is a repeat under similar conditions, not an independent calibration.
-QRoute routes on the two-qubit errors only, so it produced the same circuits on both days (identical
+CANDOR routes on the two-qubit errors only, so it produced the same circuits on both days (identical
 SWAP counts, depths and predicted ESP in the dry runs). The report must not describe day 2 as a test
 of day-to-day calibration drift. What day 2 can show is run-to-run repeatability of the same circuits
 on the same device about a day apart, during which single-qubit, readout and coherence properties were
@@ -237,14 +237,14 @@ Ran 2026-12-19 12:02:24-12:02:42 UTC after about 12 minutes in the queue. Charge
 noiseless end-to-end check (F = 1.0), with the same checks and settings as day 1.
 Source: `results/hardware/dcj6uue3bgfs73dols90_fidelity.csv`.
 
-| Circuit | QRoute F | SABRE F | Difference (95% CI, shot noise only) | Verdict |
+| Circuit | CANDOR F | SABRE F | Difference (95% CI, shot noise only) | Verdict |
 |---|---|---|---|---|
 | qaoa_6 | 0.9550 | 0.9494 | +0.0056 [−0.0038, +0.0151] | no detectable difference |
-| qaoa_8 | 0.9476 | 0.8921 | +0.0555 [+0.0429, +0.0681] | QRoute higher |
+| qaoa_8 | 0.9476 | 0.8921 | +0.0555 [+0.0429, +0.0681] | CANDOR higher |
 | rand_8 | 0.8849 | 0.8808 | +0.0041 [−0.0101, +0.0183] | no detectable difference |
 | rand_6_s1000 | 0.9079 | 0.8974 | +0.0105 [−0.0026, +0.0236] | no detectable difference |
-| rand_6_s1005 | 0.6981 | 0.6655 | +0.0326 [+0.0121, +0.0532] | QRoute higher |
-| rand_7_s1006 | 0.8715 | 0.7860 | +0.0855 [+0.0685, +0.1025] | QRoute higher |
+| rand_6_s1005 | 0.6981 | 0.6655 | +0.0326 [+0.0121, +0.0532] | CANDOR higher |
+| rand_7_s1006 | 0.8715 | 0.7860 | +0.0855 [+0.0685, +0.1025] | CANDOR higher |
 
 ### Day 1 vs day 2 (HARDWARE, same circuits, same reported two-qubit errors)
 
@@ -253,25 +253,25 @@ Source: `results/hardware/day1_vs_day2_hardware.csv` (`scripts/compare_hardware_
 
 Generated from the CSV, not typed by hand. **Every interval is shot noise only** (one job per day); none includes run-to-run or calibration variation.
 
-| Circuit | QRoute F, day 1 → day 2 | SABRE F, day 1 → day 2 | QRoute − SABRE, day 1 → day 2 | Verdict day 1 → day 2 |
+| Circuit | CANDOR F, day 1 → day 2 | SABRE F, day 1 → day 2 | CANDOR − SABRE, day 1 → day 2 | Verdict day 1 → day 2 |
 |---|---|---|---|---|
 | qaoa_6 | 0.9531 → 0.9550; change +0.0020 [−0.0074, +0.0114], within shot noise | 0.9563 → 0.9494; change −0.0069 [−0.0162, +0.0024], within shot noise | −0.0032 → +0.0056; change +0.0089 [−0.0045, +0.0222] | no detectable difference → no detectable difference |
-| qaoa_8 | 0.9462 → 0.9476; change +0.0014 [−0.0093, +0.0122], within shot noise | 0.9190 → 0.8921; change −0.0269 [−0.0403, −0.0136], **beyond shot noise** | +0.0271 → +0.0555; change +0.0284 [+0.0111, +0.0456] | QRoute higher → QRoute higher |
+| qaoa_8 | 0.9462 → 0.9476; change +0.0014 [−0.0093, +0.0122], within shot noise | 0.9190 → 0.8921; change −0.0269 [−0.0403, −0.0136], **beyond shot noise** | +0.0271 → +0.0555; change +0.0284 [+0.0111, +0.0456] | CANDOR higher → CANDOR higher |
 | rand_8 | 0.8857 → 0.8849; change −0.0008 [−0.0148, +0.0131], within shot noise | 0.8955 → 0.8808; change −0.0147 [−0.0288, −0.0006], **beyond shot noise** | −0.0098 → +0.0041; change +0.0139 [−0.0056, +0.0335] | no detectable difference → no detectable difference |
-| rand_6_s1000 | 0.9155 → 0.9079; change −0.0076 [−0.0200, +0.0048], within shot noise | 0.8682 → 0.8974; change +0.0293 [+0.0148, +0.0437], **beyond shot noise** | +0.0474 → +0.0105; change −0.0369 [−0.0558, −0.0180] | QRoute higher → no detectable difference |
-| rand_6_s1005 | 0.7057 → 0.6981; change −0.0075 [−0.0277, +0.0127], within shot noise | 0.6975 → 0.6655; change −0.0320 [−0.0523, −0.0117], **beyond shot noise** | +0.0081 → +0.0326; change +0.0245 [−0.0044, +0.0534] | no detectable difference → QRoute higher |
-| rand_7_s1006 | 0.8708 → 0.8715; change +0.0007 [−0.0140, +0.0154], within shot noise | 0.8400 → 0.7860; change −0.0540 [−0.0714, −0.0366], **beyond shot noise** | +0.0308 → +0.0855; change +0.0548 [+0.0318, +0.0778] | QRoute higher → QRoute higher |
+| rand_6_s1000 | 0.9155 → 0.9079; change −0.0076 [−0.0200, +0.0048], within shot noise | 0.8682 → 0.8974; change +0.0293 [+0.0148, +0.0437], **beyond shot noise** | +0.0474 → +0.0105; change −0.0369 [−0.0558, −0.0180] | CANDOR higher → no detectable difference |
+| rand_6_s1005 | 0.7057 → 0.6981; change −0.0075 [−0.0277, +0.0127], within shot noise | 0.6975 → 0.6655; change −0.0320 [−0.0523, −0.0117], **beyond shot noise** | +0.0081 → +0.0326; change +0.0245 [−0.0044, +0.0534] | no detectable difference → CANDOR higher |
+| rand_7_s1006 | 0.8708 → 0.8715; change +0.0007 [−0.0140, +0.0154], within shot noise | 0.8400 → 0.7860; change −0.0540 [−0.0714, −0.0366], **beyond shot noise** | +0.0308 → +0.0855; change +0.0548 [+0.0318, +0.0778] | CANDOR higher → CANDOR higher |
 
 Counts (summary rows of the same CSV):
-- Router verdict the same on both days: 4 of 6. QRoute higher on both days: 2 of 6 (`qaoa_8`,
+- Router verdict the same on both days: 4 of 6. CANDOR higher on both days: 2 of 6 (`qaoa_8`,
   `rand_7_s1006`). SABRE higher on either day: 0 of 6.
-- Fidelity change within shot noise: QRoute 6 of 6, SABRE 1 of 6.
+- Fidelity change within shot noise: CANDOR 6 of 6, SABRE 1 of 6.
 
-**Reading, with limits.** Repeatability is mixed: two circuits keep a clear QRoute lead, two flip
-between "QRoute higher" and "no detectable difference", and two show no difference on either day.
+**Reading, with limits.** Repeatability is mixed: two circuits keep a clear CANDOR lead, two flip
+between "CANDOR higher" and "no detectable difference", and two show no difference on either day.
 The day-to-day changes are mostly larger than shot noise, so single-job intervals understate the real
 uncertainty, and any per-circuit claim needs the run-to-run spread, not the shot-noise CI.
-The asymmetry (QRoute's fidelities stable, SABRE's moving) is an OBSERVATION from two runs of six
+The asymmetry (CANDOR's fidelities stable, SABRE's moving) is an OBSERVATION from two runs of six
 circuits, not an explained effect. The two-qubit errors were identical on both days, so it cannot be
 attributed to two-qubit calibration. Nor can it be attributed to different hardware: on both days
 the two routers' executed circuits used exactly the same physical qubits and the same couplers for
@@ -287,10 +287,10 @@ hypothesis; two runs of six circuits cannot establish it, and it is not claimed 
 
 Source: `results/hardware/prediction_check.csv` (`scripts/prediction_check.py`, local files only).
 
-- **Predictor (simulation side):** noise-model predicted ESP of QRoute's circuit minus SABRE's, as
+- **Predictor (simulation side):** noise-model predicted ESP of CANDOR's circuit minus SABRE's, as
   recorded at submission time. A model prediction, not a hardware result and not an Aer simulation.
   It is identical on both days because the two-qubit errors were identical.
-- **Outcome (hardware):** Hellinger-fidelity difference, QRoute minus SABRE, averaged over day 1 and
+- **Outcome (hardware):** Hellinger-fidelity difference, CANDOR minus SABRE, averaged over day 1 and
   day 2.
 - **Result:** Spearman ρ = +0.2571 over n = 6 circuits; bootstrap 95% interval [−1.0, +1.0]
   (2,000 resamples of whole circuits, seed 20261219, 3 undefined resamples dropped); exact
@@ -367,7 +367,7 @@ couplers the day-2 circuits used changed, the largest being 117-125 at +103.1%
 
 Day 3 re-routed on the new two-qubit data, so the SWAP counts are not day 2's:
 
-| Circuit | QRoute day 2 → day 3 | SABRE day 2 → day 3 |
+| Circuit | CANDOR day 2 → day 3 | SABRE day 2 → day 3 |
 |---|:---:|:---:|
 | qaoa_6 | 5 → **4** | 8 → **7** |
 | qaoa_8 | 8 → **7** | 14 → **12** |
@@ -404,23 +404,23 @@ bit-mapping and noiseless end-to-end checks in `scripts/analyse_ibm_job.py`.
 Hellinger fidelity against the exact ideal distribution, 4,000 shots. Intervals cover shot
 noise only, from one job in one calibration window.
 
-| Circuit | QRoute F | SABRE F | QRoute − SABRE (95% CI) | Verdict |
+| Circuit | CANDOR F | SABRE F | CANDOR − SABRE (95% CI) | Verdict |
 |---|:---:|:---:|:---:|---|
 | qaoa_6 | 0.967223 | 0.962284 | +0.004939 [−0.003059, +0.012937] | within shot noise |
-| qaoa_8 | 0.951561 | 0.937998 | **+0.013563 [+0.002509, +0.024617]** | QRoute higher |
+| qaoa_8 | 0.951561 | 0.937998 | **+0.013563 [+0.002509, +0.024617]** | CANDOR higher |
 | rand_8 | 0.879259 | 0.868375 | +0.010884 [−0.004241, +0.026009] | within shot noise |
 | rand_6_s1000 | 0.895464 | 0.884563 | +0.010901 [−0.002800, +0.024602] | within shot noise |
 | rand_6_s1005 | 0.775298 | 0.756477 | +0.018821 [−0.000196, +0.037838] | within shot noise |
 | rand_7_s1006 | 0.437859 | 0.607903 | **−0.170044 [−0.190897, −0.149191]** | SABRE higher |
 
-QRoute scored higher on five of six circuits, but only qaoa_8's interval excludes zero.
+CANDOR scored higher on five of six circuits, but only qaoa_8's interval excludes zero.
 rand_7_s1006 is a clear loss and is discussed below.
 
 ### Note: rand_7_s1006 reversed, and the cause is not established
 
 > **Wording corrected 21 December 2026.** This block first read "rand_7_s1006 is dominated by one bad
 > coupler" and said its fidelity "is set by that coupler rather than by routing quality". That
-> attributed the reversal to coupler 102-103 alone, which the crossing counts do not support: QRoute
+> attributed the reversal to coupler 102-103 alone, which the crossing counts do not support: CANDOR
 > crosses it 7 times and SABRE 8, so the router touching it less often is the one that scored lower.
 > The coupler is recorded below as a possible contributor, not as the cause. Full treatment in
 > `docs/CASE_RAND7_S1006.md`.
@@ -428,19 +428,19 @@ rand_7_s1006 is a clear loss and is discussed below.
 Both routings of rand_7_s1006 cross coupler **102-103, whose reported two-qubit error is
 0.12205** at the day-3 calibration, about 50 times the median of 0.002461 over the 348 re-measured values listed in
 `results/hardware/calibration_compare_day2_execution_vs_day3_execution.json`.
-QRoute crosses it 7 times and SABRE 8. No other circuit in the job touches it; their worst
+CANDOR crosses it 7 times and SABRE 8. No other circuit in the job touches it; their worst
 coupler is about 0.003. That coupler was already bad at day-2 execution (0.103201) and grew a
 further +18.3%.
 
 That coupler is the one grossly atypical element of the day-3 layout and is a **possible
-contributor** to both routers' collapse (QRoute 0.871517 to 0.437859, SABRE 0.786001 to 0.607903).
-It does not explain the reversal between them: QRoute crosses it less often, places fewer two-qubit
+contributor** to both routers' collapse (CANDOR 0.871517 to 0.437859, SABRE 0.786001 to 0.607903).
+It does not explain the reversal between them: CANDOR crosses it less often, places fewer two-qubit
 gates in total (59 against 62) and has the shallower circuit (245 against 264), and still scored
 lower. Day 3 also changed calibration and layout together, so the circuit's change cannot be split
 between them. **The cause is unexplained.**
 
 Separately, the **model predicted the opposite direction**: the
-predicted ESP favoured QRoute (0.354596 against 0.309404) while the hardware favoured SABRE
+predicted ESP favoured CANDOR (0.354596 against 0.309404) while the hardware favoured SABRE
 (0.437859 against 0.607903). This
 is a worked case for `K-15`: predicted ESP and measured Hellinger fidelity are different
 quantities and must not be mixed in one claim.

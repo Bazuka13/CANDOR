@@ -3,7 +3,7 @@
 Inputs are the `<job>_fidelity.csv` files written by scripts/analyse_ibm_job.py. For every
 (circuit, router) pair it reports the change in HARDWARE Hellinger fidelity between the two
 jobs, with a shot-noise-only interval (SEs combined in quadrature), and for every circuit
-whether the QRoute-minus-SABRE difference keeps its sign.
+whether the CANDOR-minus-SABRE difference keeps its sign.
 
 "Within shot noise" means the 95% interval of the change includes 0. A change outside that
 interval is variation that shot noise alone does not explain (device drift between the runs,
@@ -52,7 +52,7 @@ def main() -> None:
         )
         if is_diff:
             ci = lambda r: (float(r["ci95_low"]), float(r["ci95_high"]))
-            sig = lambda r: ("QRoute higher" if ci(r)[0] > 0 else
+            sig = lambda r: ("CANDOR higher" if ci(r)[0] > 0 else
                              "SABRE higher" if ci(r)[1] < 0 else "no detectable difference")
             row.update(verdict_a=sig(ra), verdict_b=sig(rb), same_verdict=sig(ra) == sig(rb),
                        same_sign=(fa > 0) == (fb > 0))
@@ -79,9 +79,9 @@ def main() -> None:
     rows.append(dict(circuit="ALL", quantity="router differences with the same sign on both days",
                      f_a="", f_b="", change_b_minus_a=sum(r["same_sign"] for r in diffs),
                      change_se=len(diffs), source="HARDWARE (count / of)"))
-    rows.append(dict(circuit="ALL", quantity="router differences, QRoute higher on BOTH days (CI > 0)",
+    rows.append(dict(circuit="ALL", quantity="router differences, CANDOR higher on BOTH days (CI > 0)",
                      f_a="", f_b="",
-                     change_b_minus_a=sum(r["verdict_a"] == r["verdict_b"] == "QRoute higher" for r in diffs),
+                     change_b_minus_a=sum(r["verdict_a"] == r["verdict_b"] == "CANDOR higher" for r in diffs),
                      change_se=len(diffs), source="HARDWARE (count / of)"))
 
     cols = []

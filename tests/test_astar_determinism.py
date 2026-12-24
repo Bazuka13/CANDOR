@@ -25,13 +25,13 @@ import time
 
 import pytest
 
-from qroute import load_backend
-from qroute.astar import astar_route
-from qroute.benchmarks import SUITE
-from qroute.circuit import DependencyDAG, prepare_circuit
-from qroute.placement import greedy_placement
-from qroute.pipeline import route
-from qroute.problem import RoutingProblem
+from candor import load_backend
+from candor.astar import astar_route
+from candor.benchmarks import SUITE
+from candor.circuit import DependencyDAG, prepare_circuit
+from candor.placement import greedy_placement
+from candor.pipeline import route
+from candor.problem import RoutingProblem
 
 
 @pytest.fixture(scope="module")
@@ -67,7 +67,7 @@ def test_pipeline_does_not_forward_a_clock_bound_to_astar(hw):
 
 
 def test_the_pipeline_source_does_not_pass_time_limit_to_astar():
-    import qroute.pipeline as pipeline
+    import candor.pipeline as pipeline
 
     src = inspect.getsource(pipeline.route)
     astar_call = src[src.index("astar_route("):]

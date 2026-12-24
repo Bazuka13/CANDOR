@@ -1,9 +1,9 @@
 """Batch Benchmark Runner and Performance Visualizer.
 
 Executes routing algorithms across the standard benchmark suite, including
-QRoute algorithms (A*-noise+comm, A*-noise, A*-hop+comm, A*-hop, Greedy, BFS) and
+CANDOR algorithms (A*-noise+comm, A*-noise, A*-hop+comm, A*-hop, Greedy, BFS) and
 Qiskit's built-in transpiler routing passes (Qiskit-Sabre, Qiskit-Lookahead-L1),
-plus QRoute's own randomized trial baseline (QRoute-Randomized).
+plus CANDOR's own randomized trial baseline (CANDOR-Randomized).
 
 Measures:
 - Circuit Depth
@@ -17,7 +17,7 @@ Saves quantitative results to CSV and comparative charts to PNG.
 
 Usage:
     python run_benchmarks.py --backend synthetic --beta 10.0 --out results
-    python run_benchmarks.py --backend synthetic --methods A*-noise+comm Qiskit-Sabre QRoute-Randomized
+    python run_benchmarks.py --backend synthetic --methods A*-noise+comm Qiskit-Sabre CANDOR-Randomized
 """
 
 from __future__ import annotations
@@ -30,11 +30,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from qroute import load_backend, route, METHODS
-from qroute.pipeline import build_routed_circuit
-from qroute.depth import depth_metrics
-from qroute.benchmarks import SUITE
-from qroute.problem import RouteResult
+from candor import load_backend, route, METHODS
+from candor.pipeline import build_routed_circuit
+from candor.depth import depth_metrics
+from candor.benchmarks import SUITE
+from candor.problem import RouteResult
 
 
 def build_row(
@@ -49,10 +49,10 @@ def build_row(
     completion can never be read as a search result (KNOWN_ISSUES K-3) and a
     skipped unitary check can never be read as a pass (K-6).
     """
-    # One depth scheme for every method (K-10). Both the Qiskit and the QRoute path
+    # One depth scheme for every method (K-10). Both the Qiskit and the CANDOR path
     # go through build_routed_circuit and then the same ASAP layering, rather than
-    # Qiskit reporting transpiled.depth() and QRoute reporting something computed
-    # here. info["depth"] is deliberately ignored; see qroute/depth.py.
+    # Qiskit reporting transpiled.depth() and CANDOR reporting something computed
+    # here. info["depth"] is deliberately ignored; see candor/depth.py.
     if res.success:
         metrics = depth_metrics(build_routed_circuit(res, info))
     else:
@@ -162,7 +162,7 @@ def attach_fidelity(
     (KNOWN_ISSUES K-2). The column is always written: a float on success, None
     with an explanatory note when the fidelity cannot be computed.
     """
-    from qroute.quantum_eval import FidelityUnavailable, noisy_fidelity
+    from candor.quantum_eval import FidelityUnavailable, noisy_fidelity
 
     l2p_final = res.l2p_final if layout is None else layout
     try:
@@ -184,7 +184,7 @@ def attach_fidelity(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="QRoute: Benchmark routing methods against Qiskit Transpiler.")
+    parser = argparse.ArgumentParser(description="CANDOR: Benchmark routing methods against Qiskit Transpiler.")
     parser.add_argument("--backend", default="synthetic", help="Hardware backend ('synthetic', 'fake_brisbane')")
     parser.add_argument("--beta", type=float, default=10.0, help="Coupler error penalty multiplier beta")
     parser.add_argument("--weight", type=float, default=1.0, help="Weighted-A* factor w")
@@ -280,16 +280,16 @@ def main() -> None:
     plt.savefig(chart_path)
     print(f"Saved comparative chart to {chart_path}")
 
-    # 2. Focused QRoute vs Qiskit Transpiler Head-to-Head plot
+    # 2. Focused CANDOR vs Qiskit Transpiler Head-to-Head plot
     # Head-to-head figure. 'Qiskit-Sabre' is the fair protocol (level 0, layout
-    # matched to QRoute); 'Qiskit-Sabre-L1' is Qiskit's own default settings,
+    # matched to CANDOR); 'Qiskit-Sabre-L1' is Qiskit's own default settings,
     # shown as a separate labelled column so the effect of the fairness change
     # is visible rather than hidden (KNOWN_ISSUES K-9).
     FOCUS_COLOURS = {
         "A*-noise+comm": "#10B981",
         "Qiskit-Sabre": "#3B82F6",
         "Qiskit-Sabre-L1": "#93C5FD",
-        "QRoute-Randomized": "#8B5CF6",
+        "CANDOR-Randomized": "#8B5CF6",
     }
     qiskit_focus = [m for m in FOCUS_COLOURS if m in df["method"].unique()]
     if len(qiskit_focus) >= 2:

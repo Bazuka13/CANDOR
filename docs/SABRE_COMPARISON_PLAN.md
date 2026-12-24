@@ -3,7 +3,7 @@
 **Written 22 December 2026, before any configuration was run.** No configuration in this plan has
 been executed. Nothing here reports a result.
 
-The purpose is to decide, in advance, exactly which SABRE configurations QRoute is compared against,
+The purpose is to decide, in advance, exactly which SABRE configurations CANDOR is compared against,
 what is measured, how the comparison is judged, and what would count as failure — so that the answer
 cannot be chosen after the numbers are seen.
 
@@ -61,7 +61,7 @@ against depth — is **off at level 0 and on from level 1 upward**.
 This means the repository's existing fair-protocol column, `Qiskit-Sabre`, differs from
 `Qiskit-Sabre-L1` in **three** ways at once, not one:
 
-1. the initial layout (QRoute's placement, versus Qiskit choosing its own),
+1. the initial layout (CANDOR's placement, versus Qiskit choosing its own),
 2. Qiskit's optimization passes (off at level 0, on at level 1),
 3. **the routing heuristic itself (`basic` at level 0, `decay` at level 1).**
 
@@ -69,7 +69,7 @@ Only the first of these was an intended part of the fairness design. The third w
 documented anywhere in this repository, and it is a confound in every existing comparison between the
 two columns. Separating the three is the main reason for this plan.
 
-### 1.3 What `qroute/qiskit_bench.py` currently uses
+### 1.3 What `candor/qiskit_bench.py` currently uses
 
 The module does **not** instantiate pass classes. It calls Qiskit's top-level transpiler.
 
@@ -82,16 +82,16 @@ The module does **not** instantiate pass classes. It calls Qiskit's top-level tr
 | Rejected | `"stochastic"` raises `ValueError` — Qiskit 2.x removed the `StochasticSwap` plugin |
 | Coupling map built by | `_build_coupling_map(hw)` |
 | Layout recovery | `_extract_layouts(transpiled, num_qubits)` |
-| Other baseline in the same module | `randomized_route(...)`, reported as `QRoute-Randomized`, which is **this repository's own router, not a Qiskit pass** |
+| Other baseline in the same module | `randomized_route(...)`, reported as `CANDOR-Randomized`, which is **this repository's own router, not a Qiskit pass** |
 
 Reported column names and what produces them:
 
 | Column | `routing_method` | `optimization_level` | `initial_layout` |
 |---|---|---:|---|
-| `Qiskit-Sabre` | `"sabre"` | 0 | QRoute's greedy placement |
+| `Qiskit-Sabre` | `"sabre"` | 0 | CANDOR's greedy placement |
 | `Qiskit-Sabre-L1` | `"sabre"` | 1 | chosen by Qiskit |
 | `Qiskit-Lookahead-L1` | `"lookahead"` | 1 | chosen by Qiskit |
-| `Qiskit-Basic` | `"basic"` | 0 | QRoute's greedy placement |
+| `Qiskit-Basic` | `"basic"` | 0 | CANDOR's greedy placement |
 
 Because `transpile(optimization_level=...)` fixes the heuristic, **configurations that need
 `heuristic="decay"` at level 0 cannot be produced through `transpile` alone**. They require building a
@@ -107,13 +107,13 @@ Five labels, as specified. (e) collapses into the others for the reason in secti
 | ID | Configuration | How it is produced | What it isolates |
 |---|---|---|---|
 | **(a)** | SABRE default, optimization level 1 | `transpile(routing_method="sabre", optimization_level=1)`, Qiskit chooses the layout | How Qiskit is actually used. The honest "out of the box" baseline |
-| **(b)** | SABRE level 0 with QRoute's placement | `transpile(routing_method="sabre", optimization_level=0, initial_layout=<QRoute greedy>)` | The existing fair column. Layout matched, optimization passes off, heuristic `basic` |
+| **(b)** | SABRE level 0 with CANDOR's placement | `transpile(routing_method="sabre", optimization_level=0, initial_layout=<CANDOR greedy>)` | The existing fair column. Layout matched, optimization passes off, heuristic `basic` |
 | **(c)** | SABRE level 0 with its own reverse-traversal layout | `SabreLayout` to obtain the layout, then routing at level 0 with that layout fixed | SABRE's published layout method, with optimization passes still off. Separates "lost layout" from "lost optimization passes" |
-| **(d)** | QRoute using the layout from (c) | QRoute's search, initial placement replaced by (c)'s layout | Whether QRoute's advantage survives when it is handed SABRE's layout instead of its own |
+| **(d)** | CANDOR using the layout from (c) | CANDOR's search, initial placement replaced by (c)'s layout | Whether CANDOR's advantage survives when it is handed SABRE's layout instead of its own |
 | **(e)** | LightSABRE | **Not separately runnable.** `SabreSwap` is LightSABRE in Qiskit 2.6.1 | Nothing additional. Recorded so the question is not asked again |
 
 **Additional configuration (b-decay), added because of the finding in 1.2.** SABRE at level 0, with
-QRoute's placement, built from a `PassManager` with `SabreSwap(..., heuristic="decay", trials=5)`.
+CANDOR's placement, built from a `PassManager` with `SabreSwap(..., heuristic="decay", trials=5)`.
 Without it, (a) versus (b) cannot distinguish the heuristic change from the layout and optimization
 changes, and the existing fair column cannot be interpreted. This configuration is the one new piece
 of code the comparison requires.
@@ -122,12 +122,12 @@ of code the comparison requires.
 
 | Pair | Question it answers |
 |---|---|
-| QRoute vs (b) | The existing headline claim, unchanged |
-| QRoute vs (a) | Does QRoute beat Qiskit as it is actually used? |
+| CANDOR vs (b) | The existing headline claim, unchanged |
+| CANDOR vs (a) | Does CANDOR beat Qiskit as it is actually used? |
 | (b) vs (b-decay) | **How much of the fair column is the `basic` heuristic?** |
 | (b-decay) vs (c) | How much is the layout? |
 | (c) vs (a) | How much is Qiskit's optimization passes? |
-| QRoute vs (d) | Does QRoute's advantage depend on its own placement? |
+| CANDOR vs (d) | Does CANDOR's advantage depend on its own placement? |
 
 ---
 
@@ -139,10 +139,10 @@ two-qubit gates, as recorded in `results/week3/benchmark_set.csv` and summarised
 `results/week3/benchmark_summary.csv`.
 
 No circuit is added, removed or reseeded. The device is the 68-qubit synthetic heavy-hex topology
-with calibration seeds 0 and 1, `region=False`, unchanged. QRoute's parameters are unchanged:
+with calibration seeds 0 and 1, `region=False`, unchanged. CANDOR's parameters are unchanged:
 β = 10.0, w = 1.0, node budget 20,000, no time limit.
 
-**Fallback rows are handled exactly as before:** a QRoute row whose search exhausted the node budget
+**Fallback rows are handled exactly as before:** a CANDOR row whose search exhausted the node budget
 is flagged and is excluded from every claim about A\* behaviour. Completed and fallback subsets are
 reported separately, never pooled.
 
@@ -192,7 +192,7 @@ the benchmark set, the seeds, the device model, or any existing results file.
 **Must be added:** one function that builds a `PassManager` with `SabreSwap(coupling_map,
 heuristic=..., seed=..., trials=5)` so that the heuristic can be set independently of the
 optimization level, plus a `SabreLayout`-based layout extraction for configuration (c). Both are new
-code paths in `qroute/qiskit_bench.py` and both require:
+code paths in `candor/qiskit_bench.py` and both require:
 
 - a test that the routed circuit is legal on the coupling map,
 - a test that the unitary is preserved up to the final permutation, for circuits of at most 10 qubits,
@@ -211,28 +211,28 @@ below, unedited.** v2 was written after the v1 result, and says so.
 ### 7.1 v1 (superseded)
 
 **v1 FAILED on condition 3, and its second failure clause did not check direction: it
-fires whether configuration (d) is better or worse than QRoute, while only one of those
+fires whether configuration (d) is better or worse than CANDOR, while only one of those
 two directions indicates the placement artefact the clause was written to detect** (see
 `results/sabre_matrix/SUMMARY.md` §10.4).
 
 The text below is exactly as pre-registered. Nothing in it has been changed.
 
-The comparison is designed to answer one question: **is QRoute's reported advantage an artefact of the
+The comparison is designed to answer one question: **is CANDOR's reported advantage an artefact of the
 fair protocol's configuration, or does it survive once layout, optimization passes and routing
 heuristic are separated?**
 
 The criterion is stated so that it can fail.
 
-**The claim "QRoute matches or beats a fairly configured SABRE where its search completes" is
+**The claim "CANDOR matches or beats a fairly configured SABRE where its search completes" is
 upheld only if, on the completed-A\* subset:**
 
-1. QRoute's SWAP count is **lower than or equal to** configuration **(b-decay)** on at least
+1. CANDOR's SWAP count is **lower than or equal to** configuration **(b-decay)** on at least
    **80%** of pairs, with no pair losing by more than **2** SWAPs; and
 2. the median paired SWAP difference against **(b-decay)** is **≤ 0**, with a bootstrap 95% interval
    whose upper bound does not exceed **+1** SWAP; and
-3. QRoute's advantage against **(d)** — SABRE's own layout handed to QRoute — has a bootstrap 95%
+3. CANDOR's advantage against **(d)** — SABRE's own layout handed to CANDOR — has a bootstrap 95%
    interval that **includes the (b-decay) comparison's point estimate**, which would indicate the
-   advantage does not depend on QRoute's placement.
+   advantage does not depend on CANDOR's placement.
 
 **The claim is weakened, and the report must say so, if:**
 
@@ -242,12 +242,12 @@ upheld only if, on the completed-A\* subset:**
 
 **The claim fails, and the report must record it as failed, if:**
 
-- QRoute loses to **(b-decay)** on more pairs than it wins on the completed-A\* subset; or
-- QRoute's advantage disappears when handed SABRE's layout in **(d)**, meaning the result was a
+- CANDOR loses to **(b-decay)** on more pairs than it wins on the completed-A\* subset; or
+- CANDOR's advantage disappears when handed SABRE's layout in **(d)**, meaning the result was a
   placement effect rather than a routing effect.
 
 Against **(a)**, default-settings SABRE, **no success criterion is set**, because the existing results
-already show QRoute losing on some circuits there. That comparison is reported for honesty, not as a
+already show CANDOR losing on some circuits there. That comparison is reported for honesty, not as a
 test to be passed.
 
 ---
@@ -260,10 +260,10 @@ numbers are visible is weaker evidence than one written before, and no amount of
 explanation changes that.
 
 **What v2 changes, and why it is a correction rather than a way to get a pass.** v1's
-condition 3 and its second failure clause both tested whether QRoute loses to
-configuration (d) — QRoute running on SABRE's layout. Neither checked the *direction* of
-the difference. A placement artefact would show up as QRoute being **worse** without its
-own placement; what the data show is QRoute being **better** with SABRE's layout, which
+condition 3 and its second failure clause both tested whether CANDOR loses to
+configuration (d) — CANDOR running on SABRE's layout. Neither checked the *direction* of
+the difference. A placement artefact would show up as CANDOR being **worse** without its
+own placement; what the data show is CANDOR being **better** with SABRE's layout, which
 is the opposite finding and is not evidence against the routing claim at all. v1
 therefore failed on a test that could not distinguish the two cases. v2 replaces it with
 a directional test, (d) against (c), where both routers use SABRE's layout and neither
@@ -276,17 +276,17 @@ sensitivity check and moves two things that v1 never tested into explicit report
 status. If v2 made the headline easier to pass, it would not be a correction; it does
 not.
 
-All conditions are evaluated on the **completed-A\* subset**: pairs where QRoute's
+All conditions are evaluated on the **completed-A\* subset**: pairs where CANDOR's
 search finished within the 20,000-node budget and the circuit is non-trivial. A fallback
 row is never counted as an A\* result (K-3). Statistics follow §5 unchanged: paired
 differences, cluster bootstrap over whole circuits, 2,000 resamples, seed recorded.
 
-Differences are **QRoute minus the comparison configuration**, so a negative SWAP
-difference favours QRoute.
+Differences are **CANDOR minus the comparison configuration**, so a negative SWAP
+difference favours CANDOR.
 
 #### Condition 1 — headline (pass/fail)
 
-Against **(b-decay)**, on completed-A\* pairs, QRoute's **median paired SWAP difference
+Against **(b-decay)**, on completed-A\* pairs, CANDOR's **median paired SWAP difference
 must be ≤ 0**. The bootstrap 95% interval is reported alongside it.
 
 #### Condition 2 — sensitivity (pass/fail)
@@ -299,22 +299,22 @@ must be reported that way.
 #### Condition 3 — routing effect, directional (pass/fail)
 
 Comparing **(d) with (c)** — both on SABRE's reverse-traversal layout, neither with
-Qiskit's optimization passes — QRoute's **median paired SWAP difference must be ≤ 0**.
+Qiskit's optimization passes — CANDOR's **median paired SWAP difference must be ≤ 0**.
 
-**Failure means QRoute is worse in the median.** This is the directional fix: the
+**Failure means CANDOR is worse in the median.** This is the directional fix: the
 condition can only fail in the one direction that actually undermines the routing claim.
 
 #### Condition 4 — placement effect (report only, not pass/fail)
 
-QRoute's own placement against SABRE's layout, both with QRoute's search — that is,
+CANDOR's own placement against SABRE's layout, both with CANDOR's search — that is,
 (qroute) against (d) — with bootstrap intervals on **SWAP count** and on **predicted
-ESP**. Reported, never scored. Which placement is better is a finding about QRoute's
+ESP**. Reported, never scored. Which placement is better is a finding about CANDOR's
 placement, not a test the routing claim has to survive, and the two metrics may disagree.
 
 #### Depth and optimization passes (report only, not pass/fail)
 
 Depth, and the contribution of Qiskit's optimization passes ((c) against (a)), are
-**reported with intervals and never scored**. QRoute does not optimise depth and runs no
+**reported with intervals and never scored**. CANDOR does not optimise depth and runs no
 post-routing optimization passes, so a pass/fail test on either would measure a
 difference in scope rather than in routing quality. They are reported because they are
 real limitations, not because they are being tested.

@@ -38,7 +38,7 @@ from week3_common import (  # noqa: E402
     time_range,
     write_csv,
 )
-from qroute.benchmarks import qaoa_maxcut, random_cx  # noqa: E402
+from candor.benchmarks import qaoa_maxcut, random_cx  # noqa: E402
 
 EXACT_SIZES = [6, 8, 10, 12]
 BOUNDED_SIZES = [16, 20, 24, 30]

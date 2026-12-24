@@ -2,7 +2,7 @@
 
 Five configurations over the Week 3 benchmark set. The plan is the only source of the
 design; this script adds no configuration and changes no routing code. Every router is
-called through `qroute.pipeline.route`, which verifies each result, so no row here is
+called through `candor.pipeline.route`, which verifies each result, so no row here is
 reported on a different footing from any other (KNOWN_ISSUES K-7).
 
 Checkpointing: one CSV per configuration, written as soon as that configuration
@@ -25,9 +25,9 @@ from typing import Any, Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from qroute.circuit import DependencyDAG, prepare_circuit  # noqa: E402
-from qroute.depth import depth_metrics  # noqa: E402
-from qroute.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.circuit import DependencyDAG, prepare_circuit  # noqa: E402
+from candor.depth import depth_metrics  # noqa: E402
+from candor.pipeline import build_routed_circuit, route  # noqa: E402
 from scripts.week3_common import (  # noqa: E402
     BETA,
     CALIBRATION_SEEDS,
@@ -44,17 +44,17 @@ from scripts.week3_common import (  # noqa: E402
 # (plan section 1).
 CONFIGURATIONS = [
     ("a", "Qiskit-Sabre-L1", "SABRE default, optimization level 1, Qiskit's own layout"),
-    ("b", "Qiskit-Sabre", "SABRE level 0, QRoute's placement, heuristic basic"),
-    ("b-decay", "Qiskit-Sabre-L0-decay", "SABRE level 0, QRoute's placement, heuristic decay"),
+    ("b", "Qiskit-Sabre", "SABRE level 0, CANDOR's placement, heuristic basic"),
+    ("b-decay", "Qiskit-Sabre-L0-decay", "SABRE level 0, CANDOR's placement, heuristic decay"),
     ("c", "Qiskit-Sabre-L0-ownlayout", "SABRE level 0, SABRE's reverse-traversal layout"),
-    ("d", "A*-noise+comm", "QRoute using the layout from configuration (c)"),
-    # QRoute with its own greedy placement. Not one of the plan's lettered SABRE
+    ("d", "A*-noise+comm", "CANDOR using the layout from configuration (c)"),
+    # CANDOR with its own greedy placement. Not one of the plan's lettered SABRE
     # configurations, but every comparison pair in plan section 2.1 except
     # (b)-vs-(b-decay), (b-decay)-vs-(c) and (c)-vs-(a) is measured against it, so the
     # matrix cannot be analysed without it. Identical settings to the Week 3
     # benchmark set, which lets the column be cross-checked against
     # results/week3/benchmark_set.csv.
-    ("qroute", "A*-noise+comm", "QRoute with its own greedy interaction-graph placement"),
+    ("qroute", "A*-noise+comm", "CANDOR with its own greedy interaction-graph placement"),
 ]
 
 
@@ -72,7 +72,7 @@ def run_configuration(config_id: str, method: str, description: str) -> List[Dic
     A pair that raises is recorded with its error and `ok=False`; it is never dropped,
     because a silently shorter denominator is how a comparison lies.
     """
-    from qroute.qiskit_bench import sabre_reverse_traversal_layout
+    from candor.qiskit_bench import sabre_reverse_traversal_layout
 
     rows: List[Dict[str, Any]] = []
     entries = benchmark_set()
@@ -103,7 +103,7 @@ def run_configuration(config_id: str, method: str, description: str) -> List[Dic
             try:
                 kwargs: Dict[str, Any] = {}
                 if config_id == "d":
-                    # Configuration (d) is QRoute handed configuration (c)'s layout.
+                    # Configuration (d) is CANDOR handed configuration (c)'s layout.
                     # Recomputed here with the same seed (c) uses, so the two columns
                     # genuinely share one placement.
                     kwargs["initial_layout"] = sabre_reverse_traversal_layout(

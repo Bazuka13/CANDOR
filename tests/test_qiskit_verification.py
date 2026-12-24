@@ -21,13 +21,13 @@ import pytest
 from qiskit import QuantumCircuit, transpile
 from qiskit.quantum_info import Statevector
 
-from qroute.benchmarks import SUITE
-from qroute.circuit import DependencyDAG, prepare_circuit
-from qroute.hardware import load_backend
-from qroute.pipeline import METHODS, build_routed_circuit, route
-from qroute.placement import greedy_placement
-from qroute.qiskit_bench import _build_coupling_map, qiskit_route
-from qroute.verify import (
+from candor.benchmarks import SUITE
+from candor.circuit import DependencyDAG, prepare_circuit
+from candor.hardware import load_backend
+from candor.pipeline import METHODS, build_routed_circuit, route
+from candor.placement import greedy_placement
+from candor.qiskit_bench import _build_coupling_map, qiskit_route
+from candor.verify import (
     RoutingLegalityError,
     UnitaryEquivalenceError,
     _full_layout_permutation,
@@ -270,12 +270,12 @@ def test_full_layout_permutation_is_empty_without_a_layout() -> None:
 
 
 @pytest.mark.parametrize("cname", SMALL_CIRCUITS)
-def test_sabre_receives_the_same_initial_layout_as_qroute(hw, cname) -> None:
-    """K-9: the fair protocol hands Qiskit QRoute's placement, not its own."""
+def test_sabre_receives_the_same_initial_layout_as_candor(hw, cname) -> None:
+    """K-9: the fair protocol hands Qiskit CANDOR's placement, not its own."""
     _, l2p0 = _placement(SUITE[cname](), hw)
     res, _ = route(SUITE[cname](), hw, method="Qiskit-Sabre")
     assert tuple(res.l2p_init) == l2p0, (
-        f"SABRE started from {tuple(res.l2p_init)} but QRoute was placed at {l2p0}; "
+        f"SABRE started from {tuple(res.l2p_init)} but CANDOR was placed at {l2p0}; "
         "the comparison would measure layout selection, not routing"
     )
 
@@ -294,11 +294,11 @@ def test_fair_protocol_sabre_records_its_settings_in_the_note(hw, cname) -> None
     res, info = route(SUITE[cname](), hw, method="Qiskit-Sabre")
     assert info["optimization_level"] == 0
     assert "optimization_level=0" in res.note
-    assert "matched to QRoute" in res.note
+    assert "matched to CANDOR" in res.note
 
 
 @pytest.mark.parametrize("cname", SMALL_CIRCUITS)
-@pytest.mark.parametrize("method", QISKIT_METHODS + ["QRoute-Randomized"])
+@pytest.mark.parametrize("method", QISKIT_METHODS + ["CANDOR-Randomized"])
 def test_every_non_astar_method_reports_a_real_verification_status(
     hw, cname, method
 ) -> None:
@@ -314,17 +314,17 @@ def test_every_non_astar_method_reports_a_real_verification_status(
 
 
 @pytest.mark.parametrize("cname", SMALL_CIRCUITS)
-def test_qroute_and_sabre_report_the_same_verification_status(hw, cname) -> None:
+def test_candor_and_sabre_report_the_same_verification_status(hw, cname) -> None:
     """K-18: the headline comparison must not pit verified against unverified."""
-    qroute_res, _ = route(SUITE[cname](), hw, method="A*-noise+comm")
+    candor_res, _ = route(SUITE[cname](), hw, method="A*-noise+comm")
     sabre_res, _ = route(SUITE[cname](), hw, method="Qiskit-Sabre")
 
-    assert qroute_res.unitary_check == sabre_res.unitary_check, (
-        f"{cname}: QRoute reports {qroute_res.unitary_check!r} but SABRE reports "
+    assert candor_res.unitary_check == sabre_res.unitary_check, (
+        f"{cname}: CANDOR reports {candor_res.unitary_check!r} but SABRE reports "
         f"{sabre_res.unitary_check!r}. A table placing these side by side would "
         "compare a verified result against an unverified one."
     )
-    assert qroute_res.unitary_check == "passed"
+    assert candor_res.unitary_check == "passed"
 
 
 def test_verification_can_be_disabled_but_then_reports_not_run(hw) -> None:
@@ -374,8 +374,8 @@ def test_a_broken_transpiler_result_raises_instead_of_being_recorded(
     hw, monkeypatch
 ) -> None:
     """A failed equivalence check must raise, not land in the CSV as a number."""
-    import qroute.pipeline as pipeline
-    from qroute.verify import UnitaryCheckStatus
+    import candor.pipeline as pipeline
+    from candor.verify import UnitaryCheckStatus
 
     monkeypatch.setattr(
         pipeline,
@@ -391,7 +391,7 @@ def test_a_broken_transpiler_result_raises_instead_of_being_recorded(
 
 def test_every_registered_qiskit_method_is_mapped_to_a_pass_and_level() -> None:
     """A method in METHODS with no entry in _QISKIT_METHODS would KeyError."""
-    from qroute.pipeline import _QISKIT_METHODS
+    from candor.pipeline import _QISKIT_METHODS
 
     for name, (algo, _, _) in METHODS.items():
         if algo.startswith("qiskit_"):
@@ -411,7 +411,7 @@ def test_lookahead_runs_at_level_1_only(hw) -> None:
     """K-21: LookaheadSwap at level 0 with a matched layout does not terminate.
 
     Measured on qaoa_8 / 68-qubit heavy-hex: 0.36s at level 1 with a free
-    layout, versus >90s abandoned at level 0 with QRoute's layout. A matched
+    layout, versus >90s abandoned at level 0 with CANDOR's layout. A matched
     layout forces Lookahead to search for more SWAPs, and its search cost grows
     steeply with that count.
 
@@ -419,7 +419,7 @@ def test_lookahead_runs_at_level_1_only(hw) -> None:
     never mistaken for a fair-protocol row. This test pins that wiring; without
     it, someone restoring level 0 would hang the benchmark instead of failing.
     """
-    from qroute.pipeline import _QISKIT_METHODS
+    from candor.pipeline import _QISKIT_METHODS
 
     assert "Qiskit-Lookahead" not in METHODS, (
         "an unlabelled 'Qiskit-Lookahead' implies the fair protocol, which it "
@@ -446,14 +446,14 @@ def test_only_sabre_runs_under_the_fair_protocol(hw) -> None:
     Qiskit's level-0 preset as it comes and so routes with heuristic='basic', and
     'Qiskit-Sabre-L0-decay', which pins heuristic='decay', and
     'Qiskit-Sabre-L0-ownlayout', which keeps level 0 but hands SABRE its own
-    reverse-traversal layout instead of QRoute's. Together they separate the
+    reverse-traversal layout instead of CANDOR's. Together they separate the
     layout, the optimization passes and the heuristic
     (docs/SABRE_COMPARISON_PLAN.md). All three are SABRE; no other router joins them.
 
-    Only the first two match QRoute's layout, so only those two are the fair protocol
+    Only the first two match CANDOR's layout, so only those two are the fair protocol
     in the strict sense; (c) is listed here because it too runs at level 0.
     """
-    from qroute.pipeline import _QISKIT_METHODS
+    from candor.pipeline import _QISKIT_METHODS
 
     fair = sorted(
         name

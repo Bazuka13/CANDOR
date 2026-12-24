@@ -8,7 +8,7 @@ stronger than the headline paragraph.
 
 ## Headline (agreed wording, 21 December 2026)
 
-Across three runs of six routed circuits on ibm_fez, under two calibrations and different qubit layouts, QRoute's circuits scored higher than SABRE's on 15 of 18 circuit-run pairs. The qaoa_8 advantage was present in all three runs. On rand_7_s1006, the one large reversal, SABRE scored higher in the third run, and this is not yet explained.
+Across three runs of six routed circuits on ibm_fez, under two calibrations and different qubit layouts, CANDOR's circuits scored higher than SABRE's on 15 of 18 circuit-run pairs. The qaoa_8 advantage was present in all three runs. On rand_7_s1006, the one large reversal, SABRE scored higher in the third run, and this is not yet explained.
 
 (`rand_7` is `rand_7_s1006`. "Higher" in the headline counts point estimates; which of those
 differences are larger than shot noise is given per circuit below.)
@@ -35,7 +35,7 @@ Calibration comparisons: `results/hardware/calibration_compare_day1_submit_vs_da
 
 - Six circuits of 6 to 8 qubits, chosen by rules fixed before any candidate was evaluated (D-33):
   `qaoa_6`, `qaoa_8`, `rand_8`, `rand_6_s1000`, `rand_6_s1005`, `rand_7_s1006`.
-- Each circuit routed by QRoute (`A*-noise+comm`) and by SABRE from the **same initial layout**,
+- Each circuit routed by CANDOR (`A*-noise+comm`) and by SABRE from the **same initial layout**,
   translated to native gates the same way, 4,000 shots each, both routers in the same job.
 - On all three runs the two routers' circuits used exactly the same physical qubits and couplers as
   each other; they differ in how many two-qubit gates they place there and in what order.
@@ -75,7 +75,7 @@ and the execution conditions agree.
 
 ## Per-circuit results, all three runs
 
-Hellinger fidelity difference, QRoute minus SABRE, per run. **Every interval covers shot noise only**,
+Hellinger fidelity difference, CANDOR minus SABRE, per run. **Every interval covers shot noise only**,
 within one job: it excludes run-to-run variation, device drift and layout change. The spread columns
 are the change between consecutive runs, also shot noise only.
 
@@ -95,7 +95,7 @@ Sources: `results/hardware/dcing41kg2os73eju370_fidelity.csv`,
 
 Per-router fidelity, run 1 → run 2 → run 3:
 
-| Circuit | QRoute | SABRE |
+| Circuit | CANDOR | SABRE |
 |---|---|---|
 | `qaoa_6` | 0.953067 → 0.955037 → 0.967223 | 0.956312 → 0.949403 → 0.962284 |
 | `qaoa_8` | 0.946163 → 0.947598 → 0.951561 | 0.919038 → 0.892115 → 0.937998 |
@@ -108,9 +108,9 @@ Per-router fidelity, run 1 → run 2 → run 3:
 
 Counted from the three `_fidelity.csv` files:
 
-- QRoute's point estimate higher: **15 of 18** circuit-run pairs — run 1: 4 of 6, run 2: 6 of 6,
+- CANDOR's point estimate higher: **15 of 18** circuit-run pairs — run 1: 4 of 6, run 2: 6 of 6,
   run 3: 5 of 6. SABRE's higher in the other 3 (`qaoa_6` run 1, `rand_8` run 1, `rand_7_s1006` run 3).
-- Shot-noise interval excluding zero in QRoute's favour: **7 of 18** (`qaoa_8` all three runs,
+- Shot-noise interval excluding zero in CANDOR's favour: **7 of 18** (`qaoa_8` all three runs,
   `rand_6_s1000` run 1, `rand_7_s1006` runs 1 and 2, `rand_6_s1005` run 2).
 - Shot-noise interval excluding zero in SABRE's favour: **1 of 18** (`rand_7_s1006`, run 3).
 - The remaining 10 pairs have intervals containing zero: no difference detectable above shot noise.
@@ -120,7 +120,7 @@ contain zero even before run-to-run variation is counted.
 
 ### `qaoa_8`: the one circuit with a consistent advantage
 
-QRoute was higher in **all three runs, and every run's interval excluded zero**: +0.027125
+CANDOR was higher in **all three runs, and every run's interval excluded zero**: +0.027125
 [+0.015357, +0.038893], +0.055483 [+0.042869, +0.068097] and +0.013563 [+0.002509, +0.024617]. It is
 the only circuit of the six for which this holds. The advantage is not stable in size: run 2 to run 1
 is +0.028358 [+0.011108, +0.045608] and run 3 to run 2 is −0.041920 [−0.058691, −0.025149], both
@@ -130,9 +130,9 @@ two calibrations and two layouts; the magnitude did not.
 
 ### `rand_7_s1006`: a large reversal that is not explained
 
-QRoute was higher in runs 1 and 2 (+0.030751 and +0.085516, both intervals excluding zero) and
+CANDOR was higher in runs 1 and 2 (+0.030751 and +0.085516, both intervals excluding zero) and
 **lower in run 3** (−0.170044 [−0.190897, −0.149191]). The change between runs 2 and 3 is −0.255560
-[−0.282447, −0.228673]. Both routers' absolute fidelity fell: QRoute 0.871517 → 0.437859 and SABRE
+[−0.282447, −0.228673]. Both routers' absolute fidelity fell: CANDOR 0.871517 → 0.437859 and SABRE
 0.786001 → 0.607903.
 
 **The cause is not established.** One possible contributor is coupler **102-103**, whose reported
@@ -140,10 +140,10 @@ two-qubit error at run 3's calibration is **0.122049**, about 50 times the media
 the 348 re-measured values listed in
 `results/hardware/calibration_compare_day2_execution_vs_day3_execution.json`. Run 3's layout crosses
 it; runs 1 and 2 did not use it at all. But the coupler does not by
-itself explain the reversal: on run 3, **QRoute crosses 102-103 seven times and SABRE eight**
+itself explain the reversal: on run 3, **CANDOR crosses 102-103 seven times and SABRE eight**
 (`results/hardware/dckkn6hkg2os73emh2v0_resources.json`), so the router that touches the bad coupler
 *less* is the one that scored *lower*. The model also predicted the opposite direction: predicted ESP
-favoured QRoute (0.354596 against SABRE's 0.309404) while the hardware favoured SABRE (0.437859
+favoured CANDOR (0.354596 against SABRE's 0.309404) while the hardware favoured SABRE (0.437859
 against 0.607903).
 
 Because run 3 changed calibration and layout together, the circuit's own change cannot be separated
@@ -160,7 +160,7 @@ reader does not mistake the values for a fault in the noise model.
 
 ## Does the simulated advantage predict the hardware difference? (hypothesis, inconclusive)
 
-Spearman ρ between the model-predicted ESP advantage (QRoute − SABRE, a model prediction) and the
+Spearman ρ between the model-predicted ESP advantage (CANDOR − SABRE, a model prediction) and the
 hardware fidelity difference averaged over the three runs: **ρ = 0.2571**, bootstrap 95% interval
 **[−1.0000, +1.0000]**, exact permutation **p = 0.6583**
 (`results/hardware/prediction_check.csv`; 2,000 whole-circuit resamples, seed 20261219, 3 dropped as
@@ -186,8 +186,8 @@ cases, while `rand_7_s1006`'s rank moved from the top of the outcome ordering to
   circuits, so the three runs are not three independent re-routings; only run 3 re-routed.
 - Run 3 changed two things at once, calibration and layout, so differences involving it cannot be
   attributed to either.
-- Circuits were eligible only if QRoute's A* search completed (D-33): the regime most favourable to
-  QRoute. The result says nothing about circuits where A* falls back.
+- Circuits were eligible only if CANDOR's A* search completed (D-33): the regime most favourable to
+  CANDOR. The result says nothing about circuits where A* falls back.
 - Shot-noise intervals understate total uncertainty. Several fidelities changed between runs by more
   than shot noise explains, and `rand_7_s1006` changed by an order of magnitude more.
 - Hellinger fidelity against the ideal distribution is one figure of merit; ESP is a model quantity

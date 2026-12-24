@@ -1,17 +1,17 @@
 """Noisy simulation of the benchmark-set circuits of 8 qubits or fewer. SIMULATION ONLY.
 
-For every benchmark-set circuit with n <= 8, on both calibration samples, routes with QRoute
+For every benchmark-set circuit with n <= 8, on both calibration samples, routes with CANDOR
 (`A*-noise+comm`) and SABRE (`Qiskit-Sabre`, fair protocol: level 0, same initial layout) using the
 same settings as results/week3/benchmark_set.csv (scripts/week3_common.run_one), then reports two
 DIFFERENT quantities, never combined:
 
-  esp_MODEL               estimated success probability from QRoute's analytic noise model:
+  esp_MODEL               estimated success probability from CANDOR's analytic noise model:
                           product of (1 - e) over two-qubit gates, e = coupler error. A model
                           prediction, computed without simulating anything.
   hellinger_SIMULATION    Hellinger fidelity between the ideal output distribution and a Qiskit Aer
                           noisy simulation (8,192 shots, seed 7) with two-qubit depolarising noise
                           p = 4e/3 per coupler: the corrected convention, where e is the average
-                          gate error (qroute/quantum_eval.py, tests/test_noise_convention.py).
+                          gate error (candor/quantum_eval.py, tests/test_noise_convention.py).
 
 Neither is a hardware result. Hellinger fidelity cannot discriminate routers when the ideal output
 is close to uniform (KNOWN_ISSUES K-25), so `uniform_vs_ideal_F` is reported for every circuit:
@@ -45,8 +45,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from qiskit.quantum_info import Statevector, hellinger_fidelity  # noqa: E402
 
-from qroute.pipeline import build_routed_circuit, route  # noqa: E402
-from qroute.quantum_eval import FidelityUnavailable, noisy_fidelity  # noqa: E402
+from candor.pipeline import build_routed_circuit, canonical_method_name, route  # noqa: E402
+from candor.quantum_eval import FidelityUnavailable, noisy_fidelity  # noqa: E402
 from week3_common import BETA, CALIBRATION_SEEDS, MAX_NODES, benchmark_set, device  # noqa: E402
 
 MAX_QUBITS = 8
@@ -72,7 +72,9 @@ def _write(path, rows):
 
 
 def main() -> None:
-    frozen = {(r["circuit"], r["calibration"], r["method"]): r
+    # FROZEN predates the 24 December 2026 rename, so its method labels are mapped
+    # onto the current names rather than the file being rewritten (D-42).
+    frozen = {(r["circuit"], r["calibration"], canonical_method_name(r["method"])): r
               for r in csv.DictReader(io.open(FROZEN, encoding="utf-8"))}
     entries = [e for e in benchmark_set() if e["build"]().num_qubits <= MAX_QUBITS]
     rows = []
@@ -121,7 +123,7 @@ def main() -> None:
                       "hellinger_SIMULATION = Aer noisy simulation, p = 4e/3.")
     _write(OUT, rows)
 
-    # Paired summary: QRoute minus SABRE, completed A* only (fallback rows are not A* results).
+    # Paired summary: CANDOR minus SABRE, completed A* only (fallback rows are not A* results).
     by = {}
     for r in rows:
         by.setdefault((r["circuit"], r["calibration"]), {})[r["method"]] = r
@@ -136,12 +138,14 @@ def main() -> None:
                  if q[metric] is not None and s[metric] is not None]
             summ.append(dict(
                 subset=label, metric=metric, pairs=len(d),
+                # `qroute_higher` keeps its old spelling here and below: it is a column
+                # name in the frozen results/week3/noisy_simulation_summary.csv (D-42).
                 qroute_higher=sum(x > 0 for x in d), equal=sum(x == 0 for x in d),
                 sabre_higher=sum(x < 0 for x in d),
                 median_difference=round(float(np.median(d)), 6) if d else "",
                 min_difference=round(float(min(d)), 6) if d else "",
                 max_difference=round(float(max(d)), 6) if d else "",
-                note=("QRoute minus SABRE, per (circuit, calibration). SIMULATION. "
+                note=("CANDOR minus SABRE, per (circuit, calibration). SIMULATION. "
                       + ("Model prediction." if metric == "esp_MODEL" else
                          "Aer noisy simulation; insensitive where uniform_vs_ideal_F is high (K-25)."))))
     disc = [(q, s) for q, s in pairs if not q["fallback"] and q["uniform_vs_ideal_F"] < 0.9]

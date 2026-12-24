@@ -1,6 +1,6 @@
-"""Does the simulated QRoute advantage predict the hardware advantage? Reads local files only.
+"""Does the simulated CANDOR advantage predict the hardware advantage? Reads local files only.
 
-Predictor ("simulated advantage"): the noise-model predicted ESP of QRoute's routed circuit minus
+Predictor ("simulated advantage"): the noise-model predicted ESP of CANDOR's routed circuit minus
 SABRE's, as recorded in results/hardware/jobs.jsonl at submission time, before any hardware
 result existed. This is the project's simulation-side quantity (a calibration-based model
 prediction, D-31). It is NOT an Aer noisy simulation and NOT a hardware result.
@@ -9,7 +9,7 @@ Both predictor and outcome are averaged over the listed runs. Days 1 and 2 route
 two-qubit data, so they contribute the same predicted value; day 3 re-routed (D-37) and
 contributes its own, so the predictor is not constant across runs.
 
-Outcome: the HARDWARE Hellinger-fidelity difference (QRoute minus SABRE) per circuit, averaged
+Outcome: the HARDWARE Hellinger-fidelity difference (CANDOR minus SABRE) per circuit, averaged
 over the given day-run jobs.
 
 Statistic: Spearman rank correlation over circuits, with a bootstrap 95% percentile interval that
@@ -36,8 +36,8 @@ import numpy as np
 from scipy.stats import spearmanr
 
 OUT_DIR = os.path.join("results", "hardware")
-QROUTE, SABRE = "A*-noise+comm", "Qiskit-Sabre"
-DIFF = f"{QROUTE} minus {SABRE}"
+CANDOR, SABRE = "A*-noise+comm", "Qiskit-Sabre"
+DIFF = f"{CANDOR} minus {SABRE}"
 N_BOOT, SEED = 2000, 20261219
 
 
@@ -50,7 +50,7 @@ def _records(job_ids):
 def _predicted(rec):
     esp = {(p["circuit"], p["router"]): float(p["esp_model"]) for p in rec["pubs"]}
     circuits = sorted({c for c, _ in esp})
-    return {c: esp[(c, QROUTE)] - esp[(c, SABRE)] for c in circuits}
+    return {c: esp[(c, CANDOR)] - esp[(c, SABRE)] for c in circuits}
 
 
 def _hardware(job_id):

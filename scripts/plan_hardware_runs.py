@@ -36,9 +36,9 @@ from qiskit.quantum_info import Statevector, hellinger_fidelity  # noqa: E402
 from qiskit.converters import circuit_to_dag  # noqa: E402
 from scipy.stats import binom  # noqa: E402
 
-from qroute.benchmarks import SUITE  # noqa: E402
-from qroute.hardware import from_backend  # noqa: E402
-from qroute.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.benchmarks import SUITE  # noqa: E402
+from candor.hardware import from_backend  # noqa: E402
+from candor.pipeline import build_routed_circuit, route  # noqa: E402
 from week3_common import benchmark_set  # noqa: E402
 
 BACKEND = "ibm_fez"
@@ -123,9 +123,11 @@ def main() -> None:
         # `QuantumCircuit ==` also compares the emission order of independent gates, which
         # marked zero-SWAP circuits (e.g. rand_7_s1001, no 2Q gates) as "different".
         # Global phase is also ignored: it has no physical effect, and Qiskit's path sets it
-        # while QRoute's does not (rand_7_s1001: same gates per qubit, phase 0 vs 1.144 rad).
+        # while CANDOR's does not (rand_7_s1001: same gates per qubit, phase 0 vs 1.144 rad).
         identical = _same_physical_circuit(routed["A*-noise+comm"][1], routed["Qiskit-Sabre"][1])
         row.update(
+            # The `*_qroute*` column names keep their old spelling: they name columns in
+            # the frozen results/hardware/plan_candidates.csv (D-42).
             astar_fallback=bool(q.fallback), qroute_swaps=q.swaps, sabre_swaps=s.swaps,
             same_initial_layout=tuple(q.l2p_init) == tuple(s.l2p_init),
             circuits_identical=identical,

@@ -5,7 +5,7 @@ Why this module exists
 
 Depth used to be read along two different code paths. Qiskit methods reported
 `transpiled.depth()`, recorded by `qiskit_bench.qiskit_route` into `info["depth"]`;
-QRoute methods reported `build_routed_circuit(res, info).depth()`, computed in
+CANDOR methods reported `build_routed_circuit(res, info).depth()`, computed in
 `run_benchmarks.py` only when `info["depth"]` was absent or zero. When SABRE ran at
 `optimization_level=1`, that meant an optimized circuit was tabulated against an
 unoptimized one.

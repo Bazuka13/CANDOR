@@ -17,14 +17,14 @@ import math
 import pytest
 from qiskit import QuantumCircuit
 
-from qroute import heavy_hex, route
-from qroute.benchmarks import qaoa_maxcut, ghz
-from qroute.pipeline import build_routed_circuit
-from qroute.quantum_eval import FidelityUnavailable, noisy_fidelity
+from candor import heavy_hex, route
+from candor.benchmarks import qaoa_maxcut, ghz
+from candor.pipeline import build_routed_circuit
+from candor.quantum_eval import FidelityUnavailable, noisy_fidelity
 
 
 def test_qiskit_result_exposes_a_final_layout() -> None:
-    """The root cause: Qiskit results must carry l2p_final like QRoute results do."""
+    """The root cause: Qiskit results must carry l2p_final like CANDOR results do."""
     hw = heavy_hex(2, 2, seed=1)
     res, _ = route(qaoa_maxcut(6, p=1, degree=3, seed=1), hw, "Qiskit-Sabre", beta=10.0)
 

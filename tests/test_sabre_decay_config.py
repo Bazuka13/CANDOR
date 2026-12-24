@@ -20,19 +20,19 @@ from __future__ import annotations
 import pytest
 from qiskit.transpiler.passes import SabreSwap
 
-from qroute.benchmarks import qaoa_maxcut
-from qroute.circuit import DependencyDAG, prepare_circuit
-from qroute.hardware import heavy_hex
-from qroute.pipeline import METHODS, route
-from qroute.placement import greedy_placement
-from qroute.qiskit_bench import (
+from candor.benchmarks import qaoa_maxcut
+from candor.circuit import DependencyDAG, prepare_circuit
+from candor.hardware import heavy_hex
+from candor.pipeline import METHODS, route
+from candor.placement import greedy_placement
+from candor.qiskit_bench import (
     SABRE_DECAY_HEURISTIC,
     SABRE_DECAY_TRIALS,
     _build_coupling_map,
     build_sabre_decay_pass_manager,
     qiskit_sabre_decay_route,
 )
-from qroute.verify import check_physical_circuit, check_unitary_transpiled
+from candor.verify import check_physical_circuit, check_unitary_transpiled
 
 METHOD = "Qiskit-Sabre-L0-decay"
 
@@ -87,7 +87,7 @@ def test_method_is_registered() -> None:
     assert METHOD in METHODS
     algo, commutation, noise_aware = METHODS[METHOD]
     assert algo == "qiskit_sabre_l0_decay"
-    # It is a Qiskit baseline, so neither QRoute mechanism applies to it.
+    # It is a Qiskit baseline, so neither CANDOR mechanism applies to it.
     assert commutation is False
     assert noise_aware is False
 
@@ -126,8 +126,8 @@ def test_default_level_zero_preset_would_use_basic(device) -> None:
     assert passes[0].heuristic == "basic"
 
 
-def test_layout_equals_qroute_placement(device, circuit) -> None:
-    """The pinned layout must be exactly QRoute's placement, not Qiskit's own.
+def test_layout_equals_candor_placement(device, circuit) -> None:
+    """The pinned layout must be exactly CANDOR's placement, not Qiskit's own.
 
     A mismatch here reintroduces the layout confound the fair protocol removes.
     """
@@ -147,7 +147,7 @@ def test_layout_equals_qroute_placement(device, circuit) -> None:
 def test_routed_circuit_is_legal_and_equivalent(device, circuit) -> None:
     """Legality on the coupling map, and semantics up to the final permutation.
 
-    `check_routing` is deliberately NOT used here. It validates a QRoute op
+    `check_routing` is deliberately NOT used here. It validates a CANDOR op
     schedule against the dependency DAG, and a Qiskit-produced result carries no DAG
     gate indices to look up, as `check_physical_circuit`'s own docstring records
     (KNOWN_ISSUES K-7). `check_physical_circuit` is the legality check for routers

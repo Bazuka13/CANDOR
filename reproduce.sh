@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# reproduce.sh -- rebuild the QRoute study from a clean clone.
+# reproduce.sh -- rebuild the CANDOR study from a clean clone.
 #
 # Runs four stages:
 #   1. environment  -- build the pinned virtual environment and verify it
@@ -13,8 +13,8 @@
 # Usage:
 #   ./reproduce.sh                 # all four stages
 #   ./reproduce.sh env             # one stage only (env|tests|results|figures)
-#   QROUTE_FIDELITY=0 ./reproduce.sh   # skip the Aer noisy simulation (faster)
-#   QROUTE_PROFILE=timing ./reproduce.sh  # one untraced pass; mem_kb left empty
+#   CANDOR_FIDELITY=0 ./reproduce.sh   # skip the Aer noisy simulation (faster)
+#   CANDOR_PROFILE=timing ./reproduce.sh  # one untraced pass; mem_kb left empty
 #
 # What this script does NOT touch:
 #   The tracked pilot file `results.csv` in the repository root. That is the
@@ -34,25 +34,25 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$REPO_ROOT"
 
-VENV_DIR="${QROUTE_VENV:-.venv-pinned}"
+VENV_DIR="${CANDOR_VENV:-.venv-pinned}"
 LOCK_FILE="requirements.lock.txt"
 EXPECTED_PY="3.12"
 OUT_DIR="results"
 
 # Benchmark parameters. These are recorded in results/run-manifest.txt so a
 # later reader can tell which settings produced the CSV.
-BACKEND="${QROUTE_BACKEND:-synthetic}"
-BETA="${QROUTE_BETA:-10.0}"
-WEIGHT="${QROUTE_WEIGHT:-1.0}"
-MAX_NODES="${QROUTE_MAX_NODES:-20000}"
-# QROUTE_TIME_LIMIT is accepted but has no effect: no search is clock-bounded any
+BACKEND="${CANDOR_BACKEND:-synthetic}"
+BETA="${CANDOR_BETA:-10.0}"
+WEIGHT="${CANDOR_WEIGHT:-1.0}"
+MAX_NODES="${CANDOR_MAX_NODES:-20000}"
+# CANDOR_TIME_LIMIT is accepted but has no effect: no search is clock-bounded any
 # more (K-24, K-29), because a wall-clock bound makes the routing result depend on
 # machine speed. max_nodes is the bound in force.
-TIME_LIMIT="${QROUTE_TIME_LIMIT:-inert}"
-FIDELITY="${QROUTE_FIDELITY:-1}"
+TIME_LIMIT="${CANDOR_TIME_LIMIT:-inert}"
+FIDELITY="${CANDOR_FIDELITY:-1}"
 # timing and memory are measured in separate passes (K-12): tracemalloc inflates
 # runtime by 4-8x on the search-heavy rows, so one pass cannot report both honestly.
-PROFILE="${QROUTE_PROFILE:-both}"
+PROFILE="${CANDOR_PROFILE:-both}"
 
 STAGE="${1:-all}"
 
@@ -226,9 +226,9 @@ stage_results() {
     local fidelity_flag=()
     if [ "$FIDELITY" = "1" ]; then
         fidelity_flag=(--fidelity)
-        info "Aer noisy simulation ENABLED (set QROUTE_FIDELITY=0 to skip)"
+        info "Aer noisy simulation ENABLED (set CANDOR_FIDELITY=0 to skip)"
     else
-        info "Aer noisy simulation SKIPPED (QROUTE_FIDELITY=0); sim_fidelity will be empty"
+        info "Aer noisy simulation SKIPPED (CANDOR_FIDELITY=0); sim_fidelity will be empty"
     fi
 
     info "running benchmarks: backend=$BACKEND beta=$BETA weight=$WEIGHT max_nodes=$MAX_NODES"
@@ -248,7 +248,7 @@ stage_results() {
     # Record exactly what produced this CSV, so a number in the report can be
     # traced back to a commit, an environment and a set of flags.
     {
-        echo "QRoute results manifest"
+        echo "CANDOR results manifest"
         echo "generated_utc   : $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
         echo "git_commit      : $(git rev-parse HEAD 2>/dev/null || echo 'not a git checkout')"
         echo "git_describe    : $(git describe --tags --always --dirty 2>/dev/null || echo 'n/a')"

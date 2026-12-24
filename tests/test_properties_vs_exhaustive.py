@@ -34,10 +34,10 @@ from typing import Dict, List, Optional, Tuple
 import pytest
 from qiskit import QuantumCircuit
 
-from qroute.astar import astar_route
-from qroute.circuit import DependencyDAG, prepare_circuit
-from qroute.hardware import grid, line
-from qroute.problem import Node, RoutingProblem
+from candor.astar import astar_route
+from candor.circuit import DependencyDAG, prepare_circuit
+from candor.hardware import grid, line
+from candor.problem import Node, RoutingProblem
 
 EPS = 1e-9
 

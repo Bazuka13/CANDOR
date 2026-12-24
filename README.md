@@ -27,14 +27,14 @@
    - [Commutativity-Aware Dependency DAG](#commutativity-aware-dependency-dag)
 5. [Algorithms Implemented](#-algorithms-implemented)
 6. [Supported Hardware Topologies](#-supported-hardware-topologies)
-7. [**Headline Comparison: QRoute vs SABRE**](#-headline-comparison-qroute-vs-sabre-current-protocol) ← **the only current results**
+7. [**Headline Comparison: CANDOR vs SABRE**](#-headline-comparison-candor-vs-sabre-current-protocol) ← **the only current results**
    - [SWAPs inserted](#swaps-inserted-lower-is-better)
    - [Circuit depth and ESP](#circuit-depth-and-esp)
    - [What the numbers support, and what they do not](#what-the-numbers-support-and-what-they-do-not)
 8. [Why the Two Mechanisms Might Help, and Where They Do Not](#-why-the-two-mechanisms-might-help-and-where-they-do-not)
    - [Where Commutativity Yields Better Depth](#where-commutativity-optimizations-yield-better-circuit-depth)
    - [Where Noise-Awareness Lowers Error Rates](#where-noise-aware-optimizations-yield-lower-error-rates-higher-esp)
-   - [QRoute's Randomized Trial Baseline](#qroutes-randomized-trial-baseline)
+   - [CANDOR's Randomized Trial Baseline](#candors-randomized-trial-baseline)
 9. [Project Directory Structure](#-project-directory-structure)
 10. [Quickstart & Usage Guide](#-quickstart--usage-guide)
     - [Installation](#installation)
@@ -138,7 +138,7 @@ $$c(s, \text{SWAP}(u, v), s') = 1 + \beta \cdot \varepsilon(u, v)$$
 
 ### Admissible & Consistent Heuristic
 
-QRoute guides A\* search using the heuristic evaluation function:
+CANDOR guides A\* search using the heuristic evaluation function:
 
 $$f(n) = g(n) + w \cdot h(n)$$
 
@@ -227,7 +227,7 @@ comparison was not meaningful. See `docs/DECISIONS.md` (D-6) for the reasoning a
    r3 processor. Carries **measured** coupler calibration errors
    (`synthetic_noise=False`).
 3. **IBM Quantum Kyoto (127 physical qubits)** — real topology, but its offline
-   snapshot carries placeholder error rates on **all 144 couplers**. QRoute detects
+   snapshot carries placeholder error rates on **all 144 couplers**. CANDOR detects
    this and substitutes a synthetic noise model, setting `synthetic_noise=True` and
    logging a warning. **Kyoto results are simulation on a real topology, not
    hardware calibration**, and must be labelled as such.
@@ -238,7 +238,7 @@ Check `hw.synthetic_noise` before describing any error rates as calibration data
 
 ---
 
-## 🎯 Headline Comparison: QRoute vs SABRE (current protocol)
+## 🎯 Headline Comparison: CANDOR vs SABRE (current protocol)
 
 Every number in this section comes from **`results/results.csv`, which is committed to this
 repository**, so each figure below can be checked without running anything. The run that
@@ -274,7 +274,7 @@ different thing; see
 [Provenance](#-provenance-superseded-pilot-results-do-not-cite).
 
 **Protocol.** Device: `heavy_hex(3,3)`, **68 physical qubits**, `region=False` — one
-device for every circuit. Both routers receive the **identical initial layout** (QRoute's
+device for every circuit. Both routers receive the **identical initial layout** (CANDOR's
 greedy interaction-graph placement). SABRE runs at `optimization_level=0` so the measured
 result comes from the routing pass alone. β = 10.0, w = 1.0, node budget 20,000.
 No search has a time limit: the node budget is the only bound (`K-24`, `K-29`, both closed).
@@ -285,7 +285,7 @@ No search has a time limit: the node budget is the only bound (`K-24`, `K-29`, b
 |---|:---:|---|
 | **SabreSwap** | ✅ | — |
 | StochasticSwap | ❌ | Removed in Qiskit 2.x; the pass does not exist (`K-8`) |
-| LookaheadSwap | ❌ | Run at **level 1 only** (`Qiskit-Lookahead-L1`; 7 of 7 rows completed in `results/results.csv`). At level 0 with QRoute's layout it was tried on one circuit, qaoa_8, in two runs. Neither had a time limit configured. One run was stopped by hand after 90 s and the other, inside a full benchmark run, after more than 20 minutes; neither produced a result. The stopping point is a recorded condition of the measurement, not a crash. Neither run is in `results/` (`K-21`). |
+| LookaheadSwap | ❌ | Run at **level 1 only** (`Qiskit-Lookahead-L1`; 7 of 7 rows completed in `results/results.csv`). At level 0 with CANDOR's layout it was tried on one circuit, qaoa_8, in two runs. Neither had a time limit configured. One run was stopped by hand after 90 s and the other, inside a full benchmark run, after more than 20 minutes; neither produced a result. The stopping point is a recorded condition of the measurement, not a crash. Neither run is in `results/` (`K-21`). |
 
 `Qiskit-Sabre-L1` below is SABRE as Qiskit runs it by **default** (level 1, Qiskit picks
 its own layout). It is shown because `optimization_level=0` fixes the layout *and*
@@ -294,7 +294,7 @@ routing quality". **Quote both columns** (`K-20`).
 
 ### SWAPs inserted (lower is better)
 
-| Circuit | Qubits | QRoute status | **QRoute** `A*-noise+comm` | SABRE (fair: L0, matched) | SABRE (default: L1, free) |
+| Circuit | Qubits | CANDOR status | **CANDOR** `A*-noise+comm` | SABRE (fair: L0, matched) | SABRE (default: L1, free) |
 |---|:---:|:---|:---:|:---:|:---:|
 | QAOA | 6 | completed A\* | **5** | 9 | 5 |
 | QFT | 6 | completed A\* | **9** | 13 | 9 |
@@ -304,19 +304,19 @@ routing quality". **Quote both columns** (`K-20`).
 | QAOA | 10 | ⚠️ **greedy fallback** | 15 ⚠️ | 20 | **11** |
 | *QFT (below scope)* | *5* | *completed A\** | *5* | *8* | *5* |
 
-⚠️ **The QAOA-10 QRoute row is a budget-exhausted greedy fallback** (`fallback=true` in the
+⚠️ **The QAOA-10 CANDOR row is a budget-exhausted greedy fallback** (`fallback=true` in the
 CSV), not a completed A\* result. The A\* search exhausted its 20,000-node budget and the
 greedy fail-safe produced the route. It carries no admissibility or cost guarantee and must
-not be cited as an A\* result. It is the **only** fallback row among the QRoute entries
+not be cited as an A\* result. It is the **only** fallback row among the CANDOR entries
 above; the other five (six including QFT-5) are completed A\* searches. No SABRE row can be
 a fallback — the flag applies only to the A\* methods.
 
 ### Circuit depth and ESP
 
 All depths below are measured by **one ASAP layering applied to every method**
-(`qroute/depth.py`), not by each side's own convention (`K-10`, fixed).
+(`candor/depth.py`), not by each side's own convention (`K-10`, fixed).
 
-| Circuit | Qubits | QRoute depth | SABRE L0 | SABRE L1 | QRoute ESP | SABRE L0 | SABRE L1 |
+| Circuit | Qubits | CANDOR depth | SABRE L0 | SABRE L1 | CANDOR ESP | SABRE L0 | SABRE L1 |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | QAOA | 6 | **14** | 16 | 15 | **0.662** | 0.590 | 0.651 |
 | QFT | 6 | 72 | 61 | **51** | **0.472** | 0.400 | 0.214 |
@@ -330,9 +330,9 @@ All depths below are measured by **one ASAP layering applied to every method**
 Total depth counts single-qubit rotations alongside two-qubit gates. On superconducting
 hardware the two-qubit gates dominate the error, so `results.csv` also records
 `depth_2q` (two-qubit layers, SWAP = 1) and `depth_2q_cx` (SWAP = 3 layers, which is what
-the hardware executes). QRoute against SABRE L0:
+the hardware executes). CANDOR against SABRE L0:
 
-| Circuit | QRoute `depth_2q` | SABRE L0 | QRoute `depth_2q_cx` | SABRE L0 |
+| Circuit | CANDOR `depth_2q` | SABRE L0 | CANDOR `depth_2q_cx` | SABRE L0 |
 |---|:---:|:---:|:---:|:---:|
 | QAOA-6 | **10** | 13 | **17** | 25 |
 | QFT-6 | **33** | **33** | **48** | 51 |
@@ -340,12 +340,12 @@ the hardware executes). QRoute against SABRE L0:
 | Random-8 | **11** | 13 | **20** | 23 |
 | QAOA-10 ⚠️ | **14** | 22 | **29** | 47 |
 
-QFT-6 is the row that changes reading. On **total** depth QRoute is clearly worse (72
+QFT-6 is the row that changes reading. On **total** depth CANDOR is clearly worse (72
 against 61); on **two-qubit** depth the two are **tied at 33**, so the entire gap is
 single-qubit rotations. The commutation-only cell `A*-hop+comm` is actually ahead of
-SABRE there (31 against 33). This does not make QFT-6 a QRoute win — it means the total
+SABRE there (31 against 33). This does not make QFT-6 a CANDOR win — it means the total
 depth figure on that row is driven by gates that cost comparatively little, **and** that
-QRoute emits many more of them, which is itself worth understanding rather than
+CANDOR emits many more of them, which is itself worth understanding rather than
 explaining away.
 
 ### What the numbers support, and what they do not
@@ -353,7 +353,7 @@ explaining away.
 **Supported:**
 
 - **Against SABRE under the fair protocol, on the five completed A\* rows** (QAOA-6,
-  QFT-6, GHZ-8, QAOA-8, Random-8), QRoute inserts fewer or equal SWAPs on all five — four
+  QFT-6, GHZ-8, QAOA-8, Random-8), CANDOR inserts fewer or equal SWAPs on all five — four
   strictly fewer, GHZ-8 equal at zero — and has higher or equal ESP on all five, with
   GHZ-8 equal.
 
@@ -363,7 +363,7 @@ explaining away.
 
   Either way this is a **6-row, single-seed comparison against one router at one setting on
   one synthetic device**. It is a direction, not an effect size.
-- On **QAOA-8**, QRoute beats SABRE under **both** protocols: 6 SWAPs against 11 (fair)
+- On **QAOA-8**, CANDOR beats SABRE under **both** protocols: 6 SWAPs against 11 (fair)
   and 8 (default), at lower depth. This is the clearest positive case, and it is the one
   structure where commutation freedom is greatest.
 - **Verification is now symmetric.** Every row in the headline reads
@@ -373,10 +373,10 @@ explaining away.
 
 **Not supported — read these before quoting anything:**
 
-- **QRoute does not beat SABRE at Qiskit's default settings.** Against `SABRE-L1` it ties
+- **CANDOR does not beat SABRE at Qiskit's default settings.** Against `SABRE-L1` it ties
   on QAOA-6 and QFT-6, wins on QAOA-8 and GHZ-8, and **loses on Random-8 (5 vs 3) and
   QAOA-10 (15 vs 11)**. Any claim of the form "beats SABRE" is unqualified and wrong.
-- **Depth is not a QRoute win.** SABRE-L1 produces shallower circuits on QFT-6 (51 vs 72)
+- **Depth is not a CANDOR win.** SABRE-L1 produces shallower circuits on QFT-6 (51 vs 72)
   and Random-8 (12 vs 29). Note that L1 has had Qiskit's cancellation and commutation
   passes applied before measurement, so this is not a routing-quality comparison — the
   circuits differ, not the ruler.
@@ -407,25 +407,25 @@ explaining away.
 
 ## ⚔️ Why the Two Mechanisms Might Help, and Where They Do Not
 
-This section explains **why** the two mechanisms in QRoute might help, and where they do
+This section explains **why** the two mechanisms in CANDOR might help, and where they do
 not. It carries no numbers of its own: the measured comparison lives in
-[the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol), which
+[the headline comparison](#-headline-comparison-candor-vs-sabre-current-protocol), which
 is the only table in this README produced under the current protocol.
 
 The Qiskit routing passes considered:
 - **`Qiskit SabreSwap` (`routing_method="sabre"`):** Qiskit's flagship heuristic lookahead algorithm (Li et al., ASPLOS 2019), widely considered the gold standard for NISQ quantum circuit routing.
-- **`QRoute-Randomized`:** QRoute's **own** randomized trial baseline, written in this repository. It is **not** Qiskit's `StochasticSwap` and was never validated against it; Qiskit 2.x removed that pass entirely. See `docs/KNOWN_ISSUES.md` (K-8).
+- **`CANDOR-Randomized`:** CANDOR's **own** randomized trial baseline, written in this repository. It is **not** Qiskit's `StochasticSwap` and was never validated against it; Qiskit 2.x removed that pass entirely. See `docs/KNOWN_ISSUES.md` (K-8).
 - **`Qiskit LookaheadSwap` (`routing_method="lookahead"`):** Multi-step lookahead greedy router.
 
 ### Where the comparative benchmark table went
 
-The pilot head-to-head table that used to sit here — the one with the "QRoute Advantage"
+The pilot head-to-head table that used to sit here — the one with the "CANDOR Advantage"
 column of depth and ESP percentages — was produced under the superseded protocol:
 mismatched layouts, `region=True`, two depth definitions, fallback rows unmarked, and a
 "Qiskit Stoch" column that was never Qiskit's pass. It has been moved to
 [Provenance](#-provenance-superseded-pilot-results-do-not-cite) and must not be cited.
 
-**Use [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol)
+**Use [the headline comparison](#-headline-comparison-candor-vs-sabre-current-protocol)
 instead.**
 
 ---
@@ -441,18 +441,18 @@ $$H_C = \sum_{(i,j) \in E} J_{ij} Z_i Z_j \implies [R_{ZZ}^{(i,j)}(\gamma), R_{Z
 
 Because all $R_{ZZ}$ gates commute with one another, **any pair of qubits that become physically adjacent through intermediate SWAP motion can execute their interaction immediately**, with zero need to wait for other unrelated couplers to finish!
 
-By relaxing dependency barriers upfront during state-space expansion rather than as a post-hoc peep-hole pass, QRoute packs independent entangling gates into tighter physical time slices.
+By relaxing dependency barriers upfront during state-space expansion rather than as a post-hoc peep-hole pass, CANDOR packs independent entangling gates into tighter physical time slices.
 
 #### What is actually measured
 
 This is the *mechanism*; it is not by itself a result. For measured SWAP and depth figures
-see [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
+see [the headline comparison](#-headline-comparison-candor-vs-sabre-current-protocol).
 Two cautions apply to any depth claim drawn from it:
 
 - **Depth is measured the same way for both sides** (`K-10`, fixed): one ASAP layering
-  (`qroute/depth.py`) is applied to every method. Before the fix, SABRE's depth was read after
-  Qiskit's own passes and QRoute's on the raw emitted order.
-- Under the fair protocol QRoute is **not** uniformly shallower: SABRE-L1 is shallower on
+  (`candor/depth.py`) is applied to every method. Before the fix, SABRE's depth was read after
+  Qiskit's own passes and CANDOR's on the raw emitted order.
+- Under the fair protocol CANDOR is **not** uniformly shallower: SABRE-L1 is shallower on
   QFT-6 and Random-8. The depth percentages previously quoted here came from the
   superseded pilot protocol and are now in
   [Provenance](#-provenance-superseded-pilot-results-do-not-cite).
@@ -482,7 +482,7 @@ from bad couplers is worth more than the hop it costs.
 #### What is actually measured
 
 Again, this is the mechanism and not the result. Measured ESP is in
-[the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol). Before
+[the headline comparison](#-headline-comparison-candor-vs-sabre-current-protocol). Before
 quoting any of it:
 
 - **All coupler error rates on the reference device are generated, not measured.** The
@@ -500,19 +500,19 @@ quoting any of it:
 
 ---
 
-### QRoute's Randomized Trial Baseline
+### CANDOR's Randomized Trial Baseline
 
 > **Correction.** Earlier versions of this section described this baseline as "a
-> faithful implementation of Qiskit's `StochasticSwap`" and reported QRoute's
+> faithful implementation of Qiskit's `StochasticSwap`" and reported CANDOR's
 > margin over "StochasticSwap". That was wrong on both counts. The router is
 > written in this repository, was never validated against Qiskit's pass, and
 > Qiskit 2.x has removed `StochasticSwap` altogether, so no comparison against the
 > real pass is possible on the pinned environment. The figures below therefore
-> compared QRoute against another QRoute baseline, not against Qiskit. They are
+> compared CANDOR against another CANDOR baseline, not against Qiskit. They are
 > retained for provenance only and must not be cited. See `docs/KNOWN_ISSUES.md`
 > (K-8) and `docs/DECISIONS.md` (D-10).
 
-`QRoute-Randomized` is a trial-based randomized router included as an uninformed
+`CANDOR-Randomized` is a trial-based randomized router included as an uninformed
 baseline. Its pilot figures have been moved to
 [Provenance](#-provenance-superseded-pilot-results-do-not-cite).
 
@@ -523,7 +523,7 @@ claim.
 
 <div align="center">
 
-![Live QRoute Dashboard Interface](assets/dashboard_live.png)
+![Live CANDOR Dashboard Interface](assets/dashboard_live.png)
 
 *Figure: Real dashboard interface featuring compiler configuration presets, physical processor target, and key executive performance KPI cards.*
 
@@ -558,7 +558,7 @@ claim.
 ## 📁 Project Directory Structure
 
 ```
-qroute/
+candor/
 ├── assets/                             # High-resolution benchmark plots and live UI screenshots
 │   ├── architecture_flowchart.png      # End-to-end system architecture flowchart
 │   ├── comparison.png                  # Multi-algorithm benchmark comparison chart
@@ -566,12 +566,12 @@ qroute/
 │   ├── dashboard_live.png              # Live Streamlit dashboard interface
 │   ├── frontier_live.png               # Live A* search frontier convergence analytics
 │   ├── hardware_topology.png           # Hardware coupling graph and error heatmap
-│   ├── qiskit_comparison.png           # QRoute vs Qiskit Transpiler head-to-head comparison chart
+│   ├── qiskit_comparison.png           # CANDOR vs Qiskit Transpiler head-to-head comparison chart
 │   ├── runtime_memory_comparison.png   # Execution runtime and memory consumption chart
 │   ├── swap_replay_live.png            # Live step-by-step vector hardware coupler replay
 │   └── topology_live.png               # Live hardware processor topology view
 │
-├── qroute/                             # Core Python package
+├── candor/                             # Core Python package
 │   ├── __init__.py                     # Package entry point and public API exports
 │   ├── astar.py                        # Noise-weighted, commutativity-aware A* search
 │   ├── baselines.py                    # Classical baselines (Greedy and BFS routers)
@@ -639,7 +639,9 @@ qroute/
 
 ### Installation
 
-Clone the repository and install dependencies:
+Clone the repository and install dependencies. The repository URL and the directory it
+creates still carry the old project name (repository rename pending); the Python package
+inside is `candor`:
 
 ```bash
 git clone https://github.com/Bazuka13/qroute.git
@@ -686,7 +688,7 @@ Individual stages:
 **Runtime: about 6.5 minutes end to end** on a current laptop (environment ~10 s, tests
 ~90 s, results ~5.5 min, figures a few seconds). The results stage dominates because it
 runs 70 routing problems, Aer noisy simulation for most of them, and a **second routing
-pass for memory** (see below). `QROUTE_PROFILE=timing ./reproduce.sh` skips the second
+pass for memory** (see below). `CANDOR_PROFILE=timing ./reproduce.sh` skips the second
 pass and takes roughly two minutes off.
 
 **What should and should not reproduce.** Every result column reproduces exactly. This
@@ -708,7 +710,7 @@ overstates the search cost several-fold.
 
 **No search is bounded by the clock** (`K-24`, `K-29`, both fixed). `max_nodes` is the only
 budget, and unlike a wall clock it is a property of the instance, so the same instance
-stops at the same state on every machine. `QROUTE_TIME_LIMIT` and `--time-limit` are
+stops at the same state on every machine. `CANDOR_TIME_LIMIT` and `--time-limit` are
 accepted but inert, and the manifest records that. Removing the A\* clock bound changed no
 routing result — it never fired — only the four QAOA-10 fallback notes, which now name the
 limit that stopped the search.
@@ -718,8 +720,8 @@ limit that stopped the search.
 ### Python API Usage
 
 ```python
-from qroute import load_backend, route
-from qroute.benchmarks import SUITE
+from candor import load_backend, route
+from candor.benchmarks import SUITE
 
 # 1. Load a target quantum processor (synthetic or IBM Eagle)
 hw = load_backend("synthetic")  # Or "fake_brisbane", "fake_kyoto"
@@ -749,7 +751,7 @@ print(f"Execution Runtime     : {result.runtime * 1000:.2f} ms")
 #### Uploading a Custom OpenQASM Circuit
 
 ```python
-from qroute import load_backend, route, load_qasm
+from candor import load_backend, route, load_qasm
 
 hw = load_backend("fake_brisbane")
 
@@ -763,8 +765,8 @@ result, info = route(circ, hw, method="A*-noise+comm", beta=15.0)
 #### Direct Benchmark Against Qiskit Transpiler
 
 ```python
-from qroute import load_backend, compare_with_qiskit
-from qroute.benchmarks import qaoa_maxcut
+from candor import load_backend, compare_with_qiskit
+from candor.benchmarks import qaoa_maxcut
 
 hw = load_backend("synthetic")
 circ = qaoa_maxcut(8)
@@ -781,7 +783,7 @@ print(f"Net SWAP Reduction Over Sabre         : {cmp['swap_reduction']:+d} SWAPs
 
 ### Running Batch Benchmarks
 
-Run all algorithms (including Qiskit Sabre and Lookahead, plus QRoute-Randomized) across the complete benchmark suite:
+Run all algorithms (including Qiskit Sabre and Lookahead, plus CANDOR-Randomized) across the complete benchmark suite:
 
 ```bash
 python run_benchmarks.py --backend synthetic --beta 10.0 --out results
@@ -790,7 +792,7 @@ python run_benchmarks.py --backend synthetic --beta 10.0 --out results
 Benchmark specific algorithms:
 
 ```bash
-python run_benchmarks.py --methods A*-noise+comm Qiskit-Sabre QRoute-Randomized
+python run_benchmarks.py --methods A*-noise+comm Qiskit-Sabre CANDOR-Randomized
 ```
 
 Add `--fidelity` to execute noisy Monte Carlo simulations in Qiskit Aer:
@@ -833,18 +835,18 @@ python -m pytest tests/
 >
 > **Do not cite, quote, or reuse any figure in this section** — not in the report, not in a
 > CV, not in an application. Current numbers are in
-> [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
+> [the headline comparison](#-headline-comparison-candor-vs-sabre-current-protocol).
 
 ### Why the pilot protocol was invalid
 
 | Defect | Effect on the numbers | Issue |
 |---|---|---|
-| **Mismatched initial layouts** | SABRE chose its own layout while QRoute was given a greedy placement. The two routers were solving different problems. | `K-7` |
+| **Mismatched initial layouts** | SABRE chose its own layout while CANDOR was given a greedy placement. The two routers were solving different problems. | `K-7` |
 | **`region=True`** | Each circuit was routed on a sub-region sized from that circuit (7–12 qubits), so no two rows shared a device. | `K-4`, `K-11` |
-| **Two depth definitions** | SABRE depth was read after Qiskit's optimization passes; QRoute depth on the raw emitted order. | `K-10` |
+| **Two depth definitions** | SABRE depth was read after Qiskit's optimization passes; CANDOR depth on the raw emitted order. | `K-10` |
 | **Fallback rows unmarked** | Budget-exhausted greedy fallbacks were reported with `success=True` and no flag, indistinguishable from completed A\* results. | `K-2` |
 | **"Qiskit Stoch" was not Qiskit** | The column labelled StochasticSwap was a randomized router written in this repository, never validated against Qiskit's pass. Qiskit 2.x has since removed that pass entirely. | `K-8` |
-| **Qiskit rows were unverified** | Every Qiskit row read `unitary_check=not-run`, so verified QRoute results were tabulated against unverified Qiskit results. | `K-7`, `K-18` |
+| **Qiskit rows were unverified** | Every Qiskit row read `unitary_check=not-run`, so verified CANDOR results were tabulated against unverified Qiskit results. | `K-7`, `K-18` |
 | **Asserts stripped under `-O`** | Verification could silently no-op depending on how Python was invoked. | `K-1` |
 
 ### Withdrawn claims
@@ -853,14 +855,14 @@ Each of these appeared in an earlier README, CV bullet, or both. All are withdra
 
 | Withdrawn claim | Why it does not hold |
 |---|---|
-| **54.5% SWAP reduction** | Compares QRoute against *Greedy*, not SABRE, and the Greedy figure (22 SWAPs on QAOA-8) is itself from a budget-exhausted run. Listed in `PROJECT_BRIEF.md` §9. |
+| **54.5% SWAP reduction** | Compares CANDOR against *Greedy*, not SABRE, and the Greedy figure (22 SWAPs on QAOA-8) is itself from a budget-exhausted run. Listed in `PROJECT_BRIEF.md` §9. |
 | **−23.5% depth** (QAOA-8, 17 → 13 layers) | Mismatched layouts, and the two depths were measured by different definitions (`K-10`). Listed in `PROJECT_BRIEF.md` §9. |
-| **−18.2% depth** (QAOA-10, 22 → 18 layers) | Same two defects, and the QRoute row is a budget-exhausted fallback. |
+| **−18.2% depth** (QAOA-10, 22 → 18 layers) | Same two defects, and the CANDOR row is a budget-exhausted fallback. |
 | **−14.3% depth** (QAOA-6, 14 → 12 layers) | Same two defects. |
 | **+12.7% ESP** (QAOA-8, 56.9% → 64.2%) | Mismatched layouts; the two ESP values were computed on differently sized devices under `region=True`. |
 | **+98% ESP** | **No results file ever contained this figure.** It was not reproducible from any CSV in the repository. Listed in `PROJECT_BRIEF.md` §9. |
 | **97.0% search pruning** | Compares the expansion count of BFS against that of A\*-noise+comm. That measures two different algorithms, not pruning within one. Listed in `PROJECT_BRIEF.md` §9. |
-| **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol QRoute does *not* beat SABRE at Qiskit's default settings. Listed in `PROJECT_BRIEF.md` §9. |
+| **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol CANDOR does *not* beat SABRE at Qiskit's default settings. Listed in `PROJECT_BRIEF.md` §9. |
 | **"127Q IBM Eagle" hardware results** | **No hardware was ever used.** All figures are simulation on a synthetic heavy-hex device with generated coupler errors. Listed in `PROJECT_BRIEF.md` §9. |
 | **"Guarantees cost-minimal routing"** | A\* is least-cost only within the searched model (fixed placement, relaxed DAG, frontier-restricted action set). The restriction gap is measured on small devices only (0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits) and partially open for the 68-qubit device (`K-13`); fallback runs carry no guarantee. |
 | **"Sub-millisecond interactive visualization ... zero UI latency"** | No latency was ever measured. There is no benchmark, no results file, and no test for dashboard render time. The dashboard is also outside the research question (ground rule 4), so this will not be measured rather than measured later. |
@@ -885,27 +887,27 @@ budget-exhausted greedy fallbacks that were not marked as such at the time.)*
 
 ### Pilot head-to-head table (superseded)
 
-The "QRoute Advantage" column below is the source of the withdrawn depth and ESP
+The "CANDOR Advantage" column below is the source of the withdrawn depth and ESP
 percentages. The "Qiskit Stoch" column is not Qiskit (`K-8`).
 
-| Circuit | QRoute SWAPs | Qiskit Sabre SWAPs | Qiskit Stoch SWAPs | QRoute Depth | Qiskit Sabre Depth | QRoute ESP | Qiskit Sabre ESP | Qiskit Stoch ESP | Claimed "QRoute Advantage" |
+| Circuit | CANDOR SWAPs | Qiskit Sabre SWAPs | Qiskit Stoch SWAPs | CANDOR Depth | Qiskit Sabre Depth | CANDOR ESP | Qiskit Sabre ESP | Qiskit Stoch ESP | Claimed "CANDOR Advantage" |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|
 | QAOA-6 | 5 | 5 | 8 | 12 | 14 | 76.6% | 76.0% | 71.1% | −14.3% Depth, +0.8% ESP |
 | QAOA-8 | 10 | 13 | 24 | 13 | 17 | 64.2% | 56.9% | 44.6% | 3 fewer SWAPs, −23.5% Depth, +12.7% ESP |
 | QAOA-10 | 13 | 12 | 18 | 18 | 22 | 53.4% | 54.9% | 43.9% | −18.2% Depth, −2.7% ESP |
-| QFT-5 | 8 | 6 | 12 | 56 | 34 | 75.5% | 78.3% | 69.6% | +8.5% ESP vs QRoute-Randomized |
+| QFT-5 | 8 | 6 | 12 | 56 | 34 | 75.5% | 78.3% | 69.6% | +8.5% ESP vs CANDOR-Randomized |
 | QFT-6 | 12 | 8 | 18 | 69 | 54 | 62.9% | 62.7% | 54.8% | +0.3% ESP vs Sabre, +14.6% ESP vs Stoch |
 | GHZ-8 | 0 | 0 | 0 | 8 | 8 | 94.1% | 94.1% | 94.1% | Parity (zero SWAPs required) |
-| Random-8 | 7 | 3 | 7 | 27 | 12 | 77.6% | 80.0% | 76.4% | Parity with QRoute-Randomized |
+| Random-8 | 7 | 3 | 7 | 27 | 12 | 77.6% | 80.0% | 76.4% | Parity with CANDOR-Randomized |
 
 ### Pilot randomized-baseline figures (superseded)
 
-`QRoute-Randomized` against `A*-noise+comm`, pilot protocol:
+`CANDOR-Randomized` against `A*-noise+comm`, pilot protocol:
 
 - QAOA-8: 10 SWAPs vs 24, depth 13 vs 23, ESP 64.2% vs 44.6%.
 - QFT-6: 12 SWAPs vs 18, ESP 62.9% vs 54.8%.
 
-Both comparisons are QRoute against another QRoute baseline. Neither says anything about
+Both comparisons are CANDOR against another CANDOR baseline. Neither says anything about
 Qiskit.
 
 ### Pilot figures
@@ -922,9 +924,9 @@ These plots were rendered from the pilot data above and are kept for the same re
 
 <div align="center">
 
-![QRoute vs Qiskit Transpiler Comparison](assets/qiskit_comparison.png)
+![CANDOR vs Qiskit Transpiler Comparison](assets/qiskit_comparison.png)
 
-*Figure (superseded): head-to-head against Qiskit SabreSwap and QRoute's own randomized
+*Figure (superseded): head-to-head against Qiskit SabreSwap and CANDOR's own randomized
 baseline, pilot protocol with mismatched layouts.*
 
 </div>

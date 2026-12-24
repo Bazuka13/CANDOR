@@ -18,9 +18,16 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import statistics as st
 import sys
 from collections import defaultdict
+
+# Rows written before the 24 December 2026 rename carry the old project name in the
+# `method` column. The frozen results files are deliberately not rewritten, so every
+# label read from one is mapped onto its current name (candor/pipeline.py, D-42).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from candor.pipeline import canonical_method_name  # noqa: E402
 
 IN = "results/week3/benchmark_set.csv"
 OUT = "results/week3/benchmark_summary.csv"
@@ -33,6 +40,8 @@ def f(x):
 
 def main() -> None:
     rows = list(csv.DictReader(io.open(IN, encoding="utf-8")))
+    for r in rows:
+        r["method"] = canonical_method_name(r["method"])
     by = defaultdict(dict)
     for r in rows:
         by[(r["circuit"], r["calibration"], r["family"])][r["method"]] = r

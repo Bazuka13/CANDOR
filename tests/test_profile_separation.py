@@ -21,9 +21,9 @@ import inspect
 
 import pytest
 
-from qroute import load_backend
-from qroute.benchmarks import SUITE
-from qroute.pipeline import route
+from candor import load_backend
+from candor.benchmarks import SUITE
+from candor.pipeline import route
 
 import run_benchmarks
 

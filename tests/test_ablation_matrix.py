@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import pytest
 
-from qroute import load_backend
-from qroute.benchmarks import SUITE
-from qroute.pipeline import METHODS, route
+from candor import load_backend
+from candor.benchmarks import SUITE
+from candor.pipeline import METHODS, route
 
 ASTAR_CELLS = {
     "A*-hop": (False, False),

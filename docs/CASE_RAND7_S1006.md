@@ -10,17 +10,17 @@ reversal is large. This file records what is known and what is not.
 
 ## 1. What the model predicted
 
-The predictor is the noise-model predicted ESP of QRoute's routed circuit minus SABRE's, recorded in
+The predictor is the noise-model predicted ESP of CANDOR's routed circuit minus SABRE's, recorded in
 `results/hardware/jobs.jsonl` at submission, before any hardware result existed. It is a calibration-based
 model prediction (D-31), not an Aer simulation and not a measurement.
 
-| Run | Predicted ESP, QRoute | Predicted ESP, SABRE | Predicted advantage | Direction predicted |
+| Run | Predicted ESP, CANDOR | Predicted ESP, SABRE | Predicted advantage | Direction predicted |
 |---|---|---|---|---|
-| 1 | 0.864103 | 0.854683 | +0.009420 | QRoute |
-| 2 | 0.864103 | 0.854683 | +0.009420 | QRoute |
-| 3 | 0.354596 | 0.309404 | +0.045192 | QRoute |
+| 1 | 0.864103 | 0.854683 | +0.009420 | CANDOR |
+| 2 | 0.864103 | 0.854683 | +0.009420 | CANDOR |
+| 3 | 0.354596 | 0.309404 | +0.045192 | CANDOR |
 
-The model predicted QRoute ahead in every run, and predicted the **largest** advantage of the three on
+The model predicted CANDOR ahead in every run, and predicted the **largest** advantage of the three on
 run 3 — the run where the hardware reversed. Averaged over the runs the predicted advantage is
 +0.021344 against a hardware difference of −0.017926, which is why `rand_7_s1006` is the single
 circuit with `predicted_sign_matches_hardware = false` in `results/hardware/prediction_check.csv`.
@@ -34,10 +34,10 @@ new regime.
 HARDWARE Hellinger fidelity against the exact ideal distribution, 4,000 shots per pub. Intervals cover
 **shot noise only**, within one job.
 
-| Run | QRoute F | SABRE F | QRoute − SABRE [95% CI, shot noise only] | Verdict |
+| Run | CANDOR F | SABRE F | CANDOR − SABRE [95% CI, shot noise only] | Verdict |
 |---|---|---|---|---|
-| 1 | 0.870781 | 0.840030 | +0.030751 [+0.015237, +0.046265] | QRoute higher |
-| 2 | 0.871517 | 0.786001 | +0.085516 [+0.068543, +0.102489] | QRoute higher |
+| 1 | 0.870781 | 0.840030 | +0.030751 [+0.015237, +0.046265] | CANDOR higher |
+| 2 | 0.871517 | 0.786001 | +0.085516 [+0.068543, +0.102489] | CANDOR higher |
 | 3 | 0.437859 | 0.607903 | **−0.170044 [−0.190897, −0.149191]** | SABRE higher |
 
 Change between consecutive runs (`results/hardware/day1_vs_day2_hardware.csv`,
@@ -45,11 +45,11 @@ Change between consecutive runs (`results/hardware/day1_vs_day2_hardware.csv`,
 
 | Quantity | Run 2 − run 1 | Run 3 − run 2 |
 |---|---|---|
-| QRoute − SABRE difference | +0.054765 [+0.031770, +0.077760] | **−0.255560 [−0.282447, −0.228673]** |
-| QRoute fidelity | +0.000736 (within shot noise) | **−0.433658 [−0.451991, −0.415325]** |
+| CANDOR − SABRE difference | +0.054765 [+0.031770, +0.077760] | **−0.255560 [−0.282447, −0.228673]** |
+| CANDOR fidelity | +0.000736 (within shot noise) | **−0.433658 [−0.451991, −0.415325]** |
 | SABRE fidelity | −0.054029 (beyond shot noise) | **−0.178098 [−0.198202, −0.157994]** |
 
-Both routers lost fidelity on run 3, but QRoute lost about 2.4 times as much. Sources:
+Both routers lost fidelity on run 3, but CANDOR lost about 2.4 times as much. Sources:
 `dcing41kg2os73eju370_fidelity.csv`, `dcj6uue3bgfs73dols90_fidelity.csv`,
 `dckkn6hkg2os73emh2v0_fidelity.csv`.
 
@@ -86,7 +86,7 @@ Every coupler but 102-103 is within a factor of about 1.4 of the device median.
 
 From `results/hardware/dckkn6hkg2os73emh2v0_resources.json`, run 3, two-qubit gates per coupler:
 
-| Coupler | QRoute | SABRE |
+| Coupler | CANDOR | SABRE |
 |---|---|---|
 | **102-103** | **7** | **8** |
 | 101-102 | 12 | 12 |
@@ -97,10 +97,10 @@ From `results/hardware/dckkn6hkg2os73emh2v0_resources.json`, run 3, two-qubit ga
 | Total two-qubit gates | 59 | 62 |
 
 For comparison, runs 1 and 2 (identical routings, `dcing41kg2os73eju370_resources.json` and
-`dcj6uue3bgfs73dols90_resources.json`): QRoute 87-97 7, 97-107 12, 105-106 8, 105-117 10, 106-107 11,
+`dcj6uue3bgfs73dols90_resources.json`): CANDOR 87-97 7, 97-107 12, 105-106 8, 105-117 10, 106-107 11,
 107-108 11; SABRE the same except 87-97 8 and 107-108 13.
 
-**QRoute crosses the bad coupler fewer times than SABRE, places fewer two-qubit gates in total, and
+**CANDOR crosses the bad coupler fewer times than SABRE, places fewer two-qubit gates in total, and
 has the shallower circuit (245 against 264 native depth) — and still scored lower.** Any explanation
 resting on the number of crossings of 102-103 therefore predicts the wrong router.
 
@@ -108,7 +108,7 @@ resting on the number of crossings of 102-103 therefore predicts the wrong route
 
 The reversal is **not explained**. Coupler 102-103 is a *possible contributor*: it is the one
 grossly atypical element of run 3's layout, and both routers' absolute fidelity collapsed on the run
-that first used it. But the crossing counts rule it out as a complete explanation, because QRoute
+that first used it. But the crossing counts rule it out as a complete explanation, because CANDOR
 crosses it less often and scored worse.
 
 What blocks a cleaner answer:

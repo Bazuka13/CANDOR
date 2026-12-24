@@ -1,6 +1,6 @@
 """Pins the depolarizing-parameter convention (PROJECT_BRIEF.md fix item 12).
 
-Resolved numerically, not by assumption. `qroute.quantum_eval` converts a coupler
+Resolved numerically, not by assumption. `candor.quantum_eval` converts a coupler
 calibration error `e` into Qiskit's depolarizing parameter with p = 4e/3. Fix item
 12 asked whether that factor should be 5/3 instead, which would change the error
 parameter by 25%.
@@ -70,7 +70,7 @@ def test_noisy_fidelity_uses_the_four_thirds_conversion() -> None:
     """Guard the call site, so the formula cannot drift from this measurement."""
     import inspect
 
-    from qroute import quantum_eval
+    from candor import quantum_eval
 
     src = inspect.getsource(quantum_eval.noisy_fidelity)
     assert "4.0 * hw.err(u, v)" in src and "/ 3.0" in src, (

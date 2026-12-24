@@ -2,16 +2,16 @@
 
 Verifies:
 1. Qiskit SabreSwap pass generates valid routed circuits on target hardware.
-2. QRoute's randomized baseline runs successfully and terminates (not a Qiskit pass).
+2. CANDOR's randomized baseline runs successfully and terminates (not a Qiskit pass).
 3. Qiskit LookaheadSwap pass runs successfully.
-4. pipeline.route() supports 'Qiskit-Sabre' and 'QRoute-Randomized'.
+4. pipeline.route() supports 'Qiskit-Sabre' and 'CANDOR-Randomized'.
 5. Head-to-head comparison function returns expected keys and metrics.
 """
 
 import pytest
 from qiskit import QuantumCircuit
 
-from qroute import (
+from candor import (
     load_backend,
     route,
     heavy_hex,
@@ -20,7 +20,7 @@ from qroute import (
     compare_with_qiskit,
     METHODS,
 )
-from qroute.benchmarks import qaoa_maxcut, qft, ghz
+from candor.benchmarks import qaoa_maxcut, qft, ghz
 
 
 def test_qiskit_sabre_routing() -> None:
@@ -38,7 +38,7 @@ def test_qiskit_sabre_routing() -> None:
 
 
 def test_randomized_baseline_routing() -> None:
-    """Verify QRoute's randomized trial baseline completes and outputs metrics.
+    """Verify CANDOR's randomized trial baseline completes and outputs metrics.
 
     This is not Qiskit's StochasticSwap; Qiskit 2.x removed that pass (K-8).
     """
@@ -62,11 +62,11 @@ def test_qiskit_lookahead_routing() -> None:
 
 
 def test_pipeline_integration_qiskit_methods() -> None:
-    """Verify pipeline.route() can execute Qiskit-Sabre and QRoute-Randomized."""
+    """Verify pipeline.route() can execute Qiskit-Sabre and CANDOR-Randomized."""
     hw = heavy_hex(2, 2, seed=4)
     circ = qaoa_maxcut(6, seed=1)
 
-    for method in ("Qiskit-Sabre", "QRoute-Randomized"):
+    for method in ("Qiskit-Sabre", "CANDOR-Randomized"):
         assert method in METHODS
         res, info = route(circ, hw, method=method, beta=10.0)
         assert res.success
@@ -79,9 +79,9 @@ def test_compare_with_qiskit() -> None:
     circ = qaoa_maxcut(6, seed=1)
     cmp = compare_with_qiskit(circ, hw, beta=10.0)
 
-    assert "qroute" in cmp
+    assert "candor" in cmp
     assert "qiskit_sabre" in cmp
-    assert "qroute_randomized" in cmp
+    assert "candor_randomized" in cmp
     assert "esp_gain_pct" in cmp
     assert "depth_reduction_pct" in cmp
 

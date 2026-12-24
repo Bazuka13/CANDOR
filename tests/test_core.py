@@ -1,4 +1,4 @@
-"""Core Unit Tests for QRoute.
+"""Core Unit Tests for CANDOR.
 
 Verifies:
 1. Routing legality and unitary equivalence across all 5 methods.
@@ -12,10 +12,10 @@ Verifies:
 import pytest
 from qiskit import QuantumCircuit
 
-from qroute import route, METHODS, heavy_hex, line, DependencyDAG
-from qroute.benchmarks import qaoa_maxcut, qft, ghz
-from qroute.problem import RoutingProblem
-from qroute.placement import greedy_placement
+from candor import route, METHODS, heavy_hex, line, DependencyDAG
+from candor.benchmarks import qaoa_maxcut, qft, ghz
+from candor.problem import RoutingProblem
+from candor.placement import greedy_placement
 
 
 def test_all_methods_valid_on_all_circuits() -> None:

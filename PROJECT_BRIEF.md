@@ -1,12 +1,12 @@
-# QRoute Research Project Handoff
+# CANDOR Research Project Handoff
 
-Project brief for the `qroute` repository (github.com/Bazuka13/qroute). Read it at the start of every working session.
+Project brief for the `candor` repository (github.com/Bazuka13/qroute — repository rename pending). Read it at the start of every working session.
 
 ---
 
 ## 1. Project in one paragraph
 
-We are turning QRoute, an A* qubit-routing compiler, into an honest, reproducible research study. Research question: **when does commutation- and noise-aware routing beat Qiskit's SABRE router, and how does that benefit depend on circuit structure and scale?** The project supports a LANL Quantum Summer School 2027 application (deadline 15 January 2027; plan submits 13 January). Deliverables: a clean public repository, a four-page report, a one-page poster or summary, and a short demo notebook. This is a reproducible study, not a publication. Honesty and reproducibility matter more than headline numbers.
+We are turning CANDOR, an A* qubit-routing compiler, into an honest, reproducible research study. Research question: **when does commutation- and noise-aware routing beat Qiskit's SABRE router, and how does that benefit depend on circuit structure and scale?** The project supports a LANL Quantum Summer School 2027 application (deadline 15 January 2027; plan submits 13 January). Deliverables: a clean public repository, a four-page report, a one-page poster or summary, and a short demo notebook. This is a reproducible study, not a publication. Honesty and reproducibility matter more than headline numbers.
 
 ## 2. Ground rules (read before every session)
 
@@ -30,17 +30,17 @@ We are turning QRoute, an A* qubit-routing compiler, into an honest, reproducibl
 
 | File | Role | Notes |
 |---|---|---|
-| `qroute/astar.py` | A* search, frontier-restricted SWAPs, greedy fallback | Docstring claims "99%+ optimality": unsupported |
-| `qroute/problem.py` | State space, transitions, step cost, heuristic h(n), `evaluate()` | h = max(d−1) over frontier gates. Admissible and consistent in SWAP-count units |
-| `qroute/circuit.py` | Gate classification, commutation-aware DAG | Role-based rules; sound as a sufficient condition |
-| `qroute/verify.py` | `check_routing` (legality), `check_unitary` (semantics) | `check_unitary` silently returns True above 10 qubits |
-| `qroute/baselines.py` | Greedy router, BFS (unit-cost, unrestricted) | BFS is the SWAP-count reference on small circuits |
-| `qroute/placement.py` | Trivial and greedy interaction-graph placement | Greedy placement is only a noise tie-breaker |
-| `qroute/hardware.py` | Hardware model, synthetic topologies, IBM loading | `heavy_hex(3,3)` likely ~68 qubits, not 24 (verify). Fallback may replace real calibration with synthetic noise (verify) |
-| `qroute/pipeline.py` | `route()` entry point; `METHODS` registry | Qiskit path returns before `evaluate` and verification |
-| `qroute/qiskit_bench.py` | SABRE, Lookahead, Basic via `transpile`; custom "stochastic" router | Custom stochastic is NOT Qiskit's pass. SABRE picks its own layout |
-| `qroute/quantum_eval.py` | Aer noisy simulation, Hellinger fidelity | Crashes for Qiskit results (empty `l2p_final`). Depolarizing conversion p = 4e/3 needs checking |
-| `qroute/benchmarks.py` | `SUITE`: qaoa_6/8/10, qft_5/6, ghz_8, rand_8 | One instance per family, one seed each |
+| `candor/astar.py` | A* search, frontier-restricted SWAPs, greedy fallback | Docstring claims "99%+ optimality": unsupported |
+| `candor/problem.py` | State space, transitions, step cost, heuristic h(n), `evaluate()` | h = max(d−1) over frontier gates. Admissible and consistent in SWAP-count units |
+| `candor/circuit.py` | Gate classification, commutation-aware DAG | Role-based rules; sound as a sufficient condition |
+| `candor/verify.py` | `check_routing` (legality), `check_unitary` (semantics) | `check_unitary` silently returns True above 10 qubits |
+| `candor/baselines.py` | Greedy router, BFS (unit-cost, unrestricted) | BFS is the SWAP-count reference on small circuits |
+| `candor/placement.py` | Trivial and greedy interaction-graph placement | Greedy placement is only a noise tie-breaker |
+| `candor/hardware.py` | Hardware model, synthetic topologies, IBM loading | `heavy_hex(3,3)` likely ~68 qubits, not 24 (verify). Fallback may replace real calibration with synthetic noise (verify) |
+| `candor/pipeline.py` | `route()` entry point; `METHODS` registry | Qiskit path returns before `evaluate` and verification |
+| `candor/qiskit_bench.py` | SABRE, Lookahead, Basic via `transpile`; custom "stochastic" router | Custom stochastic is NOT Qiskit's pass. SABRE picks its own layout |
+| `candor/quantum_eval.py` | Aer noisy simulation, Hellinger fidelity | Crashes for Qiskit results (empty `l2p_final`). Depolarizing conversion p = 4e/3 needs checking |
+| `candor/benchmarks.py` | `SUITE`: qaoa_6/8/10, qft_5/6, ghz_8, rand_8 | One instance per family, one seed each |
 | `run_benchmarks.py` | Batch runner, CSV and plots | Always enables `tracemalloc`; swallows exceptions per row |
 | `tests/test_core.py` | Unit tests | Weak: one instance each. Docstring says "5 methods"; there are 8 |
 | `results.csv` | Pilot results | Several QAOA-8/10 rows are budget-limited greedy fallbacks |
@@ -56,7 +56,7 @@ Method names in `results.csv`: `A*-noise+comm` = commutation + noise; `A*-noise`
 5. **Qiskit path skips verification.** `route()` returns early for `qiskit_*` methods before legality checks.
 6. **Stochastic baseline mislabeled.** `stochastic_route` is custom. Either call `transpile(..., routing_method="stochastic")` or rename the custom one.
 7. **SABRE layout confound.** `qiskit_route` uses `initial_layout=None` and `optimization_level=1`, so SABRE chooses its own layout. Comparisons must use identical layouts (SABRE at level 0 with `initial_layout=l2p0`).
-8. **Inconsistent depth measurement.** SABRE depth is measured after Qiskit's optimization passes; QRoute depth on the raw emitted order. Use one ASAP-layer scheme for all.
+8. **Inconsistent depth measurement.** SABRE depth is measured after Qiskit's optimization passes; CANDOR depth on the raw emitted order. Use one ASAP-layer scheme for all.
 9. **Inconsistent region setting.** `compare_with_qiskit` uses `region=False`; `run_benchmarks.py` uses the default `region=True`.
 10. **Timing biased by tracing.** `run_benchmarks.py` always passes `measure_memory=True`. Separate timing runs from memory runs.
 11. **Qubit count in docs.** Print `hw.n` for `load_backend("synthetic")`. Correct the README if it differs from 24.
@@ -82,7 +82,7 @@ each of which labels its own rows (simulation, model prediction, or hardware).
 
 | Result | File(s) | Notes |
 |---|---|---|
-| Main comparison, QRoute vs SABRE (level 0, same initial layout) | `results/results.csv`, `results/run-manifest.txt`; summarised in `README.md` | Regenerated by `reproduce.sh`. SABRE level 1 is a separate labelled column (K-20) |
+| Main comparison, CANDOR vs SABRE (level 0, same initial layout) | `results/results.csv`, `results/run-manifest.txt`; summarised in `README.md` | Regenerated by `reproduce.sh`. SABRE level 1 is a separate labelled column (K-20) |
 | Benchmark set: 34 circuits x 2 calibration samples | `results/week3/benchmark_set.csv`, `results/week3/benchmark_summary.csv` | SIMULATION. Fallback rows are flagged and are never A* results |
 | Scaling sweep | `results/week3/scaling.csv`, `results/week3/scaling_summary.csv` | Bounded variant dropped (D-29) |
 | Structure: commuting fraction vs gain | `results/week3/structure_summary.csv` (pre-registered, D-28); `results/week3/structure_benchmark_correlation.csv` (every benchmark circuit, D-35) | OBSERVATION, confounded by circuit family |
@@ -101,7 +101,7 @@ Interpretation: `docs/WEEK3_FINDINGS.md`. Open issues: the 19 December roll-up i
 - Tag `v0.1-baseline`.
 - Fix bugs 1, 3, 11. Rename or replace the stochastic baseline (bug 6).
 - Write `reproduce.sh`: environment check, tests, results regeneration, figures. It must run from a clean clone.
-- Write the headline comparison into the README: QRoute vs SABRE, 6–10 qubits, identical initial layouts.
+- Write the headline comparison into the README: CANDOR vs SABRE, 6–10 qubits, identical initial layouts.
 - **Checkpoint:** `reproduce.sh` runs end to end.
 
 ### Week 2: Fair protocol and theory (22–28 Dec)
@@ -121,7 +121,7 @@ Interpretation: `docs/WEEK3_FINDINGS.md`. Open issues: the 19 December roll-up i
 ### Week 3: Experiments and hardware (29 Dec – 4 Jan)
 - Benchmark set: QAOA on 8 and 10 qubits, QFT on 5 and 6, 30 random circuits with recorded seeds, two calibration samples.
 - Scaling sweep: exact search on 6–12 qubits; bounded or beam variant on 15–30 qubits; compare with SABRE. **Decision point 2 Jan:** if the variant is not working, drop it and document it as future work.
-- Structure analysis: commuting-gate fraction and interaction density vs QRoute gain across several hundred circuits. Report correlation with a confidence interval.
+- Structure analysis: commuting-gate fraction and interaction density vs CANDOR gain across several hundred circuits. Report correlation with a confidence interval.
 - Noisy simulation on circuits of 8 qubits or fewer, with the corrected fidelity convention (bug 12).
 - IBM hardware: create the account; token in an environment variable; one small test job first; then 4–6 circuits of 6–10 qubits, both methods with identical initial layouts, at least 4,000 shots, repeated over 2–3 days. Record job ID, backend, shots, submission time, and calibration timestamp. **Submit all hardware jobs by 2 Jan.**
 - **Freeze** simulation code and benchmark set on 4 Jan. Regenerate `results.csv`; tag `v0.1-results`.
@@ -145,7 +145,7 @@ Interpretation: `docs/WEEK3_FINDINGS.md`. Open issues: the 19 December roll-up i
 
 ## 9. Resume wording (use until results are final)
 
-**QRoute: Noise- and Commutation-Aware Qubit Router** (in progress, open source)
+**CANDOR: Noise- and Commutation-Aware Qubit Router** (in progress, open source)
 *Python, Qiskit, NetworkX, A\* search, OpenQASM*
 
 - Built an A\* qubit-routing search that prices SWAP gates by coupler calibration error and exploits commuting two-qubit gates to reduce routing overhead.

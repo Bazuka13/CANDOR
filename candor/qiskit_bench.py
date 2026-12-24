@@ -5,10 +5,10 @@ routing passes:
 1. 'Qiskit-Sabre' (SabreSwap: Qiskit's flagship heuristic lookahead router)
 2. 'Qiskit-Basic' (BasicSwap: naive greedy shortest-path router)
 
-It also provides QRoute's own randomized trial baseline, `randomized_route`. That
+It also provides CANDOR's own randomized trial baseline, `randomized_route`. That
 router is NOT Qiskit's StochasticSwap: it is written in this module. Qiskit 2.x
 removed the StochasticSwap routing plugin, so the real pass cannot be called on the
-pinned environment at all. It is named 'QRoute-Randomized' so that no results table
+pinned environment at all. It is named 'CANDOR-Randomized' so that no results table
 can present it as a Qiskit result (KNOWN_ISSUES K-8).
 3. 'Qiskit-Lookahead-L1' (LookaheadSwap: multi-step lookahead heuristic). Run at
    optimization level 1 only; at level 0 with a fixed layout its search does not
@@ -102,7 +102,7 @@ def randomized_route(
     beta: float = 10.0,
     placement: str = "greedy",
 ) -> RouteResult:
-    """Randomized trial-based swap routing. A QRoute baseline, NOT a Qiskit pass.
+    """Randomized trial-based swap routing. A CANDOR baseline, NOT a Qiskit pass.
 
     This is written in this repository. It resembles the general idea of a
     trial-based randomized router, but it is not Qiskit's StochasticSwap and was
@@ -236,7 +236,7 @@ def randomized_route(
     metrics = evaluate(hw, dag, l2p0, ops, beta=beta)
 
     return RouteResult(
-        method="QRoute-Randomized",
+        method="CANDOR-Randomized",
         success=(done_mask == all_done),
         ops=ops,
         l2p_init=tuple(l2p0),
@@ -245,7 +245,7 @@ def randomized_route(
         swap_cost=metrics["swap_cost"],
         esp=metrics["esp"],
         runtime=runtime,
-        note="QRoute randomized trial baseline (not a Qiskit pass)",
+        note="CANDOR randomized trial baseline (not a Qiskit pass)",
     )
 
 
@@ -322,7 +322,7 @@ def qiskit_route(
         routing_method: Routing pass name ('sabre', 'lookahead', 'basic').
         beta: Coupler error penalty multiplier.
         initial_layout: Initial logical-to-physical qubit mapping. Pass the same
-            placement QRoute was given so that the two routers are compared on
+            placement CANDOR was given so that the two routers are compared on
             identical layouts. Leaving this None lets Qiskit choose its own
             layout, which is the confound recorded as KNOWN_ISSUES K-9.
         optimization_level: Qiskit transpiler optimization level. Defaults to 0,
@@ -352,7 +352,7 @@ def qiskit_route(
             "'stochastic' is not a Qiskit routing method here. Qiskit 2.x removed the "
             "StochasticSwap routing plugin, and this repository's randomized router is "
             "its own baseline, not Qiskit's pass. Call randomized_route() directly, or "
-            "use the 'QRoute-Randomized' method, and do not report it as a Qiskit "
+            "use the 'CANDOR-Randomized' method, and do not report it as a Qiskit "
             "result (KNOWN_ISSUES K-8)."
         )
 
@@ -393,7 +393,7 @@ def qiskit_route(
         runtime=runtime,
         note=(
             f"Qiskit {method_key} (depth={depth}, optimization_level={optimization_level}, "
-            f"layout={'matched to QRoute' if initial_layout is not None else 'chosen by Qiskit'})"
+            f"layout={'matched to CANDOR' if initial_layout is not None else 'chosen by Qiskit'})"
         ),
     )
 
@@ -439,7 +439,7 @@ def build_sabre_decay_pass_manager(
     Args:
         cm: Coupling map of the target device.
         seed: Transpiler seed, forwarded to SabreSwap for determinism.
-        initial_layout: Logical-to-physical placement to pin. Pass QRoute's
+        initial_layout: Logical-to-physical placement to pin. Pass CANDOR's
             placement to hold the layout constant across routers.
 
     Returns:
@@ -487,7 +487,7 @@ def qiskit_sabre_decay_route(
         hw: Target hardware.
         beta: Noise penalty multiplier for the noise-weighted SWAP cost.
         seed: Transpiler seed. A fixed seed gives a deterministic circuit.
-        initial_layout: Placement to pin, normally QRoute's greedy placement.
+        initial_layout: Placement to pin, normally CANDOR's greedy placement.
         display_name: Column name reported in results.
 
     Returns:
@@ -520,7 +520,7 @@ def qiskit_sabre_decay_route(
         note=(
             f"Qiskit sabre (depth={depth}, optimization_level=0, "
             f"heuristic={SABRE_DECAY_HEURISTIC}, trials={SABRE_DECAY_TRIALS}, "
-            f"layout={'matched to QRoute' if initial_layout is not None else 'chosen by Qiskit'})"
+            f"layout={'matched to CANDOR' if initial_layout is not None else 'chosen by Qiskit'})"
         ),
     )
 
@@ -542,7 +542,7 @@ def qiskit_sabre_decay_route(
 # SABRE's published method chooses its own initial layout by reverse traversal:
 # SabreLayout routes the circuit forwards and backwards, using the final mapping of
 # one pass as the initial mapping of the next. The fair protocol replaces that with
-# QRoute's placement, which is the intended fairness change but also means SABRE
+# CANDOR's placement, which is the intended fairness change but also means SABRE
 # never runs the layout its own paper proposes. This configuration gives it back,
 # while keeping optimization level 0, so that "lost layout" and "lost optimization
 # passes" can be separated.
@@ -589,7 +589,7 @@ def sabre_reverse_traversal_layout(
     if layout is None:
         raise RuntimeError("SabreLayout produced no layout")
 
-    # Layout maps virtual bits to physical indices; invert it into QRoute's order.
+    # Layout maps virtual bits to physical indices; invert it into CANDOR's order.
     virtual = layout.get_virtual_bits()
     placement = [0] * prepared.num_qubits
     for bit, phys in virtual.items():
@@ -613,7 +613,7 @@ def qiskit_sabre_own_layout_route(
 
     Routes with the stock level-0 preset -- so the heuristic is Qiskit's own
     "basic", exactly as configuration (b) gets it -- but with SabreLayout's placement
-    pinned instead of QRoute's. (b) against this isolates the layout; this against
+    pinned instead of CANDOR's. (b) against this isolates the layout; this against
     (a) isolates the optimization passes.
 
     Args:
@@ -647,14 +647,14 @@ def compare_with_qiskit(
     circ: QuantumCircuit,
     hw: Hardware,
     beta: float = 10.0,
-    qroute_method: str = "A*-noise+comm",
+    candor_method: str = "A*-noise+comm",
 ) -> Dict[str, Any]:
-    """Execute a head-to-head comparison between QRoute and Qiskit Transpiler.
+    """Execute a head-to-head comparison between CANDOR and Qiskit Transpiler.
 
     Returns a structured summary containing:
-    - 'qroute': RouteResult and circuit depth for QRoute.
+    - 'candor': RouteResult and circuit depth for CANDOR.
     - 'qiskit_sabre': RouteResult and circuit depth for Qiskit Sabre.
-    - 'qroute_randomized': RouteResult for QRoute's own randomized baseline.
+    - 'candor_randomized': RouteResult for CANDOR's own randomized baseline.
       Not a Qiskit pass; see randomized_route (KNOWN_ISSUES K-8).
     - 'esp_gain_pct': Percentage gain in Estimated Success Probability over Sabre.
     - 'depth_reduction_pct': Percentage reduction in circuit depth over Sabre.
@@ -663,8 +663,8 @@ def compare_with_qiskit(
     """
     from .pipeline import build_routed_circuit, route
 
-    # Run QRoute
-    r_qr, info_qr = route(circ, hw, method=qroute_method, beta=beta)
+    # Run CANDOR
+    r_qr, info_qr = route(circ, hw, method=candor_method, beta=beta)
     qc_qr = build_routed_circuit(r_qr, info_qr)
     depth_qr = qc_qr.depth()
 
@@ -672,7 +672,7 @@ def compare_with_qiskit(
     r_sabre, info_sabre = qiskit_route(circ, hw, routing_method="sabre", beta=beta)
     depth_sabre = info_sabre["depth"]
 
-    # Run QRoute's own randomized baseline (not a Qiskit pass)
+    # Run CANDOR's own randomized baseline (not a Qiskit pass)
     r_rand = randomized_route(circ, hw, beta=beta)
 
     esp_gain = (
@@ -692,9 +692,9 @@ def compare_with_qiskit(
     )
 
     return {
-        "qroute": {"result": r_qr, "depth": depth_qr},
+        "candor": {"result": r_qr, "depth": depth_qr},
         "qiskit_sabre": {"result": r_sabre, "depth": depth_sabre},
-        "qroute_randomized": {"result": r_rand, "depth": 0},
+        "candor_randomized": {"result": r_rand, "depth": 0},
         "esp_gain_pct": esp_gain,
         "depth_reduction_pct": depth_red,
         "swap_reduction": r_sabre.swaps - r_qr.swaps,

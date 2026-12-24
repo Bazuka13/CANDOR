@@ -164,7 +164,7 @@ def check_physical_circuit(
     """Validate that a materialized physical circuit respects the coupling map.
 
     This is the legality check for routers that emit a finished QuantumCircuit
-    instead of a QRoute op schedule -- anything routed through Qiskit's
+    instead of a CANDOR op schedule -- anything routed through Qiskit's
     `transpile`. `check_routing` cannot be used on those results: their ops
     carry no DAG gate index, so there is nothing to look up (KNOWN_ISSUES K-7).
 

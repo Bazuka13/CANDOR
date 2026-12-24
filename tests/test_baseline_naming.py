@@ -3,7 +3,7 @@
 At v0.1-baseline, `qiskit_route(routing_method="stochastic")` dispatched to a
 hand-written randomized router in this repository and never passed the string to
 `transpile`. Every "Qiskit-Stochastic" / "StochasticSwap" figure in the README and
-results.csv was therefore QRoute compared against QRoute.
+results.csv was therefore CANDOR compared against CANDOR.
 
 Qiskit 2.x removed the StochasticSwap routing plugin outright, so calling the real
 pass is not an option on the pinned environment. The custom router is renamed to
@@ -16,8 +16,16 @@ import pytest
 from qiskit import QuantumCircuit, transpile
 from qiskit.transpiler import CouplingMap
 
-from qroute import METHODS, heavy_hex, qiskit_route, randomized_route, route
-from qroute.benchmarks import ghz, qaoa_maxcut
+from candor import (
+    LEGACY_METHOD_NAMES,
+    METHODS,
+    canonical_method_name,
+    heavy_hex,
+    qiskit_route,
+    randomized_route,
+    route,
+)
+from candor.benchmarks import ghz, qaoa_maxcut
 
 
 def test_qiskit_no_longer_offers_a_stochastic_routing_plugin() -> None:
@@ -45,9 +53,39 @@ def test_qiskit_route_rejects_the_stochastic_name() -> None:
 
 
 def test_registry_has_no_qiskit_stochastic_entry() -> None:
-    """A QRoute-authored baseline must not sit under a Qiskit name."""
+    """A CANDOR-authored baseline must not sit under a Qiskit name."""
     assert "Qiskit-Stochastic" not in METHODS
-    assert "QRoute-Randomized" in METHODS
+    assert "CANDOR-Randomized" in METHODS
+
+
+def test_legacy_method_names_map_onto_current_registry_entries() -> None:
+    """The rename map must resolve to labels that actually exist (D-42).
+
+    Results files written before 24 December 2026 carry the old project name in
+    their `method` column and are frozen evidence, so they are read through this
+    map rather than rewritten. A map entry pointing at a label the registry does
+    not have would make a historical row silently unmatchable.
+    """
+    assert LEGACY_METHOD_NAMES, "the rename map is empty"
+    for old_label, new_label in LEGACY_METHOD_NAMES.items():
+        assert old_label not in METHODS, (
+            f"{old_label!r} is still a live registry key; it should have been renamed"
+        )
+        if new_label == "CANDOR":
+            # The proposed method is registered under its algorithm label, not the
+            # project name, so "QRoute" -> "CANDOR" is a prose/CSV mapping only.
+            continue
+        assert new_label in METHODS, f"{new_label!r} is not in the registry"
+
+
+def test_canonical_method_name_is_idempotent_and_leaves_others_alone() -> None:
+    """Safe to apply to every row of any CSV, current or historical."""
+    assert canonical_method_name("QRoute-Randomized") == "CANDOR-Randomized"
+    assert canonical_method_name("CANDOR-Randomized") == "CANDOR-Randomized"
+    for label in METHODS:
+        assert canonical_method_name(label) == label, (
+            f"{label!r} must pass through unchanged"
+        )
 
 
 def test_registry_qiskit_entries_are_all_really_qiskit() -> None:
@@ -57,7 +95,7 @@ def test_registry_qiskit_entries_are_all_really_qiskit() -> None:
     the key encodes the optimization level too ('qiskit_sabre_l1'), so string
     surgery on it would reject a legitimate entry.
     """
-    from qroute.pipeline import _QISKIT_METHODS
+    from candor.pipeline import _QISKIT_METHODS
 
     genuine = {"sabre", "lookahead", "basic"}
     for name, (algo, _comm, _noisy) in METHODS.items():
@@ -90,7 +128,7 @@ def test_randomized_route_runs_and_is_labelled_honestly() -> None:
 def test_pipeline_routes_the_renamed_baseline() -> None:
     """The registry entry must be callable through route()."""
     hw = heavy_hex(2, 2, seed=4)
-    res, _ = route(qaoa_maxcut(6, p=1, degree=3, seed=1), hw, "QRoute-Randomized", beta=10.0)
+    res, _ = route(qaoa_maxcut(6, p=1, degree=3, seed=1), hw, "CANDOR-Randomized", beta=10.0)
 
     assert res.success
     assert "Qiskit" not in res.method
@@ -98,10 +136,10 @@ def test_pipeline_routes_the_renamed_baseline() -> None:
 
 def test_comparison_reports_the_baseline_under_its_own_key() -> None:
     """compare_with_qiskit must not advertise a qiskit_stochastic result."""
-    from qroute.qiskit_bench import compare_with_qiskit
+    from candor.qiskit_bench import compare_with_qiskit
 
     hw = heavy_hex(2, 2, seed=5)
     cmp = compare_with_qiskit(qaoa_maxcut(6, p=1, degree=3, seed=1), hw, beta=10.0)
 
     assert "qiskit_stochastic" not in cmp
-    assert "qroute_randomized" in cmp
+    assert "candor_randomized" in cmp

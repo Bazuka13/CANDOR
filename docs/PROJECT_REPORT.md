@@ -1,4 +1,4 @@
-# QRoute: noise- and commutation-aware qubit routing
+# CANDOR: noise- and commutation-aware qubit routing
 
 **End-to-end project report.** 22 December 2026.
 
@@ -24,7 +24,7 @@ abstracts.
 **The question.** When does commutation- and noise-aware routing beat Qiskit's SABRE router, and how
 does that benefit depend on circuit structure and scale?
 
-**The method.** QRoute is an A\* search over qubit permutations. It differs from SABRE in two ways:
+**The method.** CANDOR is an A\* search over qubit permutations. It differs from SABRE in two ways:
 it prices each SWAP by the measured error rate of the coupler it uses, rather than treating all
 couplers alike; and it relaxes the circuit's dependency graph where gates provably commute, so gates
 can be executed out of program order. Both routers get the **same initial qubit placement**, which is
@@ -32,23 +32,23 @@ the fairness condition earlier versions of this work got wrong.
 
 **The main results.**
 
-- **Small circuits, simulation.** On the seven-circuit headline suite, QRoute inserts fewer or equal
+- **Small circuits, simulation.** On the seven-circuit headline suite, CANDOR inserts fewer or equal
   SWAPs than SABRE at optimization level 0 on all six non-fallback circuits, five strictly fewer, and
   has higher or equal estimated success probability on all six (`results/results.csv`).
 - **Where the search finishes.** Across 66 circuit–calibration pairs, A\* completed on 29 and
-  exhausted its node budget on 37. Where it completed, QRoute's median SWAP count is **0.83×**
+  exhausted its node budget on 37. Where it completed, CANDOR's median SWAP count is **0.83×**
   SABRE's; where it fell back to greedy, **1.69×** (`results/week3/benchmark_summary.csv`).
   **The benefit exists only where the search completes.**
 - **Commutation is the active ingredient.** With the cost function held fixed, turning commutation on
   never made a completed routing worse: fewer SWAPs on 9 of 26 pairs, equal on 17, worse on none
   (`results/week3/benchmark_set.csv`).
 - **Structure.** In a controlled sweep holding circuit width and gate count fixed, the fraction of
-  commuting gates correlates with QRoute's advantage: Spearman ρ **+0.63, 95% interval +0.55 to
+  commuting gates correlates with CANDOR's advantage: Spearman ρ **+0.63, 95% interval +0.55 to
   +0.70**, 178 circuits (`results/week3/structure_summary.csv`). OBSERVATION, not a demonstrated
   cause.
-- **Hardware.** Across three runs of six circuits on `ibm_fez`, QRoute scored a higher Hellinger
+- **Hardware.** Across three runs of six circuits on `ibm_fez`, CANDOR scored a higher Hellinger
   fidelity than SABRE in **15 of 18** circuit-run pairs. **7 of 18** had a shot-noise interval
-  excluding zero in QRoute's favour; **1 of 18** excluded zero in SABRE's favour. Only `qaoa_8` was
+  excluding zero in CANDOR's favour; **1 of 18** excluded zero in SABRE's favour. Only `qaoa_8` was
   ahead in all three runs with every interval excluding zero.
 - **The model does not reliably predict the hardware.** Rank correlation between predicted ESP
   advantage and measured hardware difference is **ρ = 0.2571, 95% interval [−1.0000, +1.0000],
@@ -138,17 +138,17 @@ their words, one SWAP can reduce the distance for more than one CNOT, so a sum m
 CNOT of the current layer, justified on the grounds that only those qubits influence whether the
 successor mapping satisfies the layer's constraints.
 
-**What QRoute does identically.** The state space, the max-over-frontier heuristic with distance
-minus one, and the frontier restriction are the same construction. QRoute measures distance in SWAP
+**What CANDOR does identically.** The state space, the max-over-frontier heuristic with distance
+minus one, and the frontier restriction are the same construction. CANDOR measures distance in SWAP
 units rather than elementary operations, and adds the noise term in section 4.2.
 
 **What their paper leaves open, and what this project measured.**
 
 | Open point | What this project did |
 |---|---|
-| Admissibility is argued informally — no proof or lemma — and their look-ahead variant is deliberately **not** admissible; the paper says it "might lead to an over-estimation" | QRoute's heuristic is argued admissible (4.3) and the two properties the optimality argument rests on are tested against unrestricted uniform-cost search on ~200 random small instances |
-| The paper does **not** claim the restriction is free. It claims only local optimality per layer, and its justification covers compliance of the current layer, not whether a SWAP touching no current-layer qubit could help a later one | QRoute measures it: on 200 instances across five topologies of 5–9 qubits, the restricted search matched the unrestricted optimum in **200 of 200 cases** (`results/restriction_gap.csv`). Evidence the restriction is cheap on small devices; silent about 68 qubits |
-| No node limit, depth limit or fallback appears in the method. The only bound is a one-hour experimental timeout, which makes outcomes depend on machine speed and load | QRoute replaces the wall-clock bound with a 20,000-node budget and an explicit greedy fallback flagged in every output row, so a budget-exhausted run is never reported as a search result |
+| Admissibility is argued informally — no proof or lemma — and their look-ahead variant is deliberately **not** admissible; the paper says it "might lead to an over-estimation" | CANDOR's heuristic is argued admissible (4.3) and the two properties the optimality argument rests on are tested against unrestricted uniform-cost search on ~200 random small instances |
+| The paper does **not** claim the restriction is free. It claims only local optimality per layer, and its justification covers compliance of the current layer, not whether a SWAP touching no current-layer qubit could help a later one | CANDOR measures it: on 200 instances across five topologies of 5–9 qubits, the restricted search matched the unrestricted optimum in **200 of 200 cases** (`results/restriction_gap.csv`). Evidence the restriction is cheap on small devices; silent about 68 qubits |
+| No node limit, depth limit or fallback appears in the method. The only bound is a one-hour experimental timeout, which makes outcomes depend on machine speed and load | CANDOR replaces the wall-clock bound with a 20,000-node budget and an explicit greedy fallback flagged in every output row, so a budget-exhausted run is never reported as a search result |
 
 **Their reported results, context only.** On IBM QX5 (16 qubits), over RevLib, Quipper and ScaffCC
 benchmarks of at most 16 qubits: **24.0% fewer gates and 18.3% lower depth** than IBM's Qiskit mapper
@@ -169,12 +169,12 @@ gates on average** than the prior best-known algorithm given the same initial ma
 mappings on small benchmarks. One aggregator page claims up to 91%; that figure was not found in the
 paper and is not relied on.
 
-**How QRoute relates.** SABRE is the comparison, not an input. One consequence matters throughout:
+**How CANDOR relates.** SABRE is the comparison, not an input. One consequence matters throughout:
 reverse traversal is a method for choosing a *good initial layout*, and the fair protocol here
-**removes that advantage deliberately** by giving SABRE QRoute's layout. Section 6.3 explains why, and
+**removes that advantage deliberately** by giving SABRE CANDOR's layout. Section 6.3 explains why, and
 why default-settings SABRE is always reported too.
 
-### 3.4 Itoko, Raymond, Imamichi and Matsuo — commutation, and the gap to QRoute
+### 3.4 Itoko, Raymond, Imamichi and Matsuo — commutation, and the gap to CANDOR
 
 **Their logic.** They formulate Minimum CNOT Gate Mapping and relax the dependency graph with
 commutation rules, so gates may be reordered rather than resolved strictly layer by layer — their
@@ -210,20 +210,20 @@ both configurations completed the A\* search and the circuit is non-trivial
 On the headline suite the effect is larger — median **16.7%**, up to **40%** on `qaoa_8`, where
 commutation takes the count from 10 SWAPs to 6 (`results/results.csv`).
 
-**Why QRoute's figure falls below their 23.8%.** Four differences, three of them real limitations of
+**Why CANDOR's figure falls below their 23.8%.** Four differences, three of them real limitations of
 this implementation:
 
-1. **QRoute's commutation rules are a sufficient condition, not a complete one.** They prove four
-   rules complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$. QRoute's are role-based
+1. **CANDOR's commutation rules are a sufficient condition, not a complete one.** They prove four
+   rules complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$. CANDOR's are role-based
    (4.4): they find the commutation they can prove and miss the rest. This is the most likely single
    cause and a concrete, testable gap.
-2. **No Bridge gates.** QRoute has no Bridge operation, so the 14.2% they attribute to Bridges is
+2. **No Bridge gates.** CANDOR has no Bridge operation, so the 14.2% they attribute to Bridges is
    simply absent.
 3. **Different circuits.** Their 44 circuits have ≥10 qubits and up to 50,000 gates. The circuits here
    are 5–10 qubits with 0–41 two-qubit gates. On circuits this small there is much less to gain:
    **17 of 26 pairs are exactly equal**, because there was no slack for reordering to exploit.
 4. **A different comparison.** Theirs is one algorithm against another, bundling commutation with
-   their look-ahead scheme and whole formulation. QRoute's is a within-algorithm ablation with
+   their look-ahead scheme and whole formulation. CANDOR's is a within-algorithm ablation with
    everything else fixed, which isolates commutation but cannot produce the same number.
 
 One thing the ablation establishes that a cross-algorithm comparison cannot: **commutation never made
@@ -275,7 +275,7 @@ count — are the right things to measure, which is why those columns are report
 
 ### 3.8 Summary of the comparison
 
-| Mechanism | Source | Their reported effect | QRoute's measured effect | Verdict |
+| Mechanism | Source | Their reported effect | CANDOR's measured effect | Verdict |
 |---|---|---|---|---|
 | A\* with frontier-restricted SWAPs | Zulehner et al. | 24.0% fewer gates than Qiskit, 16-qubit device | Median 0.83× SABRE's SWAPs where the search completes | Reproduces the qualitative result on a different device and metric; adds the restriction-gap measurement their paper leaves open |
 | Commutation-aware dependency graph | Itoko et al. | 23.8% fewer added gates than ZPW, commutation alone | Mean 8.4%, median 0%, up to 40%; never worse | **Falls well short.** Rules incomplete, no Bridge gates, far smaller circuits |
@@ -284,7 +284,7 @@ count — are the right things to measure, which is why those columns are report
 
 ---
 
-## 4. The QRoute method
+## 4. The CANDOR method
 
 ### 4.1 The search
 
@@ -335,8 +335,8 @@ proved, against unrestricted Dijkstra on about 200 random small instances.
 
 ### 4.4 The commutation-aware dependency graph
 
-Instead of a strict program-order chain, QRoute builds a graph in which two gates are unordered when
-they provably commute. The rules are role-based (`qroute/circuit.py`):
+Instead of a strict program-order chain, CANDOR builds a graph in which two gates are unordered when
+they provably commute. The rules are role-based (`candor/circuit.py`):
 
 | Rule | Example |
 |---|---|
@@ -383,7 +383,7 @@ never counted as a pass. In the headline run: 66 passed, 3 not-run, 1 skipped ou
 (`results/results.csv`, `unitary_check` column).
 
 **The same checks on Qiskit's output.** This matters for fairness. Qiskit's transpiled circuits are
-verified to the same standard as QRoute's, through `check_physical_circuit` and
+verified to the same standard as CANDOR's, through `check_physical_circuit` and
 `check_unitary_transpiled`, against the transpiled circuit rather than an operation schedule.
 
 ### What verification caught
@@ -399,7 +399,7 @@ would have produced a wrong number in this report.
 | The documented device size was 24 qubits; the actual device is 68 | Every statement about device scale would be wrong |
 | One backend silently substituted synthetic noise for real calibration data | "Real calibration" wording would have been false. The substitution is now recorded on the hardware object and logged |
 | `check_unitary` returned `True` above 10 qubits without checking anything | Unverified circuits counted as verified |
-| The Qiskit path returned before any verification ran | A verified QRoute result tabulated against an unverified Qiskit result |
+| The Qiskit path returned before any verification ran | A verified CANDOR result tabulated against an unverified Qiskit result |
 | Depth was measured inconsistently between methods | Depth comparisons meaningless. All methods now use one ASAP layering |
 | Timing was inflated 4–8× by memory tracing running in the same pass | Every runtime figure wrong. Timing and memory now run in separate passes |
 
@@ -435,18 +435,18 @@ been described.
 
 | Column | Setting | Why |
 |---|---|---|
-| `A*-noise+comm` | QRoute, β = 10, commutation on, 20,000-node budget | the proposed method |
-| `Qiskit-Sabre` | SABRE at **optimization level 0**, with **QRoute's initial placement** | the fair comparison: same starting layout, routing pass only, no Qiskit optimization passes |
+| `A*-noise+comm` | CANDOR, β = 10, commutation on, 20,000-node budget | the proposed method |
+| `Qiskit-Sabre` | SABRE at **optimization level 0**, with **CANDOR's initial placement** | the fair comparison: same starting layout, routing pass only, no Qiskit optimization passes |
 | `Qiskit-Sabre-L1` | SABRE at level 1, Qiskit choosing its own layout | **how Qiskit is actually used by default.** A separate labelled column |
 | `Qiskit-Lookahead-L1` | LookaheadSwap at **level 1 only** | it does not terminate under the fair protocol — see below |
 
 Reporting both SABRE columns is mandatory, not optional: level 0 fixes the layout *and* disables
 Qiskit's cancellation and commutation passes, so the fair column alone cannot be read as "SABRE's
 routing quality". It also removes SABRE's reverse-traversal layout advantage (3.3), a real part of the
-published method. Where QRoute is compared with default SABRE it loses on some circuits, and section 7
+published method. Where CANDOR is compared with default SABRE it loses on some circuits, and section 7
 says so.
 
-**LookaheadSwap** runs at level 1 only, completing 7 of 7 rows. At level 0 with QRoute's layout it was
+**LookaheadSwap** runs at level 1 only, completing 7 of 7 rows. At level 0 with CANDOR's layout it was
 attempted on one circuit, `qaoa_8`, in two runs; neither had a time limit configured; one was stopped
 by hand after 90 s and the other, inside a full benchmark run, after more than 20 minutes, and neither
 produced a result. Qiskit's removal of `StochasticSwap` in 2.x and this non-termination together mean
@@ -471,7 +471,7 @@ All **SIMULATION** on the synthetic 68-qubit device. No hardware.
 
 SWAPs inserted (`results/results.csv`):
 
-| Circuit | QRoute | SABRE L0 (fair) | SABRE L1 (default) | QRoute status |
+| Circuit | CANDOR | SABRE L0 (fair) | SABRE L1 (default) | CANDOR status |
 |---|---:|---:|---:|---|
 | qaoa_6 | **5** | 9 | 5 | completed A\* |
 | qft_6 | **9** | 13 | 9 | completed A\* |
@@ -483,7 +483,7 @@ SWAPs inserted (`results/results.csv`):
 
 Depth and ESP, same file (ESP is a **MODEL PREDICTION**):
 
-| Circuit | QRoute depth | SABRE L0 | SABRE L1 | QRoute ESP | SABRE L0 | SABRE L1 |
+| Circuit | CANDOR depth | SABRE L0 | SABRE L1 | CANDOR ESP | SABRE L0 | SABRE L1 |
 |---|---:|---:|---:|---:|---:|---:|
 | qaoa_6 | **14** | 16 | 15 | **0.662** | 0.590 | 0.651 |
 | qft_6 | 72 | 61 | **51** | **0.472** | 0.400 | 0.214 |
@@ -493,13 +493,13 @@ Depth and ESP, same file (ESP is a **MODEL PREDICTION**):
 | qaoa_10 ⚠️ | **17** | 28 | 21 | **0.490** | 0.377 | 0.250 |
 | qft_5 | **46** | **46** | 37 | 0.635 | 0.569 | **0.647** |
 
-Against the **fair** column, QRoute inserts fewer or equal SWAPs on all six completed circuits — five
+Against the **fair** column, CANDOR inserts fewer or equal SWAPs on all six completed circuits — five
 strictly fewer, `ghz_8` equal at zero — and has higher or equal ESP on all six. Against **default**
 SABRE it ties on `qaoa_6` and `qft_6`, wins on `qaoa_8` and `ghz_8`, and **loses on `rand_8`
 (5 vs 3) and `qaoa_10` (15 vs 11)**. `qaoa_10` is a fallback row and carries no A\* guarantee.
 
-`qft_6` deserves attention: on total depth QRoute is clearly worse (72 against 61), but on
-**two-qubit** depth the two tie at 33, so the whole gap is single-qubit rotations, of which QRoute
+`qft_6` deserves attention: on total depth CANDOR is clearly worse (72 against 61), but on
+**two-qubit** depth the two tie at 33, so the whole gap is single-qubit rotations, of which CANDOR
 emits many more. A real cost, not a measurement artefact.
 
 ### 7.2 The benchmark set: 66 circuit–calibration pairs
@@ -513,7 +513,7 @@ emits many more. A real cost, not a measurement artefact.
 | **A\* fell back to greedy** | **37** | 3 / 1 / 33 | 3 / 0 / 34 | **1.6875** |
 | All | 66 | 23 / 10 / 33 | 25 / 7 / 34 | 1.1332 |
 
-**The single most important table in the report.** Where the search completes, QRoute never loses on
+**The single most important table in the report.** Where the search completes, CANDOR never loses on
 SWAPs and never loses on predicted ESP. Where it exhausts its budget it loses on 33 of 37 and inserts
 about 69% *more* SWAPs than SABRE. The benefit and the failure mode are both large, and they are
 separated by whether the search finished.
@@ -602,7 +602,7 @@ claim, or any effect size.
   The depolarizing parameter uses the convention **p = 4e/3**, verified by measurement rather than
   assumed.
 
-| Subset | Metric | Pairs | QRoute higher | Equal | SABRE higher | Median difference |
+| Subset | Metric | Pairs | CANDOR higher | Equal | SABRE higher | Median difference |
 |---|---|---:|---:|---:|---:|---:|
 | A\* completed | ESP (model) | 26 | **17** | 9 | 0 | +0.018354 |
 | A\* completed | Hellinger (simulation) | 26 | 12 | 13 | 1 | 0.0 |
@@ -669,7 +669,7 @@ calibration, which was not done.
 
 ### 8.3 Per-circuit results
 
-QRoute minus SABRE, per run. **Every interval covers shot noise only, within one job.** It excludes
+CANDOR minus SABRE, per run. **Every interval covers shot noise only, within one job.** It excludes
 run-to-run variation, device drift and layout change. The spread columns give the change between
 consecutive runs, also shot noise only.
 
@@ -684,7 +684,7 @@ consecutive runs, also shot noise only.
 
 Bold marks an interval excluding zero. Per-router fidelities:
 
-| Circuit | QRoute, run 1 → 2 → 3 | SABRE, run 1 → 2 → 3 |
+| Circuit | CANDOR, run 1 → 2 → 3 | SABRE, run 1 → 2 → 3 |
 |---|---|---|
 | `qaoa_6` | 0.953067 → 0.955037 → 0.967223 | 0.956312 → 0.949403 → 0.962284 |
 | `qaoa_8` | 0.946163 → 0.947598 → 0.951561 | 0.919038 → 0.892115 → 0.937998 |
@@ -697,9 +697,9 @@ Bold marks an interval excluding zero. Per-router fidelities:
 
 Counted directly from the three `_fidelity.csv` files, denominators checked:
 
-- QRoute's point estimate higher in **15 of 18** circuit-run pairs — run 1: 4 of 6, run 2: 6 of 6,
+- CANDOR's point estimate higher in **15 of 18** circuit-run pairs — run 1: 4 of 6, run 2: 6 of 6,
   run 3: 5 of 6. SABRE's higher in the other 3: `qaoa_6` run 1, `rand_8` run 1, `rand_7_s1006` run 3.
-- Interval excluding zero **in QRoute's favour: 7 of 18** — `qaoa_8` all three runs, `rand_6_s1000`
+- Interval excluding zero **in CANDOR's favour: 7 of 18** — `qaoa_8` all three runs, `rand_6_s1000`
   run 1, `rand_7_s1006` runs 1 and 2, `rand_6_s1005` run 2.
 - Interval excluding zero **in SABRE's favour: 1 of 18** — `rand_7_s1006`, run 3.
 - The remaining **10 of 18** have intervals containing zero: no difference detectable above shot noise.
@@ -713,7 +713,7 @@ once.
 
 ### 8.5 `qaoa_8`: the one consistent result
 
-QRoute was higher in **all three runs, and every run's interval excluded zero** — the only circuit of
+CANDOR was higher in **all three runs, and every run's interval excluded zero** — the only circuit of
 the six for which this holds, and also the circuit with the greatest commutation freedom, which
 connects it to 7.5 and 7.6.
 
@@ -724,8 +724,8 @@ advantage should be quoted as a direction, not a number.
 
 ### 8.6 `rand_7_s1006`: the one large reversal
 
-QRoute was ahead in runs 1 and 2 and **behind by −0.170044 [−0.190897, −0.149191] in run 3**. Both
-routers' absolute fidelity collapsed: QRoute 0.871517 → 0.437859, SABRE 0.786001 → 0.607903. QRoute
+CANDOR was ahead in runs 1 and 2 and **behind by −0.170044 [−0.190897, −0.149191] in run 3**. Both
+routers' absolute fidelity collapsed: CANDOR 0.871517 → 0.437859, SABRE 0.786001 → 0.607903. CANDOR
 lost about 2.4 times as much.
 
 **What is known.** Run 3's layout crosses coupler **102-103**, whose reported two-qubit error at that
@@ -735,16 +735,16 @@ within a factor of about 1.4 of the median.
 
 **Why the coupler is not the explanation.** From `dckkn6hkg2os73emh2v0_resources.json`, run 3:
 
-| | QRoute | SABRE |
+| | CANDOR | SABRE |
 |---|---:|---:|
 | Crossings of coupler 102-103 | **7** | **8** |
 | Total two-qubit gates | 59 | 62 |
 | Native depth | 245 | 264 |
 
-QRoute crosses the bad coupler **fewer** times, places fewer two-qubit gates and is shallower — and
+CANDOR crosses the bad coupler **fewer** times, places fewer two-qubit gates and is shallower — and
 still scored lower. Any account resting on crossing counts predicts the wrong router.
 
-**The model predicted the opposite direction.** Predicted ESP favoured QRoute, 0.354596 against
+**The model predicted the opposite direction.** Predicted ESP favoured CANDOR, 0.354596 against
 0.309404; the hardware favoured SABRE, 0.437859 against 0.607903. The clearest case in the project of
 ESP and measured fidelity disagreeing in **direction**, not merely in size.
 
@@ -769,7 +769,7 @@ can be steered by numbers like these.
 
 **Question.** Does the simulated advantage predict the hardware advantage?
 
-**Predictor:** the ESP difference, QRoute minus SABRE, recorded at submission before any hardware
+**Predictor:** the ESP difference, CANDOR minus SABRE, recorded at submission before any hardware
 result existed. MODEL PREDICTION. **Outcome:** the measured hardware fidelity difference. Both are
 averaged over the three runs; runs 1 and 2 contribute the same predicted value because they routed on
 the same data, while run 3 contributes its own.
@@ -832,7 +832,7 @@ Section 11 states why this must not be read as a result about the 68-qubit devic
 
 ### 10.4 The hardware direction is consistent; the magnitude is not
 
-Across three runs under two calibrations and two different qubit layouts, QRoute scored higher on 15
+Across three runs under two calibrations and two different qubit layouts, CANDOR scored higher on 15
 of 18 pairs, with 7 intervals excluding zero in its favour against 1 against. The direction survived a
 recalibration and a change of device region. The magnitude did not: for `qaoa_8` the run-to-run
 changes (+0.028 and −0.042) are both larger than the shot-noise interval of any single run. **The
@@ -909,7 +909,7 @@ reading.
 
 ## 12. What this project does not show
 
-- It does **not** show that QRoute beats SABRE as Qiskit is normally used. Against default level-1
+- It does **not** show that CANDOR beats SABRE as Qiskit is normally used. Against default level-1
   SABRE it loses on `rand_8` and `qaoa_10`.
 - It does **not** show a benefit on circuits large enough to matter in practice. Above about 30
   two-qubit gates the search does not complete, and the fallback loses.
@@ -948,15 +948,15 @@ this is one module plus a re-run.
 ### 13.2 Add Bridge gates (section 3.4)
 
 A Bridge executes a CNOT across a distance-two pair without permuting the mapping, at the same total
-added-CNOT cost as a SWAP. Itoko et al. attribute 14.2% to Bridges on average. QRoute has no such
+added-CNOT cost as a SWAP. Itoko et al. attribute 14.2% to Bridges on average. CANDOR has no such
 operation, so this is a missing action in the search rather than a tuning question. It enlarges the
 action set, so the node budget and the restriction gap would both need re-measuring.
 
 ### 13.3 A better initial layout, and measuring what it is worth (section 6.3)
 
-QRoute places qubits greedily on the interaction graph. SABRE's published method uses reverse
+CANDOR places qubits greedily on the interaction graph. SABRE's published method uses reverse
 traversal; Itoko et al. note explicitly that a trivial initial layout leaves gains on the table. Two
-experiments follow: implement reverse traversal for QRoute's placement, and — more interesting —
+experiments follow: implement reverse traversal for CANDOR's placement, and — more interesting —
 measure how much of the fair protocol's effect on SABRE is the lost layout rather than the lost
 optimization passes. At present those two are confounded in the `Qiskit-Sabre` column.
 
@@ -1007,7 +1007,7 @@ Qiskit's SABRE router, and how that benefit depends on circuit structure and sca
 it, within a narrow range.
 
 **When it wins: when the search finishes.** On circuits small enough for the A\* search to complete —
-in practice up to about 30 two-qubit gates — QRoute never lost to the fair SABRE baseline, on either
+in practice up to about 30 two-qubit gates — CANDOR never lost to the fair SABRE baseline, on either
 SWAP count or predicted success probability, across all 29 such pairs. It used about 17% fewer SWAPs
 at the median.
 
@@ -1022,7 +1022,7 @@ commuting gates gain more. The noise term could not be isolated the same way, an
 shows it doing independent work.
 
 **What the hardware showed.** Across three runs on `ibm_fez`, under two calibrations and two different
-qubit layouts, QRoute's circuits scored higher on 15 of 18 pairs. But only one circuit of six was
+qubit layouts, CANDOR's circuits scored higher on 15 of 18 pairs. But only one circuit of six was
 clearly ahead every time, and run-to-run variation exceeded the shot-noise intervals. The honest
 reading is that the *direction* held and the *size* is not established. The success-probability model
 used to predict these results did not predict them reliably.

@@ -24,9 +24,9 @@ import logging
 
 import pytest
 
-from qroute import heavy_hex, load_backend, route
-from qroute.benchmarks import SUITE
-from qroute.hardware import SYNTHETIC_DEVICE_QUBITS
+from candor import heavy_hex, load_backend, route
+from candor.benchmarks import SUITE
+from candor.hardware import SYNTHETIC_DEVICE_QUBITS
 
 EXPECTED_DEVICE_QUBITS = 68
 
@@ -85,7 +85,7 @@ def test_both_entry_points_use_the_same_region_setting() -> None:
     """run_benchmarks and compare_with_qiskit must agree (K-11)."""
     import inspect
 
-    from qroute.qiskit_bench import compare_with_qiskit
+    from candor.qiskit_bench import compare_with_qiskit
 
     src = inspect.getsource(compare_with_qiskit)
     assert "region=True" not in src, "compare_with_qiskit must not force a region"
@@ -118,7 +118,7 @@ def test_fake_backend_noise_provenance(backend_name, expect_synthetic) -> None:
 
 def test_synthetic_substitution_is_logged(caplog) -> None:
     """The substitution must reach a log, not only warnings.warn."""
-    with caplog.at_level(logging.WARNING, logger="qroute.hardware"):
+    with caplog.at_level(logging.WARNING, logger="candor.hardware"):
         load_backend("fake_kyoto")
 
     messages = [r.getMessage() for r in caplog.records]
@@ -129,7 +129,7 @@ def test_synthetic_substitution_is_logged(caplog) -> None:
 
 def test_no_substitution_means_no_log(caplog) -> None:
     """A backend with usable calibration must not log a substitution."""
-    with caplog.at_level(logging.WARNING, logger="qroute.hardware"):
+    with caplog.at_level(logging.WARNING, logger="candor.hardware"):
         load_backend("fake_brisbane")
 
     messages = [r.getMessage() for r in caplog.records]

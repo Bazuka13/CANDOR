@@ -19,11 +19,11 @@ from pathlib import Path
 import pytest
 from qiskit import QuantumCircuit
 
-from qroute import heavy_hex, line, route
-from qroute.circuit import DependencyDAG, prepare_circuit
-from qroute.placement import trivial_placement
-from qroute.problem import RoutingProblem
-from qroute.verify import (
+from candor import heavy_hex, line, route
+from candor.circuit import DependencyDAG, prepare_circuit
+from candor.placement import trivial_placement
+from candor.problem import RoutingProblem
+from candor.verify import (
     RoutingLegalityError,
     UnitaryCheckStatus,
     UnitaryEquivalenceError,
@@ -112,11 +112,11 @@ def test_legality_check_still_enforced_under_python_O() -> None:
         import sys
         sys.path.insert(0, {str(REPO_ROOT)!r})
         from qiskit import QuantumCircuit
-        from qroute import line
-        from qroute.circuit import DependencyDAG, prepare_circuit
-        from qroute.placement import trivial_placement
-        from qroute.problem import RoutingProblem
-        from qroute.verify import RoutingLegalityError, check_routing
+        from candor import line
+        from candor.circuit import DependencyDAG, prepare_circuit
+        from candor.placement import trivial_placement
+        from candor.problem import RoutingProblem
+        from candor.verify import RoutingLegalityError, check_routing
 
         # Explicit raise, not an assert: inside this subprocess -O would strip an
         # assert, so the guard that proves we are really running under -O has to
@@ -155,7 +155,7 @@ def test_legality_check_still_enforced_under_python_O() -> None:
 
 def test_pipeline_raises_on_unitary_mismatch(monkeypatch) -> None:
     """pipeline.route() must raise UnitaryEquivalenceError, not assert."""
-    import qroute.pipeline as pipeline
+    import candor.pipeline as pipeline
 
     def _always_mismatch(*args, **kwargs):
         return UnitaryCheckStatus(checked=True, equivalent=False, reason="forced by test")

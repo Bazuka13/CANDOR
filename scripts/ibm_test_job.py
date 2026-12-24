@@ -2,7 +2,7 @@
 
 This is the "one small test job first" from the Week 3 plan. It exercises the whole
 hardware path that the real runs will use -- load a live backend, route the same
-circuit with QRoute and with SABRE from the same initial placement, translate both
+circuit with CANDOR and with SABRE from the same initial placement, translate both
 to the backend's native gates the same way, submit, record the job -- on a circuit
 small enough that a failure costs almost nothing.
 
@@ -49,15 +49,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from qiskit import QuantumCircuit, transpile  # noqa: E402
 
-from qroute.benchmarks import SUITE  # noqa: E402
-from qroute.hardware import from_backend  # noqa: E402
-from qroute.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.benchmarks import SUITE  # noqa: E402
+from candor.hardware import from_backend  # noqa: E402
+from candor.pipeline import build_routed_circuit, route  # noqa: E402
 
 RECORD_PATH = os.path.join("results", "hardware", "jobs.jsonl")
 DEFAULT_CIRCUIT = "qaoa_6"
 DEFAULT_SHOTS = 1000          # a test job; the real runs use at least 4,000
 BETA = 10.0
-ROUTERS = ("A*-noise+comm", "Qiskit-Sabre")   # QRoute vs SABRE, fair protocol
+ROUTERS = ("A*-noise+comm", "Qiskit-Sabre")   # CANDOR vs SABRE, fair protocol
 
 
 def _git_commit() -> str:

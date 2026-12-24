@@ -20,6 +20,12 @@ import statistics
 import sys
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+# Rows written before the 24 December 2026 rename carry the old project name in the
+# `method` column. The frozen results files are deliberately not rewritten, so every
+# label read from one is mapped onto its current name (candor/pipeline.py, D-42).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from candor.pipeline import canonical_method_name  # noqa: E402
+
 # Plan section 5: 2,000 resamples, whole circuits, seed recorded in the output.
 BOOTSTRAP_RESAMPLES = 2_000
 BOOTSTRAP_SEED = 20261222
@@ -27,11 +33,11 @@ BOOTSTRAP_SEED = 20261222
 # Plan section 2.1. Each entry is (left, right, question).
 COMPARISON_PAIRS = [
     ("qroute", "b", "The existing headline claim, unchanged"),
-    ("qroute", "a", "Does QRoute beat Qiskit as it is actually used?"),
+    ("qroute", "a", "Does CANDOR beat Qiskit as it is actually used?"),
     ("b", "b-decay", "How much of the fair column is the 'basic' heuristic?"),
     ("b-decay", "c", "How much is the layout?"),
     ("c", "a", "How much is Qiskit's optimization passes?"),
-    ("qroute", "d", "Does QRoute's advantage depend on its own placement?"),
+    ("qroute", "d", "Does CANDOR's advantage depend on its own placement?"),
 ]
 
 # Lower is better for these; higher is better for ESP.
@@ -53,6 +59,7 @@ def load(directory: str) -> Dict[str, Dict[Tuple[str, int], Dict[str, Any]]]:
         rows: Dict[Tuple[str, int], Dict[str, Any]] = {}
         with open(os.path.join(directory, fname), newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
+                r["method"] = canonical_method_name(r["method"])
                 rows[(r["circuit"], int(r["calibration"]))] = r
         out[config_id] = rows
     return out
@@ -73,14 +80,14 @@ def _truthy(row: Dict[str, Any], key: str) -> bool:
 
 
 def completed_astar_pairs(data) -> List[Tuple[str, int]]:
-    """Pairs where QRoute's A* search finished and the circuit is non-trivial.
+    """Pairs where CANDOR's A* search finished and the circuit is non-trivial.
 
     Plan section 3: a fallback row is never counted as an A* result (K-3), and the two
     trivial rows carry no two-qubit gates so no router can differ on them.
     """
-    qroute = data.get("qroute", {})
+    candor = data.get("qroute", {})
     keys = []
-    for key, row in qroute.items():
+    for key, row in candor.items():
         if _truthy(row, "trivial"):
             continue
         if not _truthy(row, "ok"):
@@ -92,7 +99,7 @@ def completed_astar_pairs(data) -> List[Tuple[str, int]]:
 
 
 def non_trivial_pairs(data) -> List[Tuple[str, int]]:
-    """Every non-trivial pair, regardless of whether QRoute's search completed."""
+    """Every non-trivial pair, regardless of whether CANDOR's search completed."""
     any_config = next(iter(data.values()))
     return sorted(k for k, r in any_config.items() if not _truthy(r, "trivial"))
 
@@ -249,13 +256,13 @@ def apply_criterion(data, report) -> Dict[str, Any]:
     sw, _ = paired(data, "qroute", "b-decay", "swaps", completed)
     n = len(sw)
 
-    # Condition 1: QRoute <= (b-decay) on at least 80% of pairs, none losing by > 2.
+    # Condition 1: CANDOR <= (b-decay) on at least 80% of pairs, none losing by > 2.
     at_least_as_good = sum(1 for _k, d in sw if d <= 0)
     worst_loss = max((d for _k, d in sw), default=0.0)
     frac = (at_least_as_good / n) if n else 0.0
     verdict["conditions"].append({
         "id": 1,
-        "text": "QRoute's SWAP count lower than or equal to (b-decay) on at least 80% "
+        "text": "CANDOR's SWAP count lower than or equal to (b-decay) on at least 80% "
                 "of pairs, with no pair losing by more than 2 SWAPs",
         "observed": f"{at_least_as_good}/{n} = {frac:.1%} at least as good; "
                     f"worst loss {worst_loss:+.0f} SWAPs",
@@ -273,8 +280,8 @@ def apply_criterion(data, report) -> Dict[str, Any]:
         "passed": bool(point is not None and hi is not None and point <= 0 and hi <= 1),
     })
 
-    # Condition 3, as written: the QRoute-vs-(d) interval must contain the
-    # QRoute-vs-(b-decay) point estimate.
+    # Condition 3, as written: the CANDOR-vs-(d) interval must contain the
+    # CANDOR-vs-(b-decay) point estimate.
     sw_d, _ = paired(data, "qroute", "d", "swaps", completed)
     d_point, d_lo, d_hi = bootstrap_ci(sw_d)
     contains = bool(
@@ -283,9 +290,9 @@ def apply_criterion(data, report) -> Dict[str, Any]:
     )
     verdict["conditions"].append({
         "id": 3,
-        "text": "QRoute's advantage against (d) has a bootstrap 95% interval that "
+        "text": "CANDOR's advantage against (d) has a bootstrap 95% interval that "
                 "includes the (b-decay) comparison's point estimate",
-        "observed": f"QRoute-vs-(d) median {d_point:+.2f}, 95% CI [{d_lo:+.2f}, {d_hi:+.2f}]; "
+        "observed": f"CANDOR-vs-(d) median {d_point:+.2f}, 95% CI [{d_lo:+.2f}, {d_hi:+.2f}]; "
                     f"(b-decay) point estimate {point:+.2f}"
         if d_point is not None and d_lo is not None and point is not None else "not computable",
         "passed": contains,
@@ -301,7 +308,7 @@ def apply_criterion(data, report) -> Dict[str, Any]:
         "text": "More than half of the existing fair-column advantage is attributable "
                 "to the 'basic' heuristic rather than to routing quality",
         "observed": (
-            f"QRoute vs (b) median {b_point:+.2f}; QRoute vs (b-decay) median {point:+.2f}; "
+            f"CANDOR vs (b) median {b_point:+.2f}; CANDOR vs (b-decay) median {point:+.2f}; "
             f"heuristic accounts for {share:.1%} of the (b) margin"
             if share is not None else "not computable"
         ),
@@ -311,14 +318,14 @@ def apply_criterion(data, report) -> Dict[str, Any]:
     # Failure tests.
     wins, ties, losses = win_tie_loss(sw, "lower")
     verdict["failure"].append({
-        "text": "QRoute loses to (b-decay) on more pairs than it wins",
+        "text": "CANDOR loses to (b-decay) on more pairs than it wins",
         "observed": f"wins {wins}, ties {ties}, losses {losses}",
         "triggered": losses > wins,
     })
     d_wins, d_ties, d_losses = win_tie_loss(sw_d, "lower")
     verdict["failure"].append({
-        "text": "QRoute's advantage disappears when handed SABRE's layout in (d)",
-        "observed": f"QRoute vs (d): wins {d_wins}, ties {d_ties}, losses {d_losses}, "
+        "text": "CANDOR's advantage disappears when handed SABRE's layout in (d)",
+        "observed": f"CANDOR vs (d): wins {d_wins}, ties {d_ties}, losses {d_losses}, "
                     f"median {d_point:+.2f}" if d_point is not None else "not computable",
         "triggered": bool(d_point is not None and d_losses > d_wins),
     })

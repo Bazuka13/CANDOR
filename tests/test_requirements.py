@@ -5,7 +5,7 @@ specifiers (notably ``qiskit>=1.0``) that disagreed with the pinned
 ``requirements.lock.txt``. A reader following the README could install a
 materially different environment from the one that produced the results --
 Qiskit 1.x, for instance, still ships the StochasticSwap routing pass whose
-absence QRoute's baseline naming now depends on (K-8).
+absence CANDOR's baseline naming now depends on (K-8).
 
 These tests are deliberately cheap: they parse files, they do not install
 anything.
@@ -105,7 +105,7 @@ def test_direct_dependency_versions_match_the_lockfile(
 
 
 def test_qiskit_is_pinned_to_2x(direct_deps: Dict[str, str]) -> None:
-    """Qiskit 1.x still has StochasticSwap; QRoute's naming assumes 2.x (K-8).
+    """Qiskit 1.x still has StochasticSwap; CANDOR's naming assumes 2.x (K-8).
 
     ``qiskit>=1.0`` was the specific loose pin recorded in E-2.
     """

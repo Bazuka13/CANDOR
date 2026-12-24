@@ -28,7 +28,7 @@ go. The clean install resolved against a warm pip HTTP cache rather than a cold 
 which is recorded as the caveat on E-1.
 
 **D-3. Tagged `v0.1-baseline` at `e74f5a1`, excluding two uncommitted whitespace changes.**
-`qroute/qiskit_bench.py` and `tests/test_qiskit.py` each carried one added trailing blank
+`candor/qiskit_bench.py` and `tests/test_qiskit.py` each carried one added trailing blank
 line. The baseline is meant to mark the original repository state, so the tag points at
 the commit rather than a new commit of the working tree. Noted in `KNOWN_ISSUES.md`
 section 7; the two newlines are still uncommitted.
@@ -78,13 +78,13 @@ circuit is routed on the full 68-qubit device. Two reasons, in order of weight:
    node budget, SWAP counts with `region=True` vs `region=False`: QAOA-8 10 vs **6**,
    QFT-5 8 vs **5**, QFT-6 12 vs **9**, Random-8 7 vs **5**, QAOA-6 5 vs 5, GHZ-8 0 vs 0.
    Only QAOA-10 was worse (13 vs 15), and both of those are budget-exhausted fallbacks.
-   Runtimes were comparable. So the pilot's `region=True` setting was understating QRoute
+   Runtimes were comparable. So the pilot's `region=True` setting was understating CANDOR
    on four of seven circuits.
 
 Region extraction is a noise-aware pre-selection step, not routing. Removing it keeps the
 research question about routing, which is what the study claims to measure. The fairness
 argument is unaffected either way, since `route()` already passed the same `sub` graph to
-both QRoute and the Qiskit path; the inconsistency was between entry points, not between
+both CANDOR and the Qiskit path; the inconsistency was between entry points, not between
 methods. `compare_with_qiskit` no longer passes `region` explicitly, so both entry points
 now inherit the one default.
 
@@ -92,7 +92,7 @@ now inherit the one default.
 `from_backend` substituted synthetic noise for placeholder calibration data and announced
 it only through `warnings.warn`, which pytest and plain scripts discard by default.
 `Hardware.synthetic_noise` now records it, `best_region` propagates it to sub-regions, and
-the substitution is logged through the `qroute.hardware` logger as well as warned. Measured:
+the substitution is logged through the `candor.hardware` logger as well as warned. Measured:
 `fake_kyoto` has placeholder rates on **all 144 couplers** and is substituted;
 `fake_brisbane` carries measured errors and is not. The README now states this per backend
 and says plainly that Kyoto results are simulation on a real topology. Generator
@@ -125,16 +125,16 @@ basic        OK
 Qiskit 2.x removed the StochasticSwap routing plugin, so no comparison against the real
 pass is possible at all. Renaming was the only option, not a preference.
 
-- `stochastic_route` -> `randomized_route`; method name `QRoute-Randomized`.
-- Registry key `Qiskit-Stochastic` -> `QRoute-Randomized`, algo tag `qiskit_stochastic`
+- `stochastic_route` -> `randomized_route`; method name `CANDOR-Randomized`.
+- Registry key `Qiskit-Stochastic` -> `CANDOR-Randomized`, algo tag `qiskit_stochastic`
   -> `randomized`, so it no longer dispatches through the Qiskit code path and cannot be
   mistaken for one by the `algo.startswith("qiskit_")` test.
 - `qiskit_route(routing_method="stochastic")` now raises `ValueError` naming the
-  replacement, instead of silently serving a QRoute router under a Qiskit label.
-- `compare_with_qiskit` returns `qroute_randomized` in place of `qiskit_stochastic`.
+  replacement, instead of silently serving a CANDOR router under a Qiskit label.
+- `compare_with_qiskit` returns `candor_randomized` in place of `qiskit_stochastic`.
 - README section retitled, with a correction note: the old text claimed "a faithful
-  implementation of Qiskit's StochasticSwap" and reported QRoute's margin "vs
-  StochasticSwap", which was QRoute compared against QRoute. Figures retained for
+  implementation of Qiskit's StochasticSwap" and reported CANDOR's margin "vs
+  StochasticSwap", which was CANDOR compared against CANDOR. Figures retained for
   provenance, marked not to be cited (ground rule 7).
 - `app.py` and `run_benchmarks.py` updated so the renamed method stays reachable.
 
@@ -235,15 +235,15 @@ untidy: Qiskit 1.x still ships the StochasticSwap routing pass, whose absence
 `tests/test_baseline_naming.py` now asserts, so a reader following the old
 `requirements.txt` could install an environment where the K-8 decision does not hold.
 
-`requirements.txt` keeps only the nine packages QRoute imports itself and documents why
+`requirements.txt` keeps only the nine packages CANDOR imports itself and documents why
 each is there; `requirements.lock.txt` remains the full 76-package closure and is what
 `reproduce.sh` installs. `tests/test_requirements.py` fails if the two ever disagree
 again, if any requirement loses its exact pin, or if the live environment drifts from
 either file.
 
-**D-17. The headline Qiskit comparison is SABRE at optimization level 0 with QRoute's layout.**
+**D-17. The headline Qiskit comparison is SABRE at optimization level 0 with CANDOR's layout.**
 Resolves PROJECT_BRIEF.md fix item 7 / K-9. `route()` now hands Qiskit the same
-`greedy_placement` result QRoute is given, and runs the transpiler at
+`greedy_placement` result CANDOR is given, and runs the transpiler at
 `optimization_level=0`.
 
 Level 0 was chosen over level 1 because levels 1 and above re-run layout selection and
@@ -255,7 +255,7 @@ change did.
 
 What it did is large, and it does not flatter the fair protocol's own framing. Measured
 on the 68-qubit heavy-hex at `region=False`, SWAPs inserted by SABRE, level 1 with a free
-layout versus level 0 with QRoute's layout:
+layout versus level 0 with CANDOR's layout:
 
 | Circuit | L1, free layout | L0, matched layout |
 |---|---|---|
@@ -267,10 +267,10 @@ layout versus level 0 with QRoute's layout:
 | ghz_8 | 3 | 0 |
 | rand_8 | 3 | 6 |
 
-SABRE does worse under the fair protocol on six of seven circuits. Any QRoute advantage
+SABRE does worse under the fair protocol on six of seven circuits. Any CANDOR advantage
 measured against the level-0 column is therefore partly an artefact of handing SABRE a
 layout it did not choose and denying it its optimization passes. **The report must quote
-both columns.** Quoting only the level-0 column would overstate QRoute exactly as the
+both columns.** Quoting only the level-0 column would overstate CANDOR exactly as the
 pilot's mismatched layouts did, in the opposite direction.
 
 **D-18. Qiskit results are verified against the transpiled circuit, not the op schedule.**
@@ -304,14 +304,14 @@ A check that cannot fail proves nothing, so every circuit is also tested in a co
 form: an added X gate on a used physical qubit leaves legality intact and must be caught
 by the operator comparison alone.
 
-**D-19. `QRoute-Randomized` is verified too.**
+**D-19. `CANDOR-Randomized` is verified too.**
 It returned early alongside the Qiskit methods, so it was equally unverified. It emits
-QRoute-style ops with real gate indices, so the existing `check_routing` and
+CANDOR-style ops with real gate indices, so the existing `check_routing` and
 `check_unitary` apply to it directly.
 
 **D-20. LookaheadSwap is labelled `Qiskit-Lookahead-L1` and run at level 1, not dropped.**
 Measured: 0.36s at level 1 with a free layout, versus >90s abandoned (>20 min in the full
-run) at level 0 with QRoute's layout, on qaoa_8. See KNOWN_ISSUES K-21.
+run) at level 0 with CANDOR's layout, on qaoa_8. See KNOWN_ISSUES K-21.
 
 Three options were available. **Deleting** the baseline would hide a real measurement and
 lose a working level-1 comparison. **Leaving it unlabelled** at level 1 would place a
@@ -394,14 +394,14 @@ for `runtime_s` and a traced pass contributing only `mem_kb`.
 an honest runtime and an honest peak memory at the same time, and the alternative — dropping
 memory figures entirely — loses a number that distinguishes the methods usefully.
 
-**Cost accepted.** About two extra minutes per full run. `QROUTE_PROFILE=timing` skips it.
+**Cost accepted.** About two extra minutes per full run. `CANDOR_PROFILE=timing` skips it.
 The memory pass deliberately skips Aer simulation, which would roughly double its cost for
 numbers the first pass already has.
 
 ## D-27. No search is bounded by wall-clock time; `time_limit` is kept but inert
 
 **What changed.** A* joins BFS in being bounded by `max_nodes` only. `route(time_limit=...)`,
-`--time-limit` and `QROUTE_TIME_LIMIT` are accepted but have no effect.
+`--time-limit` and `CANDOR_TIME_LIMIT` are accepted but have no effect.
 
 **Why kept rather than removed.** Removing the parameter breaks existing callers for no gain.
 Instead it is documented as inert, the runner prints a notice when a value is passed, and the
@@ -423,7 +423,7 @@ and tests only, no results.
 topology: noise seed 0 (identical to `load_backend("synthetic")`, pinned by a test) and
 noise seed 1. Neither is real calibration data.
 
-**Fair protocol, unchanged from Week 2.** QRoute and `Qiskit-Sabre` (SabreSwap, level 0)
+**Fair protocol, unchanged from Week 2.** CANDOR and `Qiskit-Sabre` (SabreSwap, level 0)
 get the same greedy initial placement; `region=False`; `beta=10`; `max_nodes=20000`; no
 clock bound; depth by the shared ASAP scheme; runs untraced. `Qiskit-Sabre-L1` appears only
 as a separately labelled column.
@@ -514,7 +514,7 @@ job (the log, the report, the poster, a figure, a caption), it is labelled **pre
 whatever the hardware returns. If the two disagree, the measured value stands and the gap is
 reported as a finding, not corrected away.
 
-**Why.** For the first test job the model predicted 0.9444 for QRoute and 0.9314 for SABRE.
+**Why.** For the first test job the model predicted 0.9444 for CANDOR and 0.9314 for SABRE.
 Those figures look like results and are exactly the kind of number that drifts into a summary
 sentence. The model ignores crosstalk, readout error, coherent errors and drift, so it cannot
 stand in for a measurement. This extends PROJECT_BRIEF.md rule 3 (simulation is labelled as simulation)
@@ -530,7 +530,7 @@ hardware result.
 **What.** Hellinger-fidelity intervals for hardware counts are `observed +/- 1.96 x SE`, with the
 standard error estimated from 2,000 multinomial resamples of the counts.
 
-**Why not the percentile bootstrap.** Tried first on job `dcimrksf4m3s73cdnik0`, it gave QRoute
+**Why not the percentile bootstrap.** Tried first on job `dcimrksf4m3s73cdnik0`, it gave CANDOR
 [0.9267, 0.9541] around an observed 0.9551, so the "interval" excluded its own point estimate.
 Resampling an empirical distribution adds sampling noise a second time, and Hellinger fidelity
 falls as noise rises, so every resample sits low. The spread of the resamples is still a fair
@@ -562,12 +562,12 @@ No new circuits.
 - At most two QAOA circuits in total, so one family cannot dominate.
 - Remaining places filled from the other eligible circuits **in their fixed listed order**
   (suite order, then random seeds ascending), never by SWAP difference, predicted ESP or any
-  other measure of how well QRoute is expected to do.
+  other measure of how well CANDOR is expected to do.
 - Target 6 circuits; fewer if fewer are eligible, minimum 4.
 
 **Known bias, stated rather than hidden.** Rule 1 keeps only circuits where A\* finishes, and in
 simulation completed A\* never used more SWAPs than SABRE (Week 3 step 1). The hardware set is
-therefore the regime most favourable to QRoute by construction. Results apply to that regime
+therefore the regime most favourable to CANDOR by construction. Results apply to that regime
 only.
 
 **On each submission day.** Every circuit is rerouted on that day's calibration (the noise-aware
@@ -589,7 +589,7 @@ eligible circuit in fixed listed order.
 
 Before day 2 was submitted, `scripts/compare_calibrations.py` compared `ibm_fez`'s backend properties
 at the day-1 submission time and on 19 Dec. The calibration timestamp changed, but none of the 352
-two-qubit (CZ) error values did; single-qubit, readout and T1/T2 values did change. QRoute routes on
+two-qubit (CZ) error values did; single-qubit, readout and T1/T2 values did change. CANDOR routes on
 two-qubit errors only, so it produced identical circuits. Decision (the user's): the report states
 that the calibration was refreshed but the reported errors didn't change, so day 2 is a repeat under
 similar conditions, not an independent calibration, and makes no claim about day-to-day drift from
@@ -630,9 +630,9 @@ execution). Recorded in `docs/HARDWARE_LOG.md`.
 
 **D-38. rand_7_s1006 on day 3 is reported, not excluded (21 Dec 2026).** Both routings cross
 coupler 102-103, whose reported error is 0.12205, about 50x the median of 0.002461 over the 348
-re-measured values in `calibration_compare_day2_execution_vs_day3_execution.json`; QRoute crosses it 7
+re-measured values in `calibration_compare_day2_execution_vs_day3_execution.json`; CANDOR crosses it 7
 times and SABRE 8. The hardware favoured SABRE (0.607903 against 0.437859) while the predicted ESP
-favoured QRoute (0.309404 against 0.354596). Excluding the circuit after seeing the result would be
+favoured CANDOR (0.309404 against 0.354596). Excluding the circuit after seeing the result would be
 selection on the outcome, so it stays in the table with the coupler named. It is reported as a
 worked case for K-15: predicted ESP and measured Hellinger fidelity are different quantities.
 
@@ -648,7 +648,7 @@ permutation p = 0.6583. With n = 6 this is inconclusive and is not reported as s
 
 **D-40. The rand_7_s1006 reversal is recorded as unexplained (21 Dec 2026).** Earlier wording in
 `docs/HARDWARE_LOG.md` said the circuit "is dominated by one bad coupler" and that its fidelity "is
-set by that coupler rather than by routing quality". That is not supported: QRoute crosses coupler
+set by that coupler rather than by routing quality". That is not supported: CANDOR crosses coupler
 102-103 seven times and SABRE eight, places fewer two-qubit gates (59 against 62) and is shallower
 (245 against 264), yet scored lower. The coupler is now recorded as a possible contributor and the
 cause as unexplained, in that file and in a new case study `docs/CASE_RAND7_S1006.md`. The earlier
@@ -657,5 +657,127 @@ sentences are marked as corrected in place rather than deleted.
 **D-41. The 18-pair sign test planned in D-33 is not applied (21 Dec 2026).** The 18 circuit-run
 pairs are not independent: 12 of them come from two runs of the same routed circuits (D-34), and the
 remaining 6 differ from those in calibration and layout at once (D-37). Counts are reported instead
-(15 of 18 point estimates favouring QRoute, 7 intervals excluding zero for QRoute, 1 for SABRE), with
+(15 of 18 point estimates favouring CANDOR, 7 intervals excluding zero for CANDOR, 1 for SABRE), with
 the dependence stated. Recorded in `docs/REPORT_HARDWARE_DRAFT.md`.
+
+**D-42. The project is renamed from QRoute to CANDOR, and the frozen results are not rewritten
+(24 Dec 2026).** Sinha, Azad & Singh named their router **QRoute** (arXiv 2104.01992, AAAI 2022),
+with public code at `github.com/AnimeshSinha1309/qroute-router` that is importable as `qroute`. The
+collision is total: same problem, same package name. The project is therefore renamed to **CANDOR**
+("Commutation-Aware, Noise-Driven Optimal Routing"), package `candor`.
+
+What changed: the package directory (`git mv`, so history follows the files), every import, the
+project name in `README.md`, `PROJECT_BRIEF.md` and all of `docs/`, the environment variables
+`QROUTE_*` -> `CANDOR_*` in `reproduce.sh`, and two registry labels — `QRoute-Randomized` ->
+`CANDOR-Randomized`, and the `compare_with_qiskit` keys `qroute`/`qroute_randomized` ->
+`candor`/`candor_randomized`. The ablation labels (`A*-noise+comm` and the rest) never carried the
+project name and are unchanged, and no Qiskit baseline label was touched.
+
+What did **not** change, and why:
+
+- **Every results file written before today.** `results/hardware/`, `results/week3/` and
+  `results/sabre_matrix/` are frozen experimental records. They carry the label `QRoute` and refer
+  to the same router. Rewriting them to look as though they had been produced under the new name
+  would falsify the record. `candor.pipeline.LEGACY_METHOD_NAMES` and `canonical_method_name()`
+  exist so that code reading one still matches its rows; every loader that keys on a method label
+  now calls it (`scripts/analyse_structure.py`, `analyse_sabre_matrix.py`, `noisy_simulation.py`,
+  `summarise_benchmark_set.py`, and through the first of those,
+  `scripts/structure_benchmark_set.py`).
+- **Column and JSON key names inside those files**: `qroute_swaps`, `qroute_higher`,
+  `qroute_fallback`, `predicted_esp_qroute_MODEL`, `unitary_check_qroute`, `qubits_only_qroute`,
+  `couplers_only_qroute`. The scripts that write them keep the old spelling, with a comment at each
+  site, so a regenerated file would still line up column-for-column with the frozen one.
+- **The SABRE-matrix configuration label `(qroute)`**, which is the name of the frozen file
+  `results/sabre_matrix/config_qroute.csv`.
+- **The repository URL.** `github.com/Bazuka13/qroute` stays as written; renaming the GitHub
+  repository is a manual step for the owner, and the citations are marked "(repository rename
+  pending)".
+
+**The rename changed no result.** `results/results.csv` was regenerated and compared against the
+pre-rename version with `scripts/check_rename_diff.py`: 70 rows, identical order, **0 differing
+cells across all 14 result columns** (swaps, depth, depth_2q, depth_2q_cx, noise_cost, esp,
+expanded, generated, ok, fallback, unitary_check, sim_fidelity and its note, circuit). The only
+differences are 7 relabelled `method` cells, 14 `note` cells whose text contains the project name,
+and `runtime_s` / `mem_kb`, which measure the machine.
+
+**D-43. AI assistance is disclosed in two places, and history is not rewritten (24 Dec 2026).**
+Policy, on owner instruction:
+
+- Disclosure appears in **`README.md`** and in **`docs/DISCLOSURE.md`** (ready to paste into the
+  paper's acknowledgments), and nowhere else. Mentions elsewhere in the working tree were removed.
+- **No attribution trailer on any new commit**, from this one onward. There is no git hook, commit
+  template or config in the repository that adds one; this was checked (`.git/hooks` holds only
+  samples, `commit.template` is unset).
+- **Past commits are not rewritten.** 57 of the 70 commits carry a `Co-Authored-By` trailer.
+  Rewriting them would change every subsequent hash and break the hashes cited in
+  `docs/HARDWARE_LOG.md` and `results/run-manifest.txt`, which are the project's reproducibility
+  record. The trailers stay in history; removing them from the working tree is not the same thing
+  as removing them from history, and this entry is the record of that distinction.
+- The disclosure's content is fixed by **`docs/AI_USE_AUDIT.md`**, an evidence-based audit written
+  before the wording. It found six categories beyond the owner's understanding — test authoring,
+  documentation drafting (including all 1,097 lines of `docs/PROJECT_REPORT.md`), README writing,
+  routing-package implementation, the reproduction pipeline, and the project brief itself — and the
+  disclosure names all of them.
+
+**D-44. One bibliography, with a status field, and three citations deleted (24 Dec 2026).**
+`docs/REFERENCES.md` is now the project's single bibliography; where any other document disagrees
+with it, it is correct and the document is the thing to fix. Every entry carries a status —
+VERIFIED, NUMBERS UNVERIFIED, IDENTIFIERS UNCONFIRMED or NOT OBTAINED — and a marker saying how the
+record was checked.
+
+- **34 identifiers were resolved** against the arXiv API and the Crossref API on 24 December 2026.
+  **No paper's full text was read in that pass**, so a resolved identifier says only that the
+  paper is the one named. Every figure quoted in this repository remains either the owner's own
+  reading or secondhand, and is labelled as such.
+- **Corrections made:** Zulehner, Paler & Wille is **2019** (IEEE TCAD 38(7)), not 2018; Tan & Cong's
+  journal article is **2021** (IEEE Trans. Comput. 70(9)), not 2020; "Itoko et al. (2019),
+  *Integration*" was **two papers conflated into one** — ASP-DAC 2019 (pp. 191–196) and the
+  *Integration* **2020** extension (70:43–50), of which `arXiv:1907.02686` is the preprint; Siraichi's
+  third author is **Collange**, not "Oliveira"; Cowtan's second author is **Silas** Dilkes, not "R.";
+  Kattemölle & Hariharan is **2023**, not 2025, and makes no claim about IBM hardware; TANGO is
+  **March 2025**, not 2026.
+- **Deleted, not weakened:** "Schoot et al. (2025)" (the QUEST-IS 2025 bridge-gate paper's author list
+  is unverified and the name appears to be a corruption of **Eddie Schoute**, who is an author on a
+  different paper); "Huang et al. (2023)" routing review (unidentifiable); "Ferrari et al. (2023)"
+  heavy-hex rationale (unidentifiable — replaced by IBM's own published material and Chamberland
+  et al., PRX 10:011022, 2020). Note that **Ferrari & Amoretti, arXiv:2108.11874, is a real and
+  different paper** and must not be conflated with the deleted one.
+- **A guessed DOI was caught by the rule.** A DOI was constructed for DEAR's IEEE TCAD 2024 journal
+  version and resolved to an entirely unrelated paper on eFPGA accelerators. It is **not** printed;
+  the entry is marked IDENTIFIERS UNCONFIRMED and the incident is recorded in the file as a warning.
+  Constructing a DOI from a pattern is fabricating a citation.
+- **One question left open for the owner:** README.md and `docs/PROJECT_REPORT.md` cite "Murali
+  et al., **ASPLOS 2020**" for the log-fidelity cost, but the ASPLOS 2020 Murali paper is the
+  *crosstalk-mitigation* one; the *noise-adaptive compiler mapping* paper is **ASPLOS 2019**. Neither
+  body was read, so which paper publishes the objective is not settled here. Both are recorded, and
+  the wording the owner fixed was **not** silently changed.
+- **Dropped as irrelevant, with the reason recorded:** QuFid (`arXiv:2601.14713`) is a measurement
+  budget planner for already-transpiled circuits, not a mapper; CAMEL (`arXiv:2311.18160`) scores
+  crosstalk and schedule with no error term in its objective.
+
+**D-45. The optimality check was run at 5-7 qubits, not 5-10 (24 Dec 2026).**
+`scripts/verify_optimality.py` was designed for 5 to 10 qubits. It was **stopped after the 7-qubit
+widths**, so `results/optimality_check/optimality_check.csv` holds 16 instances (32 rows) rather than
+the planned 40 instances.
+
+**Why.** MQT QMAP's exact mapper is an exhaustive formulation whose cost grows sharply with width and
+two-qubit gate count, and its `Configuration.timeout` is not enforced inside the solver call: with a
+90-second budget, `qft_7@line_7` took roughly 140 seconds of wall clock, and two 6- and 7-qubit QFT
+instances timed out outright. The 8-, 9- and 10-qubit instances were projected to return timeouts
+rather than SWAP counts, which would have added hours and no comparisons. A timeout is not evidence,
+so the widths were dropped rather than reported as data. The truncation is stated in the first
+paragraph of `docs/OPTIMALITY_CHECK.md` §4 and in `summary.json` under `run_truncated`, so no reader
+can mistake the covered range.
+
+**What the check returned.** No instance shows CANDOR returning more SWAPs than the exact solver from
+the same fixed initial layout while its optimal flag is True, with the commutation-aware DAG both
+enabled and disabled; the phase 5.7 stop condition did not fire. 13 of 14 solved instances agree per
+setting. The single disagreement goes the other way (`qft_6@grid_2x3`, CANDOR 5 against QMAP 6, with
+CANDOR's unitary check passing) and is recorded as a third difference in problem statement, not as a
+CANDOR advantage.
+
+**Two findings that qualify the study's claims and are recorded, not buried.** First, the fallback
+rate on the frozen 68-qubit benchmark set is **50-75% on QAOA and 55-60% on random circuits**, so the
+admissibility argument applies to a minority of the headline rows; `docs/ADMISSIBILITY.md` now says so
+at the top. Second, on the GHZ instances CANDOR spends 3-5 SWAPs from its own greedy placement where
+the same search from QMAP's layout spends 0 - **the cost is in the initial placement, not the search**.

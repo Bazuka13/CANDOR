@@ -198,7 +198,7 @@ Not separately reproduced this session, but located and read in the baseline sou
 
 `pipeline.py:113-133`: when `algo.startswith("qiskit_")`, `route()` returns the result
 directly. It never reaches the `evaluate()` re-scoring, `check_routing`, or
-`check_unitary` that every QRoute method goes through. QRoute and SABRE results in the
+`check_unitary` that every CANDOR method goes through. CANDOR and SABRE results in the
 same table are therefore not held to the same standard: one is legality-checked against
 the hardware graph, the other is trusted.
 
@@ -211,18 +211,18 @@ random edge along a shortest path). The string is never passed to `transpile`. O
 `sabre`, `lookahead`, and `basic` reach Qiskit.
 
 Every "Qiskit-Stochastic" and "StochasticSwap" number in `README.md` and `results.csv` is
-a QRoute-authored baseline, not Qiskit's pass. The README comparison at line 335
-("10 SWAPs vs 24 SWAPs for StochasticSwap") compares QRoute to QRoute.
+a CANDOR-authored baseline, not Qiskit's pass. The README comparison at line 335
+("10 SWAPs vs 24 SWAPs for StochasticSwap") compares CANDOR to CANDOR.
 
 The module docstring compounds this by calling it a "Faithful implementation of Qiskit's
 classic StochasticSwap pass".
 
-### K-9. SABRE chooses its own layout; QRoute is given one
+### K-9. SABRE chooses its own layout; CANDOR is given one
 **Fix list 7. Severity: high (this invalidates the headline comparison).**
 
 `qiskit_bench.py:199-200, 251-257`: `qiskit_route` defaults to `initial_layout=None` and
 `optimization_level=1`, and `pipeline.route()` calls it without passing `l2p0`. SABRE
-therefore runs `SabreLayout` and picks a favourable placement, while QRoute is pinned to
+therefore runs `SabreLayout` and picks a favourable placement, while CANDOR is pinned to
 `greedy_placement`. The two routers are solving different problems.
 
 No current result table is a fair comparison. `PROJECT_BRIEF.md` section 7 already says so; this
@@ -232,7 +232,7 @@ is the mechanism.
 **Fix list 8. Severity: high.**
 
 SABRE depth is `transpiled.depth()` (`qiskit_bench.py:289`), taken after
-`optimization_level=1` has run gate cancellation and commutation passes. QRoute depth is
+`optimization_level=1` has run gate cancellation and commutation passes. CANDOR depth is
 `build_routed_circuit(res, info).depth()` on the raw emitted order
 (`run_benchmarks.py:70-72`), with no optimization. Every depth comparison in
 `README.md` and `results.csv` therefore compares an optimized circuit against an
@@ -319,7 +319,7 @@ Two tracked files carried uncommitted changes when `v0.1-baseline` was created, 
 single added trailing newline and nothing else:
 
 ```
- M qroute/qiskit_bench.py   (+1 blank line at EOF)
+ M candor/qiskit_bench.py   (+1 blank line at EOF)
  M tests/test_qiskit.py     (+1 blank line at EOF)
 ```
 
@@ -346,7 +346,7 @@ Test suite at the end of this pass: **67 passed**, up from 11 at baseline.
 | K-6 | `check_unitary` silently passes | **Fixed.** `UnitaryCheckStatus` with skipped state |
 | K-7 | Qiskit path skips verification | **Fixed** in `34aa1a5`. `check_physical_circuit` + `check_unitary_transpiled` |
 | K-8 | Stochastic baseline mislabelled | **Fixed.** Renamed; real pass is unavailable (see below) |
-| K-9 | SABRE layout confound | **Fixed** in `34aa1a5`. SABRE at level 0 with QRoute's placement |
+| K-9 | SABRE layout confound | **Fixed** in `34aa1a5`. SABRE at level 0 with CANDOR's placement |
 | K-10 | Inconsistent depth measurement | **Fixed.** One ASAP scheme for all methods; changed no number (see entry) |
 | K-11 | Inconsistent region setting | **Fixed.** One device, one region setting |
 | K-12 | Timing biased by tracing | **Fixed.** Separate passes; prior runtimes were 4-8x inflated |
@@ -390,11 +390,11 @@ the rename was forced rather than chosen. A regression test asserts that
 suite will flag it rather than leaving the decision stale.
 
 Consequence for the write-up: there is no Qiskit randomized-router baseline
-available at all. `QRoute-Randomized` is an uninformed baseline of our own and
+available at all. `CANDOR-Randomized` is an uninformed baseline of our own and
 must be described as such. The comparison against Qiskit is SABRE (and optionally
 Lookahead and Basic), nothing more.
 
-### K-17. `region=True` was understating QRoute on most of the suite (closed)
+### K-17. `region=True` was understating CANDOR on most of the suite (closed)
 **Severity: medium. New, found while deciding K-11.**
 
 Measured with a 20,000-node budget, SWAP counts under `region=True` vs
@@ -413,7 +413,7 @@ Measured with a 20,000-node budget, SWAP counts under `region=True` vs
 Routing on the full device beats routing on an extracted low-noise sub-region on
 four of seven circuits, ties on two, and loses only on the one circuit where both
 runs are budget-exhausted fallbacks. The pilot `results.csv` used `region=True`,
-so its QRoute numbers are pessimistic. This is now moot — `region=False` is the
+so its CANDOR numbers are pessimistic. This is now moot — `region=False` is the
 decision (D-6) — but it means the pilot table understates the method, in addition
 to all the ways it overstates it.
 
@@ -447,8 +447,8 @@ and the first Week 2 item, K-7.
 | ID | Was | Now | Evidence |
 |---|---|---|---|
 | K-7 | open | **closed** | `check_physical_circuit` + `check_unitary_transpiled`; `tests/test_qiskit_verification.py` |
-| K-9 | open | **closed** | SABRE runs at level 0 with QRoute's placement; `test_sabre_receives_the_same_initial_layout_as_qroute` |
-| K-18 | open | **closed** | QRoute and SABRE now report the same status; `test_qroute_and_sabre_report_the_same_verification_status` |
+| K-9 | open | **closed** | SABRE runs at level 0 with CANDOR's placement; `test_sabre_receives_the_same_initial_layout_as_candor` |
+| K-18 | open | **closed** | CANDOR and SABRE now report the same status; `test_candor_and_sabre_report_the_same_verification_status` |
 | E-2 | open | **closed** | `requirements.txt` pinned to the lock; `tests/test_requirements.py` |
 | K-13 | open | partially addressed | claim removed; the gap itself is still unmeasured (fix item 17) |
 
@@ -466,7 +466,7 @@ every A* row was verified:
 | BFS | `passed` 4, `not-run` 3 (the 3 are its failed rows) |
 | Qiskit-Sabre | **`not-run` 7 of 7** |
 | Qiskit-Lookahead | **`not-run` 7 of 7** |
-| QRoute-Randomized | **`not-run` 7 of 7** |
+| CANDOR-Randomized | **`not-run` 7 of 7** |
 
 Two things worth recording about the fix rather than just its outcome:
 
@@ -519,10 +519,10 @@ qaoa_6: 5 -> 9; ghz_8 is the exception, 3 -> 0).
 
 Level 0 changes two things at once -- it fixes the layout *and* disables Qiskit's
 optimization passes -- so the level-0 column alone cannot be read as "SABRE routing
-quality". Reporting only the level-0 comparison would overstate QRoute, in the same way
+quality". Reporting only the level-0 comparison would overstate CANDOR, in the same way
 and to a similar degree as the pilot's mismatched layouts did in the opposite direction.
 
-**Required mitigation:** every table and figure comparing QRoute with SABRE reports both
+**Required mitigation:** every table and figure comparing CANDOR with SABRE reports both
 columns. This is now the case in `results/results.csv`, in the README headline table, and
 in `results/qiskit_comparison.png`.
 
@@ -544,13 +544,13 @@ Measured on qaoa_8, 68-qubit heavy-hex, `region=False`:
 | Configuration | Time | SWAPs |
 |---|---|---|
 | `routing_method="lookahead"`, level 1, free layout | **0.36s** | 9 |
-| `routing_method="lookahead"`, level 0, layout matched to QRoute | **>90s, abandoned** | — |
+| `routing_method="lookahead"`, level 0, layout matched to CANDOR | **>90s, abandoned** | — |
 
 In the full benchmark the level-0 case ran over 20 minutes on this single row before
 being killed. LookaheadSwap's search cost grows steeply with the number of SWAPs it has
 to find; Qiskit's own documentation describes the pass as impractical beyond small cases.
 At level 1 Qiskit's layout leaves it almost nothing to do, so the cost never appears.
-Handing it QRoute's placement at level 0 is what exposes it.
+Handing it CANDOR's placement at level 0 is what exposes it.
 
 It is circuit-dependent, which makes it worse rather than better for a benchmark:
 qaoa_6 (0.14s) and qft_5 complete fine at level 0, rand_8 takes 2.4s, qaoa_8 does not
@@ -605,7 +605,7 @@ noticed, because its completion notification never arrived.
 > **Status 19 December 2026: PARTIALLY ADDRESSED, open, low priority. Blocks no result.**
 > The tracing contributor is fixed: timing and memory are separate passes (K-12), so reported
 > runtimes are untraced. The two structural suspects are unchanged and confirmed in the code:
-> `build_routed_circuit` still allocates `QuantumCircuit(hw.n)` (68 qubits, `qroute/pipeline.py:337`),
+> `build_routed_circuit` still allocates `QuantumCircuit(hw.n)` (68 qubits, `candor/pipeline.py:337`),
 > and `run_benchmarks.py` still builds the routed circuit twice per row when fidelity is on
 > (lines 57 and 171). Both cost time only; neither changes any number. Not fixed, per the
 > instruction to fix only what blocks a result.
@@ -689,7 +689,7 @@ sequence across four runs of identical code is **ok -> failed -> ok -> failed**.
 
 Two consequences worth stating plainly:
 
-1. The headline comparison is **unaffected**. QRoute and SABRE reproduced byte-identical
+1. The headline comparison is **unaffected**. CANDOR and SABRE reproduced byte-identical
    SWAP, depth and ESP values across all four runs, and BFS appears in no headline table.
    The instability is confined to the BFS baseline rows.
 2. The committed CSV's `unitary_check` census therefore moves between runs
@@ -737,7 +737,7 @@ that belongs in a deliberate regeneration, not in a bug-fix pass.
 In the regenerated results, `sim_fidelity` agrees to six decimal places across methods
 whose routing differs substantially:
 
-| Circuit | QRoute SWAPs | SABRE L0 SWAPs | QRoute `sim_fidelity` | SABRE L0 `sim_fidelity` |
+| Circuit | CANDOR SWAPs | SABRE L0 SWAPs | CANDOR `sim_fidelity` | SABRE L0 `sim_fidelity` |
 |---|---|---|---|---|
 | qft_5 | 5 | 8 | 0.999154 | **0.999154** |
 | qft_6 | 9 | 13 | 0.997754 | **0.997754** |
@@ -1040,7 +1040,7 @@ it.** Saying otherwise would be claiming credit for a correction that had alread
 ### What was actually still wrong
 
 1. **Two code paths.** Qiskit methods reported `transpiled.depth()` via `info["depth"]`;
-   QRoute methods reported `build_routed_circuit(...).depth()`, computed in the runner only
+   CANDOR methods reported `build_routed_circuit(...).depth()`, computed in the runner only
    when `info["depth"]` was zero or absent. They agreed by coincidence of the protocol, not
    by construction, and nothing stopped them diverging again.
 2. **No stated definition.** "Depth" meant whatever Qiskit's `depth()` happened to do.
@@ -1049,7 +1049,7 @@ it.** Saying otherwise would be claiming credit for a correction that had alread
 
 ### The fix
 
-`qroute/depth.py` defines one ASAP layering and the runner applies it to every method,
+`candor/depth.py` defines one ASAP layering and the runner applies it to every method,
 through `build_routed_circuit` in both cases. `info["depth"]` is no longer read, and a test
 asserts the runner does not read it again. Three columns are now recorded:
 
@@ -1064,20 +1064,20 @@ and agreed on all 16, which is what makes `depth` continuous rather than a redef
 
 ### What the two-qubit column immediately shows
 
-| Circuit | QRoute `depth` | SABRE L0 `depth` | QRoute `depth_2q` | SABRE L0 `depth_2q` |
+| Circuit | CANDOR `depth` | SABRE L0 `depth` | CANDOR `depth_2q` | SABRE L0 `depth_2q` |
 |---|:---:|:---:|:---:|:---:|
 | qaoa_6 | 14 | 16 | 10 | 13 |
 | qaoa_8 | 16 | 21 | 12 | 16 |
 | **qft_6** | **72** | **61** | **33** | **33** |
 | rand_8 | 29 | 32 | 11 | 13 |
 
-**`qft_6` is the interesting row.** On total depth QRoute looks clearly worse (72 against
+**`qft_6` is the interesting row.** On total depth CANDOR looks clearly worse (72 against
 61). On two-qubit depth the two are **tied at 33**, so the entire gap is single-qubit
 rotations, which cost far less. The README's statement that SABRE produces shallower
 circuits on QFT-6 is true as written, and now needs the qualifier that it is not true of
 the gates that dominate the error.
 
-This is a finding, not a defence: it also means QRoute emits many more single-qubit gates
+This is a finding, not a defence: it also means CANDOR emits many more single-qubit gates
 there, which is worth understanding rather than explaining away.
 
 ### Still not equalised, and cannot be by measurement
@@ -1135,7 +1135,7 @@ An untraced row now leaves `mem_kb` empty rather than writing `0.0`, which would
 ### Cost
 
 The second pass adds roughly one routing sweep. It is skipped entirely with
-`QROUTE_PROFILE=timing`.
+`CANDOR_PROFILE=timing`.
 
 ## K-29. A* carried the same wall-clock bound as BFS (FIXED)
 

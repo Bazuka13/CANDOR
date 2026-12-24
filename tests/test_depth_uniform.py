@@ -1,7 +1,7 @@
 """Depth must be measured by one scheme for every method (KNOWN_ISSUES K-10).
 
 Depth used to be read two ways: `transpiled.depth()` for Qiskit methods, recorded into
-`info["depth"]`, and `build_routed_circuit(...).depth()` for QRoute methods. The two
+`info["depth"]`, and `build_routed_circuit(...).depth()` for CANDOR methods. The two
 agreed numerically once the fair column moved to `optimization_level=0`, but they were
 still two code paths with no stated definition, and nothing stopped them diverging again.
 
@@ -14,10 +14,10 @@ from __future__ import annotations
 import pytest
 from qiskit import QuantumCircuit
 
-from qroute import load_backend
-from qroute.benchmarks import SUITE
-from qroute.depth import asap_depth, depth_metrics
-from qroute.pipeline import METHODS, build_routed_circuit, route
+from candor import load_backend
+from candor.benchmarks import SUITE
+from candor.depth import asap_depth, depth_metrics
+from candor.pipeline import METHODS, build_routed_circuit, route
 
 ALL_CIRCUITS = ["qaoa_6", "qaoa_8", "qft_6", "rand_8"]
 BOTH_SIDES = ["A*-noise+comm", "A*-hop", "Qiskit-Sabre", "Qiskit-Sabre-L1"]

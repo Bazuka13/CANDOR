@@ -21,13 +21,13 @@ import time
 
 import pytest
 
-from qroute import load_backend
-from qroute.baselines import bfs_route
-from qroute.benchmarks import SUITE
-from qroute.circuit import DependencyDAG, prepare_circuit
-from qroute.pipeline import route
-from qroute.placement import greedy_placement
-from qroute.problem import RoutingProblem
+from candor import load_backend
+from candor.baselines import bfs_route
+from candor.benchmarks import SUITE
+from candor.circuit import DependencyDAG, prepare_circuit
+from candor.pipeline import route
+from candor.placement import greedy_placement
+from candor.problem import RoutingProblem
 
 # Small enough to finish well inside the node bound, so "ok" is itself deterministic.
 _FAST_CIRCUITS = ["qft_5", "rand_8"]
@@ -126,7 +126,7 @@ def test_exhausted_state_space_is_distinct_from_a_budget_stop(hw):
     assert res.swaps == 0
 
     # Force a genuine exhaustion check on the note wording itself.
-    import qroute.baselines as bl
+    import candor.baselines as bl
     src = inspect.getsource(bl.bfs_route)
     assert "reachable state space exhausted" in src
     assert src.count("node limit reached") == 1

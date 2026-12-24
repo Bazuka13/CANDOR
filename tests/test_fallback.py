@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from qiskit import QuantumCircuit
 
-from qroute import METHODS, heavy_hex, line, route
-from qroute.benchmarks import qaoa_maxcut
+from candor import METHODS, heavy_hex, line, route
+from candor.benchmarks import qaoa_maxcut
 
 
 def test_budget_exhausted_search_is_flagged_as_fallback() -> None:

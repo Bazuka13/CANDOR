@@ -4,7 +4,7 @@ For each time, reads `backend.properties(datetime=...)` and records:
   * the calibration timestamp (`last_update_date`);
   * every two-qubit (CZ) gate error, and the date stamped on each of those values;
   * how many single-qubit gate errors, readout errors, T1 and T2 values differ.
-QRoute routes on the two-qubit errors only, so those decide whether routing can change.
+CANDOR routes on the two-qubit errors only, so those decide whether routing can change.
 
 Writes results/hardware/calibration_compare_<label>.json.
 
@@ -101,8 +101,8 @@ def main() -> None:
                        restamped_with_new_date=restamped),
         single_qubit_gate_error=dict(changed=changed_1q, compared=len(a1)),
         qubit_properties=qprops,
-        note=("QRoute's noise model uses the two-qubit gate errors only. If they are unchanged, "
-              "QRoute routes identically even though the calibration timestamp moved."),
+        note=("CANDOR's noise model uses the two-qubit gate errors only. If they are unchanged, "
+              "CANDOR routes identically even though the calibration timestamp moved."),
     )
     if resources_path:
         with io.open(resources_path, encoding="utf-8") as f:

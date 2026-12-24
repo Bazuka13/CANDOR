@@ -12,10 +12,10 @@ Includes registry of baseline and ablation compiler configurations:
   so the contribution of each mechanism can be separated (fix item 14).
 - 'Greedy': Local heuristic baseline moving nearest ready gates.
 - 'BFS': Uninformed breadth-first search baseline.
-- 'QRoute-Randomized': QRoute's own randomized trial baseline. NOT Qiskit's
+- 'CANDOR-Randomized': CANDOR's own randomized trial baseline. NOT Qiskit's
   StochasticSwap, which Qiskit 2.x removed (KNOWN_ISSUES K-8).
 - 'Qiskit-Sabre': SabreSwap under the fair protocol -- optimization level 0 and
-  the same initial layout QRoute was given.
+  the same initial layout CANDOR was given.
 - 'Qiskit-Sabre-L1': SabreSwap as Qiskit runs it by default (level 1, Qiskit
   picks its own layout). A separately labelled reference column, not the
   headline comparison (KNOWN_ISSUES K-9).
@@ -70,7 +70,7 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     "A*-noise": ("astar", False, True),         # Calibration error weighted, strict order
     "A*-noise+comm": ("astar", True, True),     # Full proposed method: noise + commutation
     "Qiskit-Sabre": ("qiskit_sabre", False, False),          # SabreSwap, fair protocol (level 0, matched layout)
-    "QRoute-Randomized": ("randomized", False, False),       # QRoute's own randomized trial baseline
+    "CANDOR-Randomized": ("randomized", False, False),       # CANDOR's own randomized trial baseline
     # LookaheadSwap, at level 1 only. At level 0 with a matched layout its search
     # does not terminate in usable time on a 68-qubit device: measured 0.36s at
     # level 1 against >90s (abandoned) at level 0 on qaoa_8 (KNOWN_ISSUES K-21).
@@ -87,7 +87,7 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     # (docs/SABRE_COMPARISON_PLAN.md configuration (b-decay)).
     "Qiskit-Sabre-L0-decay": ("qiskit_sabre_l0_decay", False, False),
     # SabreSwap at level 0 with SABRE's OWN reverse-traversal layout rather than
-    # QRoute's. Level 0, so the optimization passes stay off, but the layout is not
+    # CANDOR's. Level 0, so the optimization passes stay off, but the layout is not
     # matched -- this is the column that separates "lost layout" from "lost
     # optimization passes" (docs/SABRE_COMPARISON_PLAN.md configuration (c)).
     "Qiskit-Sabre-L0-ownlayout": ("qiskit_sabre_l0_ownlayout", False, False),
@@ -104,10 +104,36 @@ _QISKIT_METHODS: Dict[str, Tuple[str, int]] = {
     # Not reached through transpile(): level 0 would pin heuristic='basic', so this
     # one is built from an explicit pass manager instead (see the dispatch below).
     "qiskit_sabre_l0_decay": ("sabre", 0),
-    # Level 0, but the layout comes from SabreLayout rather than from QRoute, so the
+    # Level 0, but the layout comes from SabreLayout rather than from CANDOR, so the
     # dispatch below skips the matched-layout step for it.
     "qiskit_sabre_l0_ownlayout": ("sabre", 0),
 }
+
+# The project was renamed from QRoute to CANDOR on 24 December 2026 (docs/DECISIONS.md
+# D-42). Two registry labels carried the old project name and were renamed with it.
+# Every results file written before that date carries the OLD label for the SAME router,
+# and those files are frozen evidence: they are deliberately not rewritten. Any code that
+# reads a historical CSV and compares a method label must therefore map it through
+# canonical_method_name() first, or a 2026-12-23 row will silently fail to match a
+# 2026-12-24 one.
+LEGACY_METHOD_NAMES: Dict[str, str] = {
+    "QRoute": "CANDOR",
+    "QRoute-Randomized": "CANDOR-Randomized",
+}
+
+
+def canonical_method_name(label: str) -> str:
+    """Map a historical method label onto its current name.
+
+    Labels that were never renamed, and labels that are already current, are
+    returned unchanged, so this is safe to apply to every row of any CSV.
+
+    >>> canonical_method_name("QRoute-Randomized")
+    'CANDOR-Randomized'
+    >>> canonical_method_name("Qiskit-Sabre")
+    'Qiskit-Sabre'
+    """
+    return LEGACY_METHOD_NAMES.get(label, label)
 
 
 def route(
@@ -163,10 +189,10 @@ def route(
             the one `placement` would compute. Index q holds the physical qubit
             logical qubit q starts on. Used to hand one router another router's
             layout, which is how configuration (d) of
-            docs/SABRE_COMPARISON_PLAN.md tests whether QRoute's advantage depends
+            docs/SABRE_COMPARISON_PLAN.md tests whether CANDOR's advantage depends
             on its own placement. Defaults to None, which leaves placement
             selection exactly as it was.
-        match_qiskit_layout: Hand Qiskit the same initial placement QRoute was
+        match_qiskit_layout: Hand Qiskit the same initial placement CANDOR was
             given, so the two routers are compared on identical layouts. True by
             default; setting it False reintroduces the layout confound recorded
             as KNOWN_ISSUES K-9 and is only for measuring that confound.
@@ -222,7 +248,7 @@ def route(
         tracemalloc.start()
 
     if algo == "randomized":
-        # QRoute's own randomized trial baseline, not a Qiskit pass (K-8).
+        # CANDOR's own randomized trial baseline, not a Qiskit pass (K-8).
         from .qiskit_bench import randomized_route
         res = randomized_route(prepared, sub, beta=beta, placement=placement)
         if measure_memory:
@@ -230,7 +256,7 @@ def route(
             tracemalloc.stop()
 
         if verify and res.success:
-            # This baseline emits QRoute-style ops with real DAG gate indices,
+            # This baseline emits CANDOR-style ops with real DAG gate indices,
             # so the standard checks apply directly. It used to return here
             # unverified alongside the Qiskit methods (KNOWN_ISSUES K-7).
             check_routing(problem, res.l2p_init, res.ops)
@@ -265,7 +291,7 @@ def route(
         qiskit_layout = list(l2p0) if (match_qiskit_layout and opt_level == 0) else None
 
         if algo == "qiskit_sabre_l0_ownlayout":
-            # The one Qiskit column that deliberately does NOT take QRoute's
+            # The one Qiskit column that deliberately does NOT take CANDOR's
             # placement: it runs SABRE's own reverse-traversal layout, so that the
             # layout's contribution can be told apart from the router's.
             res, qinfo = qiskit_sabre_own_layout_route(

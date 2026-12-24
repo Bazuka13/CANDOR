@@ -28,9 +28,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from qroute.benchmarks import SUITE  # noqa: E402
-from qroute.hardware import from_backend  # noqa: E402
-from qroute.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.benchmarks import SUITE  # noqa: E402
+from candor.hardware import from_backend  # noqa: E402
+from candor.pipeline import build_routed_circuit, route  # noqa: E402
 from ibm_test_job import (RECORD_PATH, ROUTERS, BETA, _calibration_timestamp,  # noqa: E402
                           _git_commit, _to_native, _with_measurements)
 from week3_common import benchmark_set  # noqa: E402

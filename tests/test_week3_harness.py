@@ -22,7 +22,7 @@ from week3_common import (  # noqa: E402
     device,
     tunable_commuting,
 )
-from qroute import load_backend  # noqa: E402
+from candor import load_backend  # noqa: E402
 
 
 def test_calibration_zero_is_the_reference_device():

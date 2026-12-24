@@ -27,7 +27,7 @@ cells, `Qiskit-Sabre` (fair protocol), `Qiskit-Sabre-L1` (labelled default setti
 
 `A*-noise+comm` against SABRE (level 0, same initial placement), SWAP count:
 
-| Subset | Pairs | QRoute better / equal / worse | Median SWAP ratio QRoute/SABRE | Range |
+| Subset | Pairs | CANDOR better / equal / worse | Median SWAP ratio CANDOR/SABRE | Range |
 |---|:---:|:---:|:---:|:---:|
 | A\* completed within budget | 29 | **20 / 9 / 0** | **0.833** | 0.50-1.00 |
 | A\* hit budget, finished greedily | 37 | 3 / 1 / **33** | **1.688** | 0.75-2.62 |
@@ -35,11 +35,11 @@ cells, `Qiskit-Sabre` (fair protocol), `Qiskit-Sabre-L1` (labelled default setti
 
 When A\* finishes, it never inserts more SWAPs than SABRE. That is an A\* result. When it
 does not finish, the greedy completion is worse than SABRE on 33 of 37 pairs, often much
-worse. **Over all 66 pairs, QRoute is worse than SABRE more often than it is better.**
+worse. **Over all 66 pairs, CANDOR is worse than SABRE more often than it is better.**
 
 Any accurate statement of the benefit has to include its condition: *on the instances where
 the search completes*. Reporting only the completed rows, or labelling the fallback rows as
-QRoute results, would each misstate it.
+CANDOR results, would each misstate it.
 
 ### Completion depends on circuit size
 
@@ -71,9 +71,9 @@ while noise-blind `A*-hop+comm` is lower than SABRE on 4 of its 31.
 ### Default-settings SABRE is a strong reference
 
 `Qiskit-Sabre-L1` (Qiskit chooses its own layout and runs optimization passes) uses fewer
-SWAPs than fair-protocol SABRE on 55 of 66 pairs, median ratio 0.692. QRoute's completed-row
-median against level-0 SABRE (0.833) is **not** better than that. Part of QRoute's advantage
-in the fair comparison is likely that SABRE is given QRoute's greedy placement instead of
+SWAPs than fair-protocol SABRE on 55 of 66 pairs, median ratio 0.692. CANDOR's completed-row
+median against level-0 SABRE (0.833) is **not** better than that. Part of CANDOR's advantage
+in the fair comparison is likely that SABRE is given CANDOR's greedy placement instead of
 choosing its own. L1 loses on ESP to level-0 SABRE on 38 of 66 pairs, because its layout
 ignores coupler error. Neither comparison is the headline. Both belong in the limitations.
 
@@ -114,7 +114,7 @@ algorithm is allowed in January, so nothing can change this before the 2 January
 point. Per the plan's stop rule it is **dropped** and goes to future work as "a bounded search
 that actually finishes at 15-30 qubits (beam search, or a budget that scales with circuit size)".
 
-Every 16-30 qubit QRoute row in this file is therefore a greedy completion, not an A\* result.
+Every 16-30 qubit CANDOR row in this file is therefore a greedy completion, not an A\* result.
 
 ### What the greedy completion does at scale, by structure
 
@@ -149,7 +149,7 @@ random completes 4/6, 3/6, 2/6, 1/6 at 6, 8, 10, 12. "Exact search on 6-12 qubit
 qubits only for 1 of 12 instances within the budget.
 
 **The one completed loss is expected behaviour, not a defect.** Random-10 (seed 2000, calibration 0):
-QRoute inserts 5 SWAPs against SABRE's 4 but has the higher ESP, 0.245 against 0.175. A\*
+CANDOR inserts 5 SWAPs against SABRE's 4 but has the higher ESP, 0.245 against 0.175. A\*
 minimises noise-weighted cost, not SWAP count, so trading one extra SWAP for better couplers is
 what it is built to do. SWAP count alone understates it here.
 
@@ -194,7 +194,7 @@ not quoted as results.
 
 ---
 
-## Step 3. Structure analysis: commuting fraction against QRoute's gain
+## Step 3. Structure analysis: commuting fraction against CANDOR's gain
 
 **Sources:** `results/week3/structure_runs.csv` (1,584 rows) from `scripts/run_structure_set.py`;
 every figure below is a row of `results/week3/structure_summary.csv` from
@@ -223,7 +223,7 @@ circuits so the two calibration points of one circuit stay together.
 | Benchmark set | mechanism | +0.799 | [+0.480, +0.944] | 15 | 27 | 39 |
 
 Observed: on these circuits, the more of a circuit's two-qubit ordering the commutation analysis
-releases, the more SWAPs QRoute saves against SABRE. The mechanism gain shows the same direction
+releases, the more SWAPs CANDOR saves against SABRE. The mechanism gain shows the same direction
 **without SABRE in the comparison**, which is consistent with the released orderings being what
 saves the SWAPs. It is a correlation on one circuit generator at one size, not a demonstrated
 causal effect.

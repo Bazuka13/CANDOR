@@ -14,10 +14,10 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from qroute import load_backend, route, METHODS, load_qasm
-from qroute.benchmarks import SUITE
-from qroute.pipeline import build_routed_circuit
-from qroute.visualizer import (
+from candor import load_backend, route, METHODS, load_qasm
+from candor.benchmarks import SUITE
+from candor.pipeline import build_routed_circuit
+from candor.visualizer import (
     render_hardware_svg,
     precompute_replay_steps,
     render_matplotlib_figure,
@@ -188,8 +188,8 @@ METHODS_MAP = {
         "badge": "Qiskit Pass",
         "summary": "Qiskit's official heuristic lookahead router (SabreSwap). Optimizes distance without coupler error awareness.",
     },
-    "QRoute Randomized [Trial Baseline, not Qiskit]": {
-        "id": "QRoute-Randomized",
+    "CANDOR Randomized [Trial Baseline, not Qiskit]": {
+        "id": "CANDOR-Randomized",
         "badge": "Qiskit Pass",
         "summary": "Classic Qiskit trial-based randomized swap search along shortest coupling paths.",
     },
@@ -408,7 +408,7 @@ with st.sidebar:
         st.markdown(
             """
             <div style="font-size: 12px; color: #94a3b8; line-height: 1.5; padding-top: 4px;">
-                <span style="font-weight: 700; color: #f8fafc;">⚛️ QRoute Engine v1.0.0</span><br/>
+                <span style="font-weight: 700; color: #f8fafc;">⚛️ CANDOR Engine v1.0.0</span><br/>
                 Author: <span style="color: #38bdf8; font-weight: 600;">Samarth</span><br/>
                 <a href="https://github.com/Bazuka13/qroute" target="_blank" style="color: #818cf8; text-decoration: none; font-weight: 600;">🔗 GitHub: Bazuka13/qroute</a>
             </div>
@@ -553,7 +553,7 @@ tabs = st.tabs([
     "🔄 Interactive SWAP Replay",
     "📊 Compilation Overview & Topology",
     "🧠 A* Search Frontier & Heuristics",
-    "🔬 Benchmark: QRoute vs. Qiskit & Baselines",
+    "🔬 Benchmark: CANDOR vs. Qiskit & Baselines",
     "📜 Routed Quantum Circuit & OpenQASM",
     "📖 Quantum Architecture Guide",
 ])
@@ -791,10 +791,10 @@ with tabs[2]:
         st.info("No search trace available for this routing method. Search traces are recorded when using an A* algorithm.")
 
 # ============================================================================
-# TAB 4: BENCHMARK: QROUTE VS. QISKIT & BASELINES
+# TAB 4: BENCHMARK: CANDOR VS. QISKIT & BASELINES
 # ============================================================================
 with tabs[3]:
-    st.markdown("### 🔬 Multi-Method Benchmark: QRoute vs. Qiskit Transpiler")
+    st.markdown("### 🔬 Multi-Method Benchmark: CANDOR vs. Qiskit Transpiler")
     st.markdown(
         "Evaluate how the proposed **Noise-Adaptive & Commutativity-Aware A*** algorithm compares "
         "directly against **Qiskit's built-in transpiler routing passes** (SabreSwap, LookaheadSwap) "
@@ -856,7 +856,7 @@ with tabs[3]:
         df_bench = st.session_state["bench_df"]
         st.dataframe(df_bench.drop(columns=["ESP_Float", "Depth_Int"]), use_container_width=True)
 
-        # QRoute vs Qiskit Sabre Advantage Callout
+        # CANDOR vs Qiskit Sabre Advantage Callout
         qr_row = df_bench[df_bench["Algorithm Method"].str.contains("A\* Search \(Noise-Aware & Commutativity", regex=True)]
         sabre_row = df_bench[df_bench["Algorithm Method"].str.contains("Qiskit SabreSwap", regex=True)]
 
@@ -871,7 +871,7 @@ with tabs[3]:
             esp_diff = ((qr_esp - sabre_esp) / sabre_esp * 100.0) if sabre_esp > 0 else 0.0
             depth_diff = ((sabre_depth - qr_depth) / sabre_depth * 100.0) if sabre_depth > 0 else 0.0
 
-            st.markdown("#### 🏆 QRoute Advantage Over Qiskit Transpiler (Sabre)")
+            st.markdown("#### 🏆 CANDOR Advantage Over Qiskit Transpiler (Sabre)")
             hcol1, hcol2, hcol3 = st.columns(3)
             with hcol1:
                 st.metric(
@@ -908,7 +908,7 @@ with tabs[3]:
             st.markdown("#### 📉 Circuit Depth (Lower is Better)")
             st.bar_chart(df_bench.set_index("Algorithm Method")["Depth_Int"])
     else:
-        st.info("Click the 'Run Comparative Benchmark' button above to execute QRoute against Qiskit Transpiler and classical baselines side-by-side on this circuit.")
+        st.info("Click the 'Run Comparative Benchmark' button above to execute CANDOR against Qiskit Transpiler and classical baselines side-by-side on this circuit.")
 
 # ============================================================================
 # TAB 5: ROUTED QUANTUM CIRCUIT & OPENQASM EXPORT

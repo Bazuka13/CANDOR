@@ -33,7 +33,7 @@ Nothing secret is read, printed or written (tests/test_ibm_job_script.py).
 
 Both record kinds are handled: a test job (`pub_order` + `routers`, one circuit) and a day
 run (`pubs`, one entry per pub, several circuits). Every circuit gets its own ideal
-distribution, its own QRoute-minus-SABRE difference row and its own perfect-device ceiling.
+distribution, its own CANDOR-minus-SABRE difference row and its own perfect-device ceiling.
 """
 
 from __future__ import annotations
@@ -54,18 +54,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from qiskit import QuantumCircuit  # noqa: E402
 from qiskit.quantum_info import Statevector, hellinger_fidelity  # noqa: E402
 
-from qroute.benchmarks import SUITE  # noqa: E402
+from candor.benchmarks import SUITE  # noqa: E402
 from week3_common import benchmark_set  # noqa: E402
 
 OUT_DIR = os.path.join("results", "hardware")
 RECORDS = os.path.join(OUT_DIR, "jobs.jsonl")
-QROUTE, SABRE = "A*-noise+comm", "Qiskit-Sabre"
+CANDOR, SABRE = "A*-noise+comm", "Qiskit-Sabre"
 N_BOOT = 2000
 BOOT_SEED = 20261218
 
 # Why not the percentile bootstrap: resampling an EMPIRICAL distribution adds shot noise a
 # second time, and Hellinger fidelity falls as noise is added, so the resampled values sit
-# systematically below the observed one. On the first job the percentile "95% CI" for QRoute
+# systematically below the observed one. On the first job the percentile "95% CI" for CANDOR
 # was [0.9267, 0.9541] around an observed 0.9551 -- it excluded its own point estimate. The
 # bootstrap's SPREAD is still a fair estimate of shot-noise variability, so the interval is
 # centred on the observed value and takes only its width from the bootstrap.
@@ -265,10 +265,10 @@ def main() -> None:
 
     for cname in circuits:
         # Router difference, shot noise only (one job, one calibration window).
-        diff = boots[(cname, QROUTE)] - boots[(cname, SABRE)]
-        d_obs = round(f_by[(cname, QROUTE)], 6) - round(f_by[(cname, SABRE)], 6)
+        diff = boots[(cname, CANDOR)] - boots[(cname, SABRE)]
+        d_obs = round(f_by[(cname, CANDOR)], 6) - round(f_by[(cname, SABRE)], 6)
         rows.append(dict(
-            job_id=job_id, backend=backend, circuit=cname, pub="", router=f"{QROUTE} minus {SABRE}",
+            job_id=job_id, backend=backend, circuit=cname, pub="", router=f"{CANDOR} minus {SABRE}",
             shots=rec["shots"], source="HARDWARE",
             hellinger_fidelity=round(d_obs, 6),
             shot_noise_se=round(float(np.std(diff, ddof=1)), 6),

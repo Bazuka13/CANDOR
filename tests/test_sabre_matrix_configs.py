@@ -1,10 +1,10 @@
 """Pins configurations (c) and (d) of docs/SABRE_COMPARISON_PLAN.md.
 
 (c) `Qiskit-Sabre-L0-ownlayout` routes at optimization level 0 with SABRE's own
-reverse-traversal layout instead of QRoute's placement. It is the column that separates
+reverse-traversal layout instead of CANDOR's placement. It is the column that separates
 "lost layout" from "lost optimization passes".
 
-(d) is QRoute handed that same layout, which is how the plan tests whether QRoute's
+(d) is CANDOR handed that same layout, which is how the plan tests whether CANDOR's
 advantage depends on its own placement. It needs `route(..., initial_layout=...)`, so
 these tests also pin that parameter's validation: a malformed layout must be rejected
 loudly rather than producing a quietly wrong result.
@@ -18,17 +18,17 @@ from __future__ import annotations
 
 import pytest
 
-from qroute.benchmarks import qaoa_maxcut
-from qroute.circuit import DependencyDAG, prepare_circuit
-from qroute.hardware import heavy_hex
-from qroute.pipeline import METHODS, route
-from qroute.placement import greedy_placement
-from qroute.qiskit_bench import (
+from candor.benchmarks import qaoa_maxcut
+from candor.circuit import DependencyDAG, prepare_circuit
+from candor.hardware import heavy_hex
+from candor.pipeline import METHODS, route
+from candor.placement import greedy_placement
+from candor.qiskit_bench import (
     SABRE_LAYOUT_TRIALS,
     qiskit_sabre_own_layout_route,
     sabre_reverse_traversal_layout,
 )
-from qroute.verify import check_physical_circuit, check_routing, check_unitary_transpiled
+from candor.verify import check_physical_circuit, check_routing, check_unitary_transpiled
 
 OWN_LAYOUT_METHOD = "Qiskit-Sabre-L0-ownlayout"
 
@@ -74,17 +74,17 @@ def test_reverse_traversal_layout_is_deterministic(device, circuit) -> None:
     assert first == second
 
 
-def test_own_layout_is_not_qroutes_placement(device, circuit) -> None:
-    """The point of (c): SABRE chooses the layout, so it must differ from QRoute's.
+def test_own_layout_is_not_candors_placement(device, circuit) -> None:
+    """The point of (c): SABRE chooses the layout, so it must differ from CANDOR's.
 
     If these ever coincide the configuration has stopped isolating the layout, and
     (b-decay) against (c) would be measuring nothing.
     """
     prepared = prepare_circuit(circuit)
     sabre_layout = sabre_reverse_traversal_layout(prepared, device, seed=42)
-    qroute_layout = greedy_placement(DependencyDAG(prepared, commutative=False), device)
+    candor_layout = greedy_placement(DependencyDAG(prepared, commutative=False), device)
 
-    assert sabre_layout != tuple(qroute_layout)
+    assert sabre_layout != tuple(candor_layout)
 
 
 def test_own_layout_route_pins_that_layout(device, circuit) -> None:
@@ -116,19 +116,19 @@ def test_own_layout_through_the_pipeline_is_verified(device, circuit) -> None:
     assert res.success is True
     assert res.unitary_check == "passed"
     assert info["layout_source"] == "SabreLayout reverse traversal"
-    # The pipeline must NOT overwrite this column's layout with QRoute's placement.
-    qroute_layout = greedy_placement(
+    # The pipeline must NOT overwrite this column's layout with CANDOR's placement.
+    candor_layout = greedy_placement(
         DependencyDAG(prepare_circuit(circuit), commutative=False), device
     )
-    assert res.l2p_init != tuple(qroute_layout)
+    assert res.l2p_init != tuple(candor_layout)
 
 
 # ---------------------------------------------------------------------------
 # Configuration (d): an externally supplied layout
 # ---------------------------------------------------------------------------
 
-def test_qroute_honours_an_explicit_initial_layout(device, circuit) -> None:
-    """Configuration (d): QRoute must start from the layout it is handed."""
+def test_candor_honours_an_explicit_initial_layout(device, circuit) -> None:
+    """Configuration (d): CANDOR must start from the layout it is handed."""
     prepared = prepare_circuit(circuit)
     layout = sabre_reverse_traversal_layout(prepared, device, seed=42)
 

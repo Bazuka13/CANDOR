@@ -1,7 +1,7 @@
 """Shared harness for the Week 3 experiments. Contains NO routing code.
 
 Everything here builds inputs (circuits, devices) or measures outputs. The routers are
-called only through `qroute.pipeline.route`, exactly as `run_benchmarks.py` calls them,
+called only through `candor.pipeline.route`, exactly as `run_benchmarks.py` calls them,
 so every experiment runs the same code that produced the Week 2 headline table.
 
 Calibration samples
@@ -29,16 +29,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from qiskit import QuantumCircuit  # noqa: E402
 
-from qroute.benchmarks import qaoa_maxcut, qft, random_cx  # noqa: E402
-from qroute.circuit import DependencyDAG, prepare_circuit  # noqa: E402
-from qroute.depth import depth_metrics  # noqa: E402
-from qroute.hardware import (  # noqa: E402
+from candor.benchmarks import qaoa_maxcut, qft, random_cx  # noqa: E402
+from candor.circuit import DependencyDAG, prepare_circuit  # noqa: E402
+from candor.depth import depth_metrics  # noqa: E402
+from candor.hardware import (  # noqa: E402
     SYNTHETIC_DEVICE_COLS,
     SYNTHETIC_DEVICE_ROWS,
     Hardware,
     heavy_hex,
 )
-from qroute.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.pipeline import build_routed_circuit, route  # noqa: E402
 
 # Parameters shared with run_benchmarks.py / reproduce.sh, so Week 3 rows are
 # directly comparable with the Week 2 headline table.
