@@ -91,9 +91,23 @@ Two things SABRE's default scoring does not use:
    not need to give up.
 
 **What is new here is not an algorithm.** A\* routing, noise-weighted costs and commutation-aware
-scheduling all exist. The contribution is a careful, reproducible measurement of *when the
-combination helps*, under a protocol where the comparison is actually fair, with every claim traced
-to a file and every failure mode disclosed.
+scheduling all exist, and the specific formulations this project uses are published:
+
+- *The search formulation.* We adopt the search formulation of Itoko et al. (Integration, 2020),
+  which searches over (layout, blocking-gate set) with a commutation-relaxed dependency graph, and
+  extend it with a noise-weighted step cost. The state space is the same as ours.
+- *The cost.* A log-fidelity routing cost is established prior art (Murali et al., ASPLOS 2020;
+  Sadlier & Humble). QSteed places a product-of-fidelities cost inside SABRE's routing search and
+  validates it on hardware. Our cost is of the same family.
+- *The heuristic.* Zulehner, Paler & Wille (2019) use max over the layer of $(|p|-1)\cdot 7$, which is
+  this project's $\max(d-1)$ scaled by their 7-gate SWAP cost; TOQM (Zhang et al., ASPLOS 2021)
+  publishes an admissible max-over-remaining-gates heuristic with an optimality proof.
+- *An A\* heuristic qubit mapper.* MQT QMAP (Wille & Burgholzer) already ships one, pip-installable.
+  It is used in this project as the independent reference solver (section 5, docs/OPTIMALITY_CHECK.md).
+
+The contribution is a careful, reproducible measurement of *when the combination helps*, under a
+protocol where the comparison is actually fair, with every claim traced to a file and every failure
+mode disclosed. Section 3 and `docs/REFERENCES.md` carry the bibliography and its status fields.
 
 ---
 
@@ -102,26 +116,33 @@ to a file and every failure mode disclosed.
 ### 3.0 How these papers were read
 
 Two were read directly from their own text, and the figures below are quoted from it: **Zulehner,
-Paler and Wille (2018)** and **Itoko, Raymond, Imamichi and Matsuo (2019)**. These matter most,
-because QRoute's search is close to the first and its commutation handling is a weaker version of the
+Paler and Wille (2019)** and **Itoko, Raymond, Imamichi and Matsuo (2020)**. These matter most,
+because CANDOR's search is close to the first and its commutation handling is a weaker version of the
 second.
 
 The rest were summarised from abstracts, publisher listings and secondary sources, not full text.
 Their figures are attributed claims and should be checked against the originals before being quoted
 elsewhere. One carries a known version discrepancy, noted in 3.5.
 
+Separately, on 24 December 2026 every identifier cited anywhere in this repository was resolved against
+the arXiv and Crossref metadata records. That pass corrected several years, one author name and one
+two-papers-conflated-into-one error, and it is recorded entry by entry in
+[docs/REFERENCES.md](REFERENCES.md), which is this project's single bibliography. **Resolving an
+identifier confirms the paper is the one named; it confirms nothing about a figure quoted from inside
+it.** No paper's full text was read in that pass.
+
 ### 3.1 The six works
 
-| Work | What it contributes | QRoute's relationship |
+| Work | What it contributes | CANDOR's relationship |
 |---|---|---|
-| **Zulehner, Paler & Wille (2018)**, IEEE TCAD 38(7):1226–1236 ([arXiv:1712.04722](https://arxiv.org/abs/1712.04722)) | A\* over layer mappings, max-over-frontier distance heuristic, candidate SWAPs restricted to the current layer | **Closest ancestor.** Same search, heuristic and restriction. Section 3.2 |
+| **Zulehner, Paler & Wille (2019)**, IEEE TCAD 38(7):1226–1236, July 2019 ([arXiv:1712.04722](https://arxiv.org/abs/1712.04722), 2017) | A\* over layer mappings, max-over-frontier distance heuristic, candidate SWAPs restricted to the current layer | **Closest ancestor.** Same search, heuristic and restriction. Section 3.2 |
 | **Li, Ding & Xie (2019)**, ASPLOS '19, 1001–1014 ([arXiv:1809.02573](https://arxiv.org/abs/1809.02573)) | SABRE: bidirectional heuristic search, reverse traversal for the initial mapping, decay term | **The baseline.** Section 3.3 |
-| **Itoko, Raymond, Imamichi & Matsuo (2019)**, *Integration* ([arXiv:1907.02686](https://arxiv.org/abs/1907.02686)) | Commutation rules relaxing gate order, plus Bridge gates as a SWAP alternative | **The commutation mechanism.** QRoute implements a weaker version and no Bridge gates. Section 3.4 |
-| **Murali et al. (2019)**, ASPLOS '19 ([arXiv:1901.11054](https://arxiv.org/abs/1901.11054)) | Compilation driven by measured calibration data | **The noise mechanism.** Section 3.5 |
-| **Tan & Cong (2020)** ([arXiv:2002.09783](https://arxiv.org/abs/2002.09783)) | Benchmarks with known optimal depth; layout synthesis proved NP-complete | **Why optimality claims need conditions.** Section 3.6 |
-| **Cowtan et al. (2019)**, TQC 2019 ([arXiv:1902.08091](https://arxiv.org/abs/1902.08091)); **Siraichi et al. (2018)**, CGO 2018 | Architecture-agnostic routing (tket); exact and heuristic qubit allocation | Context, not baselines. Section 3.7 |
+| **Itoko, Raymond, Imamichi & Matsuo (2020)**, *Integration* 70:43–50 ([arXiv:1907.02686](https://arxiv.org/abs/1907.02686), 2019); earlier ASP-DAC '19 paper at pp. 191–196 | Commutation rules relaxing gate order, plus Bridge gates as a SWAP alternative | **The commutation mechanism.** CANDOR implements a weaker version and no Bridge gates. Section 3.4 |
+| **Murali et al. (2019)**, ASPLOS '19, 1015–1029 ([arXiv:1901.11054](https://arxiv.org/abs/1901.11054)) | Compilation driven by measured calibration data | **The noise mechanism.** Section 3.5 |
+| **Tan & Cong (2021)**, IEEE Trans. Comput. 70(9):1363–1373 ([arXiv:2002.09783](https://arxiv.org/abs/2002.09783), 2020) | Benchmarks with known optimal depth; layout synthesis stated NP-complete (whether this paper proves it or cites [R19] is unchecked — see [docs/REFERENCES.md](REFERENCES.md)) | **Why optimality claims need conditions.** Section 3.6 |
+| **Cowtan et al. (2019)**, TQC 2019 ([arXiv:1902.08091](https://arxiv.org/abs/1902.08091)); **Siraichi, Santos, Collange & Pereira (2018)**, CGO 2018, 113–125 | Architecture-agnostic routing (tket); exact and heuristic qubit allocation | Context, not baselines. Section 3.7 |
 
-### 3.2 Zulehner, Paler and Wille — the search QRoute reproduces
+### 3.2 Zulehner, Paler and Wille — the search CANDOR reproduces
 
 **Their logic.** The circuit is partitioned into layers by greedy ASAP scheduling. For each layer, A\*
 searches over logical-to-physical mappings; a transition applies a set of SWAPs performable
@@ -242,31 +263,44 @@ a sound relaxation should show.
 calibration data rather than topology alone: which physical qubits to use, which couplers to cross,
 and when.
 
+**Which paper this is.** There are two Murali ASPLOS papers, and section 2 of this report cites
+"Murali et al., ASPLOS 2020" for the log-fidelity cost. The paper described here is the **ASPLOS 2019**
+one, *Noise-Adaptive Compiler Mappings for NISQ Computers* ([R7]); the ASPLOS **2020** paper is
+*Software Mitigation of Crosstalk* ([R8]). Which of the two publishes the log-fidelity objective was
+not established — neither body was read — and the open question is recorded in
+[docs/REFERENCES.md](REFERENCES.md#2-the-noise-weighted-cost). It is a one-line edit either way.
+
 **Their reported results.** An average **2.9× improvement, up to 18×**, in program success rate over
 the IBM Qiskit compiler. **Version discrepancy:** a ResearchGate copy states 9× rather than 2.9×, and
 another version reports different per-platform geomeans. The 2.9×/18× pair is what the arXiv and ACM
 versions give and is what is cited here; confirm against the version you hold.
 
-**How QRoute compares, and why its effect is far smaller by construction.** QRoute's hardware
+**How CANDOR compares, and why its effect is far smaller by construction.** CANDOR's hardware
 differences are of order 0.01–0.03 in Hellinger fidelity (section 8), nowhere near a 2.9×
 success-rate improvement. This is mostly not a failure of the mechanism but a consequence of the
 design: **Murali et al. are free to choose which physical qubits to use, and that allocation is where
 most of the benefit lives.** The fair protocol here pins both routers to the same placement on the
 same physical qubits, so the only remaining lever is which couplers the SWAPs cross — a far smaller
-effect. QRoute measures the residual after the largest term has been deliberately held constant. Any
+effect. CANDOR measures the residual after the largest term has been deliberately held constant. Any
 comparison of the two magnitudes that ignores this is meaningless.
 
 ### 3.6 Tan and Cong — why optimality claims need conditions
 
 **Their logic.** Benchmarks whose optimal depth is known by construction, so a tool's optimality gap
-can be measured rather than estimated; and a proof that layout synthesis is NP-complete.
+can be measured rather than estimated; and the statement that layout synthesis is NP-complete.
+
+**One attribution to check.** Earlier drafts of this report credited the NP-completeness *proof* to
+this paper. The hardness of token swapping is proved by **Miltzow, Narins, Okamoto, Rote, Thomas and
+Uno** ([arXiv:1602.05150](https://arxiv.org/abs/1602.05150)), and qubit allocation's hardness by
+Siraichi et al.; whether Tan and Cong prove the result for layout synthesis or cite it has not been
+checked here, and the wording above no longer claims a proof.
 
 **Their reported results.** Depth optimality gaps averaging **1.5×–12× on a smaller device and 5×–45×
 on a larger one**, with Qiskit around 5× and tket around 1.5× on the smaller device. These are depth
 gaps, not SWAP-count gaps, and come from secondary summaries.
 
-**How QRoute relates.** Their result is why this report never states optimality without its
-conditions. QRoute's own gap measurement is far narrower but direct: on 200 instances of 5–9 qubits
+**How CANDOR relates.** Their result is why this report never states optimality without its
+conditions. CANDOR's own gap measurement is far narrower but direct: on 200 instances of 5–9 qubits
 the restricted search matched the unrestricted optimum every time (`results/restriction_gap.csv`).
 Their work is the evidence that such a result must not be extrapolated to larger devices, and this
 report does not extrapolate it.
@@ -1089,7 +1123,9 @@ Every number in sections 1, 7, 8, 9 and 10 traces to one of these files.
 | Restriction gap 0 on 200 of 200 instances | `results/restriction_gap.csv` |
 | Scaling completion by width; bounded regime 0 of 6 | `results/week3/scaling_summary.csv` |
 | Job IDs, times, calibration timestamps, shots | `results/hardware/jobs.jsonl`, `docs/HARDWARE_LOG.md` |
-| Test count 341; bit-exact regeneration | `reproduce.sh` output |
+| Test count; bit-exact regeneration | `reproduce.sh` output |
+| Every citation's identifier, status and what was and was not read | [`docs/REFERENCES.md`](REFERENCES.md) |
+| CANDOR vs an independent exact solver, agreements, disagreements, timeouts, fallback rates | `results/optimality_check/`, [`docs/OPTIMALITY_CHECK.md`](OPTIMALITY_CHECK.md) |
 
 ### Published figures quoted in section 3
 

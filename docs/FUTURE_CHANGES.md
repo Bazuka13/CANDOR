@@ -32,7 +32,7 @@ available. Quota is not the constraint; time is.
 
 **C2.** Fidelity SWAP cost −3·log(1−ε), with a gate term.
 
-**C3.** Readout term (Murali weight ω).
+**C3.** Readout term (Murali weight ω; which Murali paper is the right citation is open — see [R7]/[R8] in [REFERENCES.md](REFERENCES.md)).
 
 **C4.** Beam search fallback, width 8, replacing greedy above 16 qubits.
 
