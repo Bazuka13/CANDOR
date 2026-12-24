@@ -781,3 +781,14 @@ rate on the frozen 68-qubit benchmark set is **50-75% on QAOA and 55-60% on rand
 admissibility argument applies to a minority of the headline rows; `docs/ADMISSIBILITY.md` now says so
 at the top. Second, on the GHZ instances CANDOR spends 3-5 SWAPs from its own greedy placement where
 the same search from QMAP's layout spends 0 - **the cost is in the initial placement, not the search**.
+
+**D-46. `PROJECT_BRIEF.md` stays tracked (24 Dec 2026).** The 24 December task asked for `CLAUDE.md`
+to be untracked with `git rm --cached`. No such file exists: `b88bc6a` renamed it to
+`PROJECT_BRIEF.md` on 21 December, and there was no untracked copy. `CLAUDE.md` was added to
+`.gitignore` as a forward-looking no-op, and the brief was left tracked pending the owner's decision.
+**The owner confirmed on 24 December that it stays tracked.** The reasoning: the earlier rename was
+itself a decision to keep the brief in the repository under a neutral name, and Claude Code does not
+read `PROJECT_BRIEF.md` as configuration, so the concern that motivated untracking `CLAUDE.md` — a
+tracked file silently steering an assistant — does not apply to it. Nothing in the working tree
+changes as a result of this decision; it is logged because ground rule 8 requires every decision to
+be recorded, including one that confirms the status quo.
