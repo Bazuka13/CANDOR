@@ -66,3 +66,6 @@ results/*
 # rule 1). Job records hold job IDs and layouts only; the script never writes a key.
 !results/week3/
 !results/hardware/
+# The independent-solver optimality check (docs/OPTIMALITY_CHECK.md). Small, and the
+# verdict is unfalsifiable without the per-instance rows, so it is tracked.
+!results/optimality_check/

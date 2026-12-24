@@ -1,0 +1,213 @@
+{
+  "verdict": "No instance shows CANDOR returning MORE SWAPs than the exact solver from the same fixed initial layout while its optimal flag is True. The 5.7 stop condition did not fire, with the commutation-aware DAG both enabled and disabled.",
+  "confirmed_bugs": [],
+  "localisation": "The optimal flag behaves identically with commutation on and off, so nothing here localises a defect to the relaxed state space.",
+  "run_truncated": {
+    "planned_qubit_range": "5-10",
+    "completed_qubit_range": "5-7",
+    "reason": "Stopped by the operator after the 7-qubit widths. QMAP's exact mapper is an exhaustive formulation whose cost grows sharply with width and 2q-gate count; its 90 s timeout is not enforced inside the solver call (observed ~140 s wall on qft_7@line_7), and the 8-10 qubit instances were projected to return timeouts rather than counts. A timeout yields no comparison, so the widths were dropped rather than reported as data."
+  },
+  "commutation_on": {
+    "instances": 16,
+    "qmap_timeouts": 2,
+    "fixed_layout": {
+      "comparable": 14,
+      "agree": 13,
+      "candor_higher": 0,
+      "candor_lower": 1,
+      "candor_higher_instances": [],
+      "candor_lower_instances": [
+        "qft_6@grid_2x3 (5 vs 6)"
+      ]
+    },
+    "own_layout": {
+      "comparable": 14,
+      "agree": 3,
+      "candor_higher": 11,
+      "candor_lower": 0,
+      "candor_higher_instances": [
+        "qft_5@line_5",
+        "ghz_5@line_5",
+        "rand_5@line_5",
+        "qaoa_6@grid_2x3",
+        "ghz_6@line_6",
+        "ghz_6@grid_2x3",
+        "rand_6@line_6",
+        "rand_6@grid_2x3",
+        "qaoa_7@line_7",
+        "ghz_7@line_7",
+        "rand_7@line_7"
+      ],
+      "candor_lower_instances": []
+    },
+    "fallbacks": 0,
+    "optimal_flag_true": 16,
+    "unitary_failures": 0
+  },
+  "commutation_off": {
+    "instances": 16,
+    "qmap_timeouts": 2,
+    "fixed_layout": {
+      "comparable": 14,
+      "agree": 13,
+      "candor_higher": 0,
+      "candor_lower": 1,
+      "candor_higher_instances": [],
+      "candor_lower_instances": [
+        "qft_6@grid_2x3 (5 vs 6)"
+      ]
+    },
+    "own_layout": {
+      "comparable": 14,
+      "agree": 1,
+      "candor_higher": 13,
+      "candor_lower": 0,
+      "candor_higher_instances": [
+        "qaoa_5@line_5",
+        "qft_5@line_5",
+        "ghz_5@line_5",
+        "rand_5@line_5",
+        "qaoa_6@grid_2x3",
+        "qft_6@grid_2x3",
+        "ghz_6@line_6",
+        "ghz_6@grid_2x3",
+        "rand_6@line_6",
+        "rand_6@grid_2x3",
+        "qaoa_7@line_7",
+        "ghz_7@line_7",
+        "rand_7@line_7"
+      ],
+      "candor_lower_instances": []
+    },
+    "fallbacks": 0,
+    "optimal_flag_true": 16,
+    "unitary_failures": 0
+  },
+  "commutation_contrast_own_layout": {
+    "qaoa_5@line_5": {
+      "commutation_on": 2,
+      "commutation_off": 3,
+      "saved": 1
+    },
+    "qft_5@line_5": {
+      "commutation_on": 7,
+      "commutation_off": 8,
+      "saved": 1
+    },
+    "qft_6@grid_2x3": {
+      "commutation_on": 6,
+      "commutation_off": 7,
+      "saved": 1
+    },
+    "qft_6@line_6": {
+      "commutation_on": 12,
+      "commutation_off": 17,
+      "saved": 5
+    },
+    "qft_7@line_7": {
+      "commutation_on": 18,
+      "commutation_off": 23,
+      "saved": 5
+    }
+  },
+  "candor_settings": {
+    "beta": 0.0,
+    "weight": 1.0,
+    "restrict_swaps": false,
+    "max_nodes": 300000,
+    "time_limit": null,
+    "placement": "greedy"
+  },
+  "qmap_settings": {
+    "method": "exact",
+    "use_subsets": false,
+    "timeout_s": 90
+  },
+  "note": "QMAP's exact mapper searches over the initial layout as well as the routing, so its SWAP count is a lower bound on what any router reaches from a fixed layout. The fixed-layout columns, which hand QMAP's own layout back to CANDOR, are the like-for-like comparison; the own-layout columns measure CANDOR's greedy placement, not its search.",
+  "fallback_rates": {
+    "benchmark_set": {
+      "A*-hop / qaoa": {
+        "rows": 4,
+        "fallback": 3,
+        "rate": 0.75
+      },
+      "A*-hop / qft": {
+        "rows": 4,
+        "fallback": 0,
+        "rate": 0.0
+      },
+      "A*-hop / random": {
+        "rows": 60,
+        "fallback": 35,
+        "rate": 0.5833
+      },
+      "A*-hop+comm / qaoa": {
+        "rows": 4,
+        "fallback": 2,
+        "rate": 0.5
+      },
+      "A*-hop+comm / qft": {
+        "rows": 4,
+        "fallback": 0,
+        "rate": 0.0
+      },
+      "A*-hop+comm / random": {
+        "rows": 60,
+        "fallback": 33,
+        "rate": 0.55
+      },
+      "A*-noise / qaoa": {
+        "rows": 4,
+        "fallback": 3,
+        "rate": 0.75
+      },
+      "A*-noise / qft": {
+        "rows": 4,
+        "fallback": 1,
+        "rate": 0.25
+      },
+      "A*-noise / random": {
+        "rows": 60,
+        "fallback": 36,
+        "rate": 0.6
+      },
+      "A*-noise+comm / qaoa": {
+        "rows": 4,
+        "fallback": 2,
+        "rate": 0.5
+      },
+      "A*-noise+comm / qft": {
+        "rows": 4,
+        "fallback": 0,
+        "rate": 0.0
+      },
+      "A*-noise+comm / random": {
+        "rows": 60,
+        "fallback": 35,
+        "rate": 0.5833
+      }
+    },
+    "results_csv": {
+      "A*-hop": {
+        "rows": 7,
+        "fallback": 1,
+        "rate": 0.1429
+      },
+      "A*-hop+comm": {
+        "rows": 7,
+        "fallback": 1,
+        "rate": 0.1429
+      },
+      "A*-noise": {
+        "rows": 7,
+        "fallback": 1,
+        "rate": 0.1429
+      },
+      "A*-noise+comm": {
+        "rows": 7,
+        "fallback": 1,
+        "rate": 0.1429
+      }
+    }
+  }
+}

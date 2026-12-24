@@ -71,25 +71,43 @@ When an abstract quantum algorithm specifies an entangling operation between two
 2. **Calibration Blindness:** Couplers on real quantum processors have non-uniform error rates (varying from $0.5\%$ to $> 5\%$). Distance-only routers frequently route through defective "hot" couplers, destroying coherence.
 3. **Rigid Dependency Constraints:** Standard compilers treat circuits as strict sequential sequences, ignoring that quantum gates often commute algebraically ($[A, B] = 0$) and can be executed out-of-order whenever intermediate qubits become adjacent.
 
-**QRoute** addresses all three limitations by combining **calibration-aware cost modeling**, **algebraic commutation relaxation**, and **provably admissible A\* heuristic search**.
+**CANDOR** combines three mechanisms against these three limitations: **calibration-aware cost modeling**, **algebraic commutation relaxation**, and **admissible A\* heuristic search**. None of the three is new; the next section says whose work each comes from. What this project contributes is a measurement of when the combination helps, under a protocol where the comparison is fair and every number traces to a committed file.
 
 ---
 
-## 💡 Key Innovations
+## 💡 Mechanisms, and what is prior art
 
-- **🛡️ Noise-Adaptive Step Costs:** Prices each SWAP by the two-qubit error rate of the coupler it uses, $c(u, v) = 1 + \beta \cdot \varepsilon(u, v)$, steering routes through higher-fidelity couplers. On the reference device $\varepsilon$ is **generated, not measured** (see [Supported Hardware Topologies](#-supported-hardware-topologies)); only the Brisbane snapshot carries measured calibration data, and no result in this README comes from hardware.
-- **🔄 Commutativity-Aware Dependency DAG:** Identifies commuting operators (Z-basis diagonal gates like $R_{ZZ}, CZ, CP$, X-basis flips, and CX control-target independence) to unlock early gate execution, expanding the search frontier. Measured effect on SWAP count is in [the headline comparison](#-headline-comparison-qroute-vs-sabre-current-protocol).
-- **📐 Admissible & Consistent Heuristic:** A lower bound on remaining SWAP distance, proved admissible and consistent below. **This does not establish cost-minimal routing.** A\* returns a least-cost solution only *within* the model it searches: a fixed initial placement, the relaxed commutation DAG, and the frontier-restricted SWAP action set. The restriction gap against unrestricted search is **measured on small devices only**: 0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits (`results/restriction_gap.csv`). It remains **partially open for the 68-qubit device**, where the restriction prunes much harder and no exact comparison is tractable (`K-13`). Budget-exhausted runs fall back to greedy and carry no guarantee at all.
+- **🛡️ Noise-Adaptive Step Costs (prior art).** A log-fidelity routing cost is established prior art
+  (Murali et al., ASPLOS 2020; Sadlier & Humble). QSteed places a product-of-fidelities cost inside
+  SABRE's routing search and validates it on hardware. Our cost is of the same family. It prices each
+  SWAP by the two-qubit error rate of the coupler it uses, $c(u, v) = 1 + \beta \cdot \varepsilon(u, v)$, steering routes through higher-fidelity couplers. On the reference device $\varepsilon$ is **generated, not measured** (see [Supported Hardware Topologies](#-supported-hardware-topologies)); only the Brisbane snapshot carries measured calibration data, and no result in this README comes from hardware.
+- **🔄 Commutativity-Aware Dependency DAG (prior art).** We adopt the search formulation of Itoko
+  et al. (Integration, 2020), which searches over (layout, blocking-gate set) with a
+  commutation-relaxed dependency graph, and extend it with a noise-weighted step cost. The
+  implementation identifies commuting operators (Z-basis diagonal gates like $R_{ZZ}, CZ, CP$, X-basis flips, and CX control-target independence) to unlock early gate execution, expanding the search frontier. Measured effect on SWAP count is in [the headline comparison](#-headline-comparison-candor-vs-sabre-current-protocol).
+- **📐 Admissible & Consistent Heuristic (prior art).** A lower bound on remaining SWAP distance.
+  The same bound is prior art: Zulehner, Paler & Wille (2019) describe a discarded baseline layer
+  heuristic of $\max(|p| - 1) \cdot 7$ over the layer, which is this bound scaled by their 7-operation
+  SWAP cost, and TOQM (Zhang et al., ASPLOS 2021) publishes an admissible max-over-remaining-gates
+  heuristic with an optimality proof. The argument that it is admissible here is written out in
+  [`docs/ADMISSIBILITY.md`](docs/ADMISSIBILITY.md) and verified against an independent exact solver in
+  [`docs/OPTIMALITY_CHECK.md`](docs/OPTIMALITY_CHECK.md). The search is **admissible with respect to
+  our cost model, over the SWAP-only action space, at weight 1.0 with unrestricted candidates**.
+  **This does not establish cost-minimal routing.** A\* returns a least-cost solution only *within* the model it searches: a fixed initial placement, the relaxed commutation DAG, and the frontier-restricted SWAP action set. The restriction gap against unrestricted search is **measured on small devices only**: 0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits (`results/restriction_gap.csv`). It remains **partially open for the 68-qubit device**, where the restriction prunes much harder and no exact comparison is tractable (`K-13`). Budget-exhausted runs fall back to greedy and carry no guarantee at all.
+- **🧯 Bounded greedy fallback (not a contribution).** A bounded fallback is standard practice in this
+  literature — FIDLS, HAIL, TANGO, Duostra and TOQM all use one. CANDOR's exists so the router
+  terminates on instances its budget cannot search, not as a contribution. Every fallback row is
+  flagged and excluded from every claim about A\* behaviour.
 
 ---
 
 ## 🏛️ Architecture Overview
 
-The QRoute compilation pipeline operates in six decoupled phases:
+The CANDOR compilation pipeline operates in six decoupled phases:
 
 <div align="center">
 
-![QRoute Architecture Flowchart](assets/architecture_flowchart.png)
+![CANDOR Architecture Flowchart](assets/architecture_flowchart.png)
 
 </div>
 

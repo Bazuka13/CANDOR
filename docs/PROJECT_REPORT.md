@@ -902,8 +902,10 @@ reading.
 |---|---|
 | Reproduces the qualitative benefit of A\* routing with a frontier restriction | **Yes**, on a different device and metric from Zulehner et al. |
 | Quantifies the cost of that restriction, which the original leaves open | **Yes**, on small devices only |
-| Reproduces the size of the commutation benefit reported by Itoko et al. | **No.** 8.4% mean here against their reported 23.8%, for the reasons in 3.4 |
+| Reproduces the size of the commutation benefit reported by Itoko et al. | **No.** 8.4% mean here against their reported 23.8% *against ZPW*, for the reasons in 3.4 |
 | Reproduces the size of the noise-adaptive benefit reported by Murali et al. | **Not tested.** The fair protocol holds qubit allocation fixed, removing the mechanism their result depends on |
+| Contributes a new heuristic or a new admissibility result | **No.** An admissible max-over-remaining-gates heuristic with an optimality proof is published by TOQM (Zhang et al., ASPLOS 2021), and the max-over-layer form is Zulehner et al.'s own discarded baseline. See `docs/ADMISSIBILITY.md` |
+| Checks the admissibility claim against a solver that shares no code with this one | **Yes**, against MQT QMAP's exact mapper — see `docs/OPTIMALITY_CHECK.md` for the conditions, which are narrow |
 | Demonstrates a statistically significant hardware advantage | **No.** One circuit of six, and no valid across-circuit test |
 
 ---
