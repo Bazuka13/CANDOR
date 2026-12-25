@@ -984,3 +984,9 @@ Pre-registered in commit `29b5a12`, before the run. Primary test, QAOA with both
 β = 0 finished 21 more searches of 418. CANDOR's lead over t|ket⟩ on QAOA is the same size with the cost
 switched off, so it does not come from the cost. Nothing was tuned or re-run. The default stays β = 10, because
 changing it is the owner's decision. `docs/COST_FUNCTION_EXPERIMENT.md`.
+
+**D-70. The noise-weighted heuristic is valid and not worth a claim (25 Dec 2026).** `heuristic="noise"` counts
+each remaining SWAP as 1 + β × (lowest coupler error on the device). No violation in 523,662 exactly solved states
+or along 258 finished routes. Completion goes from 252 to 255 of 418 (+0.7 points [0.0, +1.7]) with about 5% fewer
+states. The default stays `"hop"`, so every published result still comes from the default search. β was not tuned.
+`docs/C1_RESULT.md`.

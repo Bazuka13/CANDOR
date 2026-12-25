@@ -338,6 +338,12 @@ carries no A\* guarantee.
 - **Where the search finishes, CANDOR matches or beats both routers on nearly every pair.** The gain is about
   5 SWAPs on QAOA and about half a SWAP on random circuits.
 - **Over all 418 pairs it averages more SWAPs than either:** +3.67 against SABRE, +2.53 against t|ket⟩.
+  **All of that excess is on fallback rows, and most of it is added by the greedy completion**, not by the
+  search ([breakdown](docs/FALLBACK_ANALYSIS.md)).
+- **The noise-weighted cost is not what produces the gain.** Switched off (β = 0), the lead over t|ket⟩ on QAOA is
+  the same size. In a pre-registered test the cost raised predicted success by 0.0019 [+0.0007, +0.0039] where
+  both searches finish, and gave no detectable benefit over all rows
+  ([experiment](docs/COST_FUNCTION_EXPERIMENT.md)).
 - **SABRE with its own placement beats CANDOR on random circuits** even where the search finishes
   (32 / 70 / 69, mean +0.51).
 - **Depth improves on QAOA only.**
@@ -556,7 +562,9 @@ inside SABRE's routing search and runs on hardware. Our cost is of the same fami
 cost explicitly penalizes physical coupler noise:
 $$c(s, \text{SWAP}(u, v), s') = 1 + \beta \cdot \varepsilon(u, v)$$
 
-When $\beta > 0$, CANDOR deliberately takes slightly longer paths along clean, high-coherence couplers to circumvent defect hotspots. 
+When $\beta > 0$, CANDOR may take a longer path along cleaner couplers to avoid a bad one. In practice it mostly
+chooses between routes of equal length: on 247 of 252 pairs where the search finishes with and without the noise
+term, the SWAP count is the same ([experiment](docs/COST_FUNCTION_EXPERIMENT.md)).
 
 SWAPs executed on noisy couplers carry a compounding $3 \times$ error penalty from the
 3-CNOT decomposition ($1 - (1 - \varepsilon)^3 \approx 3\varepsilon$), so steering SWAPs away
@@ -697,7 +705,9 @@ candor/
 ├── docs/
 │   ├── DECISIONS.md                    # Decision log: what changed and why
 │   ├── EXPANDED_SAMPLE.md              # t|ket⟩ baseline and the 212-circuit comparison
-│   ├── FALLBACK_ANALYSIS.md            # How often the search finishes, and what the result rests on
+│   ├── FALLBACK_ANALYSIS.md            # How often the search finishes, and where the overall loss comes from
+│   ├── COST_FUNCTION_EXPERIMENT.md     # Pre-registered test of the noise-weighted cost, with results
+│   ├── C1_RESULT.md                    # A tighter admissible heuristic: does it finish more searches?
 │   └── KNOWN_ISSUES.md                 # Open and closed issues (K-*, E-*)
 │
 ├── results/                            # Output of reproduce.sh

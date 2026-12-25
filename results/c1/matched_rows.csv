@@ -1,0 +1,36 @@
+rows,family,metric,pairs,wins,ties,losses,median_old,median_new,median_diff,mean_diff,mean_low,mean_high
+both finished,ALL,expanded,252,167,85,0,264.5,244.5,-7.0,-150.936508,-213.248826,-104.179775
+both finished,ALL,swaps,252,0,252,0,6.0,6.0,0.0,0.0,0.0,0.0
+both finished,ALL,noise_cost,252,0,252,0,6.662585,6.662585,0.0,0.0,0.0,0.0
+both finished,ALL,esp,252,3,249,0,0.6387045305000001,0.6387045305000001,0.0,5e-05,0.0,0.000122
+both finished,ALL,depth,252,3,249,0,18.5,18.0,0.0,-0.02381,-0.060086,0.0
+both finished,qaoa,expanded,77,73,4,0,1577.0,1370.0,-60.0,-211.493506,-492.538462,-123.923077
+both finished,qaoa,swaps,77,0,77,0,8.0,8.0,0.0,0.0,0.0,0.0
+both finished,qaoa,noise_cost,77,0,77,0,8.622213,8.622213,0.0,0.0,0.0,0.0
+both finished,qaoa,esp,77,3,74,0,0.5876621282,0.5876621282,0.0,0.000163,0.0,0.000513
+both finished,qaoa,depth,77,3,74,0,14.0,14.0,0.0,-0.077922,-0.233333,0.0
+both finished,random,expanded,171,90,81,0,20.0,20.0,-1.0,-122.315789,-188.686391,-66.339181
+both finished,random,swaps,171,0,171,0,4.0,4.0,0.0,0.0,0.0,0.0
+both finished,random,noise_cost,171,0,171,0,4.246417,4.246417,0.0,0.0,0.0,0.0
+both finished,random,esp,171,0,171,0,0.714782936,0.714782936,0.0,0.0,0.0,0.0
+both finished,random,depth,171,0,171,0,24.0,24.0,0.0,0.0,0.0,0.0
+both finished,qft,expanded,4,4,0,0,3768.5,3401.5,-59.5,-208.75,-407.5,-10.0
+both finished,qft,swaps,4,0,4,0,7.5,7.5,0.0,0.0,0.0,0.0
+both finished,qft,noise_cost,4,0,4,0,8.139562,8.139562,0.0,0.0,0.0,0.0
+both finished,qft,esp,4,0,4,0,0.63049884865,0.63049884865,0.0,0.0,0.0,0.0
+both finished,qft,depth,4,0,4,0,63.0,63.0,0.0,0.0,0.0,0.0
+both fell back,ALL,expanded,163,0,163,0,20000.0,20000.0,0.0,0.0,0.0,0.0
+both fell back,ALL,swaps,163,63,31,69,30.0,30.0,0.0,-0.092025,-1.394089,1.415094
+both fell back,ALL,noise_cost,163,63,25,75,34.546882,35.054325,0.0,-0.320901,-1.909046,1.448567
+both fell back,ALL,esp,163,65,25,73,0.1712255784,0.1594340067,0.0,0.001532,-0.011353,0.014312
+both fell back,ALL,depth,163,69,33,61,59.0,57.0,0.0,0.02454,-1.363636,1.516129
+both fell back,qaoa,expanded,42,0,42,0,20000.0,20000.0,0.0,0.0,0.0,0.0
+both fell back,qaoa,swaps,42,10,23,9,14.5,14.5,0.0,0.047619,-0.439024,0.906977
+both fell back,qaoa,noise_cost,42,11,20,11,16.409503,16.445328500000002,0.0,0.053703,-0.492868,1.06538
+both fell back,qaoa,esp,42,13,20,9,0.41257191974999996,0.39544126955000003,0.0,-0.001022,-0.021375,0.009319
+both fell back,qaoa,depth,42,12,21,9,18.0,18.5,0.0,-0.238095,-0.863636,1.047619
+both fell back,random,expanded,121,0,121,0,20000.0,20000.0,0.0,0.0,0.0,0.0
+both fell back,random,swaps,121,53,8,60,34.0,35.0,0.0,-0.140496,-1.885246,1.824
+both fell back,random,noise_cost,121,52,5,64,42.009126,40.984932,0.395905,-0.450928,-2.540292,1.860321
+both fell back,random,esp,121,52,5,64,0.1126019369,0.1095122972,-0.00231,0.002418,-0.013714,0.019592
+both fell back,random,depth,121,57,12,52,65.0,67.0,0.0,0.115702,-1.773109,1.942623

@@ -1,0 +1,4 @@
+circuit,calibration,family,n_qubits,n_2q,change,expanded_new,swaps_old,swaps_new,swaps_sabre,swaps_tket,esp_old,esp_new,esp_sabre,esp_tket
+qaoa_10_s200,0,qaoa,10,15,newly finished,18408,8,8,16,18,0.2292278334,0.2292278334,0.08726893,0.090420488
+rand_6_s2019,1,random,6,23,newly finished,19742,28,10,13,14,0.1366858756,0.5838745953,0.5067438374,0.489842179
+rand_7_s2120,0,random,7,26,newly finished,19516,10,10,12,12,0.4697973524,0.4697973524,0.4587022247,0.4422164823

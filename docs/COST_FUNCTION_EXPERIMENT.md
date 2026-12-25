@@ -156,7 +156,7 @@ Finished searches, of 418:
 On QAOA rows where both finish, β = 0 expands a quarter as many states (median ratio 0.25). The likely reason is
 the heuristic: it counts each remaining SWAP as 1, which is exact at β = 0 and an underestimate at β = 10, where
 a typical SWAP costs about 1.11. Equal-length routes also stop being ties, so more of them have to be ruled out.
-`docs/C1_RESULT.md` tests whether a tighter bound recovers this.
+A tighter device-wide bound recovers only 3 of those 21 searches (`docs/C1_RESULT.md`).
 
 ## 10. Three-way comparison with t|ket⟩, same placement
 

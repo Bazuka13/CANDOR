@@ -39,7 +39,7 @@ Code references are to `candor/problem.py` and `candor/astar.py`.
   $$h(s) = \max_{g = (q_a, q_b)\ \in\ \mathrm{frontier}(s)} \big(\mathrm{dist}_H(\pi(q_a), \pi(q_b)) - 1\big)$$
 
   with $h(s) = 0$ when the frontier is empty. It is measured in SWAP-count units and
-  deliberately ignores the noise term.
+  deliberately ignores the noise term. (An optional variant includes it; section 2.2.)
 
 ---
 
@@ -73,6 +73,12 @@ This is the loose step, and it is loose on purpose. A tighter admissible bound w
 $(d-1) \cdot c_{\min}$ with $c_{\min} = 1 + \beta\min\varepsilon$; dropping the noise factor
 is what makes the bound safe without having to reason about which couplers a future path
 uses.
+
+**That tighter bound now exists as an option** (`heuristic="noise"`, 25 December 2026), with the minimum taken
+over every coupler the search may use. The argument above carries over with $k \cdot c_{\min}$ in place of $k$:
+each of the $d-1$ SWAPs costs at least $c_{\min}$, whichever coupler it uses. It was also checked by computation:
+0 violations over 523,662 states whose exact remaining cost is known, and 0 over 1,561 states along finished
+routes on the 68-qubit device. The default is unchanged. See `docs/C1_RESULT.md`.
 
 ### 2.3 Commutation strengthens the bound rather than threatening it
 

@@ -46,6 +46,10 @@ the fairness condition earlier versions of this work got wrong.
   all pairs CANDOR averages more SWAPs than either router**, because the search does not finish on 40% of
   them, and SABRE on its own placement beats it on random circuits
   (`results/expanded_matrix/comparisons.csv`).
+- **What drives those two results (section 7.9).** The whole overall loss sits on the rows where the search did
+  not finish, mostly in the greedy completion. The noise-weighted cost adds about 0.2 percentage points of
+  predicted success on QAOA where the search finishes, and no detectable benefit over all rows
+  (`results/fallback_analysis/excess_by_class.csv`, `results/cost_function/comparisons.csv`).
 - **Commutation is the active ingredient.** With the cost function held fixed, turning commutation on
   never made a completed routing worse: fewer SWAPs on 9 of 26 pairs, equal on 17, worse on none
   (`results/week3/benchmark_set.csv`).
@@ -646,10 +650,9 @@ non-trivial):
 Small in the median, never negative. On the headline suite it is larger: median 16.7%, and 10 SWAPs
 down to 6 on `qaoa_8`.
 
-The noise term cannot be isolated the same way on this device, because the synthetic calibration
-determines which couplers are cheap and the two samples differ. What the grid does show is that the
-two mechanisms are not substitutes: the commutation effect is about the same size with and without
-noise-weighted costs.
+The grid also shows that the two mechanisms are not substitutes: the commutation effect is about the
+same size with and without noise-weighted costs. The noise term was later tested on its own, with a
+pre-registered comparison on 212 circuits (section 7.9).
 
 ### 7.6 Structure: does commuting-gate fraction predict the advantage?
 
@@ -734,6 +737,28 @@ CANDOR minus baseline, all routers on CANDOR's placement. Intervals resample dis
   because the sample now holds more QAOA and not because it is larger.
 
 Method, checks and every sign change: [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md).
+
+### 7.9 Where the overall loss comes from, and what the noise term adds
+
+Added 25 December 2026. Simulation, on the same 212 circuits.
+
+**The loss is in the fallback rows** ([`FALLBACK_ANALYSIS.md`](FALLBACK_ANALYSIS.md)). They hold 128% of the
+excess over SABRE and 148% of the excess over t|ket⟩. The rows where the search finished hold −28% and −48%.
+All of it is on random circuits. The search hands greedy a state with 35% of the two-qubit gates done, although
+its open list holds one with 69% done, and greedy then adds 1.32 SWAPs per gate against SABRE's 0.75. Improving
+the fallback is the change with the most to gain. It has not been attempted.
+
+**The noise-weighted cost adds little** ([`COST_FUNCTION_EXPERIMENT.md`](COST_FUNCTION_EXPERIMENT.md)). It was
+pre-registered as β = 10 against β = 0 with everything else fixed. On QAOA with both searches finished, the
+median gain in predicted success is +0.0019 [+0.0007, +0.0039], which meets the rule for "helps". Over all QAOA
+rows there is no detectable benefit, because β = 0 finishes more searches: 273 of 418 against 252.
+
+**CANDOR's lead over t|ket⟩ on QAOA does not depend on the noise term.** The mean SWAP difference is −4.73 with
+it and −5.61 without.
+
+**A tighter heuristic does not move the boundary** ([`C1_RESULT.md`](C1_RESULT.md)). Pricing each remaining SWAP at
+the device's lowest possible cost is still admissible, saves about 5% of the states, and finishes 255 searches of
+418 instead of 252.
 
 ---
 
@@ -1084,7 +1109,8 @@ optimization passes. At present those two are confounded in the `Qiskit-Sabre` c
 
 ### 13.4 Replace the greedy fallback with something that degrades gracefully (limitation 2)
 
-The fallback is the method's worst behaviour and what a larger circuit actually meets. Bounded beam
+The fallback is the method's worst behaviour and what a larger circuit actually meets. Section 7.9 shows two
+separate faults: which state is handed over, and how greedy finishes it. Bounded beam
 search, iterative deepening, or restarting A\* on sub-circuits would each keep some search quality
 past the budget. Any of them must keep the fallback flag and be reported as a distinct method, not
 folded into the A\* column.
