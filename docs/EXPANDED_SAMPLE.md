@@ -187,7 +187,8 @@ no matched-placement interval for depth excludes zero.
 ### The one loss to SABRE
 
 `rand_10_s2418` on calibration sample 0: CANDOR added 14 SWAPs and SABRE 13. CANDOR minimises a noise cost
-and not the SWAP count, and its route has the higher predicted success (0.1075 against 0.1021). There are
+and not the SWAP count, and its route has the higher predicted success (0.1075 against 0.1021). Both routes
+are laid out in [`CASE_LOSS.md`](CASE_LOSS.md). There are
 also 3 losses to (t) and 11 to (t-bridge). Ten of those 11 are cases where t|ket⟩ used a bridge, which
 CANDOR does not have.
 
