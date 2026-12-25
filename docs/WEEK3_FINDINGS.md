@@ -25,16 +25,22 @@ cells, `Qiskit-Sabre` (fair protocol), `Qiskit-Sabre-L1` (labelled default setti
 
 ### The main result depends on whether A\* finished
 
+> **Corrected 25 December 2026 (K-32).** SABRE's SWAP counts on random circuits had included SWAP
+> gates already in the circuit. The tables below and the ratios quoted from them are corrected; each
+> published value is kept beside its replacement in
+> `results/sabre_swap_correction/corrections.csv`. The CSVs in `results/week3/` are frozen and still
+> hold the original counts. ESP, depth and the controlled structure sweep were not affected.
+
 `A*-noise+comm` against SABRE (level 0, same initial placement), SWAP count:
 
 | Subset | Pairs | CANDOR better / equal / worse | Median SWAP ratio CANDOR/SABRE | Range |
 |---|:---:|:---:|:---:|:---:|
-| A\* completed within budget | 29 | **20 / 9 / 0** | **0.833** | 0.50-1.00 |
-| A\* hit budget, finished greedily | 37 | 3 / 1 / **33** | **1.688** | 0.75-2.62 |
-| All non-trivial | 66 | 23 / 10 / 33 | 1.133 | 0.50-2.62 |
+| A\* completed within budget | 29 | **15 / 14 / 0** | **0.889** | 0.50-1.00 |
+| A\* hit budget, finished greedily | 37 | 2 / 1 / **34** | **1.737** | 0.75-2.96 |
+| All non-trivial | 66 | 17 / 15 / 34 | 1.176 | 0.50-2.96 |
 
 When A\* finishes, it never inserts more SWAPs than SABRE. That is an A\* result. When it
-does not finish, the greedy completion is worse than SABRE on 33 of 37 pairs, often much
+does not finish, the greedy completion is worse than SABRE on 34 of 37 pairs, often much
 worse. **Over all 66 pairs, CANDOR is worse than SABRE more often than it is better.**
 
 Any accurate statement of the benefit has to include its condition: *on the instances where
@@ -56,8 +62,8 @@ The budget, not the circuit family, decides whether the comparison is favourable
 
 ### Two calibration samples
 
-On completed pairs the direction is the same on both samples: calibration 0 gives 10 / 5 / 0
-(median ratio 0.692), calibration 1 gives 10 / 4 / 0 (median 0.845). The completed subsets
+On completed pairs the direction is the same on both samples: calibration 0 gives 8 / 7 / 0
+(median ratio 0.889), calibration 1 gives 7 / 7 / 0 (median 0.873). The completed subsets
 differ slightly between samples because the noise weights change which searches finish.
 
 ### What noise-awareness does
@@ -72,7 +78,7 @@ while noise-blind `A*-hop+comm` is lower than SABRE on 4 of its 31.
 
 `Qiskit-Sabre-L1` (Qiskit chooses its own layout and runs optimization passes) uses fewer
 SWAPs than fair-protocol SABRE on 55 of 66 pairs, median ratio 0.692. CANDOR's completed-row
-median against level-0 SABRE (0.833) is **not** better than that. Part of CANDOR's advantage
+median against level-0 SABRE (0.889) is **not** better than that. Part of CANDOR's advantage
 in the fair comparison is likely that SABRE is given CANDOR's greedy placement instead of
 choosing its own. L1 loses on ESP to level-0 SABRE on 38 of 66 pairs, because its layout
 ignores coupler error. Neither comparison is the headline. Both belong in the limitations.
@@ -127,7 +133,7 @@ against SABRE, `w = 2`:
 | QAOA, better/equal/worse | 5/0/1 | 4/0/2 | 6/0/0 | 6/0/0 |
 | QAOA, median SWAP ratio | 0.822 | 0.792 | 0.811 | 0.795 |
 | Random, better/equal/worse | 0/0/6 | 0/0/6 | 0/0/6 | 0/0/6 |
-| Random, median SWAP ratio | 1.471 | 1.486 | 1.611 | 1.546 |
+| Random, median SWAP ratio | 1.490 | 1.497 | 1.637 | 1.569 |
 
 The split by structure is sharp. On QAOA, where every two-qubit gate commutes, the
 commutation-aware greedy completion uses fewer SWAPs than SABRE on 21 of 24 instances. On
@@ -219,7 +225,7 @@ circuits so the two calibration points of one circuit stay together.
 |---|---|:---:|:---:|:---:|:---:|:---:|
 | Controlled sweep | primary | **+0.629** | **[+0.547, +0.702]** | 178 | 318 | 78 |
 | Controlled sweep | mechanism | **+0.577** | **[+0.481, +0.662]** | 156 | 270 | 126 |
-| Benchmark set | primary | +0.621 | [+0.186, +0.890] | 13 | 25 | 37 |
+| Benchmark set | primary | +0.861 | [+0.576, +0.984] | 13 | 25 | 37 |
 | Benchmark set | mechanism | +0.799 | [+0.480, +0.944] | 15 | 27 | 39 |
 
 Observed: on these circuits, the more of a circuit's two-qubit ordering the commutation analysis
@@ -243,8 +249,8 @@ status: `results/week3/structure_benchmark_circuits.csv`.
 
 | Benchmark set, simulation | Spearman ρ | 95% interval | Circuits / points |
 |---|:---:|:---:|:---:|
-| Circuits where A\* finished | **+0.62** | **[+0.19, +0.89]** | 13 / 25 |
-| All non-trivial circuits, fallback rows kept | **−0.03** | **[−0.40, +0.33]** | 31 / 62 |
+| Circuits where A\* finished | **+0.86** | **[+0.58, +0.98]** | 13 / 25 |
+| All non-trivial circuits, fallback rows kept | **+0.05** | **[−0.33, +0.41]** | 31 / 62 |
 
 Observation: the positive relationship appears only among circuits where A\* finished. With the
 greedy-fallback rows kept, there is no detectable relationship. In the benchmark set, unlike the

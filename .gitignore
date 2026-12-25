@@ -69,3 +69,6 @@ results/*
 # The independent-solver optimality check (docs/OPTIMALITY_CHECK.md). Small, and the
 # verdict is unfalsifiable without the per-instance rows, so it is tracked.
 !results/optimality_check/
+# Which rows finished the A* search, and the corrected SABRE SWAP counts (K-32).
+!results/fallback_analysis/
+!results/sabre_swap_correction/

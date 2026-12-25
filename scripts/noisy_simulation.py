@@ -47,6 +47,7 @@ from qiskit.quantum_info import Statevector, hellinger_fidelity  # noqa: E402
 
 from candor.pipeline import build_routed_circuit, canonical_method_name, route  # noqa: E402
 from candor.quantum_eval import FidelityUnavailable, noisy_fidelity  # noqa: E402
+from correct_sabre_swaps import corrected  # noqa: E402
 from week3_common import BETA, CALIBRATION_SEEDS, MAX_NODES, benchmark_set, device  # noqa: E402
 
 MAX_QUBITS = 8
@@ -89,9 +90,11 @@ def main() -> None:
                 res, info = route(circ, hw, method=method, region=False, beta=BETA,
                                   max_nodes=MAX_NODES, verify=True, measure_memory=False)
                 ref = frozen[(e["name"], str(cal), method)]
-                if res.success and str(res.swaps) != ref["swaps"]:
+                # The frozen file predates the K-32 fix, so correct its SABRE counts first.
+                expected = int(float(corrected(ref)["swaps"])) if res.success else None
+                if res.success and res.swaps != expected:
                     raise SystemExit(f"{e['name']} cal{cal} {method}: {res.swaps} SWAPs, "
-                                     f"frozen file has {ref['swaps']}")
+                                     f"frozen file has {expected}")
                 row = dict(circuit=e["name"], family=e["family"], n_qubits=circ.num_qubits,
                            calibration=cal, method=method, ok=res.success,
                            fallback=bool(res.fallback), swaps=res.swaps if res.success else None,

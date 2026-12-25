@@ -1249,6 +1249,29 @@ greedy fallback". They are not A* results and are excluded from router compariso
 wandering itself is a property of the greedy completion and is one more reason fallback SWAP
 counts must never be presented as A* results (K-3).
 
+## K-32. SABRE was charged for SWAP gates already in the circuit (new, 25 Dec)
+
+**Severity: high (it changed the headline). Fixed in code; frozen files corrected separately.**
+
+Qiskit's `random_circuit` can emit `swap` gates. CANDOR schedules one as an ordinary two-qubit gate and
+counts only the SWAPs it adds. `_metrics_from_transpiled` in `candor/qiskit_bench.py` counted every
+gate named `swap`, so a circuit's own swaps were added to SABRE's total and to its noise-weighted SWAP
+cost. 13 of the 34 benchmark circuits contain at least one. **The error favoured CANDOR.**
+
+**Effect.** Against `Qiskit-Sabre-L0-decay` on finished searches: 13 / 16 / 0 rather than 18 / 11 / 0,
+median 0.00 rather than −1.00, mean −1.31 [−2.41, −0.48] rather than −1.72 [−2.83, −0.80]. ESP, depth,
+CANDOR's counts, hardware results, `results/results.csv` and the structure sweep are unaffected.
+
+**Reproduced first:** `tests/test_program_swaps.py`, 10 of 13 cases failing before the fix and none
+after. **Fix:** the circuit's own swaps are labelled before Qiskit runs, and the scorer skips the label.
+**Confirmed:** re-routing all 272 SABRE rows of the matrix lowered each count by exactly the circuit's
+own swaps and changed no ESP, depth or layout.
+
+**Not edited:** `results/sabre_matrix/` and `results/week3/` are frozen and keep the original counts.
+`scripts/correct_sabre_swaps.py` writes published and corrected values side by side to
+`results/sabre_swap_correction/corrections.csv`. The same overcount is in the `sabre_swaps` column of
+`results/hardware/plan_candidates.csv`, which no reported result uses.
+
 ## Status roll-up, 19 December 2026 (supersedes the earlier roll-ups in this file)
 
 The previous roll-up ("Open issues after this branch: K-14 only, plus the partially-closed K-13")

@@ -1,0 +1,80 @@
+source_file,comparison,rows,statistic,published,corrected
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-decay,completed,wins/ties/losses,18/11/0,13/16/0
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-decay,completed,median SWAP difference [95% CI],"-1.00 [-3.00, +0.00]","+0.00 [-2.00, +0.00]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-decay,completed,mean SWAP difference [95% CI],"-1.72 [-2.83, -0.80]","-1.31 [-2.41, -0.48]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-decay,greedy_fallback,wins/ties/losses,2/1/34,0/3/34
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-decay,greedy_fallback,median SWAP difference [95% CI],"+16.00 [+14.00, +19.00]","+17.00 [+14.00, +20.00]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-decay,greedy_fallback,mean SWAP difference [95% CI],"+15.65 [+12.65, +18.61]","+16.35 [+13.35, +19.37]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-decay,all_non_trivial,wins/ties/losses,20/12/34,13/19/34
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-decay,all_non_trivial,median SWAP difference [95% CI],"+3.50 [+0.00, +14.00]","+4.50 [+0.00, +14.00]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-decay,all_non_trivial,mean SWAP difference [95% CI],"+8.02 [+4.76, +11.48]","+8.59 [+5.26, +12.18]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre,completed,wins/ties/losses,20/9/0,15/14/0
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre,completed,median SWAP difference [95% CI],"-1.00 [-3.00, +0.00]","-1.00 [-2.00, +0.00]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre,completed,mean SWAP difference [95% CI],"-1.93 [-3.10, -0.93]","-1.52 [-2.73, -0.59]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre,greedy_fallback,wins/ties/losses,3/1/33,2/1/34
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre,greedy_fallback,median SWAP difference [95% CI],"+14.00 [+11.00, +17.00]","+15.00 [+12.00, +18.00]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre,greedy_fallback,mean SWAP difference [95% CI],"+13.68 [+10.64, +16.67]","+14.38 [+11.29, +17.40]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre,all_non_trivial,wins/ties/losses,23/10/33,17/15/34
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre,all_non_trivial,median SWAP difference [95% CI],"+0.50 [-0.50, +11.50]","+2.00 [+0.00, +12.50]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre,all_non_trivial,mean SWAP difference [95% CI],"+6.82 [+3.74, +9.98]","+7.39 [+4.24, +10.65]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-ownlayout,completed,wins/ties/losses,13/9/7,10/10/9
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-ownlayout,completed,median SWAP difference [95% CI],"+0.00 [-1.00, +0.00]","+0.00 [-1.00, +0.50]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-ownlayout,completed,mean SWAP difference [95% CI],"-0.34 [-1.04, +0.47]","+0.07 [-0.62, +0.86]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-ownlayout,greedy_fallback,wins/ties/losses,1/0/36,0/1/36
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-ownlayout,greedy_fallback,median SWAP difference [95% CI],"+19.00 [+15.00, +23.00]","+20.00 [+15.50, +24.00]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-ownlayout,greedy_fallback,mean SWAP difference [95% CI],"+19.59 [+15.94, +23.05]","+20.30 [+16.49, +24.00]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-ownlayout,all_non_trivial,wins/ties/losses,14/9/43,10/11/45
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-ownlayout,all_non_trivial,median SWAP difference [95% CI],"+9.00 [+1.00, +16.00]","+10.00 [+1.00, +17.00]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L0-ownlayout,all_non_trivial,mean SWAP difference [95% CI],"+10.83 [+7.05, +14.86]","+11.41 [+7.44, +15.56]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L1,completed,wins/ties/losses,9/11/9,6/12/11
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L1,completed,median SWAP difference [95% CI],"+0.00 [-0.50, +0.50]","+0.00 [+0.00, +1.50]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L1,completed,mean SWAP difference [95% CI],"+0.17 [-0.50, +0.97]","+0.59 [-0.07, +1.31]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L1,greedy_fallback,wins/ties/losses,0/0/37,0/0/37
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L1,greedy_fallback,median SWAP difference [95% CI],"+21.00 [+16.00, +25.50]","+21.00 [+17.00, +27.00]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L1,greedy_fallback,mean SWAP difference [95% CI],"+21.30 [+17.47, +24.87]","+22.00 [+18.08, +25.78]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L1,all_non_trivial,wins/ties/losses,9/11/46,6/12/48
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L1,all_non_trivial,median SWAP difference [95% CI],"+9.50 [+1.50, +17.00]","+10.00 [+2.00, +18.50]"
+results/sabre_matrix/,CANDOR vs Qiskit-Sabre-L1,all_non_trivial,mean SWAP difference [95% CI],"+12.02 [+8.03, +16.21]","+12.59 [+8.47, +16.94]"
+results/sabre_matrix/,CANDOR on SABRE's layout vs Qiskit-Sabre-L0-ownlayout,completed,wins/ties/losses,17/11/1,10/16/3
+results/sabre_matrix/,CANDOR on SABRE's layout vs Qiskit-Sabre-L0-ownlayout,completed,median SWAP difference [95% CI],"-1.00 [-2.00, +0.00]","+0.00 [-2.00, +0.00]"
+results/sabre_matrix/,CANDOR on SABRE's layout vs Qiskit-Sabre-L0-ownlayout,completed,mean SWAP difference [95% CI],"-0.62 [-1.37, +0.41]","-0.21 [-0.97, +0.78]"
+results/sabre_matrix/,CANDOR on SABRE's layout vs Qiskit-Sabre-L0-ownlayout,greedy_fallback,wins/ties/losses,3/3/31,2/3/32
+results/sabre_matrix/,CANDOR on SABRE's layout vs Qiskit-Sabre-L0-ownlayout,greedy_fallback,median SWAP difference [95% CI],"+12.00 [+9.00, +18.00]","+14.00 [+9.00, +20.00]"
+results/sabre_matrix/,CANDOR on SABRE's layout vs Qiskit-Sabre-L0-ownlayout,greedy_fallback,mean SWAP difference [95% CI],"+13.27 [+9.47, +16.68]","+13.97 [+10.11, +17.45]"
+results/sabre_matrix/,CANDOR on SABRE's layout vs Qiskit-Sabre-L0-ownlayout,all_non_trivial,wins/ties/losses,20/14/32,12/19/35
+results/sabre_matrix/,CANDOR on SABRE's layout vs Qiskit-Sabre-L0-ownlayout,all_non_trivial,median SWAP difference [95% CI],"+0.00 [+0.00, +12.00]","+1.00 [+0.00, +12.00]"
+results/sabre_matrix/,CANDOR on SABRE's layout vs Qiskit-Sabre-L0-ownlayout,all_non_trivial,mean SWAP difference [95% CI],"+7.17 [+4.17, +10.53]","+7.74 [+4.71, +11.12]"
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,completed,wins/ties/losses,20/9/0,15/14/0
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,completed,"median SWAP ratio (n, range)","0.8333 (n=25, 0.50-1.00)","0.8889 (n=25, 0.50-1.00)"
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,greedy_fallback,wins/ties/losses,3/1/33,2/1/34
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,greedy_fallback,"median SWAP ratio (n, range)","1.6875 (n=37, 0.75-2.62)","1.7368 (n=37, 0.75-2.96)"
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,all_non_trivial,wins/ties/losses,23/10/33,17/15/34
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,all_non_trivial,"median SWAP ratio (n, range)","1.1332 (n=62, 0.50-2.62)","1.1762 (n=62, 0.50-2.96)"
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,"completed, calibration 0",wins/ties/losses,10/5/0,8/7/0
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,"completed, calibration 0","median SWAP ratio (n, range)","0.6923 (n=13, 0.55-1.00)","0.8889 (n=13, 0.55-1.00)"
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,"completed, calibration 1",wins/ties/losses,10/4/0,7/7/0
+results/week3/benchmark_set.csv,CANDOR vs Qiskit-Sabre,"completed, calibration 1","median SWAP ratio (n, range)","0.8452 (n=12, 0.50-1.00)","0.8730 (n=12, 0.50-1.00)"
+results/week3/benchmark_set.csv,Qiskit-Sabre-L1 vs Qiskit-Sabre,all_non_trivial,wins/ties/losses,55/8/3,55/8/3
+results/week3/benchmark_set.csv,Qiskit-Sabre-L1 vs Qiskit-Sabre,all_non_trivial,"median SWAP ratio (n, range)","0.6923 (n=62, 0.40-1.33)","0.6923 (n=62, 0.38-1.33)"
+results/week3/benchmark_set.csv,gain vs commuting fraction,completed (pre-registered),Spearman rho [95% CI],"+0.6212 [+0.1862, +0.8895] (13 circuits, 25 points)","+0.8610 [+0.5764, +0.9836] (13 circuits, 25 points)"
+results/week3/benchmark_set.csv,gain vs commuting fraction,all_non_trivial,Spearman rho [95% CI],"-0.0301 [-0.3989, +0.3287] (31 circuits, 62 points)","+0.0506 [-0.3300, +0.4054] (31 circuits, 62 points)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"exact regime, completed",wins/ties/losses,20/3/1,20/3/1
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"exact regime, completed","median SWAP ratio (n, range)","0.7500 (n=24, 0.50-1.25)","0.7500 (n=24, 0.50-1.25)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"exact regime, all",wins/ties/losses,29/4/15,29/4/15
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"exact regime, all","median SWAP ratio (n, range)","0.8730 (n=48, 0.50-2.45)","0.8927 (n=48, 0.50-2.45)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, qaoa, 16 qubits",wins/ties/losses,5/0/1,5/0/1
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, qaoa, 16 qubits","median SWAP ratio (n, range)","0.8221 (n=6, 0.58-1.11)","0.8221 (n=6, 0.58-1.11)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, qaoa, 20 qubits",wins/ties/losses,4/0/2,4/0/2
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, qaoa, 20 qubits","median SWAP ratio (n, range)","0.7916 (n=6, 0.58-1.15)","0.7916 (n=6, 0.58-1.15)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, qaoa, 24 qubits",wins/ties/losses,6/0/0,6/0/0
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, qaoa, 24 qubits","median SWAP ratio (n, range)","0.8107 (n=6, 0.74-0.93)","0.8107 (n=6, 0.74-0.93)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, qaoa, 30 qubits",wins/ties/losses,6/0/0,6/0/0
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, qaoa, 30 qubits","median SWAP ratio (n, range)","0.7950 (n=6, 0.71-0.86)","0.7950 (n=6, 0.71-0.86)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, random, 16 qubits",wins/ties/losses,0/0/6,0/0/6
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, random, 16 qubits","median SWAP ratio (n, range)","1.4708 (n=6, 1.11-1.58)","1.4900 (n=6, 1.15-1.64)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, random, 20 qubits",wins/ties/losses,0/0/6,0/0/6
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, random, 20 qubits","median SWAP ratio (n, range)","1.4855 (n=6, 1.36-2.04)","1.4974 (n=6, 1.36-2.04)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, random, 24 qubits",wins/ties/losses,0/0/6,0/0/6
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, random, 24 qubits","median SWAP ratio (n, range)","1.6106 (n=6, 1.32-2.50)","1.6369 (n=6, 1.33-2.50)"
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, random, 30 qubits",wins/ties/losses,0/0/6,0/0/6
+results/week3/scaling.csv,CANDOR vs Qiskit-Sabre,"bounded w=2, random, 30 qubits","median SWAP ratio (n, range)","1.5461 (n=6, 1.44-1.65)","1.5686 (n=6, 1.45-1.69)"

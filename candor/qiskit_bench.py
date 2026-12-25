@@ -36,6 +36,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import networkx as nx
 from qiskit import QuantumCircuit, transpile
+from qiskit.circuit.library import SwapGate
 from qiskit.transpiler import CouplingMap, PassManager
 from qiskit.transpiler.passes import CheckMap, SabreLayout, SabreSwap
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
@@ -249,12 +250,30 @@ def randomized_route(
     )
 
 
+# Label put on SWAP gates that were already in the circuit, so that the scorer can tell them
+# from the ones the router inserted (KNOWN_ISSUES K-32). Labels do not affect routing.
+PROGRAM_SWAP = "program_swap"
+
+
+def _mark_program_swaps(circ: QuantumCircuit) -> QuantumCircuit:
+    """Copy of `circ` with its own SWAP gates labelled, everything else unchanged."""
+    marked = circ.copy_empty_like()
+    for inst in circ.data:
+        if inst.operation.name == "swap":
+            inst = inst.replace(operation=SwapGate(label=PROGRAM_SWAP))
+        marked.append(inst)
+    return marked
+
+
 def _metrics_from_transpiled(
     transpiled: QuantumCircuit,
     hw: Hardware,
     beta: float,
 ) -> Tuple[int, float, float, List[Tuple[Any, ...]]]:
     """Read SWAP count, noise-weighted cost, ESP and the op sequence off a transpiled circuit.
+
+    Counts only the SWAPs the router inserted: one that was already in the circuit carries
+    the PROGRAM_SWAP label and is scored as an ordinary two-qubit gate, as CANDOR scores it.
 
     Shared by every Qiskit-routed baseline so that each one is scored by exactly the
     same accounting. ESP here is a MODEL PREDICTION -- a product of reported per-gate
@@ -276,7 +295,7 @@ def _metrics_from_transpiled(
     for inst in transpiled.data:
         op = inst.operation
         qs = inst.qubits
-        if op.name == "swap":
+        if op.name == "swap" and op.label != PROGRAM_SWAP:
             u = transpiled.find_bit(qs[0]).index
             v = transpiled.find_bit(qs[1]).index
             e = hw.err(u, v)
@@ -367,7 +386,7 @@ def qiskit_route(
 
     t0 = time.perf_counter()
     transpiled = transpile(
-        prepared,
+        _mark_program_swaps(prepared),
         coupling_map=cm,
         initial_layout=initial_layout,
         routing_method=method_key,
@@ -500,7 +519,7 @@ def qiskit_sabre_decay_route(
     pm = build_sabre_decay_pass_manager(cm, seed=seed, initial_layout=initial_layout)
 
     t0 = time.perf_counter()
-    transpiled = pm.run(prepared)
+    transpiled = pm.run(_mark_program_swaps(prepared))
     runtime = time.perf_counter() - t0
 
     swaps, noise_cost, esp, ops = _metrics_from_transpiled(transpiled, hw, beta)
