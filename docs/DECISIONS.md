@@ -998,3 +998,29 @@ from commit `64d9b7b` and wrote `results/run-manifest.txt`. Against the last ver
 which measure the machine. Zero is the expected number, because none of the seven circuits in that file has a
 SWAP gate of its own (D-61). Tests: 483 pass plain and under `python -O`; in the pinned environment 474 pass and
 1 file is skipped, because pytket is not installed there.
+
+**D-72. The fallback now completes the 100 most advanced states and keeps the cheapest route (26 Dec 2026).**
+Pre-registered in `f5510fe`, before any run: five hand-over rules, and a tighter bound for the search. All rows, mean
+SWAPs, before and after: +3.67 → **−1.31 [−2.08, −0.41]** against SABRE, +2.53 → **−2.45 [−3.16, −1.67]** against t|ket⟩,
+from CANDOR's placement. Every pre-registered criterion is met.
+
+- **Engineering, not a contribution.** `docs/FALLBACK_EXPERIMENT.md` reports all ten configurations, the losers included.
+- **The tighter bound is valid but not adopted.** No violation in 523,662 states. It lowers the mean by 1.50 on its own
+  and by nothing on top of the new hand-over. The idea is TOQM's.
+- **One change after the first timing pass:** a 17 s stall decided a criterion, so the pass was repeated twice and
+  medians are used. The rule was committed (`9fcb730`) before the repeats.
+- **Older results are untouched.** Their scripts pass `BEFORE_V0_2`, so the new default does not reach them, and
+  `tests/test_fallback_policies.py` checks both settings against committed rows.
+- `route()` now defaults to β = 10, the value every published result used. It was 5.
+- **What it does not show:** with SABRE on its own placement the average is +0.90 [−0.03, +1.93].
+
+**D-73. The t|ket⟩ facts are recorded as read, and the name is not an acronym (25 Dec 2026).** The owner read section 7
+of the t|ket⟩ paper, and the text was checked: `docs/REFERENCES.md` [R28]. Our cost-function result now
+"corroborates" their finding and is no longer set against a second-hand claim. The pre-registered part of
+`docs/COST_FUNCTION_EXPERIMENT.md` keeps its old wording as a record, with a dated note above it. CANDOR is the
+system's name. The expansion was removed everywhere, and no other one replaces it.
+
+**D-74. The third hardware series is prepared, and nothing was sent (26 Dec 2026).** `docs/HARDWARE_PREREG_V3.md` was
+committed (`eb0c093`) before the circuit list existed. It compares β = 10 with β = 0 in measured fidelity and expects
+no detectable difference. `scripts/hw3_run.py` is a dry run unless the owner passes `--owner-approves-submission`, and it
+refuses even then without the freeze tag.

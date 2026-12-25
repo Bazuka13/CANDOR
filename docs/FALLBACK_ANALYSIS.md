@@ -11,14 +11,49 @@ that happens and which kind of row the headline comes from.
 > rows. See [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md). The next section uses that larger sample to find where
 > CANDOR's overall loss comes from.
 
-## Where the overall loss comes from (212 circuits)
+> **The fallback was improved on 26 December 2026.** The numbers below describe the router **before** that change and
+> are kept as measured. The next section puts the new numbers beside them.
+
+## After the change: the same table with the new hand-over (26 December 2026)
+
+When the search runs out, the router now completes the 100 most advanced open states greedily and keeps the
+cheapest route (`handover="best-finish"`). It was chosen by a pre-registered test of five rules
+([`FALLBACK_EXPERIMENT.md`](FALLBACK_EXPERIMENT.md)). It is an engineering fix, not a contribution. Same 212 circuits,
+same placement for all routers, mean SWAPs added, CANDOR minus the baseline:
+
+| Rows | Pairs | vs SABRE: before | after | vs t\|ket⟩: before | after |
+|---|---|---|---|---|---|
+| Search finished | 252 | −1.69 [−2.47, −0.83] | unchanged | −2.02 [−2.91, −1.01] | unchanged |
+| Fallback | 166 | +11.81 [+8.73, +15.13] | **−0.72 [−2.00, +0.70]** | +9.44 [+6.62, +12.50] | **−3.10 [−4.15, −1.93]** |
+| Fallback, QAOA 10 qubits | 43 | −2.40 [−3.92, −0.59] | −5.98 [−6.91, −4.57] | −3.51 [−5.12, −1.69] | −7.09 [−8.21, −5.71] |
+| Fallback, random | 123 | +16.78 [+15.22, +18.42] | +1.11 [+0.19, +2.10] | +13.97 [+12.63, +15.48] | −1.70 [−2.52, −0.88] |
+| Fallback, random 10 qubits | 49 | +18.67 [+15.90, +21.36] | +3.24 [+1.54, +5.08] | +15.10 [+12.60, +17.66] | −0.33 [−1.54, +0.98] |
+| **All** | 418 | +3.67 [+1.91, +5.77] | **−1.31 [−2.08, −0.41]** | +2.53 [+0.87, +4.43] | **−2.45 [−3.16, −1.67]** |
+
+| On fallback rows | Before | After |
+|---|---|---|
+| Gates done at the hand-over | 35% | 64% |
+| SWAPs per gate added by greedy | 1.32 | 1.07 (SABRE, whole route: 0.75) |
+| Mean SWAPs per route | 31.5 | 19.0 (SABRE: 19.7) |
+| Routing time, all configurations timed on the same 22 circuits | 1.00 | 1.10 |
+
+- **Both faults below mattered.** Handing over a more advanced state fixes most of the loss. Trying 100 of them
+  and keeping the cheapest removes the rest on average.
+- **Random circuits at 10 qubits still lose to SABRE**, and those are the largest random circuits here.
+- **The fallback rate is unchanged at 39.2%.** The search does not finish more often.
+- **With SABRE on its own placement the average is +0.90 [−0.03, +1.93],** so the gain above depends on all routers
+  using CANDOR's placement.
+
+Data: `results/fallback_experiment/summary.csv`, `comparisons.csv`, `timing.csv`; `results/freeze_v0.2/headline.csv`.
+
+## Where the overall loss came from (212 circuits, before the change)
 
 Over all 418 pairs CANDOR adds 3.67 more SWAPs than SABRE and 2.53 more than t|ket⟩ on average, although it
 almost never loses when its search finishes.
 
 **Conclusion: the whole excess is in the fallback rows, and most of it is added by the greedy completion, not
-by the A\* search. Improving the fallback is the highest-leverage change available.** Nothing has been changed:
-this section only measures.
+by the A\* search. Improving the fallback is the highest-leverage change available.** This section only measures.
+The change itself is in the section above.
 
 ### By outcome of the search
 
