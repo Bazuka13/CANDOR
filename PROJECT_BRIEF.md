@@ -1,6 +1,6 @@
 # CANDOR Research Project Handoff
 
-Project brief for the `candor` repository (github.com/Bazuka13/qroute — repository rename pending). Read it at the start of every working session.
+Project brief for the `candor` repository (github.com/Bazuka13/CANDOR). Read it at the start of every working session.
 
 ---
 

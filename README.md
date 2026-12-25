@@ -727,13 +727,11 @@ candor/
 
 ### Installation
 
-Clone the repository and install dependencies. The repository URL and the directory it
-creates still carry the old project name (repository rename pending); the Python package
-inside is `candor`:
+Clone the repository and install dependencies. The Python package inside is `candor`:
 
 ```bash
-git clone https://github.com/Bazuka13/qroute.git
-cd qroute
+git clone https://github.com/Bazuka13/CANDOR.git
+cd CANDOR
 pip install -r requirements.txt
 ```
 

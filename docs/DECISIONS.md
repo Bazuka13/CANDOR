@@ -878,3 +878,8 @@ are computed over both, and the wider reading is quoted. QFT has no seed and was
 212 circuits against 54.4% on 34. The six original 8-qubit random circuits were unusually large (29.3
 two-qubit gates on average, against 14.2 for the 24 new ones from the same generator). Nothing above 30
 two-qubit gates finished in either sample. Both rates are reported, each with its own sample.
+
+**D-58. The GitHub repository is now `Bazuka13/CANDOR` (25 Dec 2026).** The owner renamed it, which closes the
+step left open when the project was renamed. The clone instructions, `PROJECT_BRIEF.md` and the link in
+`app.py` use the new address. GitHub redirects the old `Bazuka13/qroute` address, and earlier log entries
+that mention it are left as written.
