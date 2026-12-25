@@ -990,3 +990,10 @@ each remaining SWAP as 1 + β × (lowest coupler error on the device). No violat
 or along 258 finished routes. Completion goes from 252 to 255 of 418 (+0.7 points [0.0, +1.7]) with about 5% fewer
 states. The default stays `"hop"`, so every published result still comes from the default search. β was not tuned.
 `docs/C1_RESULT.md`.
+
+**D-71. `results/results.csv` regenerated: no SWAP cell changed (25 Dec 2026).** `reproduce.sh` ran end to end
+from commit `64d9b7b` and wrote `results/run-manifest.txt`. Against the last version made with the counting bug,
+84 rows and 1,596 cells: **0 SWAP-count cells differ**. The cells that differ are timing (74) and memory (65),
+which measure the machine. Zero is the expected number, because none of the seven circuits in that file has a
+SWAP gate of its own (D-61). Tests: 483 pass plain and under `python -O`; in the pinned environment 474 pass and
+1 file is skipped, because pytket is not installed there.
