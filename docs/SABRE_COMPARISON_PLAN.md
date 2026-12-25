@@ -463,3 +463,12 @@ recorded.
   an interval that starts or stops excluding zero. Every one is listed.
 - The sample is reported as a circuit count, with the distinct-problem count beside it.
 - No seed is added, dropped or replaced after the runs.
+
+---
+
+## 12. Result of sections 10 and 11 (added after the runs, 25 December 2026)
+
+Nothing in sections 10 and 11 was changed after the runs. The t|ket⟩ rule in 10.4 is **upheld** on the
+original 34 circuits (medians −1.00 and −1.00) and on all 212 (−0.50 and −1.00). The reproduction check in
+11.2 found 0 differences. Every row passed verification. Results, including the ones that go against
+CANDOR, are in [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md).

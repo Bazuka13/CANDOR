@@ -39,7 +39,10 @@ cells, `Qiskit-Sabre` (fair protocol), `Qiskit-Sabre-L1` (labelled default setti
 | A\* hit budget, finished greedily | 37 | 2 / 1 / **34** | **1.737** | 0.75-2.96 |
 | All non-trivial | 66 | 17 / 15 / 34 | 1.176 | 0.50-2.96 |
 
-When A\* finishes, it never inserts more SWAPs than SABRE. That is an A\* result. When it
+> **Added 25 December 2026.** On a larger sample of 212 circuits "never" no longer holds: there is 1 loss
+> in 252 finished pairs. See [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md).
+
+When A\* finishes, it never inserts more SWAPs than SABRE on this set. That is an A\* result. When it
 does not finish, the greedy completion is worse than SABRE on 34 of 37 pairs, often much
 worse. **Over all 66 pairs, CANDOR is worse than SABRE more often than it is better.**
 

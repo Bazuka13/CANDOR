@@ -6,6 +6,10 @@ CANDOR's A\* search has a budget of 20,000 states. When it runs out, a greedy ro
 route. That row is then a *fallback* and carries no A\* guarantee. This document measures how often
 that happens and which kind of row the headline comes from.
 
+> **Extended the same day.** This document covers the original 34 circuits. On 212 circuits the fallback rate
+> is 39.2%, there is one loss to SABRE among 252 finished pairs, and CANDOR wins on QAOA even on fallback
+> rows. See [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md).
+
 ## Conclusion
 
 1. **Where CANDOR beats SABRE, the A\* search is doing the work.** All 13 of its wins over
@@ -92,6 +96,9 @@ What decides it is size, not family. Finished searches by two-qubit gate count: 
 at 11-20, 13 of 32 at 21-30, and **0 of 16 above 30** (`results/week3/benchmark_summary.csv`).
 
 ## What the paper can and cannot say
+
+The current wording, from the larger sample, is in [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md). For these 34
+circuits alone:
 
 - **Can:** on circuits small enough for the search to finish, and given the same placement, CANDOR never
   used more SWAPs than SABRE and used fewer on 13 of 29 pairs (15 circuits).

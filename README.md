@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-379%20passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-388%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -265,8 +265,9 @@ Check `hw.synthetic_noise` before describing any error rates as calibration data
 ## 🎯 Headline Comparison: CANDOR vs SABRE (current protocol)
 
 Every number in this section comes from **`results/results.csv`, which is committed to this
-repository**, so each figure below can be checked without running anything. The one exception is the
-[fallback subsection](#fallback-rate-and-the-68-row-comparison), which names its own files. The run that
+repository**, so each figure below can be checked without running anything. The exceptions are the
+[larger comparison](#larger-comparison-212-circuits-sabre-and-tket) and the
+[original 68-row comparison](#fallback-rate-and-the-original-68-row-comparison), which name their own files. The run that
 produced it is described in **`results/run-manifest.txt`** (also committed): commit hash,
 Python and Qiskit versions, backend, β, w, node budget (`time_limit_s` is recorded as `inert`), and row count.
 
@@ -318,15 +319,43 @@ its own layout). It is shown because `optimization_level=0` fixes the layout *an
 disables Qiskit's optimization passes, so the fair column alone cannot be read as "SABRE
 routing quality". **Quote both columns** (`K-20`).
 
-### Fallback rate and the 68-row comparison
+### Larger comparison: 212 circuits, SABRE and t|ket⟩
+
+The tables further down cover seven circuits. This is the largest comparison: **212 circuits (168 distinct
+problems), two calibration samples each, on the 68-qubit reference device. Simulation only.** All three
+routers start from CANDOR's placement. Each number is CANDOR minus the baseline in added SWAPs, so negative
+favours CANDOR. t|ket⟩ is `pytket` 2.18.6, routing only, with bridges disabled.
+
+The search has a budget of 20,000 states. When it runs out, a greedy routine finishes the route and the row
+carries no A\* guarantee.
+
+| | Fallback rate | Pairs finished / fallback | Finished vs SABRE: W / T / L, mean [95% CI] | Finished vs t\|ket⟩: W / T / L, mean [95% CI] | Fallback vs SABRE | Fallback vs t\|ket⟩ |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| QAOA | 35.8% | 77 / 43 | 77 / 0 / 0, −4.62 [−5.16, −4.02] | 76 / 1 / 0, −5.42 [−6.01, −4.74] | 25 / 5 / 13, −2.40 | 31 / 4 / 8, −3.51 |
+| Random | 41.0% | 171 / 123 | 40 / 130 / 1, −0.36 [−0.50, −0.23] | 46 / 122 / 3, −0.49 [−0.68, −0.31] | 1 / 2 / 120, +16.78 | 1 / 1 / 121, +13.97 |
+| **All** (with QFT) | **39.2%** | 252 / 166 | 121 / 130 / 1, −1.69 [−2.47, −0.83] | 126 / 123 / 3, −2.02 [−2.91, −1.01] | 26 / 7 / 133, +11.81 | 32 / 5 / 129, +9.44 |
+
+- **Where the search finishes, CANDOR matches or beats both routers on nearly every pair.** The gain is about
+  5 SWAPs on QAOA and about half a SWAP on random circuits.
+- **Over all 418 pairs it averages more SWAPs than either:** +3.67 against SABRE, +2.53 against t|ket⟩.
+- **SABRE with its own placement beats CANDOR on random circuits** even where the search finishes
+  (32 / 70 / 69, mean +0.51).
+- **Depth improves on QAOA only.**
+
+SABRE is `Qiskit-Sabre-L0-decay`. The full results, the interval method and every sign change since the
+smaller sample are in [`docs/EXPANDED_SAMPLE.md`](docs/EXPANDED_SAMPLE.md), with data in `results/expanded_matrix/`.
+
+### Fallback rate and the original 68-row comparison
+
+This is the first 34 of the circuits above, kept because the pre-set success rule was applied to them.
 
 The A\* search has a budget of 20,000 states. When it runs out, a greedy routine finishes the route and
-the row carries no A\* guarantee. **On the larger comparison set (34 circuits, two calibration samples
+the row carries no A\* guarantee. **On this set (34 circuits, two calibration samples
 each, 68 qubits) that happens on 37 of 68 rows, or 54.4%:**
 
 | | QAOA | QFT | GHZ | Random | **Overall** |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Larger comparison set | 2/4 | 0/4 | - | 35/60 | **37/68 (54.4%)** |
+| Original 68 rows | 2/4 | 0/4 | - | 35/60 | **37/68 (54.4%)** |
 | The tables below | 1/3 | 0/2 | 0/1 | 0/1 | **1/7 (14.3%)** |
 
 It decides the result. SWAPs inserted, CANDOR minus SABRE, both from CANDOR's placement
@@ -338,8 +367,8 @@ It decides the result. SWAPs inserted, CANDOR minus SABRE, both from CANDOR's pl
 | Greedy fallback | 37 (19) | 0 / 3 / 34 | +17.00 [+14.00, +20.00] | +16.35 [+13.35, +19.37] |
 | All | 66 (33) | 13 / 19 / 34 | +4.50 [0.00, +14.00] | +8.59 [+5.26, +12.18] |
 
-Two of the 68 rows have no two-qubit gates and are not compared. **CANDOR's advantage exists only where
-its search finishes.** It also disappears when SABRE picks its own placement: 10 / 10 / 9 on the finished
+Two of the 68 rows have no two-qubit gates and are not compared. **On this set CANDOR's advantage exists
+only where its search finishes**; the larger sample adds an exception for QAOA. It also disappears when SABRE picks its own placement: 10 / 10 / 9 on the finished
 rows. Details are in [`docs/FALLBACK_ANALYSIS.md`](docs/FALLBACK_ANALYSIS.md), and data in
 `results/fallback_analysis/`.
 
@@ -641,7 +670,7 @@ candor/
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
-├── tests/                              # 379 tests
+├── tests/                              # 388 tests
 │   ├── test_ablation_matrix.py         # The 2x2 over (noise-aware, commutation-aware) (fix item 14)
 │   ├── test_astar_determinism.py       # A* is bounded by states, not the clock (K-29)
 │   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)
@@ -659,6 +688,7 @@ candor/
 │   ├── test_qiskit_verification.py     # Qiskit path verification and layout matching (K-7, K-18, K-21)
 │   ├── test_references.py              # One status per bibliography entry, counts that add up
 │   ├── test_requirements.py            # requirements.txt agrees with the lock file (E-2)
+│   ├── test_tket_baseline.py           # t|ket⟩ routing and its verification; skipped without pytket
 │   └── test_verification.py            # Legality and unitary equivalence, incl. skip status (K-1, K-3)
 │
 ├── scripts/
@@ -666,6 +696,7 @@ candor/
 │
 ├── docs/
 │   ├── DECISIONS.md                    # Decision log: what changed and why
+│   ├── EXPANDED_SAMPLE.md              # t|ket⟩ baseline and the 212-circuit comparison
 │   ├── FALLBACK_ANALYSIS.md            # How often the search finishes, and what the result rests on
 │   └── KNOWN_ISSUES.md                 # Open and closed issues (K-*, E-*)
 │

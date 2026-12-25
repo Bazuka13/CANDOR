@@ -847,3 +847,34 @@ Only the method labels changed.
 before Phase 5 if Phase 1 or 2 invalidated a headline claim. D-48 did. Neither phase has been started, and
 the owner decides whether they go ahead on the corrected scorer. One point for that decision: QFT and GHZ
 circuits are fixed for a given size, so more seeds can enlarge only the QAOA and random families.
+
+**D-53. The owner approved the t|ket⟩ baseline and the larger sample (25 Dec 2026). Supersedes D-52.** Both
+run on the corrected scorer. The t|ket⟩ settings, the seed list and the analysis rules were committed in
+`9e18766` before any run.
+
+**D-54. How t|ket⟩ is configured (25 Dec 2026).** `pytket` 2.18.6, routing only, in three configurations:
+bridges disabled, bridges allowed, and t|ket⟩'s own placement. A bridge costs three extra CX gates, as a
+SWAP does, so the count compared is SWAPs plus bridges. The placement search uses a match limit and not the
+default clock limit, because the default gave different results under machine load. t|ket⟩ is kept out of
+`METHODS`, so `run_benchmarks.py` and `reproduce.sh` do not need `pytket`.
+
+**D-55. The effective sample is reported as distinct problems (25 Dec 2026).** 30 seeds per width gives 212
+circuits but 168 distinct problems, because the 60 QAOA circuits are relabellings of 16 graphs. Intervals
+are computed over both, and the wider reading is quoted. QFT has no seed and was not enlarged.
+
+**D-56. Results of the larger comparison (25 Dec 2026).** `docs/EXPANDED_SAMPLE.md`.
+
+- CANDOR against t|ket⟩ on finished searches: 126 / 123 / 3 over 252 pairs, median −0.50. The rule set in
+  advance is met. Over all 418 pairs CANDOR averages more SWAPs: +2.53 against t|ket⟩, +3.67 against SABRE.
+- The advantage is mostly on QAOA (about 5 SWAPs). On random circuits it is about half a SWAP.
+- **Against CANDOR:** SABRE with its own placement beats it on random circuits even where the search
+  finishes (+0.51 [+0.22, +0.80]). There is one loss to SABRE on finished searches, so "never loses" is
+  withdrawn from `docs/PROJECT_REPORT.md` and qualified in `docs/WEEK3_FINDINGS.md`.
+- t|ket⟩ was not the stronger baseline: SABRE averaged 1.14 fewer added SWAPs.
+- 402 of the 420 intervals that could change narrowed. Pooled depth on finished searches changed sign
+  because the share of QAOA circuits rose, so no depth gain is claimed from it.
+
+**D-57. The fallback rate in the original sample was high partly by chance (25 Dec 2026).** It is 39.2% on
+212 circuits against 54.4% on 34. The six original 8-qubit random circuits were unusually large (29.3
+two-qubit gates on average, against 14.2 for the 24 new ones from the same generator). Nothing above 30
+two-qubit gates finished in either sample. Both rates are reported, each with its own sample.

@@ -1,6 +1,6 @@
 # CANDOR: noise- and commutation-aware qubit routing
 
-**End-to-end project report.** 22 December 2026.
+**End-to-end project report.** 22 December 2026, updated 25 December 2026.
 
 Every number is followed by the file it comes from, or appears in the source table in section 16.
 Every result carries one of four labels:
@@ -38,9 +38,14 @@ the fairness condition earlier versions of this work got wrong.
 - **Where the search finishes.** Across 66 circuit–calibration pairs, A\* completed on 29 and
   exhausted its node budget on 37. Where it completed, CANDOR's median SWAP count is **0.89×**
   SABRE's; where it fell back to greedy, **1.74×** (`results/sabre_swap_correction/corrections.csv`).
-  **The benefit exists only where the search completes, and only against SABRE on CANDOR's
-  placement**: when SABRE chooses its own, the completed pairs split 10 / 10 / 9. Earlier versions
-  of this report gave 0.83× and 1.69×, before a counting bug was found (`KNOWN_ISSUES` K-32).
+  Earlier versions of this report gave 0.83× and 1.69×, before a counting bug was found
+  (`KNOWN_ISSUES` K-32).
+- **Larger sample, with t|ket⟩ (section 7.8).** On 212 circuits, from the same placement and where the
+  search finishes, CANDOR's SWAP count is better / equal / worse than SABRE's on 121 / 130 / 1 pairs and
+  t|ket⟩'s on 126 / 123 / 3. The gain is about 5 SWAPs on QAOA and half a SWAP on random circuits. **Over
+  all pairs CANDOR averages more SWAPs than either router**, because the search does not finish on 40% of
+  them, and SABRE on its own placement beats it on random circuits
+  (`results/expanded_matrix/comparisons.csv`).
 - **Commutation is the active ingredient.** With the cost function held fixed, turning commutation on
   never made a completed routing worse: fewer SWAPs on 9 of 26 pairs, equal on 17, worse on none
   (`results/week3/benchmark_set.csv`).
@@ -144,7 +149,7 @@ and dSABRE.
 | **Itoko, Raymond, Imamichi & Matsuo (2020)**, *Integration* 70:43–50 ([arXiv:1907.02686](https://arxiv.org/abs/1907.02686), 2019); earlier ASP-DAC '19 paper at pp. 191–196 | Commutation rules relaxing gate order, plus Bridge gates as a SWAP alternative | **The commutation mechanism.** CANDOR implements a weaker version and no Bridge gates. Section 3.4 |
 | **Murali et al. (2019)**, ASPLOS '19, 1015–1029 ([arXiv:1901.11054](https://arxiv.org/abs/1901.11054)) | Compilation driven by measured calibration data | **The noise mechanism.** Section 3.5 |
 | **Tan & Cong (2021)**, IEEE Trans. Comput. 70(9):1363–1373 ([arXiv:2002.09783](https://arxiv.org/abs/2002.09783), 2020) | Benchmarks with known optimal depth; proves layout synthesis NP-complete | **Why optimality claims need conditions.** Section 3.6 |
-| **Cowtan et al. (2019)**, TQC 2019 ([arXiv:1902.08091](https://arxiv.org/abs/1902.08091)); **Siraichi, Santos, Collange & Pereira (2018)**, CGO 2018, 113–125 | Architecture-agnostic routing (tket); exact and heuristic qubit allocation | Context, not baselines. Section 3.7 |
+| **Cowtan et al. (2019)**, TQC 2019 ([arXiv:1902.08091](https://arxiv.org/abs/1902.08091)); **Siraichi, Santos, Collange & Pereira (2018)**, CGO 2018, 113–125 | Architecture-agnostic routing (tket); exact and heuristic qubit allocation | Cowtan et al.: t\|ket⟩ is the second baseline (section 7.8). Siraichi et al.: context. Section 3.7 |
 
 ### 3.2 Zulehner, Paler and Wille — the search CANDOR reproduces
 
@@ -303,12 +308,12 @@ the restricted search matched the unrestricted optimum every time (`results/rest
 Their work is the evidence that such a result must not be extrapolated to larger devices, and this
 report does not extrapolate it.
 
-### 3.7 Cowtan et al. and Siraichi et al. — context
+### 3.7 Cowtan et al. and Siraichi et al.
 
 Cowtan et al. give an architecture-agnostic routing method implemented in tket, evaluated on two-qubit
 gate depth and count. Siraichi et al. formulate qubit allocation with exact and heuristic algorithms.
-Neither is a baseline here: tket is not in the pinned environment, and a second toolchain was outside
-the research question. Their main relevance is that two-qubit gate depth and count — not total gate
+t|ket⟩ was added as a second baseline on 25 December 2026 (section 7.8). It is not in the pinned
+environment, so `reproduce.sh` does not rebuild that comparison. The papers' other relevance is that two-qubit gate depth and count — not total gate
 count — are the right things to measure, which is why those columns are reported throughout.
 
 ### 3.8 Summary of the comparison
@@ -558,8 +563,9 @@ SWAPs that SABRE inserted (`KNOWN_ISSUES` K-32). The published values were 20 / 
 | **A\* fell back to greedy** | **37** | 2 / 1 / 34 | 3 / 0 / 34 | **1.7368** |
 | All | 66 | 17 / 15 / 34 | 25 / 7 / 34 | 1.1762 |
 
-**The single most important table in the report.** Where the search completes, CANDOR never loses on
-SWAPs and never loses on predicted ESP. Where it exhausts its budget it loses on 34 of 37 and inserts
+**The single most important table in the report.** On these 29 pairs, where the search completes, CANDOR
+never loses on SWAPs or on predicted ESP. **On the larger sample of section 7.8 that is no longer exact:**
+against the same baseline it is 127 / 124 / 1 on SWAPs and 164 / 82 / 6 on ESP. Where it exhausts its budget it loses on 34 of 37 and inserts
 about 74% *more* SWAPs than SABRE. The benefit and the failure mode are both large, and they are
 separated by whether the search finished.
 
@@ -674,6 +680,29 @@ discriminate between routers. The fourth row applies the same threshold used for
 selection and drops those, after which the median difference becomes positive. And **no fallback row
 was simulated**: a greedy fallback route spread one 8-qubit circuit over 21 physical qubits, making
 Aer simulation intractable, so those rows report ESP only and say so.
+
+### 7.8 t|ket⟩, and a larger sample
+
+Added 25 December 2026. 212 circuits (168 distinct problems), two calibration samples each. Added SWAPs,
+CANDOR minus baseline, all routers on CANDOR's placement. Intervals resample distinct problems.
+
+| | Fallback rate | Search | vs SABRE (`decay`): W / T / L | Mean [95% CI] | vs t\|ket⟩: W / T / L | Mean [95% CI] |
+|---|---|---|---|---|---|---|
+| QAOA | 35.8% | finished | 77 / 0 / 0 | −4.62 [−5.16, −4.02] | 76 / 1 / 0 | −5.42 [−6.01, −4.74] |
+| | | fallback | 25 / 5 / 13 | −2.40 [−3.92, −0.59] | 31 / 4 / 8 | −3.51 [−5.11, −1.69] |
+| Random | 41.0% | finished | 40 / 130 / 1 | −0.36 [−0.50, −0.23] | 46 / 122 / 3 | −0.49 [−0.68, −0.31] |
+| | | fallback | 1 / 2 / 120 | +16.78 [+15.22, +18.42] | 1 / 1 / 121 | +13.97 [+12.63, +15.48] |
+| All, with QFT | 39.2% | finished | 121 / 130 / 1 | −1.69 [−2.47, −0.83] | 126 / 123 / 3 | −2.02 [−2.91, −1.01] |
+| | | fallback | 26 / 7 / 133 | +11.81 [+8.73, +15.13] | 32 / 5 / 129 | +9.44 [+6.62, +12.50] |
+
+- The benefit is concentrated in QAOA, which fits commutation being the mechanism.
+- On random circuits SABRE **with its own placement** beats CANDOR even on finished searches: 32 / 70 / 69,
+  mean +0.51 [+0.22, +0.80]. The 34-circuit sample could not resolve this.
+- t|ket⟩ was expected to be the stronger baseline and was not: SABRE averaged 1.14 fewer added SWAPs.
+- Intervals narrowed on 402 of 420 comparisons that could change. Some pooled depth results changed sign,
+  because the sample now holds more QAOA and not because it is larger.
+
+Method, checks and every sign change: [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md).
 
 ---
 
@@ -861,9 +890,10 @@ pairs the completed and fallback subsets behave like two different tools:
 | Predicted ESP vs SABRE | 22 win, 7 tie, **0 loss** | 3 win, 0 tie, **34 loss** |
 | Median SWAP ratio | **0.89×** | **1.74×** |
 
-Within the completed subset the method **never loses** on either metric — a stronger statement than a
-median, and it holds across both synthetic calibration samples, three circuit families and widths of
-5 to 10 qubits. On the headline suite the same pattern holds against the fair baseline: fewer or equal
+Within this completed subset the method never loses on either metric, across both synthetic calibration
+samples, three circuit families and widths of 5 to 10 qubits. **"Never" did not survive a larger sample:**
+on 252 completed pairs it loses 1 on SWAPs and 6 on predicted ESP (section 7.8). That sample also shows
+the benefit is mostly on QAOA circuits, where CANDOR wins even on fallback rows. On the headline suite the same pattern holds against the fair baseline: fewer or equal
 SWAPs on all six completed circuits, higher or equal ESP on all six.
 
 ### 10.2 Commutation is the mechanism, and three independent lines of evidence agree
@@ -933,7 +963,8 @@ reading.
 2. **The fallback is a loss, not a graceful degradation.** On the 37 pairs where the budget ran out,
    greedy completion lost to SABRE on 34 and inserted a median of **1.74×** as many SWAPs. Flagged
    everywhere and excluded from A\* claims, but it is what the tool would actually do on a larger
-   circuit today.
+   circuit today. On 212 circuits the exception is QAOA, where fallback rows still beat SABRE and t|ket⟩
+   from the same placement (section 7.8).
 3. **One device, three runs, six circuits.** 18 circuit-run pairs, 12 of which are two runs of the
    same routed circuits. Not an independent sample of 18.
 4. **Hardware intervals cover shot noise only.** Several circuits changed between runs by more than
@@ -948,8 +979,8 @@ reading.
    set proved complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$. Commutation that
    exists in the circuit and is not detected is simply lost.
 8. **Only one Qiskit router can be compared fairly.** LookaheadSwap runs at level 1 only and does not
-   terminate under the fair protocol; `StochasticSwap` does not exist in Qiskit 2.x. The comparison is
-   SABRE alone. No second toolchain (tket, Cirq) was evaluated.
+   terminate under the fair protocol; `StochasticSwap` does not exist in Qiskit 2.x. The Qiskit
+   comparison is SABRE alone. t|ket⟩ is the only other toolchain evaluated (section 7.8), in simulation only.
 9. **ESP is a model prediction, not a measurement.** A product of reported error rates, using a
    different error convention from the noise model, and on `rand_7_s1006` it predicted the wrong
    direction on hardware.
@@ -1055,8 +1086,8 @@ correlation a usable interval. A question of device time, not of method.
   An idle-time term in the cost function is the obvious next refinement, and several published ESP
   variants include exactly that.
 - **Add readout error** to the model; it is currently outside the cost function entirely.
-- **A second toolchain.** tket would give a baseline that is not Qiskit, which matters given that Tan
-  and Cong report tket's depth optimality gap as the smallest of the tools they measured.
+- **t|ket⟩ on hardware, and with its optimisation passes.** Section 7.8 compares routing only, in
+  simulation.
 
 ---
 
@@ -1067,14 +1098,15 @@ Qiskit's SABRE router, and how that benefit depends on circuit structure and sca
 it, within a narrow range.
 
 **When it wins: when the search finishes.** On circuits small enough for the A\* search to complete —
-in practice up to about 30 two-qubit gates — CANDOR never lost to the fair SABRE baseline, on either
-SWAP count or predicted success probability, across all 29 such pairs. It used about 11% fewer SWAPs
-at the median. That baseline runs on CANDOR's placement; against SABRE on its own placement there is
-no advantage.
+in practice up to about 30 two-qubit gates — CANDOR matched or beat SABRE and t|ket⟩ on SWAP count
+on nearly every pair when all three started from the same placement: 121 wins, 130 ties and 1 loss
+against SABRE, and 126, 123 and 3 against t|ket⟩, over 252 pairs. The gain is about 5 SWAPs on QAOA
+circuits and about half a SWAP on random ones. Against SABRE on its own placement CANDOR is ahead on
+QAOA and **behind on random circuits**.
 
 **When it loses: when the search runs out.** Past that size the search exhausts its budget and a
-greedy fallback finishes the job. Those runs lost to SABRE on 34 of 37 pairs and used about 74% more
-SWAPs. The method does not degrade gently; it has a working range and a failure range, and the two
+greedy fallback finishes the job. On random circuits those runs lost to SABRE on 120 of 123 pairs, by
+about 17 SWAPs on average. Over all 418 pairs CANDOR averages more SWAPs than either router. The method does not degrade gently; it has a working range and a failure range, and the two
 are sharply separated.
 
 **Where the benefit comes from: commutation, not noise-weighting.** Switching commutation off, with
@@ -1131,6 +1163,7 @@ Every number in sections 1, 7, 8, 9 and 10 traces to one of these files.
 | 29 completed / 37 fallback of 66 pairs | `results/week3/benchmark_summary.csv` |
 | Corrected medians 0.8889 and 1.7368, win/tie/loss counts, and every figure they replace | `results/sabre_swap_correction/corrections.csv` |
 | Fallback rates; search on versus off | `results/fallback_analysis/` |
+| t\|ket⟩ and the 212-circuit sample (section 7.8) | `results/expanded_matrix/comparisons.csv`, `changes.csv`, `fallback_rates.csv` |
 | Commutation ablation (9 of 26, 17 equal, 0 worse, mean 8.4%; 10 of 27, 9.4%); two-qubit gate ranges for completed and fallback runs | `results/week3/benchmark_set.csv` |
 | ρ +0.6291 [+0.5468, +0.7015], 178 circuits | `results/week3/structure_summary.csv` |
 | ρ +0.8610 [+0.5764, +0.9836] and +0.0506 [−0.3300, +0.4054] | `results/sabre_swap_correction/corrections.csv` |
