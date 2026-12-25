@@ -1,0 +1,10 @@
+configuration,method,rows,errors,full_unitary_check,random_state_check,not_verified
+a,Qiskit-Sabre-L1,424,0,348,76,0
+b-decay,Qiskit-Sabre-L0-decay,424,0,383,41,0
+b,Qiskit-Sabre,424,0,380,44,0
+c,Qiskit-Sabre-L0-ownlayout,424,0,378,46,0
+d,A*-noise+comm,424,0,424,0,0
+qroute,A*-noise+comm,424,0,424,0,0
+t-bridge,TKET-bridge,424,0,371,53,0
+t-own,TKET-ownlayout,424,0,312,112,0
+t,TKET-swap,424,0,369,55,0
