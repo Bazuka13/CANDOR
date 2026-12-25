@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-394%20passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-483%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -678,17 +678,19 @@ candor/
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
-├── tests/                              # 394 tests
+├── tests/                              # 483 tests
 │   ├── test_ablation_matrix.py         # The 2x2 over (noise-aware, commutation-aware) (fix item 14)
 │   ├── test_astar_determinism.py       # A* is bounded by states, not the clock (K-29)
 │   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)
 │   ├── test_bfs_determinism.py         # BFS is bounded by states, not the clock (K-24)
 │   ├── test_core.py                    # Correctness, admissibility, consistency
+│   ├── test_corrected_files.py         # Corrected companions differ from the originals only where they should
 │   ├── test_depth_uniform.py           # One ASAP depth scheme for all methods (K-10)
 │   ├── test_device_and_region.py       # Device size and region setting (K-4, K-11)
 │   ├── test_fallback.py                # Budget-exhausted runs are flagged, not reported as A* (K-2)
 │   ├── test_fidelity.py                # Noisy simulation and Hellinger fidelity (K-9)
 │   ├── test_noise_convention.py        # Depolarizing error convention (fix item 12)
+│   ├── test_noise_heuristic.py         # The noise-weighted heuristic stays a lower bound (C1)
 │   ├── test_profile_separation.py      # Timing and memory measured in separate passes (K-12)
 │   ├── test_program_swaps.py           # A circuit's own swaps are not counted as routing (K-32)
 │   ├── test_properties_vs_exhaustive.py # Heuristic properties vs exhaustive search, 200 instances
