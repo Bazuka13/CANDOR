@@ -3,6 +3,11 @@
 **Sections 1 to 6 were written and committed on 25 December 2026, before any run. Results are added below
 them and do not change them.** Everything here is simulation on synthetic calibration data.
 
+> **Update, 25 December 2026. Section 2 is out of date.** It was written before anyone here had read the t|ket⟩
+> paper. Section 7 has since been read in full, and our understanding of it was right. What the paper says is in
+> section 11 and in [R28] of `docs/REFERENCES.md`. Section 2 is left as it was, because it records what was known
+> when the test was fixed.
+
 ## 1. The question
 
 CANDOR prices a SWAP at 1 + β × (error of the coupler it uses), with β = 10. The alternative is to price every
@@ -180,11 +185,29 @@ separate those two.
 
 - **On the primary test it does not reproduce the claim.** Where both searches finish, the noise-weighted cost
   gives a slightly higher predicted success.
-- **Over all rows it agrees with the claim as we understand it.** There is no detectable gain in predicted
-  success, and SWAP minimisation adds 0.76 fewer SWAPs and finishes 21 more searches.
+- **Over all rows it corroborates the claim.** There is no detectable gain in predicted success, and SWAP
+  minimisation adds 0.76 fewer SWAPs and finishes 21 more searches.
 - Both statements belong in any summary. Quoting only the first would hide the cost, and quoting only the second
   would hide the pre-registered result.
-- We still have not read section 7.2 of that paper. **It must be read before this comparison is published.**
+
+**What they report (Sivarajah et al., section 7.2, [R28]).** They scored candidate SWAPs by the noise estimated to
+accumulate while realising the interactions of the first slice. The score could not reliably tell when leaving the
+minimum SWAP count would improve fidelity, and minimising SWAPs generally gave better results.
+
+**What this experiment adds:**
+
+- **An independent method.** Theirs is a heuristic that looks one SWAP ahead. Ours is an A\* search that, where it
+  finishes, returns the cheapest route under the noise cost. The limited benefit is therefore not only a weakness
+  of local scoring.
+- **Numbers.** They give no data for the finding. Here the effect has a size and an interval: −0.0052
+  [−0.0122, +0.0014] mean ESP over all rows, and +0.0019 [+0.0007, +0.0039] median ESP at best.
+- **An explanation that fits both.** When the search can afford it, the noise cost mostly picks between routes of
+  equal length. That gain is real under the model and very small.
+
+The settings differ: their devices, circuits and metric for this finding are not stated, and ours is a simulation.
+
+They also report that noise-aware **placement** did help on a real device (section 9.2.4). That does not conflict
+with this result, because both of our configurations start from a noise-aware placement.
 
 ## 12. Limits
 

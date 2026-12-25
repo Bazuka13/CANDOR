@@ -663,8 +663,9 @@ the dependence stated. Recorded in `docs/REPORT_HARDWARE_DRAFT.md`.
 **D-42. The project is renamed from QRoute to CANDOR, and the frozen results are not rewritten
 (24 Dec 2026).** Sinha, Azad & Singh named their router **QRoute** (arXiv 2104.01992, AAAI 2022),
 with public code at `github.com/AnimeshSinha1309/qroute-router` that is importable as `qroute`. The
-collision is total: same problem, same package name. The project is therefore renamed to **CANDOR**
-("Commutation-Aware, Noise-Driven Optimal Routing"), package `candor`.
+collision is total: same problem, same package name. The project is therefore renamed to **CANDOR**,
+package `candor`. (*An expansion of the name stood here until 25 December 2026. It was removed on the owner's
+instruction, D-73.*)
 
 What changed: the package directory (`git mv`, so history follows the files), every import, the
 project name in `README.md`, `PROJECT_BRIEF.md` and all of `docs/`, the environment variables

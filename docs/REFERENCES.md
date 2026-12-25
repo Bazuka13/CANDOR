@@ -123,6 +123,9 @@ TOQM, the nearest published exact A\* router.
   2×4 grid in under 30 seconds. Table 1 covers 3-5 qubit benchmarks on a 5-qubit device.
 - **Approximate mode, stated to be not optimal:** top-k pruning with k = 10, a queue threshold of 2,000 and a
   cut size of 1,000.
+- **Used here:** `heuristic="remaining"` takes this project's bound over all remaining gates, as TOQM's does.
+  **The idea is theirs.** It is off by default unless `docs/FREEZE_v0.2.md` says otherwise
+  (`docs/FALLBACK_EXPERIMENT.md`).
 
 An admissible heuristic of this kind is therefore established prior art, and `docs/ADMISSIBILITY.md` is a
 write-up of a known argument applied to this project's cost model, not a new result.
@@ -333,8 +336,24 @@ These are cited as evidence that a mechanism is **standard practice**, never for
 
 **[R28] Sivarajah, S., Dilkes, S., Cowtan, A., Simmons, W., Edgington, A., & Duncan, R.**
 *t|ket⟩: a retargetable compiler for NISQ devices.* Quantum Science and Technology **6**(1):014003,
-published online 6 November 2020. DOI [10.1088/2058-9565/ab8e92](https://doi.org/10.1088/2058-9565/ab8e92).
-**Status: VERIFIED** [api 2026-12-25]. Flags: FULL TEXT NOT OBTAINED.
+published online 6 November 2020. DOI [10.1088/2058-9565/ab8e92](https://doi.org/10.1088/2058-9565/ab8e92),
+[arXiv:2003.10611](https://arxiv.org/abs/2003.10611).
+**Status: VERIFIED** [text 2026-12-25: §7, §9.2, §10, arXiv version]. Flags: OWNER-READ (section 7 in full).
+
+- **Routing by noise, tried and not kept (§7.2).** They scored candidate SWAPs by the noise estimated to
+  accumulate while realising the interactions of the first slice. That score could not reliably tell when
+  using more than the fewest SWAPs would improve fidelity, and they conclude that minimising SWAP overhead
+  generally gave better results. **No data, metric or interval is given for this finding.**
+- **Noise-aware placement (§7.1, §9.2).** Candidate partial placements are scored for expected overall
+  fidelity from device-reported error data, and the best one is kept. On random circuits of 4 and 8 qubits on
+  `ibmq_16_melbourne` it lowered the mean Jensen-Shannon divergence further than plain graph placement (§9.2.4).
+- **How the router works (§7.2).** Two-qubit gates are taken in time order, in slices. Candidate placements,
+  each one SWAP away, are scored by distance in the first slice, and ties are broken by later slices. The
+  scoring function is described in words; no formula is published. A distributed CX may replace the SWAP.
+- **Their own caveats.** They call their placement noise model very naive (§10), and note that because device
+  noise is heterogeneous, minimal-SWAP routing may not always be best (§7.2).
+
+This project's comparison with the first point is in `docs/COST_FUNCTION_EXPERIMENT.md`.
 
 **[R29] Cowtan, A., Dilkes, S., Duncan, R., Krajenbrink, A., Simmons, W., & Sivarajah, S.** *On the
 qubit routing problem.* TQC 2019. [arXiv:1902.08091](https://arxiv.org/abs/1902.08091), February 2019.
@@ -538,7 +557,7 @@ tracing the name in [R45], which turned out to be unrelated. Not cited elsewhere
 `tests/test_references.py` checks that every entry has exactly one primary status and that this table
 matches. The 24 December table summed to 75 across 46 entries, because it counted several labels per
 entry. NOT OBTAINED describes what was read rather than whether the record is right, so it is now a flag;
-37 entries carry it.
+36 entries carry it.
 
 **Identifier audit, 25 December 2026.** All 37 identifiers in the 24 December version (22 arXiv, 15 DOI)
 were looked up again. Each resolved to the work it is printed with, so **none was downgraded**. The 13
