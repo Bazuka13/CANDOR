@@ -1,9 +1,9 @@
 CANDOR results manifest
-generated_utc   : 2026-12-24T13:20:51Z
-git_commit      : f56f865abb102c6b582cba4eee4257a50eb9e721
-git_describe    : backup/pre-text-scrub-20261221-8-gf56f865-dirty
+generated_utc   : 2026-12-25T09:01:22Z
+git_commit      : 024b71c78bf059456c895a02a15afc83f4589de7
+git_describe    : backup/pre-text-scrub-20261221-19-g024b71c-dirty
 git_dirty       : yes
-git_dirty_files : .gitignore PROJECT_BRIEF.md README.md app.py candor/__init__.py candor/astar.py candor/baselines.py candor/benchmarks.py candor/circuit.py candor/depth.py candor/hardware.py candor/pipeline.py candor/placement.py candor/problem.py candor/qiskit_bench.py candor/quantum_eval.py candor/verify.py candor/visualizer.py docs/CASE_RAND7_S1006.md docs/DECISIONS.md docs/FUTURE_CHANGES.md docs/HARDWARE_LOG.md docs/KNOWN_ISSUES.md docs/PROJECT_REPORT.md docs/REPORT_HARDWARE_DRAFT.md docs/SABRE_COMPARISON_PLAN.md docs/WEEK3_FINDINGS.md reproduce.sh requirements.lock.txt requirements.txt results/results.csv results/run-manifest.txt run_benchmarks.py scripts/analyse_ibm_job.py scripts/analyse_sabre_matrix.py scripts/analyse_structure.py scripts/compare_calibrations.py scripts/compare_hardware_days.py scripts/ibm_day_run.py scripts/ibm_test_job.py scripts/measure_restriction_gap.py scripts/noisy_simulation.py scripts/plan_hardware_runs.py scripts/prediction_check.py scripts/router_resources.py scripts/run_sabre_matrix.py scripts/run_scaling_sweep.py scripts/structure_benchmark_set.py scripts/summarise_benchmark_set.py scripts/week3_common.py tests/test_ablation_matrix.py tests/test_astar_determinism.py tests/test_baseline_naming.py tests/test_bfs_determinism.py tests/test_core.py tests/test_depth_uniform.py tests/test_device_and_region.py tests/test_fallback.py tests/test_fidelity.py tests/test_noise_convention.py tests/test_profile_separation.py tests/test_properties_vs_exhaustive.py tests/test_qiskit.py tests/test_qiskit_verification.py tests/test_requirements.py tests/test_sabre_decay_config.py tests/test_sabre_matrix_configs.py tests/test_verification.py tests/test_week3_harness.py docs/ADMISSIBILITY.md docs/AI_USE_AUDIT.md docs/DISCLOSURE.md docs/OPTIMALITY_CHECK.md docs/REFERENCES.md results/optimality_check/ scripts/check_rename_diff.py scripts/verify_optimality.py 
+git_dirty_files : results/results.csv results/run-manifest.txt 
 python          : 3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]
 qiskit          : 2.6.1
 qiskit_aer      : 0.18.2
