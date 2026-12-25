@@ -1,0 +1,20 @@
+record,sabre_counts,wrong_counts,swaps_overcounted,largest_error,circuits_affected,written
+results.csv,7,0,0,0,0,before the fix
+results/results.csv,28,0,0,0,0,before the fix
+results/week3/benchmark_set.csv,136,52,76,3,13,before the fix
+results/week3/scaling.csv,96,24,34,3,12,before the fix
+results/week3/structure_runs.csv,396,0,0,0,0,before the fix
+results/week3/noisy_simulation.csv,42,18,26,3,9,before the fix
+results/sabre_matrix/config_a.csv,68,26,38,3,13,before the fix
+results/sabre_matrix/config_b.csv,68,26,38,3,13,before the fix
+results/sabre_matrix/config_b-decay.csv,68,26,38,3,13,before the fix
+results/sabre_matrix/config_c.csv,68,26,38,3,13,before the fix
+results/expanded_matrix/config_a.csv,424,0,0,0,0,after the fix
+results/expanded_matrix/config_b.csv,424,0,0,0,0,after the fix
+results/expanded_matrix/config_b-decay.csv,424,0,0,0,0,after the fix
+results/expanded_matrix/config_c.csv,424,0,0,0,0,after the fix
+results/hardware/plan_candidates.csv,36,13,19,3,13,before the fix
+results/hardware/jobs.jsonl test job,1,0,0,0,0,before the fix
+results/hardware/jobs.jsonl day 1,6,2,3,2,2,before the fix
+results/hardware/jobs.jsonl day 2,6,2,3,2,2,before the fix
+results/hardware/jobs.jsonl day 3,6,2,3,2,2,before the fix
