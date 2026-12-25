@@ -4,6 +4,10 @@
 **Baseline commit:** `e74f5a1`, tagged `v0.1-baseline`
 **Policy for this document:** observations only. Nothing in this list was fixed before the tag was created.
 
+> **Warning, added 25 December 2026.** The tagged code contains the SWAP-counting defect K-32: SABRE is charged
+> for SWAP gates the circuit already had, so its SWAP counts there are too high. The fix is commit `7cb7928`.
+> The tag has not been moved. Anything that cites the tag must say this.
+
 ---
 
 ## 1. Environment

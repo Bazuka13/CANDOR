@@ -940,3 +940,40 @@ to cover a wrong SWAP count beside unaffected fidelities is the owner's decision
 `docs/CASE_LOSS.md`. On `rand_10_s2418` CANDOR used 14 SWAPs against SABRE's 13 because two SWAPs on a better
 coupler cost 0.0097 less than one on the worst coupler of the device. That is the cost function doing what it
 is defined to do.
+
+**D-64. The hardware block is lifted (25 Dec 2026).** Owner's decision, answering D-62: the measured hardware
+results were not affected, and the printed-table error is covered by the errata. The remaining phases may run.
+
+**D-65. Corrected data files sit beside the originals (25 Dec 2026).** Each file with wrong SABRE SWAP counts
+now has a `.corrected` companion, and each directory has a `README.md` saying which is which. No original was
+edited. `scripts/write_corrected_files.py` writes them and `tests/test_corrected_files.py` checks that only
+SWAP-derived columns differ.
+
+- **`results/sabre_matrix/`**: four configurations, 26 of 68 rows each. The corrected values come from the
+  post-fix rows in `results/expanded_matrix/`, after checking that every other cell matches.
+- **`results/week3/`**: `benchmark_set.csv` (52 rows), `scaling.csv` (24), `noisy_simulation.csv` (18), and the
+  five summaries computed from them.
+- **`results/hardware/`**: `jobs.jsonl` (6 entries over days 1 to 3) and `plan_candidates.csv` (13 rows). No
+  fidelity changes.
+- The analysis scripts skip `.corrected.` files unless asked, so no published analysis changes by accident.
+
+**D-66. The tag `v0.1-baseline` contains the SWAP-counting defect, and stays where it is (25 Dec 2026).** It
+points at `e74f5a1`, whose `qroute/qiskit_bench.py` counts every SWAP in SABRE's output, including those the
+circuit already had. Checked by running the tagged code on a circuit that needs no routing and holds one SWAP
+of its own: it reports 1 for SABRE and 0 for A*.
+
+- The tag was **not** moved or recreated. It records what the project started from.
+- **Any paper text that names `v0.1-baseline` must say that its SABRE SWAP counts are too high on circuits that
+  contain SWAP gates,** and that the fix is commit `7cb7928`.
+- No current paper text names the tag. `docs/KNOWN_ISSUES.md` does, and now carries the warning at the top.
+
+**D-67. What the TOQM paper says is recorded as verified (25 Dec 2026).** Read in full by the owner. The facts
+are in `docs/REFERENCES.md` [R6], `docs/PROJECT_REPORT.md` 3.8, `docs/ADMISSIBILITY.md` 2.5 and
+`docs/FALLBACK_ANALYSIS.md`. One difference is stated there because the short version hides it: TOQM's bound is
+a maximum over all remaining gates, and ours is a maximum over the gates that are ready now.
+
+**D-68. CANDOR's overall SWAP loss comes from the fallback (25 Dec 2026).** On the 212 circuits, fallback rows
+hold 128% of the excess over SABRE and 148% of the excess over t|ket⟩; finished rows hold −28% and −48%. All of
+it is on random circuits. Two causes were measured: the search hands over a state with 35% of the gates done
+when it holds one with 69% done, and greedy then adds 1.32 SWAPs per gate against SABRE's 0.75. **No new
+fallback was written.** That is the owner's decision. `docs/FALLBACK_ANALYSIS.md`.
