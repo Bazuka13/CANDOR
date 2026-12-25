@@ -5,13 +5,14 @@
           stopped, so one search serves all five. Writes results/fallback_experiment/
           config_<search>_<policy>.csv.
   timing  routing time of each configuration, end to end, one process at a time, on every
-          tenth circuit and calibration sample 0. Writes timing.csv.
+          tenth circuit and calibration sample 0. Each call adds one pass to timing.csv.
+          Run it with nothing else running.
 
 Usage: python scripts/run_fallback_experiment.py run|timing [--workers 5]
 """
 from __future__ import annotations
 
-import argparse, dataclasses, json, os, sys, time
+import argparse, csv, dataclasses, json, os, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -105,7 +106,7 @@ def run(workers):
         with open(partial, encoding="utf-8") as f:
             done = [json.loads(line) for line in f]
     left = sorted(set(todo) - {tuple(d[:3]) for d in done}, key=todo.index)
-    with open(partial, "a", encoding="utf-8") as f, ProcessPoolExecutor(workers, max_tasks_per_child=20) as pool:
+    with open(partial, "a", encoding="utf-8") as f, ProcessPoolExecutor(workers) as pool:
         for future in as_completed([pool.submit(job, *t) for t in left]):
             if future.exception():                      # any failed check stops the run
                 pool.shutdown(wait=False, cancel_futures=True)
@@ -127,17 +128,19 @@ def run(workers):
 
 
 def timing():
-    chosen, rows = [(i, e) for i, e in enumerate(expanded_set()) if i % 10 == 0], []
+    chosen, rows, path = [(i, e) for i, e in enumerate(expanded_set()) if i % 10 == 0], [], f"{OUT}/timing.csv"
+    earlier = list(csv.DictReader(open(path, newline="", encoding="utf-8"))) if os.path.exists(path) else []
+    number = 1 + max((int(r["pass"]) for r in earlier), default=0)
     configurations = [(s, p) for s in SEARCHES for p in astar.HANDOVER_POLICIES]
     route(chosen[0][1]["build"](), device(0), **SETTINGS)                       # warm up imports and caches
     for turn, (i, entry) in enumerate(chosen):
         shift = turn % len(configurations)              # no configuration always goes first
         for search, policy in configurations[shift:] + configurations[:shift]:
             res, _ = route(entry["build"](), device(0), heuristic=search, handover=policy, verify=False, **SETTINGS)
-            rows.append(dict(heuristic=search, handover=policy, circuit=entry["name"], calibration=0, fallback=res.fallback,
+            rows.append({"pass": number} | dict(heuristic=search, handover=policy, circuit=entry["name"], calibration=0, fallback=res.fallback,
                              expanded=res.nodes_expanded, swaps=res.swaps, runtime_s=round(res.runtime, 4)))
     rows.sort(key=lambda r: (SEARCHES.index(r["heuristic"]), astar.HANDOVER_POLICIES.index(r["handover"])))
-    write_csv(f"{OUT}/timing.csv", rows)
+    write_csv(path, earlier + rows)
     base = sum(r["runtime_s"] for r in rows if (r["heuristic"], r["handover"]) == ("hop", "lowest-h"))
     for s, p in configurations:
         total = sum(r["runtime_s"] for r in rows if (r["heuristic"], r["handover"]) == (s, p))

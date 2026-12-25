@@ -8,7 +8,11 @@ CANDOR rows of results/expanded_matrix/. Writes to results/fallback_experiment/:
 
 Row classes are fixed by the CURRENT search, so every configuration is judged on the same rows:
 "finished" is the guard (252 pairs) and "fallback" the rows it did not finish (166).
-Usage: python scripts/analyse_fallback_experiment.py [--workers 6]
+
+Routing time is the median of the passes in timing.csv for each circuit and configuration. One
+pass was planned. Its largest value was a stall of the machine that decided a criterion, so two
+more were run (docs/FALLBACK_EXPERIMENT.md section 8.1). The first pass is reported as well.
+Usage: python scripts/analyse_fallback_experiment.py [--workers 6] [--reuse-comparisons]
 """
 from __future__ import annotations
 
@@ -72,7 +76,9 @@ def compare(job):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--workers", type=int, default=6); args = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--reuse-comparisons", action="store_true", help="read comparisons.csv instead of recomputing the intervals")
+    args = ap.parse_args()
     data = tables()
     assert len({frozenset(rows) for rows in data.values()}) == 1 and len(data[CURRENT]) == 424
     for config in CONFIGURATIONS:
@@ -86,14 +92,23 @@ def main():
 
     places = list(cells(data[CURRENT]))
     jobs = [(c, ref, cell) for c in CONFIGURATIONS for ref in REFERENCES for cell in places if (c, ref) != (CURRENT, "current router")]
-    with ProcessPoolExecutor(args.workers) as pool:
-        rows = list(pool.map(compare, jobs, chunksize=8))
-    write_csv(f"{OUT}/comparisons.csv", rows)
+    if args.reuse_comparisons:
+        number = lambda v: float(v) if v.replace(".", "", 1).lstrip("-").isdigit() else v
+        with open(f"{OUT}/comparisons.csv", newline="", encoding="utf-8") as f:
+            rows = [{k: number(v) for k, v in r.items()} for r in csv.DictReader(f)]
+    else:
+        with ProcessPoolExecutor(args.workers) as pool:
+            rows = list(pool.map(compare, jobs, chunksize=8))
+        write_csv(f"{OUT}/comparisons.csv", rows)
     found = {(r["configuration"], r["reference"], r["rows"], r["family"], r["n_qubits"], r["calibration"]): r for r in rows}
 
     with open(f"{OUT}/timing.csv", newline="", encoding="utf-8") as f:
         timing = list(csv.DictReader(f))
-    seconds = lambda c: sum(float(r["runtime_s"]) for r in timing if f"{r['heuristic']}_{r['handover']}" == c)
+    timed = {}
+    for r in timing:
+        timed.setdefault((f"{r['heuristic']}_{r['handover']}", r["circuit"]), {})[r["pass"]] = float(r["runtime_s"])
+    seconds = lambda c: sum(median(passes.values()) for (config, _), passes in timed.items() if config == c)
+    first = lambda c: sum(passes["1"] for (config, _), passes in timed.items() if config == c)
 
     keys = cells(data[CURRENT])["all", "ALL", "all", "both"]
     guard = cells(data[CURRENT])["finished", "ALL", "all", "both"]
@@ -109,6 +124,7 @@ def main():
                 row.update({f"{label}_vs_{name}": r["swaps_mean"], f"{label}_vs_{name}_low": r["swaps_mean_low"], f"{label}_vs_{name}_high": r["swaps_mean_high"]})
         row.update(handover_gate_share=round(total("search_2q") / total("n_2q"), 4), greedy_swaps_per_gate=round(total("greedy_swaps") / total("greedy_2q"), 4) if total("greedy_2q") else "",
                    greedy_swap_share=round(total("greedy_swaps") / total("swaps"), 4), routing_time_ratio=round(seconds(config) / seconds(CURRENT), 4),
+                   first_pass_time_ratio=round(first(config) / first(CURRENT), 4),
                    guard_no_longer_finished=sum(_truthy(table[k], "fallback") for k in guard),
                    guard_mean_swap_change=round(mean([float(table[k]["swaps"]) - float(data[CURRENT][k]["swaps"]) for k in guard]), 4))
         if config != CURRENT:

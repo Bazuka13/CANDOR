@@ -140,3 +140,21 @@ more to evaluate.
 - Plain greedy from the start averages 29.2 SWAPs on the fallback rows.
 - The best of five policies on one sample looks slightly better than it is. The result is therefore also shown for
   each calibration sample on its own.
+
+---
+
+# Results, added 26 December 2026
+
+Everything above this line is as committed on 25 December, before the run.
+
+## 8.1 A change to the timing measurement, decided before measuring again
+
+One timing pass was planned. In that pass, `hop` + `best-finish` took **1.96 times** as long as the current router,
+which would break the 1.5 limit of section 6. One cell is responsible: `rand_7_s1016` took 17.0 s there, and between
+1.7 and 4.3 s in the other nine configurations. The same policy took 1.8 s on that circuit with the other search,
+where it does the same extra work. This looks like a stall of the laptop, but dropping the value would favour the
+policy with the best routes.
+
+**So the whole pass is repeated twice, over all ten configurations, and the median of the three passes is used for
+every circuit and configuration.** This was committed before the second pass was run. The first pass stays in
+`timing.csv`, and its ratio is reported next to the final one. Nothing else in sections 1 to 7 changes.
