@@ -27,9 +27,9 @@ estimated.
 ## Notes for whoever edits the paper
 
 **Precedent.** A published precedent for a disclosure of this form, in this field, is the
-acknowledgments section of **dSABRE, arXiv 2605.21960**. That identifier was supplied with the
-task and **not opened in this session**; `docs/REFERENCES.md` records it as
-`IDENTIFIERS UNCONFIRMED`. Check it before citing it in the paper.
+acknowledgments section of **dSABRE, arXiv 2605.21960** ([R42] in `docs/REFERENCES.md`), read on
+25 December 2026. It says the author used "Anthropic's Claude (via Claude Code)" for refactoring,
+benchmark scripts, figure sources and copy-editing. The scope disclosed above is wider than that one.
 
 **The brief requires this.** `PROJECT_BRIEF.md` line 133 lists the report's section order and
 ends it with "disclosure of AI tool use and how output was verified". The paragraph above is
@@ -38,9 +38,9 @@ reproduction pipeline itself, and the paper should point at it:
 
 - `reproduce.sh` rebuilds the environment, runs the suite twice (normally and under
   `python -O`, which guards against `K-1`), regenerates `results/results.csv` and the figures;
-- 362 tests, including ~200 random instances checked against an independent uniform-cost
-  search (`tests/test_properties_vs_exhaustive.py`) and an independent exact solver
-  (`docs/OPTIMALITY_CHECK.md`);
+- 379 tests, including ~200 random instances checked against an independent uniform-cost
+  search (`tests/test_properties_vs_exhaustive.py`); and, separately from the tests, a comparison
+  with exact solvers at 5-7 qubits (`docs/OPTIMALITY_CHECK.md`);
 - every number in the report traces to a committed results file (`PROJECT_BRIEF.md` rule 1),
   and every withdrawn claim is listed with the reason it failed (README, "Provenance").
 

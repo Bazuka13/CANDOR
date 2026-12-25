@@ -4,9 +4,10 @@ CANDOR resolves two-qubit physical coupling constraints on NISQ (Noisy
 Intermediate-Scale Quantum) superconducting quantum processors. It combines three
 mechanisms, none of them new; each line says whose work it comes from.
 1. Calibration noise-adaptive cost modeling. A log-fidelity routing cost is
-   established prior art (Murali et al., ASPLOS 2020; Sadlier & Humble). QSteed
-   places a product-of-fidelities cost inside SABRE's routing search and validates
-   it on hardware. Our cost is of the same family.
+   established prior art (Murali et al., ASPLOS 2019), and Sadlier & Humble (2019)
+   route to minimise the error of data movement. QSteed places a
+   product-of-fidelities cost inside SABRE's routing search and runs on hardware.
+   Our cost is of the same family.
 2. Commutativity-aware Directed Acyclic Graph (DAG) dependency relaxation. We adopt
    the search formulation of Itoko et al. (Integration, 2020), which searches over
    (layout, blocking-gate set) with a commutation-relaxed dependency graph, and
