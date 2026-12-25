@@ -36,9 +36,11 @@ the fairness condition earlier versions of this work got wrong.
   SWAPs than SABRE at optimization level 0 on all six non-fallback circuits, five strictly fewer, and
   has higher or equal estimated success probability on all six (`results/results.csv`).
 - **Where the search finishes.** Across 66 circuit–calibration pairs, A\* completed on 29 and
-  exhausted its node budget on 37. Where it completed, CANDOR's median SWAP count is **0.83×**
-  SABRE's; where it fell back to greedy, **1.69×** (`results/week3/benchmark_summary.csv`).
-  **The benefit exists only where the search completes.**
+  exhausted its node budget on 37. Where it completed, CANDOR's median SWAP count is **0.89×**
+  SABRE's; where it fell back to greedy, **1.74×** (`results/sabre_swap_correction/corrections.csv`).
+  **The benefit exists only where the search completes, and only against SABRE on CANDOR's
+  placement**: when SABRE chooses its own, the completed pairs split 10 / 10 / 9. Earlier versions
+  of this report gave 0.83× and 1.69×, before a counting bug was found (`KNOWN_ISSUES` K-32).
 - **Commutation is the active ingredient.** With the cost function held fixed, turning commutation on
   never made a completed routing worse: fewer SWAPs on 9 of 26 pairs, equal on 17, worse on none
   (`results/week3/benchmark_set.csv`).
@@ -96,9 +98,9 @@ scheduling all exist, and the specific formulations this project uses are publis
 - *The search formulation.* We adopt the search formulation of Itoko et al. (Integration, 2020),
   which searches over (layout, blocking-gate set) with a commutation-relaxed dependency graph, and
   extend it with a noise-weighted step cost. The state space is the same as ours.
-- *The cost.* A log-fidelity routing cost is established prior art (Murali et al., ASPLOS 2020;
-  Sadlier & Humble). QSteed places a product-of-fidelities cost inside SABRE's routing search and
-  validates it on hardware. Our cost is of the same family.
+- *The cost.* A log-fidelity routing cost is established prior art (Murali et al., ASPLOS 2019),
+  and Sadlier & Humble (2019) route to minimise the error of data movement. QSteed places a
+  product-of-fidelities cost inside SABRE's routing search and runs on hardware. Our cost is of the same family.
 - *The heuristic.* Zulehner, Paler & Wille (2019) use max over the layer of $(|p|-1)\cdot 7$, which is
   this project's $\max(d-1)$ scaled by their 7-gate SWAP cost; TOQM (Zhang et al., ASPLOS 2021)
   publishes an admissible max-over-remaining-gates heuristic with an optimality proof.
@@ -129,7 +131,9 @@ the arXiv and Crossref metadata records. That pass corrected several years, one 
 two-papers-conflated-into-one error, and it is recorded entry by entry in
 [docs/REFERENCES.md](REFERENCES.md), which is this project's single bibliography. **Resolving an
 identifier confirms the paper is the one named; it confirms nothing about a figure quoted from inside
-it.** No paper's full text was read in that pass.
+it.** No paper's full text was read in that pass. On 25 December the records were checked again and
+the relevant sections of four papers were read in their own text: Murali et al. 2019 and 2020, QSteed,
+and dSABRE.
 
 ### 3.1 The six works
 
@@ -139,7 +143,7 @@ it.** No paper's full text was read in that pass.
 | **Li, Ding & Xie (2019)**, ASPLOS '19, 1001–1014 ([arXiv:1809.02573](https://arxiv.org/abs/1809.02573)) | SABRE: bidirectional heuristic search, reverse traversal for the initial mapping, decay term | **The baseline.** Section 3.3 |
 | **Itoko, Raymond, Imamichi & Matsuo (2020)**, *Integration* 70:43–50 ([arXiv:1907.02686](https://arxiv.org/abs/1907.02686), 2019); earlier ASP-DAC '19 paper at pp. 191–196 | Commutation rules relaxing gate order, plus Bridge gates as a SWAP alternative | **The commutation mechanism.** CANDOR implements a weaker version and no Bridge gates. Section 3.4 |
 | **Murali et al. (2019)**, ASPLOS '19, 1015–1029 ([arXiv:1901.11054](https://arxiv.org/abs/1901.11054)) | Compilation driven by measured calibration data | **The noise mechanism.** Section 3.5 |
-| **Tan & Cong (2021)**, IEEE Trans. Comput. 70(9):1363–1373 ([arXiv:2002.09783](https://arxiv.org/abs/2002.09783), 2020) | Benchmarks with known optimal depth; layout synthesis stated NP-complete (whether this paper proves it or cites [R19] is unchecked — see [docs/REFERENCES.md](REFERENCES.md)) | **Why optimality claims need conditions.** Section 3.6 |
+| **Tan & Cong (2021)**, IEEE Trans. Comput. 70(9):1363–1373 ([arXiv:2002.09783](https://arxiv.org/abs/2002.09783), 2020) | Benchmarks with known optimal depth; proves layout synthesis NP-complete | **Why optimality claims need conditions.** Section 3.6 |
 | **Cowtan et al. (2019)**, TQC 2019 ([arXiv:1902.08091](https://arxiv.org/abs/1902.08091)); **Siraichi, Santos, Collange & Pereira (2018)**, CGO 2018, 113–125 | Architecture-agnostic routing (tket); exact and heuristic qubit allocation | Context, not baselines. Section 3.7 |
 
 ### 3.2 Zulehner, Paler and Wille — the search CANDOR reproduces
@@ -263,17 +267,15 @@ a sound relaxation should show.
 calibration data rather than topology alone: which physical qubits to use, which couplers to cross,
 and when.
 
-**Which paper this is.** There are two Murali ASPLOS papers, and section 2 of this report cites
-"Murali et al., ASPLOS 2020" for the log-fidelity cost. The paper described here is the **ASPLOS 2019**
-one, *Noise-Adaptive Compiler Mappings for NISQ Computers* ([R7]); the ASPLOS **2020** paper is
-*Software Mitigation of Crosstalk* ([R8]). Which of the two publishes the log-fidelity objective was
-not established — neither body was read — and the open question is recorded in
-[docs/REFERENCES.md](REFERENCES.md#2-the-noise-weighted-cost). It is a one-line edit either way.
+**Which paper this is.** There are two Murali ASPLOS papers and both contain a log-fidelity objective.
+The one that uses it for mapping and routing, and so the one this project cites, is **ASPLOS 2019**,
+*Noise-Adaptive Compiler Mappings for Noisy Intermediate-Scale Quantum Computers* ([R7], Eq. 12). The
+**ASPLOS 2020** paper ([R8], Eq. 15) uses one to schedule gates around crosstalk, after the SWAPs are
+already placed. This was checked in both texts on 25 December 2026; earlier drafts cited 2020.
 
 **Their reported results.** An average **2.9× improvement, up to 18×**, in program success rate over
-the IBM Qiskit compiler. **Version discrepancy:** a ResearchGate copy states 9× rather than 2.9×, and
-another version reports different per-platform geomeans. The 2.9×/18× pair is what the arXiv and ACM
-versions give and is what is cited here; confirm against the version you hold.
+the IBM Qiskit compiler. The 9× figure that also circulates is from the same paper and is not a
+conflict: it is the best case against an optimal compiler that ignores calibration data.
 
 **How CANDOR compares, and why its effect is far smaller by construction.** CANDOR's hardware
 differences are of order 0.01–0.03 in Hellinger fidelity (section 8), nowhere near a 2.9×
@@ -287,17 +289,13 @@ comparison of the two magnitudes that ignores this is meaningless.
 ### 3.6 Tan and Cong — why optimality claims need conditions
 
 **Their logic.** Benchmarks whose optimal depth is known by construction, so a tool's optimality gap
-can be measured rather than estimated; and the statement that layout synthesis is NP-complete.
-
-**One attribution to check.** Earlier drafts of this report credited the NP-completeness *proof* to
-this paper. The hardness of token swapping is proved by **Miltzow, Narins, Okamoto, Rote, Thomas and
-Uno** ([arXiv:1602.05150](https://arxiv.org/abs/1602.05150)), and qubit allocation's hardness by
-Siraichi et al.; whether Tan and Cong prove the result for layout synthesis or cite it has not been
-checked here, and the wording above no longer claims a proof.
+can be measured rather than estimated; and a proof that layout synthesis is NP-complete, which the
+abstract claims as the paper's own result (checked 25 December 2026).
 
 **Their reported results.** Depth optimality gaps averaging **1.5×–12× on a smaller device and 5×–45×
 on a larger one**, with Qiskit around 5× and tket around 1.5× on the smaller device. These are depth
-gaps, not SWAP-count gaps, and come from secondary summaries.
+gaps, not SWAP-count gaps. The two ranges are in the abstract; the per-tool averages come from
+secondary summaries.
 
 **How CANDOR relates.** Their result is why this report never states optimality without its
 conditions. CANDOR's own gap measurement is far narrower but direct: on 200 instances of 5–9 qubits
@@ -421,7 +419,7 @@ connected pair, and that the permutation bookkeeping is consistent.
 **Unitary equivalence.** `check_unitary` builds the full unitary of the original and the routed
 circuit and compares them up to the final permutation. This is exponential in qubit count, so it runs
 **only up to 10 qubits**. Above that it returns an explicit `skipped` status, and a skipped check is
-never counted as a pass. In the headline run: 66 passed, 3 not-run, 1 skipped out of 70 rows
+never counted as a pass. In the headline run: 80 passed, 3 not-run, 1 skipped out of 84 rows
 (`results/results.csv`, `unitary_check` column).
 
 **The same checks on Qiskit's output.** This matters for fairness. Qiskit's transpiled circuits are
@@ -547,20 +545,30 @@ emits many more. A real cost, not a measurement artefact.
 ### 7.2 The benchmark set: 66 circuit–calibration pairs
 
 34 circuits × 2 synthetic calibration samples = 68 rows, less 2 trivial (no two-qubit gates), leaving
-**66 comparison pairs** (`results/week3/benchmark_summary.csv`, method `A*-noise+comm`).
+**66 comparison pairs** (`results/week3/benchmark_set.csv`, method `A*-noise+comm`).
+
+**These SWAP figures are corrected.** The Qiskit scorer had counted SWAP gates already in a circuit as
+SWAPs that SABRE inserted (`KNOWN_ISSUES` K-32). The published values were 20 / 9 / 0, 3 / 1 / 33 and
+23 / 10 / 33, with medians 0.8333, 1.6875 and 1.1332. Both sets are in
+`results/sabre_swap_correction/corrections.csv`. Predicted ESP was not affected.
 
 | Subset | Pairs | SWAP win / tie / loss vs SABRE | ESP win / tie / loss | Median SWAP ratio |
 |---|---:|---|---|---:|
-| **A\* completed** | **29** | 20 / 9 / 0 | 22 / 7 / 0 | **0.8333** (n = 25 defined ratios) |
-| **A\* fell back to greedy** | **37** | 3 / 1 / 33 | 3 / 0 / 34 | **1.6875** |
-| All | 66 | 23 / 10 / 33 | 25 / 7 / 34 | 1.1332 |
+| **A\* completed** | **29** | 15 / 14 / 0 | 22 / 7 / 0 | **0.8889** (n = 25 defined ratios) |
+| **A\* fell back to greedy** | **37** | 2 / 1 / 34 | 3 / 0 / 34 | **1.7368** |
+| All | 66 | 17 / 15 / 34 | 25 / 7 / 34 | 1.1762 |
 
 **The single most important table in the report.** Where the search completes, CANDOR never loses on
-SWAPs and never loses on predicted ESP. Where it exhausts its budget it loses on 33 of 37 and inserts
-about 69% *more* SWAPs than SABRE. The benefit and the failure mode are both large, and they are
+SWAPs and never loses on predicted ESP. Where it exhausts its budget it loses on 34 of 37 and inserts
+about 74% *more* SWAPs than SABRE. The benefit and the failure mode are both large, and they are
 separated by whether the search finished.
 
 Ratios are undefined for 4 pairs where SABRE inserted 0 SWAPs, hence n = 25 rather than 29.
+
+**The search is what earns the wins.** Routing the same 29 pairs with the search switched off gives 2
+wins, 8 ties and 19 losses against `Qiskit-Sabre-L0-decay`; with it on, 13 / 16 / 0. On fallback rows
+the reverse holds: plain greedy from the start uses fewer SWAPs than search-then-greedy on 27 of 37.
+See [`FALLBACK_ANALYSIS.md`](FALLBACK_ANALYSIS.md).
 
 ### 7.3 Which circuits the search finished on
 
@@ -581,7 +589,7 @@ two-qubit gates finished.
 
 From `results/week3/scaling_summary.csv`, exact regime, 48 instances over 6–12 qubits: A\* completed
 on **24 of 48**. On the completed subset the median SWAP ratio against SABRE is **0.75**; across all
-instances, 0.873. By width, completion falls off sharply: 6 qubits 10 of 12, 8 qubits 9 of 12,
+instances, 0.893 (published as 0.873 before K-32). By width, completion falls off sharply: 6 qubits 10 of 12, 8 qubits 9 of 12,
 10 qubits 4 of 12, 12 qubits 1 of 12.
 
 The **bounded variant** for 16–30 qubits was dropped: every bounded-regime row shows 0 completed of 6.
@@ -621,8 +629,14 @@ designs, because family is not free to vary with the predictor.
 
 | Analysis | ρ | 95% interval | Circuits / points |
 |---|---:|---|---|
-| Pre-registered: A\* completed only | **+0.6212** | +0.1862 to +0.8895 | 13 / 25 |
-| All non-trivial circuits, fallback rows kept | **−0.0301** | −0.3989 to +0.3287 | 31 / 62 |
+| Pre-registered: A\* completed only | **+0.8610** | +0.5764 to +0.9836 | 13 / 25 |
+| All non-trivial circuits, fallback rows kept | **+0.0506** | −0.3300 to +0.4054 | 31 / 62 |
+
+These rows are corrected for K-32 (`results/sabre_swap_correction/corrections.csv`); they were
+published as +0.6212 [+0.1862, +0.8895] and −0.0301 [−0.3989, +0.3287]. The larger ρ is not stronger
+evidence of a cause: the correction lowered the gain only on random circuits, which sit at the low end
+of the commuting range, so it also sharpened the family confound. The controlled sweep above is
+unaffected and remains the evidence to cite.
 
 The two disagree, and the reason is in the same file: commuting fraction is almost perfectly nested
 inside family — qaoa 1.0, qft 0.3529–0.3733, random 0.0–0.2712 — and the fallbacks are overwhelmingly
@@ -843,9 +857,9 @@ pairs the completed and fallback subsets behave like two different tools:
 
 | | Completed A\* (29 pairs) | Greedy fallback (37 pairs) |
 |---|---|---|
-| SWAPs vs SABRE | 20 win, 9 tie, **0 loss** | 3 win, 1 tie, **33 loss** |
+| SWAPs vs SABRE | 15 win, 14 tie, **0 loss** | 2 win, 1 tie, **34 loss** |
 | Predicted ESP vs SABRE | 22 win, 7 tie, **0 loss** | 3 win, 0 tie, **34 loss** |
-| Median SWAP ratio | **0.83×** | **1.69×** |
+| Median SWAP ratio | **0.89×** | **1.74×** |
 
 Within the completed subset the method **never loses** on either metric — a stronger statement than a
 median, and it holds across both synthetic calibration samples, three circuit families and widths of
@@ -905,7 +919,7 @@ reading.
 | Reproduces the size of the commutation benefit reported by Itoko et al. | **No.** 8.4% mean here against their reported 23.8% *against ZPW*, for the reasons in 3.4 |
 | Reproduces the size of the noise-adaptive benefit reported by Murali et al. | **Not tested.** The fair protocol holds qubit allocation fixed, removing the mechanism their result depends on |
 | Contributes a new heuristic or a new admissibility result | **No.** An admissible max-over-remaining-gates heuristic with an optimality proof is published by TOQM (Zhang et al., ASPLOS 2021), and the max-over-layer form is Zulehner et al.'s own discarded baseline. See `docs/ADMISSIBILITY.md` |
-| Checks the admissibility claim against a solver that shares no code with this one | **Yes**, against MQT QMAP's exact mapper — see `docs/OPTIMALITY_CHECK.md` for the conditions, which are narrow |
+| Checks the admissibility claim against a solver that shares no code with this one | **Yes, at 5-7 qubits and β = 0 only.** 14 of 14 against MQT QMAP's exact mapper and 90 of 90 against an independent exact search, both under matched gate-order rules — see `docs/OPTIMALITY_CHECK.md` |
 | Demonstrates a statistically significant hardware advantage | **No.** One circuit of six, and no valid across-circuit test |
 
 ---
@@ -917,7 +931,7 @@ reading.
    By width: 10 of 12 instances complete at 6 qubits, 1 of 12 at 12
    (`results/week3/scaling_summary.csv`).
 2. **The fallback is a loss, not a graceful degradation.** On the 37 pairs where the budget ran out,
-   greedy completion lost to SABRE on 33 and inserted a median of **1.69×** as many SWAPs. Flagged
+   greedy completion lost to SABRE on 34 and inserted a median of **1.74×** as many SWAPs. Flagged
    everywhere and excluded from A\* claims, but it is what the tool would actually do on a larger
    circuit today.
 3. **One device, three runs, six circuits.** 18 circuit-run pairs, 12 of which are two runs of the
@@ -954,7 +968,9 @@ reading.
 ## 12. What this project does not show
 
 - It does **not** show that CANDOR beats SABRE as Qiskit is normally used. Against default level-1
-  SABRE it loses on `rand_8` and `qaoa_10`.
+  SABRE it loses on `rand_8` and `qaoa_10`, and on the 66-pair set it wins 6, ties 12 and loses 48.
+- It does **not** show that CANDOR beats SABRE when SABRE chooses its own placement: 10 wins, 10 ties
+  and 9 losses on the pairs where the search completed.
 - It does **not** show a benefit on circuits large enough to matter in practice. Above about 30
   two-qubit gates the search does not complete, and the fallback loses.
 - It does **not** show that noise-awareness is the mechanism. The ablation separates commutation
@@ -1052,11 +1068,12 @@ it, within a narrow range.
 
 **When it wins: when the search finishes.** On circuits small enough for the A\* search to complete —
 in practice up to about 30 two-qubit gates — CANDOR never lost to the fair SABRE baseline, on either
-SWAP count or predicted success probability, across all 29 such pairs. It used about 17% fewer SWAPs
-at the median.
+SWAP count or predicted success probability, across all 29 such pairs. It used about 11% fewer SWAPs
+at the median. That baseline runs on CANDOR's placement; against SABRE on its own placement there is
+no advantage.
 
 **When it loses: when the search runs out.** Past that size the search exhausts its budget and a
-greedy fallback finishes the job. Those runs lost to SABRE on 33 of 37 pairs and used about 69% more
+greedy fallback finishes the job. Those runs lost to SABRE on 34 of 37 pairs and used about 74% more
 SWAPs. The method does not degrade gently; it has a working range and a failure range, and the two
 are sharply separated.
 
@@ -1109,12 +1126,14 @@ Every number in sections 1, 7, 8, 9 and 10 traces to one of these files.
 
 | Claim | File |
 |---|---|
-| SWAPs, depth, ESP, fallback flags, unitary status, 70 rows, 10 methods | `results/results.csv` |
+| SWAPs, depth, ESP, fallback flags, unitary status, 84 rows, 12 methods | `results/results.csv` |
 | β = 10, w = 1, node budget 20,000, inert time limit | `results/run-manifest.txt` |
-| 29 completed / 37 fallback of 66 pairs; medians 0.8333 and 1.6875; win/tie/loss counts | `results/week3/benchmark_summary.csv` |
+| 29 completed / 37 fallback of 66 pairs | `results/week3/benchmark_summary.csv` |
+| Corrected medians 0.8889 and 1.7368, win/tie/loss counts, and every figure they replace | `results/sabre_swap_correction/corrections.csv` |
+| Fallback rates; search on versus off | `results/fallback_analysis/` |
 | Commutation ablation (9 of 26, 17 equal, 0 worse, mean 8.4%; 10 of 27, 9.4%); two-qubit gate ranges for completed and fallback runs | `results/week3/benchmark_set.csv` |
 | ρ +0.6291 [+0.5468, +0.7015], 178 circuits | `results/week3/structure_summary.csv` |
-| ρ +0.6212 [+0.1862, +0.8895] and −0.0301 [−0.3989, +0.3287] | `results/week3/structure_benchmark_correlation.csv` |
+| ρ +0.8610 [+0.5764, +0.9836] and +0.0506 [−0.3300, +0.4054] | `results/sabre_swap_correction/corrections.csv` |
 | ESP 17 of 26, Hellinger 12 of 26 and 12 of 22, fallback 0 of 16 | `results/week3/noisy_simulation_summary.csv` |
 | Hardware differences and intervals, 15 of 18, 7 of 18, 1 of 18 | `results/hardware/dcing41kg2os73eju370_fidelity.csv`, `dcj6uue3bgfs73dols90_fidelity.csv`, `dckkn6hkg2os73emh2v0_fidelity.csv` |
 | Run-to-run spreads | `results/hardware/day1_vs_day2_hardware.csv`, `day2_vs_day3_hardware.csv` |
@@ -1139,8 +1158,8 @@ measurements above.
 | Max-over-layer heuristic, 7-operation SWAP cost, frontier restriction, local optimality only, one-hour timeout; 24.0% fewer gates and 18.3% lower depth vs Qiskit on QX5; Qiskit timed out in 10 of 60 cases | Zulehner, Paler & Wille (2019), IEEE TCAD 38(7) | Read from the paper's own text |
 | Four commutation rules complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$; Bridge gate; 44 RevLib circuits ≥10 qubits on `ibmqx3`; 34.7% avg (10.9–48.8%) **vs ZPW** with Bridge, 23.8% avg (7.1–42.1%) **vs ZPW** without, 45.5% avg **vs Qiskit's randomized router** without, 14.2% **vs their own Bridge-less variant**; trivial initial layout; runs under 15 minutes | Itoko, Raymond, Imamichi & Matsuo (2020), *Integration* 70:43–50 | Read from the paper's own text |
 | Reverse traversal, decay term, ~10% fewer additional gates than the prior best algorithm, optimal on small benchmarks | Li, Ding & Xie (2019) | Abstract and secondary sources; full text not read |
-| Average 2.9× (up to 18×) success-rate improvement over Qiskit — **version discrepancy, see 3.5** | Murali et al. (2019) | Abstract and secondary sources; full text not read |
-| Depth optimality gaps 1.5×–12× (smaller device) and 5×–45× (larger); layout synthesis NP-complete | Tan & Cong (2021), IEEE Trans. Comput. 70(9) | Secondary summaries; full text not read |
+| Average 2.9× (up to 18×) success-rate improvement over Qiskit | Murali et al. (2019) | Read from the paper's own text, 25 Dec 2026 |
+| Depth optimality gaps 1.5×–12× (smaller device) and 5×–45× (larger); layout synthesis NP-complete | Tan & Cong (2021), IEEE Trans. Comput. 70(9) | Abstract, 25 Dec 2026; full text not read |
 | Admissible max-over-remaining-gates heuristic with an optimality proof | Zhang et al. (2021), TOQM, ASPLOS '21, 360–374 | Identifier resolved 24 Dec 2026; full text not read |
-| Product-of-two-qubit-fidelities cost inside SABRE's routing search, validated on hardware | Xu et al. (2025), QSteed, arXiv:2501.06993 | Identifier resolved 24 Dec 2026; full text not read |
+| Product-of-two-qubit-fidelities cost inside SABRE's routing search, used to choose among SWAPs tied on distance; run on the Quafu cluster | Xu et al. (2025), QSteed, arXiv:2501.06993 | Routing section read, 25 Dec 2026 |
 | Gate errors ≈16× more likely than coherence errors to cause failure on `bv-20` | Tannu & Qureshi (2019), ASPLOS '19, 987–999 | Owner's reading; not re-read this session |

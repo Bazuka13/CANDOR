@@ -792,3 +792,58 @@ read `PROJECT_BRIEF.md` as configuration, so the concern that motivated untracki
 tracked file silently steering an assistant — does not apply to it. Nothing in the working tree
 changes as a result of this decision; it is logged because ground rule 8 requires every decision to
 be recorded, including one that confirms the status quo.
+
+**D-47. The QMAP disagreement was a difference in gate order (25 Dec 2026). Corrects D-45.** On
+`qft_6@grid_2x3` CANDOR returned 5 SWAPs and QMAP's exact mapper 6. CANDOR's circuit is legal and
+unitary-equivalent. The four suspected causes (final permutation, counting, an inexact solver run,
+different input) were each tested and none holds. The cause is that QMAP keeps the two-qubit gates in
+the order the circuit lists them, while CANDOR keeps only the order that dependencies force. The exact
+minimum is 6 under the first rule and 5 under the second, and QMAP returns 5 when given the same circuit
+in CANDOR's order. D-45 called QMAP's count a lower bound on CANDOR's; that was wrong.
+
+Compared under one rule at a time, on the full 5-7 qubit set: **CANDOR matched an independent exact
+search on 90 of 90 comparisons and QMAP on 14 of 14**. A negative control at weight 5.0 returned too many
+SWAPs on 21 of 90, and the check caught all 21. The check now reads as a clean result, for β = 0, a fixed
+layout, unrestricted SWAPs and 5-7 qubits only.
+
+**D-48. The Qiskit scorer overcounted SABRE's SWAPs, and the headline changes (25 Dec 2026).** `swap`
+gates already in a circuit were counted as SWAPs that SABRE had inserted (`KNOWN_ISSUES` K-32). Against
+`Qiskit-Sabre-L0-decay` on finished searches the result is **13 wins, 16 ties, 0 losses, median 0.00,
+mean −1.31 [−2.41, −0.48]**, not 18 / 11 / 0, −1.00 and −1.72. The scorer is fixed, with a test that
+failed first. The frozen results directories keep the original counts, and
+`results/sabre_swap_correction/corrections.csv` lists every published statistic beside its corrected
+value.
+
+**D-49. The headline is a property of finished searches, and tables must say so (25 Dec 2026).** All 13
+wins are on finished searches. On the 37 fallback pairs CANDOR wins none and loses 34. With the search
+switched off, CANDOR's greedy router loses to SABRE on the finished pairs, so the A\* search is what earns
+the wins. Over all 66 pairs CANDOR inserts more SWAPs than SABRE (mean +8.59). When the search runs out of
+budget, the route it hands over is worse than plain greedy from the start on 27 of 37 pairs; that is
+recorded, not changed. **Rule:** every results table with a CANDOR row carries the fallback rate per
+family, and reports finished and fallback rows separately. `docs/FALLBACK_ANALYSIS.md`.
+
+**D-50. Bibliography: one status per entry, Murali resolved, one deletion reversed (25 Dec 2026).
+Corrects D-44.**
+
+- Each of the 46 entries has exactly one primary status: 34 VERIFIED, 12 NUMBERS UNVERIFIED, 0
+  IDENTIFIERS UNCONFIRMED. "Not obtained" is now a flag. `tests/test_references.py` checks the counts.
+- The log-fidelity cost for mapping and routing is **Murali et al., ASPLOS 2019** (Eq. 12). The ASPLOS
+  2020 paper has a similar objective (Eq. 15) for scheduling around crosstalk. Both were read in the
+  relevant sections. README (twice), `docs/PROJECT_REPORT.md` (sections 2 and 3.5) and
+  `candor/__init__.py` now cite 2019.
+- All 37 identifiers were looked up again and none was downgraded. The 13 works without a confirmed
+  record now have one.
+- D-44 deleted "Schoot et al. (2025)" as a corrupted name. **That was wrong**: Ward van der Schoot is the
+  paper's first author. The entry is restored as [R45].
+
+**D-51. `results/results.csv` went from 70 to 84 rows (25 Dec 2026).** Commit `f4ddca5` added two SABRE
+configurations, `Qiskit-Sabre-L0-decay` and `Qiskit-Sabre-L0-ownlayout`, to the benchmark. The file has 7
+circuits per method, so 10 methods became 12 and 70 rows became 84. The file was next regenerated for the
+CANDOR rename (`35494fa`), which is when the change showed. `scripts/check_rename_diff.py --old-rev
+f56f865` finds all 70 original rows present, with 0 differing cells across the 14 compared result columns.
+Only the method labels changed.
+
+**D-52. The t|ket⟩ baseline and the larger sample are on hold (25 Dec 2026).** The task said to stop
+before Phase 5 if Phase 1 or 2 invalidated a headline claim. D-48 did. Neither phase has been started, and
+the owner decides whether they go ahead on the corrected scorer. One point for that decision: QFT and GHZ
+circuits are fixed for a given size, so more seeds can enlarge only the QAOA and random families.

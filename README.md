@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-362%20passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-379%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -78,8 +78,9 @@ When an abstract quantum algorithm specifies an entangling operation between two
 ## 💡 Mechanisms, and what is prior art
 
 - **🛡️ Noise-Adaptive Step Costs (prior art).** A log-fidelity routing cost is established prior art
-  (Murali et al., ASPLOS 2020; Sadlier & Humble). QSteed places a product-of-fidelities cost inside
-  SABRE's routing search and validates it on hardware. Our cost is of the same family. It prices each
+  (Murali et al., ASPLOS 2019), and Sadlier & Humble (2019) route to minimise the error of data
+  movement. QSteed places a product-of-fidelities cost inside SABRE's routing search and runs on
+  hardware. Our cost is of the same family. It prices each
   SWAP by the two-qubit error rate of the coupler it uses, $c(u, v) = 1 + \beta \cdot \varepsilon(u, v)$, steering routes through higher-fidelity couplers. On the reference device $\varepsilon$ is **generated, not measured** (see [Supported Hardware Topologies](#-supported-hardware-topologies)); only the Brisbane snapshot carries measured calibration data, and no result in this README comes from hardware.
 - **🔄 Commutativity-Aware Dependency DAG (prior art).** We adopt the search formulation of Itoko
   et al. (Integration, 2020), which searches over (layout, blocking-gate set) with a
@@ -90,8 +91,9 @@ When an abstract quantum algorithm specifies an entangling operation between two
   heuristic of $\max(|p| - 1) \cdot 7$ over the layer, which is this bound scaled by their 7-operation
   SWAP cost, and TOQM (Zhang et al., ASPLOS 2021) publishes an admissible max-over-remaining-gates
   heuristic with an optimality proof. The argument that it is admissible here is written out in
-  [`docs/ADMISSIBILITY.md`](docs/ADMISSIBILITY.md) and verified against an independent exact solver in
-  [`docs/OPTIMALITY_CHECK.md`](docs/OPTIMALITY_CHECK.md). The search is **admissible with respect to
+  [`docs/ADMISSIBILITY.md`](docs/ADMISSIBILITY.md). In a check at 5 to 7 qubits, with noise weighting
+  off (β = 0) and a fixed initial layout, the search matched an exact reference on 90 of 90 comparisons
+  ([`docs/OPTIMALITY_CHECK.md`](docs/OPTIMALITY_CHECK.md)). The search is **admissible with respect to
   our cost model, over the SWAP-only action space, at weight 1.0 with unrestricted candidates**.
   **This does not establish cost-minimal routing.** A\* returns a least-cost solution only *within* the model it searches: a fixed initial placement, the relaxed commutation DAG, and the frontier-restricted SWAP action set. The restriction gap against unrestricted search is **measured on small devices only**: 0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits (`results/restriction_gap.csv`). It remains **partially open for the 68-qubit device**, where the restriction prunes much harder and no exact comparison is tractable (`K-13`). Budget-exhausted runs fall back to greedy and carry no guarantee at all.
 - **🧯 Bounded greedy fallback (not a contribution).** A bounded fallback is standard practice in this
@@ -263,7 +265,8 @@ Check `hw.synthetic_noise` before describing any error rates as calibration data
 ## 🎯 Headline Comparison: CANDOR vs SABRE (current protocol)
 
 Every number in this section comes from **`results/results.csv`, which is committed to this
-repository**, so each figure below can be checked without running anything. The run that
+repository**, so each figure below can be checked without running anything. The one exception is the
+[fallback subsection](#fallback-rate-and-the-68-row-comparison), which names its own files. The run that
 produced it is described in **`results/run-manifest.txt`** (also committed): commit hash,
 Python and Qiskit versions, backend, β, w, node budget (`time_limit_s` is recorded as `inert`), and row count.
 
@@ -288,7 +291,8 @@ machine measurements and change on every run: **`runtime_s`** (wall-clock timing
 **`mem_kb`** (peak memory). In `results/run-manifest.txt`, `generated_utc`, `git_commit` and
 `git_describe` change too. Every other column is deterministic: a clean-clone rerun on
 19 December 2026 reproduced all 70 rows with zero differing cells outside `runtime_s` and
-`mem_kb`. Compare those columns, not the raw diff.
+`mem_kb`. The file has had 84 rows since two SABRE configurations were added; the original 70 are
+unchanged (`docs/DECISIONS.md` D-51). Compare those columns, not the raw diff.
 
 The figures (`results/*.png`) are **not** committed — `reproduce.sh` rebuilds them from the
 CSV. The `results.csv` at the repository **root** is the old superseded pilot file and is a
@@ -313,6 +317,31 @@ No search has a time limit: the node budget is the only bound (`K-24`, `K-29`, b
 its own layout). It is shown because `optimization_level=0` fixes the layout *and*
 disables Qiskit's optimization passes, so the fair column alone cannot be read as "SABRE
 routing quality". **Quote both columns** (`K-20`).
+
+### Fallback rate and the 68-row comparison
+
+The A\* search has a budget of 20,000 states. When it runs out, a greedy routine finishes the route and
+the row carries no A\* guarantee. **On the larger comparison set (34 circuits, two calibration samples
+each, 68 qubits) that happens on 37 of 68 rows, or 54.4%:**
+
+| | QAOA | QFT | GHZ | Random | **Overall** |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Larger comparison set | 2/4 | 0/4 | - | 35/60 | **37/68 (54.4%)** |
+| The tables below | 1/3 | 0/2 | 0/1 | 0/1 | **1/7 (14.3%)** |
+
+It decides the result. SWAPs inserted, CANDOR minus SABRE, both from CANDOR's placement
+(`Qiskit-Sabre-L0-decay`; negative favours CANDOR):
+
+| Rows | Pairs (circuits) | Win / tie / loss | Median [95% CI] | Mean [95% CI] |
+|---|:---:|:---:|:---:|:---:|
+| Search finished | 29 (15) | 13 / 16 / 0 | 0.00 [−2.00, 0.00] | −1.31 [−2.41, −0.48] |
+| Greedy fallback | 37 (19) | 0 / 3 / 34 | +17.00 [+14.00, +20.00] | +16.35 [+13.35, +19.37] |
+| All | 66 (33) | 13 / 19 / 34 | +4.50 [0.00, +14.00] | +8.59 [+5.26, +12.18] |
+
+Two of the 68 rows have no two-qubit gates and are not compared. **CANDOR's advantage exists only where
+its search finishes.** It also disappears when SABRE picks its own placement: 10 / 10 / 9 on the finished
+rows. Details are in [`docs/FALLBACK_ANALYSIS.md`](docs/FALLBACK_ANALYSIS.md), and data in
+`results/fallback_analysis/`.
 
 ### SWAPs inserted (lower is better)
 
@@ -492,9 +521,9 @@ Notice that $\text{Cost}_{\text{SABRE}}$ is **completely blind to physical coupl
 
 Because `SabreSwap` optimizes purely for graph distance, it frequently routes qubits across defective or noisy couplers if doing so saves a single graph hop.
 
-A log-fidelity routing cost is established prior art (Murali et al., ASPLOS 2020; Sadlier & Humble).
-QSteed places a product-of-fidelities cost inside SABRE's routing search and validates it on
-hardware. Our cost is of the same family. In contrast to SABRE's distance-only score, CANDOR's step
+A log-fidelity routing cost is established prior art (Murali et al., ASPLOS 2019), and Sadlier &
+Humble (2019) route to minimise the error of data movement. QSteed places a product-of-fidelities cost
+inside SABRE's routing search and runs on hardware. Our cost is of the same family. In contrast to SABRE's distance-only score, CANDOR's step
 cost explicitly penalizes physical coupler noise:
 $$c(s, \text{SWAP}(u, v), s') = 1 + \beta \cdot \varepsilon(u, v)$$
 
@@ -612,7 +641,7 @@ candor/
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
-├── tests/                              # 362 tests
+├── tests/                              # 379 tests
 │   ├── test_ablation_matrix.py         # The 2x2 over (noise-aware, commutation-aware) (fix item 14)
 │   ├── test_astar_determinism.py       # A* is bounded by states, not the clock (K-29)
 │   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)
@@ -624,9 +653,11 @@ candor/
 │   ├── test_fidelity.py                # Noisy simulation and Hellinger fidelity (K-9)
 │   ├── test_noise_convention.py        # Depolarizing error convention (fix item 12)
 │   ├── test_profile_separation.py      # Timing and memory measured in separate passes (K-12)
+│   ├── test_program_swaps.py           # A circuit's own swaps are not counted as routing (K-32)
 │   ├── test_properties_vs_exhaustive.py # Heuristic properties vs exhaustive search, 200 instances
 │   ├── test_qiskit.py                  # Qiskit Transpiler integration
 │   ├── test_qiskit_verification.py     # Qiskit path verification and layout matching (K-7, K-18, K-21)
+│   ├── test_references.py              # One status per bibliography entry, counts that add up
 │   ├── test_requirements.py            # requirements.txt agrees with the lock file (E-2)
 │   └── test_verification.py            # Legality and unitary equivalence, incl. skip status (K-1, K-3)
 │
@@ -635,6 +666,7 @@ candor/
 │
 ├── docs/
 │   ├── DECISIONS.md                    # Decision log: what changed and why
+│   ├── FALLBACK_ANALYSIS.md            # How often the search finishes, and what the result rests on
 │   └── KNOWN_ISSUES.md                 # Open and closed issues (K-*, E-*)
 │
 ├── results/                            # Output of reproduce.sh
@@ -712,14 +744,14 @@ Individual stages:
 
 **Runtime: about 6.5 minutes end to end** on a current laptop (environment ~10 s, tests
 ~90 s, results ~5.5 min, figures a few seconds). The results stage dominates because it
-runs 70 routing problems, Aer noisy simulation for most of them, and a **second routing
+runs 84 routing problems, Aer noisy simulation for most of them, and a **second routing
 pass for memory** (see below). `CANDOR_PROFILE=timing ./reproduce.sh` skips the second
 pass and takes roughly two minutes off.
 
 **What should and should not reproduce.** Every result column reproduces exactly. This
 was checked rather than assumed: `reproduce.sh` was run three times in succession and all
-17 result columns across all 70 rows were identical each time, BFS included. The committed
-CSV is from that check.
+17 result columns across all 70 rows were identical each time, BFS included. The file has since
+grown to 84 rows, with those 70 unchanged (D-51).
 
 `runtime_s` and `mem_kb` do vary — they measure the machine, not the routing. Over the
 three runs the largest spreads were **8.34 s of wall clock** on the `qaoa_6` BFS row and
@@ -981,9 +1013,8 @@ timing and memory runs are not yet separated.*
 ## 📚 Scientific Literature & References
 
 **[docs/REFERENCES.md](docs/REFERENCES.md) is this project's single bibliography.** It carries every
-work cited anywhere in the repository, each with a status field saying whether its identifiers were
-checked against a publisher or arXiv metadata record, and whether the figures quoted from it were read
-in the paper's own text. Where any document here disagrees with that file, that file is correct.
+work cited anywhere in the repository, each with one status saying whether its record was matched to a publisher or arXiv listing, and
+whether the figures quoted from it were confirmed. Where any document here disagrees with that file, that file is correct.
 
 The works below are the ones this README refers to directly. Entry numbers in brackets are the
 reference IDs in that file.
@@ -993,13 +1024,14 @@ reference IDs in that file.
 3. **Zulehner, A., Paler, A., & Wille, R. (2019).** *An Efficient Methodology for Mapping Quantum Circuits to the IBM QX Architectures.* *IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems*, 38(7), 1226–1236, July 2019. [DOI: 10.1109/TCAD.2018.2846658](https://doi.org/10.1109/TCAD.2018.2846658). Preprint [arXiv:1712.04722](https://arxiv.org/abs/1712.04722) (2017). [R1]
 4. **Siraichi, M. Y., Santos, V. F. dos, Collange, C., & Pereira, F. M. Q. (2018).** *Qubit Allocation.* In *Proceedings of the 2018 International Symposium on Code Generation and Optimization (CGO 2018)*, 113–125. [DOI: 10.1145/3168822](https://doi.org/10.1145/3168822). [R24]
 5. **Wille, R., Burgholzer, L., & Zulehner, A. (2019).** *Mapping Quantum Circuits to IBM QX Architectures Using the Minimal Number of SWAP and H Operations.* In *Proceedings of the 56th Annual Design Automation Conference (DAC '19)*, 1–6. [DOI: 10.1145/3316781.3317859](https://doi.org/10.1145/3316781.3317859). [R16]
-6. **Botea, A., Kishimoto, A., & Marinescu, R. (2018).** *On the Complexity of Quantum Circuit Compilation to Restricted Architectures.* Venue recorded here as *Proceedings of the 28th International Conference on Automated Planning and Scheduling (ICAPS)*, 28, 419–427 — **but the venue is in dispute** (SoCS 2018 elsewhere) and the author list has not been confirmed against a metadata record. [R26]
+6. **Botea, A., Kishimoto, A., & Marinescu, R. (2018).** *On the Complexity of Quantum Circuit Compilation.* *Proceedings of the International Symposium on Combinatorial Search (SoCS)*, 9(1), 138–142. [DOI: 10.1609/socs.v9i1.18463](https://doi.org/10.1609/socs.v9i1.18463). [R26]
 7. **Itoko, T., Raymond, R., Imamichi, T., & Matsuo, A. (2020).** *Optimization of quantum circuit mapping using gate transformation and commutation.* *Integration*, 70, 43–50. [DOI: 10.1016/j.vlsi.2019.10.004](https://doi.org/10.1016/j.vlsi.2019.10.004). The formulation this project adopts. [R3]
-8. **Murali, P., Baker, J. M., Javadi-Abhari, A., Chong, F. T., & Martonosi, M. (2019).** *Noise-Adaptive Compiler Mappings for NISQ Computers.* ASPLOS '19, 1015–1029. [DOI: 10.1145/3297858.3304075](https://doi.org/10.1145/3297858.3304075). [R7] — see [R7]/[R8] in [docs/REFERENCES.md](docs/REFERENCES.md#2-the-noise-weighted-cost) for **which Murali paper carries the log-fidelity objective, which is unresolved.**
-9. **Zhang, C., Hayes, A. B., Qiu, L., et al. (2021).** *Time-optimal Qubit mapping.* ASPLOS '21, 360–374. [DOI: 10.1145/3445814.3446706](https://doi.org/10.1145/3445814.3446706). TOQM: an admissible max-over-remaining-gates heuristic **with an optimality proof**. [R6]
+8. **Murali, P., Baker, J. M., Javadi-Abhari, A., Chong, F. T., & Martonosi, M. (2019).** *Noise-Adaptive Compiler Mappings for Noisy Intermediate-Scale Quantum Computers.* ASPLOS '19, 1015–1029. [DOI: 10.1145/3297858.3304075](https://doi.org/10.1145/3297858.3304075). Preprint [arXiv:1901.11054](https://arxiv.org/abs/1901.11054). The log-fidelity mapping and routing objective. [R7]
+9. **Zhang, C., Hayes, A. B., Qiu, L., Jin, Y., Chen, Y., & Zhang, E. Z. (2021).** *Time-optimal Qubit mapping.* ASPLOS '21, 360–374. [DOI: 10.1145/3445814.3446706](https://doi.org/10.1145/3445814.3446706). TOQM: reported to give an admissible max-over-remaining-gates heuristic with an optimality proof; the full text has not been read for this project. [R6]
 10. **Wille, R., & Burgholzer, L. (2023).** *MQT QMAP: Efficient Quantum Circuit Mapping.* [arXiv:2301.11935](https://arxiv.org/abs/2301.11935). The independent exact solver used in [docs/OPTIMALITY_CHECK.md](docs/OPTIMALITY_CHECK.md). [R15]
 11. **Tan, B., & Cong, J. (2021).** *Optimality Study of Existing Quantum Computing Layout Synthesis Tools.* *IEEE Transactions on Computers*, 70(9), 1363–1373. [DOI: 10.1109/TC.2020.3009140](https://doi.org/10.1109/TC.2020.3009140). Preprint [arXiv:2002.09783](https://arxiv.org/abs/2002.09783) (2020). [R17]
 12. **Xu, H.-Z., et al. (2025).** *QSteed: A Resource-Virtualized and Hardware-Aware Quantum Compilation Framework.* [arXiv:2501.06993](https://arxiv.org/abs/2501.06993). The closest prior art to this project's cost function. [R10]
+13. **Sadlier, R. J., & Humble, T. S. (2019).** *Near-optimal routing of noisy quantum states.* Quantum Communications and Quantum Imaging XVII, Proc. SPIE. [DOI: 10.1117/12.2526670](https://doi.org/10.1117/12.2526670). [R9]
 
 ---
 
@@ -1016,8 +1048,8 @@ originality of this work.
 
 The list above is not an estimate. It comes from an audit of the repository's own history —
 `docs/AI_USE_AUDIT.md` — which classifies every commit by the files it touched and names the
-commits behind each category. 57 of this repository's 70 commits carry a `Co-Authored-By`
-trailer. Those trailers remain in history and were deliberately **not** rewritten: doing so
+commits behind each category. At the time of the audit, 57 of the
+repository's 70 commits carried a `Co-Authored-By` trailer. Those trailers remain in history and were deliberately **not** rewritten: doing so
 would change every subsequent commit hash and break the hashes cited in
 `docs/HARDWARE_LOG.md` and `results/run-manifest.txt`, which are the reproducibility record.
 New commits carry no trailer. The policy is recorded as `docs/DECISIONS.md` D-43, and the
