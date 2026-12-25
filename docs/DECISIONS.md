@@ -977,3 +977,10 @@ hold 128% of the excess over SABRE and 148% of the excess over t|ket⟩; finishe
 it is on random circuits. Two causes were measured: the search hands over a state with 35% of the gates done
 when it holds one with 69% done, and greedy then adds 1.32 SWAPs per gate against SABRE's 0.75. **No new
 fallback was written.** That is the owner's decision. `docs/FALLBACK_ANALYSIS.md`.
+
+**D-69. The noise-weighted cost helps slightly where the search finishes, and not overall (25 Dec 2026).**
+Pre-registered in commit `29b5a12`, before the run. Primary test, QAOA with both searches finished: median ESP
++0.0019 [+0.0007, +0.0039], which meets the "helps" rule. Over all QAOA rows there is no detectable benefit, and
+β = 0 finished 21 more searches of 418. CANDOR's lead over t|ket⟩ on QAOA is the same size with the cost
+switched off, so it does not come from the cost. Nothing was tuned or re-run. The default stays β = 10, because
+changing it is the owner's decision. `docs/COST_FUNCTION_EXPERIMENT.md`.

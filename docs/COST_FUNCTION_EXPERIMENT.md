@@ -85,3 +85,116 @@ here, would be strong evidence against the cost.**
 - **A result in either direction is reportable.** If the cost does not help, that is an independent reproduction
   of the reported finding and is written up as one.
 - Nothing is re-run with another β, budget, seed or metric after the result is seen.
+
+---
+
+# Results, 25 December 2026
+
+The pre-registration is commit `29b5a12`. The β = 0 run started after it. 424 rows, no errors, every route
+verified, same placement as the other two configurations on every row. All of it is simulation.
+
+## 7. Verdict
+
+**By the rule fixed in section 6, the noise-weighted cost helps. The gain is very small, and it does not carry
+over to all circuits.**
+
+- **Primary test** (QAOA, both searches finished, 77 pairs, 10 distinct graphs): median ESP difference
+  **+0.0019** [+0.0007, +0.0039], 48 wins / 11 ties / 18 losses. Both intervals exclude 0. The median ESP is
+  about 0.59, so this is about 0.2 percentage points.
+- **All QAOA rows** (120 pairs): median +0.0003 [−0.0059, +0.0022], mean **−0.0057** [−0.0210, +0.0048]. No
+  detectable benefit.
+- **The price is completion.** β = 0 finished **21 more searches** (273 against 252 of 418) and lost none. On
+  those 21 rows its ESP is higher by 0.110 on average [+0.047, +0.207].
+
+So the cost improves a route slightly when the search can afford it, and makes the search fail more often.
+Under a fixed budget the two effects cancel or worse.
+
+## 8. β = 10 against β = 0
+
+ESP difference, positive is better for β = 10. The wider of the two intervals is shown.
+
+| Family | Rows | Pairs | Win / tie / loss | Median | Mean |
+|---|---|---|---|---|---|
+| **QAOA** | **Both finished** | 77 | 48 / 11 / 18 | **+0.0019 [+0.0007, +0.0039]** | +0.0065 [+0.0024, +0.0140] |
+| QAOA | Both fell back | 29 | 8 / 0 / 21 | −0.0435 [−0.0777, −0.0179] | −0.0295 [−0.0640, +0.0038] |
+| QAOA | Only β = 0 finished | 14 | 5 / 0 / 9 | −0.0200 [−0.0364, +0.0021] | −0.0233 [−0.0388, −0.0082] |
+| QAOA | All | 120 | 61 / 11 / 48 | +0.0003 [−0.0059, +0.0022] | −0.0057 [−0.0210, +0.0048] |
+| Random | Both finished | 171 | 62 / 100 / 9 | 0 [0, 0] | +0.0059 [+0.0035, +0.0089] |
+| Random | Both fell back | 116 | 56 / 0 / 60 | −0.0004 [−0.0084, +0.0098] | −0.0046 [−0.0200, +0.0095] |
+| Random | Only β = 0 finished | 7 | 0 / 0 / 7 | −0.3790 [−0.4447, −0.0832] | −0.2833 [−0.3975, −0.1482] |
+| Random | All | 294 | 118 / 100 / 76 | 0 [0, 0] | −0.0052 [−0.0140, +0.0028] |
+| QFT | Both finished | 4 | 3 / 1 / 0 | +0.0061 [+0.0033, +0.0100] | +0.0066 [+0.0033, +0.0100] |
+| All | Both finished | 252 | 113 / 112 / 27 | 0 [0, +0.0007] | +0.0061 [+0.0038, +0.0089] |
+| **All** | **All** | 418 | 182 / 112 / 124 | 0 [0, 0] | −0.0052 [−0.0122, +0.0014] |
+
+There is no row where only β = 10 finished. No QFT search fell back.
+
+SWAPs and depth, β = 10 minus β = 0. Positive is worse for β = 10.
+
+| Family | Rows | SWAPs: win / tie / loss | mean | Depth: win / tie / loss | mean |
+|---|---|---|---|---|---|
+| QAOA | Both finished | 0 / 76 / 1 | +0.01 [0, +0.06] | 13 / 28 / 36 | +0.64 [+0.28, +0.96] |
+| QAOA | All | 6 / 83 / 31 | +0.88 [+0.25, +1.84] | 24 / 36 / 60 | +1.11 [+0.64, +1.78] |
+| Random | Both finished | 0 / 167 / 4 | +0.02 [+0.01, +0.05] | 23 / 123 / 25 | +0.02 [−0.29, +0.35] |
+| Random | All | 52 / 173 / 69 | +0.72 [0.00, +1.50] | 79 / 130 / 85 | −0.11 [−0.98, +0.74] |
+| All | All | 58 / 260 / 100 | **+0.76** [+0.22, +1.35] | 104 / 167 / 147 | +0.28 [−0.39, +0.91] |
+
+- **Where both finish, the gain comes from choosing better couplers, not from fewer SWAPs.** The SWAP counts are
+  equal on 247 of 252 rows. The cost breaks ties between routes of the same length.
+- On QAOA those routes are slightly deeper. The ESP used here does not price depth or idle time.
+
+## 9. Why the search fails more often
+
+Finished searches, of 418:
+
+| | β = 10 | β = 0 | Change |
+|---|---|---|---|
+| All | 252 | 273 | +5.0 points [+2.5, +7.9] |
+| QAOA, 10 qubits | 17 of 60 | 31 of 60 | +23.3 points [+10.0, +36.7] |
+| Random | 171 of 294 | 178 of 294 | +2.4 points [+0.7, +4.1] |
+
+On QAOA rows where both finish, β = 0 expands a quarter as many states (median ratio 0.25). The likely reason is
+the heuristic: it counts each remaining SWAP as 1, which is exact at β = 0 and an underestimate at β = 10, where
+a typical SWAP costs about 1.11. Equal-length routes also stop being ties, so more of them have to be ruled out.
+`docs/C1_RESULT.md` tests whether a tighter bound recovers this.
+
+## 10. Three-way comparison with t|ket⟩, same placement
+
+Differences are CANDOR minus t|ket⟩, all rows of each family.
+
+| Family | β | ESP: win / tie / loss | mean ESP difference | mean SWAP difference |
+|---|---|---|---|---|
+| QAOA | 10 | 111 / 0 / 9 | +0.085 [+0.066, +0.096] | −4.73 [−5.41, −3.68] |
+| QAOA | **0** | 109 / 0 / 11 | **+0.091** [+0.075, +0.102] | **−5.61** [−6.55, −4.65] |
+| Random | 10 | 96 / 78 / 120 | −0.030 [−0.041, −0.019] | +5.56 [+4.31, +6.82] |
+| Random | **0** | 87 / 69 / 138 | **−0.025** [−0.035, −0.016] | **+4.84** [+3.61, +6.07] |
+| All | 10 | 211 / 78 / 129 | +0.003 [−0.017, +0.022] | +2.53 [+0.87, +4.43] |
+| All | **0** | 200 / 69 / 149 | **+0.009** [−0.011, +0.026] | **+1.77** [+0.13, +3.66] |
+
+**CANDOR's advantage over t|ket⟩ on QAOA does not come from the noise-weighted cost.** With the cost switched
+off it is the same size or slightly larger. The two configurations share everything else, so the advantage has
+to come from the rest: the search, the commutation-aware dependency graph, or both. This experiment does not
+separate those two.
+
+## 11. What this says about the reported t|ket⟩ finding
+
+- **On the primary test it does not reproduce the claim.** Where both searches finish, the noise-weighted cost
+  gives a slightly higher predicted success.
+- **Over all rows it agrees with the claim as we understand it.** There is no detectable gain in predicted
+  success, and SWAP minimisation adds 0.76 fewer SWAPs and finishes 21 more searches.
+- Both statements belong in any summary. Quoting only the first would hide the cost, and quoting only the second
+  would hide the pre-registered result.
+- We still have not read section 7.2 of that paper. **It must be read before this comparison is published.**
+
+## 12. Limits
+
+- The metric uses the same error rates that β = 10 sees. The primary gain is therefore a gain under the model.
+  Section 4 said so before the run. The missing gain over all rows is the stronger evidence of the two.
+- Both sides use a noise-aware placement. The result is about the routing cost, not about noise-awareness as a
+  whole.
+- One β, one budget and two synthetic calibration samples. β was not tuned and nothing was re-run.
+- The primary test has 10 distinct QAOA graphs. Leaving out the circuits β = 0 had already seen changes little:
+  +0.0013 [+0.0006, +0.0037] on 75 pairs.
+
+Data: `results/cost_function/` (`config_beta0.csv`, `comparisons.csv`, `completion.csv`). Reproduce with
+`python scripts/run_search_variants.py beta0` and `python scripts/analyse_cost_function.py`.
