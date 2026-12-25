@@ -1272,6 +1272,13 @@ own swaps and changed no ESP, depth or layout.
 `results/sabre_swap_correction/corrections.csv`. The same overcount is in the `sabre_swaps` column of
 `results/hardware/plan_candidates.csv`, which no reported result uses.
 
+**Correction to this entry, 25 December 2026.** It said hardware results are unaffected and named only
+`plan_candidates.csv`. That was incomplete. The overcount is also in the `swaps` field of
+`results/hardware/jobs.jsonl` for `rand_6_s1000` and `rand_6_s1005` on all three days, and it was printed in
+one table of `docs/HARDWARE_LOG.md`, which now carries an erratum. The measured fidelities, their intervals,
+the verdicts, the circuit selection and the predicted ESP do not use a SWAP count and are unaffected. The
+full scope is in `docs/DECISIONS.md` D-61 and `results/sabre_swap_correction/scope.csv`.
+
 ## Status roll-up, 19 December 2026 (supersedes the earlier roll-ups in this file)
 
 The previous roll-up ("Open issues after this branch: K-14 only, plus the partially-closed K-13")

@@ -889,3 +889,54 @@ owner asked for both. The merge is a fast-forward, so no commit was rewritten an
 `docs/HARDWARE_LOG.md` and `results/run-manifest.txt` is unchanged. Every other branch and tag was already
 contained in `week3-experiments`, and none was deleted. Before merging, 388 tests passed plain and under
 `python -O`. New changes are tried on `experiments` and reach `master` only when the owner says so.
+
+**D-60. The SWAP-counting bug, described in full (25 Dec 2026). Adds to D-48.**
+
+- **What was counted wrongly.** Some random circuits contain `swap` gates of their own. The scorer counted
+  every gate named `swap` in SABRE's output as one that SABRE had inserted, so the circuit's own swaps were
+  charged to SABRE. CANDOR's scorer never did this. **The error favoured CANDOR.** The noise-weighted SWAP
+  cost of SABRE was inflated by the same gates.
+- **Where.** The test `if op.name == "swap":` in the metrics loop of `candor/qiskit_bench.py`.
+- **When.** Introduced on 12 November 2026 in `e74f5a1`, with the first Qiskit benchmark. On 23 December
+  `7d03fe7` moved the loop unchanged into `_metrics_from_transpiled`, which every Qiskit baseline then
+  shared. Fixed on 25 December in `7cb7928`.
+- **What it could not touch.** Predicted ESP, which prices a SWAP as three CX under either rule, and depth,
+  which is read from the routed circuit and not from this count.
+- **Test.** `tests/test_program_swaps.py` has 19 cases. All pass on the fixed code. Run against `08c3fa3`, the
+  commit before the fix, all 16 SABRE cases fail. The 3 that pass are CANDOR's, whose count was always right.
+
+**D-61. Everything the bug reached (25 Dec 2026).** Counted by `scripts/check_swap_bug_scope.py` into
+`results/sabre_swap_correction/scope.csv`. Published and corrected statistics are in `corrections.csv` beside
+it.
+
+| Record | SABRE counts wrong | Effect |
+|---|---|---|
+| `results/sabre_matrix/` (each of a, b, b-decay, c) | 26 of 68 | Finished searches vs b-decay: 18 / 11 / 0 becomes **13 / 16 / 0**, median −1.00 becomes **0.00**, mean −1.72 becomes **−1.31** |
+| `VERDICT_V2.md` | uses the rows above | All three conditions still pass; 1 and 3 now with nothing to spare. Erratum added |
+| `SUMMARY.md` (v1 verdict) | uses the rows above | Still fails, on one ground instead of two. Erratum added |
+| `docs/SABRE_COMPARISON_PLAN.md` 7.1, 7.2 | criteria unaffected | Erratum added beneath 7.2 |
+| `results/week3/benchmark_set.csv` | 52 of 136 | Finished searches vs SABRE: 20 / 9 / 0 becomes **15 / 14 / 0**, ratio 0.833 becomes **0.889** |
+| `results/week3/scaling.csv` | 24 of 96 | Random-circuit ratios rise by up to 0.03. QAOA unchanged |
+| `results/week3/noisy_simulation.csv` | 18 of 42 | SWAP column only. Simulated fidelities unaffected |
+| `results/week3/structure_runs.csv` | 0 of 396 | None |
+| `docs/WEEK3_FINDINGS.md` | uses the rows above | Tables were corrected in place on 25 December with a dated note; it is a findings report, not a pre-registration |
+| **Hardware, `jobs.jsonl` days 1, 2, 3** | **2 of 6 on each day** | `rand_6_s1000` too high by 1, `rand_6_s1005` by 2. Record not edited |
+| **`docs/HARDWARE_LOG.md`** | **1 table** | Four printed SABRE counts too high. Erratum added |
+| Hardware fidelities, intervals, day comparisons, prediction check | none | No file or script behind them holds or reads a SWAP count |
+| `results/hardware/plan_candidates.csv` | 13 of 36 | Not used to select circuits and not quoted |
+| `docs/CASE_RAND7_S1006.md` | 0 | `rand_7_s1006` has no swaps of its own |
+| `results/results.csv` | 0 of 28 | None of its circuits has a swap of its own |
+| `README.md` | 0 | Every SABRE figure there was already corrected, or comes from `results/results.csv` |
+| `docs/PROJECT_REPORT.md` 3.8 | 1 figure | Still said 0.83×. Now 0.89× |
+| `results/expanded_matrix/` | 0 | Run after the fix |
+
+**D-62. The task stops after Phase 1 (25 Dec 2026).** The task said to stop if the hardware analyses are
+affected, and not to start the cost-function experiment if the bug reached them. It reached the hardware job
+records and one published table, and no measured result. That is enough to apply the rule as written, so the
+TOQM notes, the cost-function experiment and the new heuristic were not started. Whether the rule was meant
+to cover a wrong SWAP count beside unaffected fidelities is the owner's decision.
+
+**D-63. The one SWAP loss is written up and nothing was changed for it (25 Dec 2026).**
+`docs/CASE_LOSS.md`. On `rand_10_s2418` CANDOR used 14 SWAPs against SABRE's 13 because two SWAPs on a better
+coupler cost 0.0097 less than one on the worst coupler of the device. That is the cost function doing what it
+is defined to do.

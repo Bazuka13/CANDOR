@@ -1,5 +1,8 @@
 # Verdict under criterion v2
 
+> **ERRATUM, 25 December 2026.** SABRE's SWAP counts in this file are too high for 13 of the 34 circuits.
+> The text and numbers below are left as published. Corrected figures are in the erratum at the end.
+
 Computed 23 December 2026 from the CSVs already in this directory. **No configuration
 was re-run and no CSV was modified**; every number below is read from
 `config_*.csv` as committed in `f4ddca5`.
@@ -217,3 +220,40 @@ criterion was met.
 37 the greedy fallback is far worse than any SABRE configuration (`SUMMARY.md` §5, §9).
 
 **Still simulation.** Synthetic calibration; ESP is a model prediction.
+
+---
+
+## ERRATUM, 25 December 2026
+
+Everything above this block, except the pointer under the title, is as published on 23 December 2026.
+
+**Cause.** The scorer counted every gate named `swap` in SABRE's output as one the router had inserted. Some
+random circuits contain `swap` gates of their own, so those were charged to SABRE. CANDOR's counts never
+included them, so **the error favoured CANDOR**. It affected 13 of the 34 circuits, by 1 to 3 SWAPs each
+(`docs/KNOWN_ISSUES.md` K-32, `docs/DECISIONS.md` D-60).
+
+**Who found it.** This project's own audit, on 25 December 2026. No reviewer or outside reader reported it.
+
+| v2 condition | Published | Corrected | Result |
+|---|---|---|---|
+| 1, (qroute) vs (b-decay) | median −1.00 [−3.00, 0.00], mean −1.72 [−2.83, −0.80], 18 / 11 / 0 | median **0.00** [−2.00, 0.00], mean **−1.31** [−2.41, −0.48], **13 / 16 / 0** | still passes |
+| 2, (qroute) vs (b) | median −1.00 [−3.00, 0.00], mean −1.93 [−3.10, −0.93], 20 / 9 / 0 | median **−1.00** [−2.00, 0.00], mean **−1.52** [−2.73, −0.59], **15 / 14 / 0** | still passes |
+| 3, (d) vs (c) | median −1.00 [−2.00, 0.00], mean −0.62 [−1.37, +0.41], 17 / 11 / 1 | median **0.00** [−2.00, 0.00], mean **−0.21** [−0.97, +0.78], **10 / 16 / 3** | still passes |
+
+**Conditions 1 and 3 now pass with nothing to spare**: the rule is a median of at most 0, and both are
+exactly 0.
+
+**What else changes in this file.**
+
+- "18 wins and 0 losses against (b-decay), 17 wins and 1 loss on the layout-held comparison" becomes 13 wins
+  and 0 losses, and 10 wins and 3 losses.
+- "Both medians are −1.00" no longer holds: they are 0.00 against (b-decay) and −1.00 against (b).
+- In "Exact rows used", the (b), (b-decay) and (c) columns are too high by the circuit's own SWAPs:
+  `rand_6_s1000`, `rand_6_s1015`, `rand_6_s1025` and `rand_7_s1021` by 1, and `rand_6_s1005` by 2. The other
+  ten circuits in that table are correct.
+
+**What does not change.** Every CANDOR count, condition 4, depth, predicted ESP, and the comparison of (c)
+with (a), where both sides carry the same error.
+
+The CSV files in this directory are not edited. Published and corrected values are in
+`results/sabre_swap_correction/corrections.csv`.

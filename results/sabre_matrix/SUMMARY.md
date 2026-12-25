@@ -1,5 +1,8 @@
 # SABRE comparison matrix — results
 
+> **ERRATUM, 25 December 2026.** SABRE's SWAP counts in this file are too high for 13 of the 34 circuits.
+> The text and numbers below are left as published. Corrected figures are in the erratum at the end.
+
 Run 22–23 December 2026 against the pre-registered design in
 `docs/SABRE_COMPARISON_PLAN.md`. The plan was written and committed (`67ba0f1`) before
 any configuration ran, and was not changed afterwards.
@@ -312,3 +315,42 @@ Reproduce with:
 python scripts/run_sabre_matrix.py --out results/sabre_matrix
 python scripts/analyse_sabre_matrix.py --dir results/sabre_matrix
 ```
+
+---
+
+## ERRATUM, 25 December 2026
+
+Everything above this block, except the pointer under the title, is as published on 23 December 2026.
+
+**Cause.** The scorer counted every gate named `swap` in SABRE's output as one the router had inserted. Some
+random circuits contain `swap` gates of their own, so those were charged to SABRE. CANDOR's counts never
+included them, so **the error favoured CANDOR**. It affected 13 of the 34 circuits, by 1 to 3 SWAPs each
+(`docs/KNOWN_ISSUES.md` K-32, `docs/DECISIONS.md` D-60).
+
+**Who found it.** This project's own audit, on 25 December 2026. No reviewer or outside reader reported it.
+
+**The v1 verdict in section 10 is still FAILED, on one ground instead of two.**
+
+| v1 test | Published | Corrected |
+|---|---|---|
+| Condition 1 | 29 of 29 at least as good, pass | unchanged |
+| Condition 2 | median −1.00 [−3.00, 0.00], pass | median **0.00** [−2.00, 0.00], pass |
+| Condition 3 | (b-decay) estimate −1.00 is outside [0.00, +1.00], **fail** | estimate **0.00** is inside, at the very edge, **pass** |
+| Weakening test | heuristic explains about 10% of the (b) margin, not triggered | about 14% by the mean, not triggered. The two medians no longer agree: −1.00 and 0.00 |
+| Failure test 1 | 18 wins, 0 losses, not triggered | **13 wins, 0 losses**, not triggered |
+| Failure test 2 | loses to (d) 6 / 10 / 13, **triggered** | unchanged, **triggered** |
+
+**Other comparisons on finished searches.** Differences between two SABRE configurations do not change,
+because both sides carry the same error.
+
+| Pair | Published W / T / L, mean | Corrected W / T / L, mean |
+|---|---|---|
+| (qroute) vs (b-decay) | 18 / 11 / 0, −1.72 | **13 / 16 / 0, −1.31** |
+| (qroute) vs (b) | 20 / 9 / 0, −1.93 | **15 / 14 / 0, −1.52** |
+| (qroute) vs (c) | 13 / 9 / 7, −0.34 | **10 / 10 / 9, +0.07** |
+| (qroute) vs (a) | 9 / 11 / 9, +0.17 | **6 / 12 / 11, +0.59** |
+| (d) vs (c) | 17 / 11 / 1, −0.62 | **10 / 16 / 3, −0.21** |
+
+SABRE's SWAP totals and medians in sections 4, 5 and 9 are too high as well. ESP and depth are not affected.
+The CSV files in this directory are not edited. Published and corrected values are in
+`results/sabre_swap_correction/corrections.csv`.

@@ -379,6 +379,20 @@ Day 3 re-routed on the new two-qubit data, so the SWAP counts are not day 2's:
 Eight of the twelve routings changed in SWAP count or depth. This is the first day of the
 three on which routing responded to fresh two-qubit calibration.
 
+> **ERRATUM, 25 December 2026.** Two SABRE entries in the table above are too high. The table is left as
+> published. The counter had included `swap` gates that were already in the circuit (`KNOWN_ISSUES` K-32).
+>
+> | Circuit | SABRE as published | SABRE corrected |
+> |---|:---:|:---:|
+> | rand_6_s1000 | 8 → 8 | **7 → 7** |
+> | rand_6_s1005 | 12 → **13** | 10 → **11** |
+>
+> CANDOR's counts and the other four circuits are correct. "Eight of the twelve routings changed" still
+> holds, because the error is the same on both days. **No fidelity, interval or verdict in this log uses a
+> SWAP count, so none changes.** The same two circuits carry the error in the `swaps` field of
+> `results/hardware/jobs.jsonl` on all three days (day 1: 8 and 12). That file is the submission record and
+> is not edited. This project's own audit found the error.
+
 ### Layout: day 3 occupies a different region of the device
 
 | Day | Physical qubits used (union over the six circuits) |

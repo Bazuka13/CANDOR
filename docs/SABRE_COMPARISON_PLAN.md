@@ -320,6 +320,34 @@ difference in scope rather than in routing quality. They are reported because th
 real limitations, not because they are being tested.
 
 
+> ### ERRATUM to sections 7.1 and 7.2, 25 December 2026
+>
+> The criteria above are unchanged. The SWAP counts they were judged on were wrong.
+>
+> **Cause.** The scorer counted every gate named `swap` in SABRE's output as one the router had inserted. Some
+> random circuits contain `swap` gates of their own, so those were charged to SABRE. CANDOR's counts never
+> included them, so **the error favoured CANDOR**. It affected 13 of the 34 circuits, by 1 to 3 SWAPs each
+> (`docs/KNOWN_ISSUES.md` K-32, `docs/DECISIONS.md` D-60).
+>
+> **Who found it.** This project's own audit, on 25 December 2026. No reviewer or outside reader reported it.
+>
+> | v2 condition | Published | Corrected | Result |
+> |---|---|---|---|
+> | 1, (qroute) vs (b-decay) | median −1.00 [−3.00, 0.00], mean −1.72 [−2.83, −0.80], 18 / 11 / 0 | median **0.00** [−2.00, 0.00], mean **−1.31** [−2.41, −0.48], **13 / 16 / 0** | still passes |
+> | 2, (qroute) vs (b) | median −1.00 [−3.00, 0.00], mean −1.93 [−3.10, −0.93], 20 / 9 / 0 | median **−1.00** [−2.00, 0.00], mean **−1.52** [−2.73, −0.59], **15 / 14 / 0** | still passes |
+> | 3, (d) vs (c) | median −1.00 [−2.00, 0.00], mean −0.62 [−1.37, +0.41], 17 / 11 / 1 | median **0.00** [−2.00, 0.00], mean **−0.21** [−0.97, +0.78], **10 / 16 / 3** | still passes |
+>
+> **Conditions 1 and 3 now pass with nothing to spare**: the rule is a median of at most 0, and both are
+> exactly 0.
+>
+> **v1 (section 7.1) still fails, on one ground instead of two.** Its condition 3 asks whether the interval
+> against (d), [0.00, +1.00], contains the (b-decay) estimate. That estimate was −1.00 and is now 0.00, so
+> the condition is met, at the very edge of the interval. The second failure test is not affected by the bug
+> and still triggers: CANDOR loses to (d) on 13 pairs and wins 6.
+>
+> Published and corrected values are in `results/sabre_swap_correction/corrections.csv`.
+
+
 ## 8. Status
 
 **No configuration in this plan has been run.** Nothing will be run until this plan is approved.

@@ -320,7 +320,7 @@ count — are the right things to measure, which is why those columns are report
 
 | Mechanism | Source | Their reported effect | CANDOR's measured effect | Verdict |
 |---|---|---|---|---|
-| A\* with frontier-restricted SWAPs | Zulehner et al. | 24.0% fewer gates than Qiskit, 16-qubit device | Median 0.83× SABRE's SWAPs where the search completes | Reproduces the qualitative result on a different device and metric; adds the restriction-gap measurement their paper leaves open |
+| A\* with frontier-restricted SWAPs | Zulehner et al. | 24.0% fewer gates than Qiskit, 16-qubit device | Median 0.89× SABRE's SWAPs where the search completes | Reproduces the qualitative result on a different device and metric; adds the restriction-gap measurement their paper leaves open |
 | Commutation-aware dependency graph | Itoko et al. | 23.8% fewer added gates than ZPW, commutation alone | Mean 8.4%, median 0%, up to 40%; never worse | **Falls well short.** Rules incomplete, no Bridge gates, far smaller circuits |
 | Noise-weighted routing costs | Murali et al. | 2.9× average success-rate gain over Qiskit | Fidelity differences of 0.01–0.03 on hardware | Not comparable: the fair protocol holds qubit allocation fixed, removing the largest term |
 | Measuring the optimality gap | Tan & Cong | Depth gaps 1.5×–45× for production tools | 0 extra SWAPs on 200 of 200 small instances | Consistent in approach; far smaller scope, not extrapolated |
