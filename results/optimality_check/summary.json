@@ -1,5 +1,5 @@
 {
-  "verdict": "No instance shows CANDOR returning MORE SWAPs than the exact solver from the same fixed initial layout while its optimal flag is True. The 5.7 stop condition did not fire, with the commutation-aware DAG both enabled and disabled.",
+  "verdict": "No instance shows CANDOR returning MORE SWAPs than QMAP from the same initial layout while its optimal flag is True. This comparison does not match gate order, so it is not by itself evidence of optimality; matched_order.csv is.",
   "confirmed_bugs": [],
   "localisation": "The optimal flag behaves identically with commutation on and off, so nothing here localises a defect to the relaxed state space.",
   "run_truncated": {
@@ -123,7 +123,7 @@
     "use_subsets": false,
     "timeout_s": 90
   },
-  "note": "QMAP's exact mapper searches over the initial layout as well as the routing, so its SWAP count is a lower bound on what any router reaches from a fixed layout. The fixed-layout columns, which hand QMAP's own layout back to CANDOR, are the like-for-like comparison; the own-layout columns measure CANDOR's greedy placement, not its search.",
+  "note": "QMAP chooses the initial layout as well as the routing, so own_layout_candor_higher is expected and is not a defect. QMAP also keeps the listed gate order while CANDOR keeps only dependency order, so QMAP's count is NOT a lower bound on CANDOR's and a lower CANDOR count is not a win. For the comparison under matched gate order see matched_order.csv (scripts/recheck_optimality.py) and docs/OPTIMALITY_CHECK.md.",
   "fallback_rates": {
     "benchmark_set": {
       "A*-hop / qaoa": {

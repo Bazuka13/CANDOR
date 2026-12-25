@@ -1,14 +1,12 @@
 # Admissibility of CANDOR's heuristic
 
-**Status: argued here, and checked against an independent solver on 5-7 qubit instances
-(24 December 2026). Not a proof checked by a third party.** This document is an argument.
-Section 5 records the check: `scripts/verify_optimality.py` compares CANDOR against MQT
-QMAP's exact (SMT-based) mapper, and the outcome is in `docs/OPTIMALITY_CHECK.md`. That
-check found **no instance where CANDOR returns more SWAPs than the exact solver from the
-same fixed initial layout while its optimal flag is True**, with the commutation-aware DAG
-both on and off. It covers 5-7 qubits only, and it does not establish that the argument
-below is correct at the 68-qubit widths the study reports. Read that file, in particular
-its fallback rate, before quoting anything here as established.
+**Status: argued here, and checked against exact references on 5-7 qubit instances (25 December
+2026). Not a proof checked by a third party.** Section 5 records the check. CANDOR matched an
+exact reference on **90 of 90** comparisons, with both sides under the same gate-order rule, and
+matched MQT QMAP's exact mapper on **14 of 14**; see `docs/OPTIMALITY_CHECK.md`. That covers
+5-7 qubits at β = 0 only. It does not establish that the argument below holds at the 68-qubit
+width the study reports, where more than half of the searches do not finish. Read the fallback
+rate before quoting anything here as established.
 
 The claim this document supports, and no more:
 
@@ -166,24 +164,28 @@ explicitly:
   routing, and its `initial_layout` configuration field does not constrain it (verified by
   running it with each `InitialLayout` setting and getting the same answer). CANDOR routes
   from a fixed placement. The script therefore runs **two** comparisons: one from CANDOR's
-  own placement, where QMAP's count is a lower bound and CANDOR exceeding it is expected
-  rather than a defect; and one where **QMAP's own chosen initial layout is handed to
-  CANDOR**, which holds the layout equal and is the comparison that can actually falsify
-  section 2.
+  own placement, where CANDOR exceeding QMAP is expected rather than a defect, because only
+  QMAP chose its layout; and one where **QMAP's own chosen initial layout is handed to
+  CANDOR**, which holds the layout equal.
+- **Gate order.** QMAP keeps the two-qubit gates in the order the circuit lists them; CANDOR
+  keeps only the order that dependencies force. The first version of this check missed that.
+  `scripts/recheck_optimality.py` compares both sides under one rule at a time, and uses an
+  independent exact search for the two rules QMAP does not implement. This is the comparison
+  that can falsify section 2.
 
 The result, including the fallback trigger rate without which an optimality claim is
 unfalsifiable, is in [`OPTIMALITY_CHECK.md`](OPTIMALITY_CHECK.md).
 
-**Outcome, 24 December 2026.** 16 instances at 5-7 qubits, each run with the commutation-aware
-DAG on and off. Of the 14 instances per setting that the exact solver solved inside its budget,
-the fixed-layout comparison **agreed on 13 and showed CANDOR returning *fewer* SWAPs on 1**
-(`qft_6@grid_2x3`, 5 against 6, unitary check passing) - which `OPTIMALITY_CHECK.md` §4.2
-attributes to a third difference in problem statement, not to a CANDOR advantage.
-**CANDOR was never higher.** The counts are identical with commutation on and off, so nothing
-localises a defect to the relaxed state space.
+**Outcome, 25 December 2026.** 16 instances at 5-7 qubits. Under matched rules CANDOR's SWAP
+count equalled the exact minimum on **30 of 30** comparisons in written order, **30 of 30** in
+dependency order and **30 of 30** with commutation, and equalled QMAP's on **14 of 14**. It was
+never higher and never lower.
 
-Two limits of that outcome belong here rather than only in the results file. The planned 8-,
-9- and 10-qubit widths were **not run**: the exact solver was exceeding its timeout budget and
-would have returned timeouts, not counts. And the fallback rate on the 68-qubit benchmark set
-is **50-75% on QAOA and 55-60% on random circuits**, so the argument in this file applies to a
-minority of the rows in the headline run, however sound it is where the search completes.
+An earlier version of this section reported 13 of 14 against QMAP, with CANDOR lower on
+`qft_6@grid_2x3` (5 against 6). The cause is the gate-order rule, not a CANDOR advantage: given
+the same circuit in CANDOR's order, QMAP also returns 5 (`OPTIMALITY_CHECK.md` §4.1).
+
+Two limits belong here as well as in the results file. The planned 8-, 9- and 10-qubit widths
+were **not run**. And the fallback rate on the 68-qubit benchmark set is **50-75% on QAOA and
+55-60% on random circuits**, so the argument in this file applies to a minority of those rows,
+however sound it is where the search completes.

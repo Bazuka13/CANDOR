@@ -20,8 +20,7 @@ There is a second mismatch the task's cost-model fix does not cover, and it deci
 numbers must be read. QMAP's exact mapper searches over the **initial layout as well as the
 routing**; its `Configuration.initial_layout` field does not constrain it (checked by running
 it under each `InitialLayout` setting and getting the same answer). CANDOR routes from a fixed
-initial placement. QMAP is therefore solving a strictly larger problem, and its SWAP count is
-a **lower bound** on anything CANDOR can return from a fixed layout.
+initial placement.
 
 So the script runs two comparisons per instance:
 
@@ -30,10 +29,16 @@ So the script runs two comparisons per instance:
                 layout plus routing, and only QMAP searched the layout.
 
   fixed-layout  QMAP's chosen initial layout is read back off the mapped circuit and handed
-                to CANDOR via `route(initial_layout=...)`. Now both tools route from the same
-                layout, and QMAP's count is the exact minimum from it. CANDOR returning MORE
-                SWAPs here, while its own `optimal` flag is True, is a confirmed bug in the
-                search -- this is the comparison that can falsify docs/ADMISSIBILITY.md.
+                to CANDOR via `route(initial_layout=...)`, so both route from the same layout.
+                CANDOR returning MORE SWAPs here, while its own `optimal` flag is True, is a
+                confirmed bug in the search.
+
+GATE ORDER IS NOT MATCHED HERE
+------------------------------
+QMAP keeps the two-qubit gates in the order the circuit lists them; CANDOR keeps only the order
+dependencies force. CANDOR can therefore correctly return FEWER SWAPs than QMAP's exact minimum,
+so a lower count here is not a win and an equal one is not by itself proof of optimality.
+`scripts/recheck_optimality.py` is the comparison under matched rules.
 
 COMMUTATION
 -----------
@@ -404,6 +409,13 @@ def _write_csv(path: str, rows: List[Dict[str, Any]]) -> None:
         w.writerows(rows)
 
 
+NOTE = ("QMAP chooses the initial layout as well as the routing, so own_layout_candor_higher is "
+        "expected and is not a defect. QMAP also keeps the listed gate order while CANDOR keeps "
+        "only dependency order, so QMAP's count is NOT a lower bound on CANDOR's and a lower "
+        "CANDOR count is not a win. For the comparison under matched gate order see "
+        "matched_order.csv (scripts/recheck_optimality.py) and docs/OPTIMALITY_CHECK.md.")
+
+
 def summarise(rows, args, confirmed_bugs) -> Dict[str, Any]:
     def subset(commute: str):
         return [r for r in rows if r["commutation"] == commute]
@@ -451,10 +463,7 @@ def summarise(rows, args, confirmed_bugs) -> Dict[str, Any]:
                             "max_nodes": MAX_NODES, "time_limit": None},
         "qmap_timeout_s": args.timeout,
         "qubit_range": [args.min_qubits, args.max_qubits],
-        "note": ("QMAP's exact mapper searches over the initial layout as well as the routing, so "
-                 "its SWAP count is a LOWER BOUND on anything CANDOR can return from a fixed "
-                 "layout. own_layout_candor_higher is therefore expected and is not a defect; only "
-                 "fixed_layout_candor_higher with optimal=True is a bug."),
+        "note": NOTE,
         "fallback_rates": fallback_rates(),
     }
 
