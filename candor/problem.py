@@ -111,6 +111,7 @@ class RoutingProblem:
         dag: DependencyDAG,
         beta: float = 1.0,
         gate_weight: float = 0.0,
+        heuristic: str = "hop",
     ) -> None:
         """Initialize the routing problem environment.
 
@@ -119,7 +120,12 @@ class RoutingProblem:
             dag: DependencyDAG representing circuit operations and commutation rules.
             beta: Noise penalty multiplier on coupler calibration error rates.
             gate_weight: Optional weight on gate errors during search.
+            heuristic: "hop" (default) counts each SWAP still needed as 1. "noise" counts it
+                as 1 + beta * (lowest coupler error on the device), the least any SWAP can
+                cost. Both are admissible (docs/ADMISSIBILITY.md, docs/C1_RESULT.md).
         """
+        if heuristic not in ("hop", "noise"):
+            raise ValueError(f"Unknown heuristic '{heuristic}'. Choose 'hop' or 'noise'.")
         if dag.n_qubits > hw.n:
             raise ValueError(
                 f"Circuit requires {dag.n_qubits} qubits, but target hardware region has only {hw.n}."
@@ -135,6 +141,10 @@ class RoutingProblem:
         for u, v in hw.edges:
             cost = 1.0 + beta * hw.err(u, v)
             self.swap_cost[(u, v)] = self.swap_cost[(v, u)] = cost
+
+        # Least cost of one remaining SWAP, in the units h() counts.
+        self.heuristic: str = heuristic
+        self.h_unit: float = min(self.swap_cost.values(), default=1.0) if heuristic == "noise" else 1.0
 
     def settle(
         self,
@@ -243,13 +253,17 @@ class RoutingProblem:
         by at most 1. Hence, a gate currently at distance d requires at least d - 1 SWAPs.
         Taking the maximum over all currently ready gates establishes a guaranteed
         under-estimate of remaining cost.
+
+        With `heuristic="noise"` the count is multiplied by the least cost any SWAP on the
+        device can have. The argument is the same: at least d - 1 more SWAPs, each costing
+        at least that much.
         """
         if not node.frontier:
             return 0.0
         gates, D, l2p = self.dag.gates, self.D, node.l2p
         return float(
             max(D[l2p[gates[gi].qubits[0]]][l2p[gates[gi].qubits[1]]] - 1 for gi in node.frontier)
-        )
+        ) * self.h_unit
 
     @staticmethod
     def trace_ops(node: Node) -> List[Tuple[Any, ...]]:
