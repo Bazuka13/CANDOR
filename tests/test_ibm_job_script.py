@@ -25,6 +25,7 @@ IBM_SCRIPTS = {
     "ibm_day_run.py": {"backend"},      # one planned day; submits only with --submit
     "compare_calibrations.py": {"backend"},   # read-only calibration comparison
     "router_resources.py": {"job"},     # read-only: qubits and couplers each router used
+    "hw3_run.py": {"backend", "job"},   # third series; sends only with --owner-approves-submission
 }
 
 

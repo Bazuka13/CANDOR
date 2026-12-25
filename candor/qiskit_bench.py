@@ -489,7 +489,7 @@ def build_sabre_decay_pass_manager(
 def qiskit_sabre_decay_route(
     circ: QuantumCircuit,
     hw: Hardware,
-    beta: float = 5.0,
+    beta: float = 10.0,
     seed: int = 42,
     initial_layout: Optional[List[int]] = None,
     display_name: str = "Qiskit-Sabre-L0-decay",
@@ -624,7 +624,7 @@ def sabre_reverse_traversal_layout(
 def qiskit_sabre_own_layout_route(
     circ: QuantumCircuit,
     hw: Hardware,
-    beta: float = 5.0,
+    beta: float = 10.0,
     seed: int = 42,
     display_name: str = "Qiskit-Sabre-L0-ownlayout",
 ) -> Tuple[RouteResult, Dict[str, Any]]:

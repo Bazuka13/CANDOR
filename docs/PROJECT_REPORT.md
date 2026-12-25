@@ -321,13 +321,20 @@ t|ket⟩ was added as a second baseline on 25 December 2026 (section 7.8). It is
 environment, so `reproduce.sh` does not rebuild that comparison. The papers' other relevance is that two-qubit gate depth and count — not total gate
 count — are the right things to measure, which is why those columns are reported throughout.
 
+**What the t|ket⟩ compiler paper says about noise** (Sivarajah et al., [R28] in `docs/REFERENCES.md`, read by the
+owner). They tried scoring SWAPs by estimated noise while routing. The score could not reliably tell when more
+SWAPs would improve fidelity, and minimising SWAPs generally gave better results (their section 7.2). They give
+no data for this. Our cost-function experiment (section 7.9) agrees over all circuits, from an independent exact
+search, and adds a size and an interval. Noise-aware placement did help them (their sections 7.1 and 9.2.4).
+
 ### 3.8 Zhang et al. — TOQM, the nearest exact A\* router
 
 The owner read this paper in full on 25 December 2026 ([R6] in `docs/REFERENCES.md`).
 
 **Their logic.** An A\* search with an admissible heuristic: the maximum over the remaining gates of
 $t_{min}(g) + len(g)$, counted in cycles. This is the same kind of bound as CANDOR's. CANDOR counts SWAPs, and
-takes the maximum over the gates that are ready now rather than all remaining ones.
+takes the maximum over the gates that are ready now rather than all remaining ones. TOQM's choice was added as an
+option (`heuristic="remaining"`) and tested on 25 December 2026. The idea is theirs (section 7.10).
 
 **A different objective.** TOQM minimises total execution time in cycles, which is the depth of the finished
 circuit. CANDOR minimises noise-weighted SWAPs and never looks at depth. That is part of the explanation for

@@ -128,6 +128,16 @@ Two choices here are more conservative or more explicit. Neither is a claim that
 - **Reopening.** They do not discuss a closed set or reopening. Here, a state reached again by a cheaper path is
   reopened (section 2.4), which is what makes admissibility enough on its own.
 
+### 2.6 The bound over all remaining gates (`heuristic="remaining"`)
+
+Added 25 December 2026. This optional heuristic takes the maximum over **all** remaining two-qubit gates, not only
+the ready ones. **The idea is TOQM's [R6], not ours.** Sections 2.1 and 2.2 apply unchanged, because they use only
+that a gate at distance $d$ still has to run, and every remaining gate does. The ready gates are among the
+remaining ones, so this bound is never below the default one.
+
+It was checked before it was used. None of 523,662 states with an exactly computed remaining cost had $h$ above
+that cost, and none of 1,561 states along 258 finished routes did (`results/fallback_experiment/admissibility.csv`).
+
 ---
 
 ## 3. What the claim excludes
@@ -140,7 +150,7 @@ Each of these is part of the *model*, so nothing in section 2 says anything abou
 | **Frontier-restricted candidates** (`restrict_swaps=True`, the **default**) | The action set is pruned to couplers touching a frontier-occupied qubit. `RouteResult.optimal` is left `False` whenever this is on. Its measured cost is 0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits (`results/restriction_gap.csv`); it is **unmeasured** on the 68-qubit device (`KNOWN_ISSUES` K-13). |
 | **Weighted search** ($w > 1$) | Bounded sub-optimal by construction. `RouteResult.optimal` is `False`. |
 | **Budget-exhausted runs** | The greedy fail-safe produces the route. No guarantee of any kind, and the `fallback` flag marks every such row (`KNOWN_ISSUES` K-3). |
-| **Gates outside the frontier** | $h$ maxes over ready gates only. Maxing over all remaining gates would also be admissible and tighter; the implementation does not. |
+| **Gates outside the frontier** | The default $h$ maxes over ready gates only. Maxing over all remaining gates is also admissible and never looser; it is available as an option (section 2.6). |
 | **Anything but SWAPs** | No bridge gates, no re-synthesis, no mirroring. A method with a larger action space can beat this one without contradicting anything here. |
 
 `RouteResult.optimal` is set by exactly one line, and it encodes the conditions above:

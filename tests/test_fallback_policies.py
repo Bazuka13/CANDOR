@@ -3,14 +3,19 @@
 The bound is TOQM's idea ([R6]). The full admissibility check is
 scripts/check_c1_admissibility.py --heuristic remaining.
 """
+import csv, inspect, os, sys
+
 import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
 from candor.astar import BEST_FINISH_K, HANDOVER_POLICIES, astar_route, complete_greedily
 from candor.baselines import greedy_finish
 from candor.benchmarks import qaoa_maxcut, random_cx
 from candor.circuit import DependencyDAG, prepare_circuit
 from candor.hardware import heavy_hex
-from candor.pipeline import route
+from candor.pipeline import FROZEN_V0_2, route
 from candor.placement import greedy_placement
 from candor.problem import RoutingProblem
 from tests.test_noise_heuristic import IDS, SOME, problem
@@ -117,3 +122,27 @@ def test_policy_has_no_effect_on_a_finished_search():
 def test_unknown_policy_is_refused_even_when_the_search_would_finish():
     with pytest.raises(ValueError, match="Unknown hand-over policy"):
         route(qaoa_maxcut(6, p=1, degree=3, seed=1), heavy_hex(3, 3, seed=0), handover="best")
+
+
+def committed(path, circuit):
+    with open(os.path.join(ROOT, path), newline="", encoding="utf-8") as f:
+        return next(r for r in csv.DictReader(f) if (r["circuit"], r["calibration"]) == (circuit, "0"))
+
+
+def test_the_defaults_are_the_frozen_configuration():
+    defaults = {k: p.default for k, p in inspect.signature(route).parameters.items()}
+    assert {k: defaults[k] for k in FROZEN_V0_2} == FROZEN_V0_2
+    assert inspect.signature(astar_route).parameters["handover"].default == FROZEN_V0_2["handover"]
+
+
+def test_old_results_and_frozen_results_both_reproduce_on_a_fallback_row():
+    """The scripts behind the older files pin the old hand-over, so the new default cannot change them."""
+    from scripts.expanded_set import expanded_set
+    from scripts.run_sabre_matrix import route_row
+    entry = next(e for e in expanded_set() if e["name"] == "rand_7_s1016")
+    old = route_row("x", "A*-noise+comm", "", entry, 0)
+    new = route_row("x", "A*-noise+comm", "", entry, 0, heuristic=FROZEN_V0_2["heuristic"], handover=FROZEN_V0_2["handover"])
+    for row, path in ((old, "results/expanded_matrix/config_qroute.csv"), (new, "results/fallback_experiment/config_hop_best-finish.csv")):
+        reference = committed(path, "rand_7_s1016")
+        assert reference["fallback"] == "True" and {k: str(row[k]) for k in ("swaps", "esp", "depth")} == {k: reference[k] for k in ("swaps", "esp", "depth")}
+    assert new["swaps"] < old["swaps"]

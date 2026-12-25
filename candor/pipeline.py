@@ -97,9 +97,10 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
 # those results pass them explicitly, so a new default cannot change what they reproduce.
 BEFORE_V0_2: Dict[str, str] = dict(heuristic="hop", handover="lowest-h")
 
-# The configuration of the paper (docs/FREEZE_v0.2.md).
+# The configuration of the paper (docs/FREEZE_v0.2.md). These are also the defaults of route().
 FROZEN_V0_2: Dict[str, Any] = dict(
-    beta=10.0, weight=1.0, max_nodes=20_000, restrict_swaps=True, region=False, placement="greedy", **BEFORE_V0_2)
+    beta=10.0, weight=1.0, max_nodes=20_000, restrict_swaps=True, region=False, placement="greedy",
+    heuristic="hop", handover="best-finish")
 
 # t|ket> baselines (docs/SABRE_COMPARISON_PLAN.md section 10). Kept out of METHODS because
 # they need pytket, which is not a pinned dependency: everything that iterates METHODS,
@@ -159,7 +160,7 @@ def route(
     hw: Hardware,
     method: str = "A*-noise+comm",
     *,
-    beta: float = 5.0,
+    beta: float = 10.0,
     placement: str = "greedy",
     region: bool = False,
     region_slack: int = 2,
@@ -174,7 +175,7 @@ def route(
     match_qiskit_layout: bool = True,
     initial_layout: Optional[Tuple[int, ...]] = None,
     heuristic: str = "hop",
-    handover: str = "lowest-h",
+    handover: str = "best-finish",
 ) -> Tuple[RouteResult, Dict[str, Any]]:
     """Compile and route an input quantum circuit onto target hardware coupling constraints.
 
@@ -216,7 +217,8 @@ def route(
             "remaining". See `RoutingProblem`. It changes how fast the search finishes,
             not what the cheapest route costs.
         handover: Which open state greedy completion starts from when the A* budget runs
-            out: one of `astar.HANDOVER_POLICIES`. No effect on a finished search.
+            out: one of `astar.HANDOVER_POLICIES`. No effect on a finished search. The default
+            completes the 100 most advanced open states and keeps the cheapest route.
         match_qiskit_layout: Hand Qiskit the same initial placement CANDOR was
             given, so the two routers are compared on identical layouts. True by
             default; setting it False reintroduces the layout confound recorded

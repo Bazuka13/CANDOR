@@ -79,7 +79,7 @@ def astar_route(
     time_limit: Optional[float] = None,
     record_trace: int = 0,
     name: str = "A*",
-    handover: str = "lowest-h",
+    handover: str = "best-finish",
 ) -> RouteResult:
     """Execute A* search to find a low-noise, minimal-SWAP routing schedule.
 
