@@ -116,3 +116,54 @@ They are read from the 95% interval of the mean QAOA difference in measured fide
 - Nothing about CANDOR against SABRE or t|ket⟩.
 - Nothing about searches that do not finish, other devices, or larger circuits.
 - Three days are not three independent devices. The pairs share one processor.
+
+---
+
+## 9. Preparation and dry run (added 26 December 2026)
+
+Sections 1 to 8 are unchanged since `eb0c093`. **Nothing has been sent to IBM.** Everything in this section is
+simulation.
+
+**What is ready**
+
+| Piece | File |
+|---|---|
+| Circuit list, order and seeds: 60 QAOA candidates on 16 graphs, 18 random | `results/hardware_v3/circuits.json` |
+| Preparation and submission, a dry run unless told otherwise | `scripts/hw3_run.py` |
+| Analysis with the checks of section 5 and the outcomes of section 7 | `scripts/hw3_analyse.py` |
+| Tests | `tests/test_hardware_v3.py`, `tests/test_ibm_job_script.py` |
+
+The random list has 18 circuits and not 20, because only 18 in the sample fit the rule. No circuit was left out for a
+nearly uniform output.
+
+**One clarification of section 3.** Treating a coupler as absent can cut a qubit off from the rest of the device. Qubits
+that are cut off are now left out as well, for both sides. Without this the router can place a circuit on an isolated
+qubit and fail, which happened in the first try. The rule uses only the calibration.
+
+**Dry run.** Three days on a simulator of `ibm_fez` (`FakeFez`, calibration of 26 February 2025), 12 circuits a day,
+4,000 shots:
+
+- All 36 executed circuits were identified by gate counts, depth, measured qubits and couplers. Bit order and
+  noiseless output were checked for each.
+- The analysis wrote its three files, `pubs.csv`, `pairs.csv` and `summary.json`.
+- QAOA, β = 10 minus β = 0: mean **+0.0000 [−0.0026, +0.0026]** over 12 pairs. Random: +0.0021 [−0.0015, +0.0057] over 6.
+  The rule of section 7 gives "null, with a limit", which is what section 6 expects.
+- **In all 18 pairs both costs add the same number of SWAPs.** They differ only in which couplers they use.
+- To find those 18, 48 candidates were passed over: 29 because both costs gave the same route, 19 because a search
+  did not finish.
+
+**A simulator fault, found and avoided.** In the first dry run, four circuits of day 3 came back as all zeros and scored
+near 0. The same circuits are right when each is simulated alone, so the dry run now sends one circuit per call. The
+cause inside the simulator was not found. A real job still holds all 12 circuits. The analysis now prints a warning if
+a circuit scores below random output.
+
+**What the owner must approve, in this order**
+
+1. The freeze tag `v0.2-results` (`docs/FREEZE_v0.2.md`, section 6). The script refuses to send without it.
+2. A look at the day's plan on the live calibration. This reads the calibration and sends nothing:
+   `python scripts/hw3_run.py --day 1 --backend ibm_fez`
+3. **Each job separately, one per day:**
+   `python scripts/hw3_run.py --day 1 --backend ibm_fez --owner-approves-submission`
+4. After it has run: `python scripts/hw3_run.py --fetch JOB_ID`, then `python scripts/hw3_analyse.py`
+
+Expected use: about 15 QPU-seconds a job, 45 in all, of the 552 that remained on 21 December.

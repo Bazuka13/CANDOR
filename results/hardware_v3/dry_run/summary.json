@@ -1,0 +1,368 @@
+{
+ "source": "SIMULATION",
+ "jobs": [
+  "dryrun-day1",
+  "dryrun-day2",
+  "dryrun-day3"
+ ],
+ "backend": "fake_fez",
+ "router": {
+  "beta": 10.0,
+  "weight": 1.0,
+  "max_nodes": 20000,
+  "restrict_swaps": true,
+  "region": false,
+  "placement": "greedy",
+  "heuristic": "hop",
+  "handover": "best-finish"
+ },
+ "comparison": "beta 10 minus beta 0, Hellinger fidelity",
+ "outcome_qaoa": "NULL, WITH A LIMIT: no detectable difference, and any effect is smaller than 0.02",
+ "families": {
+  "qaoa": {
+   "pairs": 12,
+   "distinct_problems": 10,
+   "mean": 1.1083333333333358e-05,
+   "low": -0.002614340433067206,
+   "high": 0.002636507099733873,
+   "interval": "paired t",
+   "t_interval": [
+    -0.002614340433067206,
+    0.002636507099733873
+   ],
+   "bootstrap_interval": [
+    -0.0022965988636363638,
+    0.0022772791666666667
+   ],
+   "wins": 5,
+   "losses": 7,
+   "mean_swap_difference": 0.0,
+   "mean_predicted_difference": 0.00268325,
+   "same_sign": 5,
+   "mean_measured_minus_predicted": {
+    "beta10": 0.09189166666666666,
+    "beta0": 0.09456375
+   }
+  },
+  "random": {
+   "pairs": 6,
+   "distinct_problems": 6,
+   "mean": 0.0021051666666666666,
+   "low": -0.001496427429239507,
+   "high": 0.00570676076257284,
+   "interval": "paired t",
+   "t_interval": [
+    -0.001496427429239507,
+    0.00570676076257284
+   ],
+   "bootstrap_interval": [
+    -0.00017966666666666665,
+    0.004754333333333333
+   ],
+   "wins": 4,
+   "losses": 2,
+   "mean_swap_difference": 0.0,
+   "mean_predicted_difference": 0.002572333333333333,
+   "same_sign": 3,
+   "mean_measured_minus_predicted": {
+    "beta10": 0.07947266666666666,
+    "beta0": 0.07993983333333333
+   }
+  }
+ },
+ "passed_over": [
+  {
+   "day": 1,
+   "circuit": "qaoa_10",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_s200",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_s201",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_s202",
+   "family": "qaoa",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_s203",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 1,
+   "circuit": "rand_7_s2100",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 1,
+   "circuit": "rand_7_s2103",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_s200",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_s201",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_s202",
+   "family": "qaoa",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_s203",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_s213",
+   "family": "qaoa",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_s104",
+   "family": "qaoa",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_s215",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_s218",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_7_s2100",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_7_s2103",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_7_s2106",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_7_s2108",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_7_s2114",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_7_s2115",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_7_s2118",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_7_s2119",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_7_s2122",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 2,
+   "circuit": "rand_8_s2205",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s200",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s201",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s202",
+   "family": "qaoa",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s203",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s213",
+   "family": "qaoa",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_s104",
+   "family": "qaoa",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s215",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s218",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s224",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s206",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_s207",
+   "family": "qaoa",
+   "reason": "search did not finish (beta10)"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_7_s2100",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_7_s2103",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_7_s2106",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_7_s2108",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_7_s2114",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_7_s2115",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_7_s2118",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_7_s2119",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_7_s2122",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  },
+  {
+   "day": 3,
+   "circuit": "rand_8_s2205",
+   "family": "random",
+   "reason": "both costs gave the same route"
+  }
+ ],
+ "passed_over_by_reason": {
+  "qaoa: search did not finish (beta10)": 19,
+  "qaoa: both costs gave the same route": 7,
+  "random: both costs gave the same route": 22
+ }
+}
