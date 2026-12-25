@@ -883,3 +883,9 @@ two-qubit gates finished in either sample. Both rates are reported, each with it
 step left open when the project was renamed. The clone instructions, `PROJECT_BRIEF.md` and the link in
 `app.py` use the new address. GitHub redirects the old `Bazuka13/qroute` address, and earlier log entries
 that mention it are left as written.
+
+**D-59. `week3-experiments` is merged into `master`, and new work goes on `experiments` (25 Dec 2026).** The
+owner asked for both. The merge is a fast-forward, so no commit was rewritten and every hash quoted in
+`docs/HARDWARE_LOG.md` and `results/run-manifest.txt` is unchanged. Every other branch and tag was already
+contained in `week3-experiments`, and none was deleted. Before merging, 388 tests passed plain and under
+`python -O`. New changes are tried on `experiments` and reach `master` only when the owner says so.
