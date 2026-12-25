@@ -108,7 +108,8 @@ scheduling all exist, and the specific formulations this project uses are publis
   product-of-fidelities cost inside SABRE's routing search and runs on hardware. Our cost is of the same family.
 - *The heuristic.* Zulehner, Paler & Wille (2019) use max over the layer of $(|p|-1)\cdot 7$, which is
   this project's $\max(d-1)$ scaled by their 7-gate SWAP cost; TOQM (Zhang et al., ASPLOS 2021)
-  publishes an admissible max-over-remaining-gates heuristic with an optimality proof.
+  publishes an admissible max-over-remaining-gates heuristic with an optimality proof, for circuit time
+  rather than SWAP count (section 3.8).
 - *An A\* heuristic qubit mapper.* MQT QMAP (Wille & Burgholzer) already ships one, pip-installable.
   It is used in this project as the independent reference solver (section 5, docs/OPTIMALITY_CHECK.md).
 
@@ -316,13 +317,43 @@ t|ket⟩ was added as a second baseline on 25 December 2026 (section 7.8). It is
 environment, so `reproduce.sh` does not rebuild that comparison. The papers' other relevance is that two-qubit gate depth and count — not total gate
 count — are the right things to measure, which is why those columns are reported throughout.
 
-### 3.8 Summary of the comparison
+### 3.8 Zhang et al. — TOQM, the nearest exact A\* router
+
+The owner read this paper in full on 25 December 2026 ([R6] in `docs/REFERENCES.md`).
+
+**Their logic.** An A\* search with an admissible heuristic: the maximum over the remaining gates of
+$t_{min}(g) + len(g)$, counted in cycles. This is the same kind of bound as CANDOR's. CANDOR counts SWAPs, and
+takes the maximum over the gates that are ready now rather than all remaining ones.
+
+**A different objective.** TOQM minimises total execution time in cycles, which is the depth of the finished
+circuit. CANDOR minimises noise-weighted SWAPs and never looks at depth. That is part of the explanation for
+CANDOR's depth results (section 7): nothing in its cost asks for a shallow circuit.
+
+**How the optimality arguments compare.**
+
+| Point | TOQM | CANDOR |
+|---|---|---|
+| Lower bound | Lemma A.1: $h$ is at most the cost of any path to a terminal node | `docs/ADMISSIBILITY.md` 2.1 and 2.2 |
+| Admissibility | Lemma 5.1, for $f = g + h$ | The same argument |
+| Optimality | Theorem 5.2: finite branching, cost increasing at each step, admissibility | The same conditions, for unrestricted SWAPs at weight 1 |
+| Pruning | Equivalence and comparative pruning, supported by an informal argument in Section 4.2 | SWAP candidates are restricted by default. The `optimal` flag is then set to False |
+| Reaching a state again by a cheaper path | A closed set and reopening are not discussed | The state is reopened, so admissibility alone is enough for the claim |
+
+The last two rows describe what each project states. They are not evidence that TOQM's result is wrong.
+
+**Reach.** TOQM's exact mode is reported on QFT-6 on a line in under 1 second and QFT-8 on a 2×4 grid in under
+30 seconds, with 3-5 qubit benchmarks on a 5-qubit device. For larger circuits it ships an approximate mode
+that it states is not optimal. Section 4.6 and `docs/FALLBACK_ANALYSIS.md` compare this with CANDOR's
+fallback.
+
+### 3.9 Summary of the comparison
 
 | Mechanism | Source | Their reported effect | CANDOR's measured effect | Verdict |
 |---|---|---|---|---|
 | A\* with frontier-restricted SWAPs | Zulehner et al. | 24.0% fewer gates than Qiskit, 16-qubit device | Median 0.89× SABRE's SWAPs where the search completes | Reproduces the qualitative result on a different device and metric; adds the restriction-gap measurement their paper leaves open |
 | Commutation-aware dependency graph | Itoko et al. | 23.8% fewer added gates than ZPW, commutation alone | Mean 8.4%, median 0%, up to 40%; never worse | **Falls well short.** Rules incomplete, no Bridge gates, far smaller circuits |
 | Noise-weighted routing costs | Murali et al. | 2.9× average success-rate gain over Qiskit | Fidelity differences of 0.01–0.03 on hardware | Not comparable: the fair protocol holds qubit allocation fixed, removing the largest term |
+| Exact A\* with an admissible heuristic | Zhang et al. (TOQM) | Exact on QFT-6 (line) and QFT-8 (2×4 grid); approximate mode beyond that | Finishes on 60.8% of 424 rows, circuits of 5-10 qubits on a 68-qubit device | Same kind of bound, different objective (circuit time against SWAPs), so results are not comparable |
 | Measuring the optimality gap | Tan & Cong | Depth gaps 1.5×–45× for production tools | 0 extra SWAPs on 200 of 200 small instances | Consistent in approach; far smaller scope, not extrapolated |
 
 ---
@@ -405,8 +436,8 @@ is restricted, so "least cost" is relative to that restriction. The measured siz
 atomically, along with any other gate that has become executable, before the next SWAP is considered.
 This keeps the state space over permutations rather than interleavings.
 
-**Greedy fallback.** A bounded fallback is standard practice in this literature: FIDLS, HAIL, TANGO,
-Duostra and TOQM all use one. CANDOR's exists so that the router terminates on instances its budget
+**Greedy fallback.** A bounded fallback is standard practice in this literature: FIDLS, HAIL, TANGO and
+Duostra use one, and TOQM ships a separate approximate mode. CANDOR's exists so that the router terminates on instances its budget
 cannot search, not as a contribution. If the search expands 20,000 nodes without completing, it stops
 and a greedy router finishes by repeatedly moving the nearest executable gate together. **A fallback
 result is never reported as an A\* result.** Every row carries a `fallback` flag (`results/results.csv`,
@@ -1193,6 +1224,6 @@ measurements above.
 | Reverse traversal, decay term, ~10% fewer additional gates than the prior best algorithm, optimal on small benchmarks | Li, Ding & Xie (2019) | Abstract and secondary sources; full text not read |
 | Average 2.9× (up to 18×) success-rate improvement over Qiskit | Murali et al. (2019) | Read from the paper's own text, 25 Dec 2026 |
 | Depth optimality gaps 1.5×–12× (smaller device) and 5×–45× (larger); layout synthesis NP-complete | Tan & Cong (2021), IEEE Trans. Comput. 70(9) | Abstract, 25 Dec 2026; full text not read |
-| Admissible max-over-remaining-gates heuristic with an optimality proof | Zhang et al. (2021), TOQM, ASPLOS '21, 360–374 | Identifier resolved 24 Dec 2026; full text not read |
+| Admissible max-over-remaining-gates heuristic with an optimality proof | Zhang et al. (2021), TOQM, ASPLOS '21, 360–374 | Read in full by the owner, 25 Dec 2026 |
 | Product-of-two-qubit-fidelities cost inside SABRE's routing search, used to choose among SWAPs tied on distance; run on the Quafu cluster | Xu et al. (2025), QSteed, arXiv:2501.06993 | Routing section read, 25 Dec 2026 |
 | Gate errors ≈16× more likely than coherence errors to cause failure on `bv-20` | Tannu & Qureshi (2019), ASPLOS '19, 987–999 | Owner's reading; not re-read this session |

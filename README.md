@@ -90,14 +90,14 @@ When an abstract quantum algorithm specifies an entangling operation between two
   The same bound is prior art: Zulehner, Paler & Wille (2019) describe a discarded baseline layer
   heuristic of $\max(|p| - 1) \cdot 7$ over the layer, which is this bound scaled by their 7-operation
   SWAP cost, and TOQM (Zhang et al., ASPLOS 2021) publishes an admissible max-over-remaining-gates
-  heuristic with an optimality proof. The argument that it is admissible here is written out in
+  heuristic with an optimality proof, for circuit time in cycles rather than SWAP count. The argument that it is admissible here is written out in
   [`docs/ADMISSIBILITY.md`](docs/ADMISSIBILITY.md). In a check at 5 to 7 qubits, with noise weighting
   off (β = 0) and a fixed initial layout, the search matched an exact reference on 90 of 90 comparisons
   ([`docs/OPTIMALITY_CHECK.md`](docs/OPTIMALITY_CHECK.md)). The search is **admissible with respect to
   our cost model, over the SWAP-only action space, at weight 1.0 with unrestricted candidates**.
   **This does not establish cost-minimal routing.** A\* returns a least-cost solution only *within* the model it searches: a fixed initial placement, the relaxed commutation DAG, and the frontier-restricted SWAP action set. The restriction gap against unrestricted search is **measured on small devices only**: 0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits (`results/restriction_gap.csv`). It remains **partially open for the 68-qubit device**, where the restriction prunes much harder and no exact comparison is tractable (`K-13`). Budget-exhausted runs fall back to greedy and carry no guarantee at all.
 - **🧯 Bounded greedy fallback (not a contribution).** A bounded fallback is standard practice in this
-  literature — FIDLS, HAIL, TANGO, Duostra and TOQM all use one. CANDOR's exists so the router
+  literature — FIDLS, HAIL, TANGO and Duostra use one, and TOQM ships an approximate mode. CANDOR's exists so the router
   terminates on instances its budget cannot search, not as a contribution. Every fallback row is
   flagged and excluded from every claim about A\* behaviour.
 
@@ -1056,7 +1056,7 @@ reference IDs in that file.
 6. **Botea, A., Kishimoto, A., & Marinescu, R. (2018).** *On the Complexity of Quantum Circuit Compilation.* *Proceedings of the International Symposium on Combinatorial Search (SoCS)*, 9(1), 138–142. [DOI: 10.1609/socs.v9i1.18463](https://doi.org/10.1609/socs.v9i1.18463). [R26]
 7. **Itoko, T., Raymond, R., Imamichi, T., & Matsuo, A. (2020).** *Optimization of quantum circuit mapping using gate transformation and commutation.* *Integration*, 70, 43–50. [DOI: 10.1016/j.vlsi.2019.10.004](https://doi.org/10.1016/j.vlsi.2019.10.004). The formulation this project adopts. [R3]
 8. **Murali, P., Baker, J. M., Javadi-Abhari, A., Chong, F. T., & Martonosi, M. (2019).** *Noise-Adaptive Compiler Mappings for Noisy Intermediate-Scale Quantum Computers.* ASPLOS '19, 1015–1029. [DOI: 10.1145/3297858.3304075](https://doi.org/10.1145/3297858.3304075). Preprint [arXiv:1901.11054](https://arxiv.org/abs/1901.11054). The log-fidelity mapping and routing objective. [R7]
-9. **Zhang, C., Hayes, A. B., Qiu, L., Jin, Y., Chen, Y., & Zhang, E. Z. (2021).** *Time-optimal Qubit mapping.* ASPLOS '21, 360–374. [DOI: 10.1145/3445814.3446706](https://doi.org/10.1145/3445814.3446706). TOQM: reported to give an admissible max-over-remaining-gates heuristic with an optimality proof; the full text has not been read for this project. [R6]
+9. **Zhang, C., Hayes, A. B., Qiu, L., Jin, Y., Chen, Y., & Zhang, E. Z. (2021).** *Time-optimal Qubit mapping.* ASPLOS '21, 360–374. [DOI: 10.1145/3445814.3446706](https://doi.org/10.1145/3445814.3446706). TOQM: an exact A* router with an admissible max-over-remaining-gates heuristic and an optimality proof. It minimises circuit time in cycles, not SWAP count. [R6]
 10. **Wille, R., & Burgholzer, L. (2023).** *MQT QMAP: Efficient Quantum Circuit Mapping.* [arXiv:2301.11935](https://arxiv.org/abs/2301.11935). The independent exact solver used in [docs/OPTIMALITY_CHECK.md](docs/OPTIMALITY_CHECK.md). [R15]
 11. **Tan, B., & Cong, J. (2021).** *Optimality Study of Existing Quantum Computing Layout Synthesis Tools.* *IEEE Transactions on Computers*, 70(9), 1363–1373. [DOI: 10.1109/TC.2020.3009140](https://doi.org/10.1109/TC.2020.3009140). Preprint [arXiv:2002.09783](https://arxiv.org/abs/2002.09783) (2020). [R17]
 12. **Xu, H.-Z., et al. (2025).** *QSteed: A Resource-Virtualized and Hardware-Aware Quantum Compilation Framework.* [arXiv:2501.06993](https://arxiv.org/abs/2501.06993). The closest prior art to this project's cost function. [R10]

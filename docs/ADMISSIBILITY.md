@@ -108,6 +108,20 @@ $h(n) \le c(n, a, n') + h(n')$) would only remove re-expansions — it buys spee
 correctness. The README states consistency as a separate property with its own argument; this
 document does not rely on it.
 
+### 2.5 How this compares with TOQM's proof
+
+TOQM (Zhang et al., ASPLOS '21, [R6]) proves the same kind of result for a different objective: circuit time in
+cycles rather than SWAPs. Lemma A.1 bounds $h$ by the cost of every path to a terminal node, Lemma 5.1 concludes
+that $f = g + h$ is admissible, and Theorem 5.2 claims completeness and optimality given finite branching, a
+cost that increases at each transition, and admissibility.
+
+Two choices here are more conservative or more explicit. Neither is a claim that their result is wrong.
+
+- **Pruning.** They support equivalence and comparative pruning with an informal argument in their Section 4.2.
+  Here, SWAP candidates are pruned by default and `RouteResult.optimal` is then left False.
+- **Reopening.** They do not discuss a closed set or reopening. Here, a state reached again by a cheaper path is
+  reopened (section 2.4), which is what makes admissibility enough on its own.
+
 ---
 
 ## 3. What the claim excludes

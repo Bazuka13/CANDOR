@@ -104,14 +104,28 @@ algorithm. See `docs/SABRE_COMPARISON_PLAN.md`.
 
 **[R6] Zhang, C., Hayes, A. B., Qiu, L., Jin, Y., Chen, Y., & Zhang, E. Z.** *Time-optimal Qubit mapping.* In ASPLOS '21,
 pp. 360–374, April 2021. DOI [10.1145/3445814.3446706](https://doi.org/10.1145/3445814.3446706).
-**Status: NUMBERS UNVERIFIED** [api 2026-12-25]. Flags: FULL TEXT NOT OBTAINED.
-**Unconfirmed claims:** the admissible heuristic with an optimality proof, and the bounded fallback.
-No open copy was found. The README and the report rely on the first, so read it before submission.
+**Status: VERIFIED** [api 2026-12-25]. Flags: OWNER-READ (in full, 25 December 2026). Everything below is
+from the owner's reading.
 
-TOQM. **Directly relevant to this project's admissibility claim:** TOQM publishes an admissible
-max-over-remaining-gates heuristic *with an optimality proof*. An admissible max-over-frontier
-heuristic for qubit routing is therefore established prior art, and `docs/ADMISSIBILITY.md` is a
-write-up of a known argument applied to this project's cost model — not a new result.
+TOQM, the nearest published exact A\* router.
+
+- **Objective:** total circuit execution time in cycles, which is the depth of the transformed circuit.
+  **Not SWAP count**, so its optimum and this project's are different things.
+- **Heuristic:** the maximum over the remaining gates of $t_{min}(g) + len(g)$, in cycles. It has the same
+  shape as this project's, a maximum over gates still to run. Two differences: this project counts SWAPs, and
+  it takes the maximum only over the gates that are ready now.
+- **Proof:** Lemma A.1 shows $h$ is a lower bound on every path from a node to a terminal node. Lemma 5.1
+  concludes that $f = g + h$ is admissible. Theorem 5.2 claims completeness and optimality on three
+  conditions: finite branching, a cost that increases with every transition, and admissibility.
+- **Pruning:** no separate proof that their equivalence and comparative pruning keeps the optimum, beyond an
+  informal argument in Section 4.2. A closed set and node reopening are not discussed.
+- **Exact mode, reported reach:** QFT-6 on a linear-nearest-neighbour device in under 1 second, and QFT-8 on a
+  2×4 grid in under 30 seconds. Table 1 covers 3-5 qubit benchmarks on a 5-qubit device.
+- **Approximate mode, stated to be not optimal:** top-k pruning with k = 10, a queue threshold of 2,000 and a
+  cut size of 1,000.
+
+An admissible heuristic of this kind is therefore established prior art, and `docs/ADMISSIBILITY.md` is a
+write-up of a known argument applied to this project's cost model, not a new result.
 
 ---
 
@@ -516,15 +530,15 @@ tracing the name in [R45], which turned out to be unrelated. Not cited elsewhere
 
 | Primary status | Entries |
 |---|---|
-| VERIFIED | 34 |
-| NUMBERS UNVERIFIED | 12 |
+| VERIFIED | 35 |
+| NUMBERS UNVERIFIED | 11 |
 | IDENTIFIERS UNCONFIRMED | 0 |
 | **Total** | **46** |
 
 `tests/test_references.py` checks that every entry has exactly one primary status and that this table
 matches. The 24 December table summed to 75 across 46 entries, because it counted several labels per
 entry. NOT OBTAINED describes what was read rather than whether the record is right, so it is now a flag;
-38 entries carry it.
+37 entries carry it.
 
 **Identifier audit, 25 December 2026.** All 37 identifiers in the 24 December version (22 arXiv, 15 DOI)
 were looked up again. Each resolved to the work it is printed with, so **none was downgraded**. The 13
@@ -532,8 +546,8 @@ works that had no confirmed record, [R9], [R14], [R23], [R25], [R26], [R27], [R3
 now have one, found by title or author search.
 
 **Before submission:** the NUMBERS UNVERIFIED entries whose claims the README or report repeats are
-[R1], [R3], [R4], [R6], [R12], [R30], [R31], [R35], [R36] and [R37]. The most important is [R6]: the
-README says it publishes an optimality proof, and nobody here has read it.
+[R1], [R3], [R4], [R12], [R30], [R31], [R35], [R36] and [R37]. [R6] left this list on 25 December 2026,
+when the owner read it in full.
 
 ## 8. Rule for adding an entry
 
