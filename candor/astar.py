@@ -28,7 +28,45 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from .problem import RoutingProblem, RouteResult, Node
-from .baselines import greedy_finish
+from .baselines import greedy_finish_node
+
+# Which open state the greedy routine completes when the budget runs out
+# (docs/FALLBACK_EXPERIMENT.md section 2).
+HANDOVER_POLICIES = ("lowest-h", "most-gates", "lowest-f", "lowest-f-sum", "best-finish")
+BEST_FINISH_K = 100
+
+
+def complete_greedily(problem: RoutingProblem, open_heap: List[Tuple], policy: str) -> Tuple[Node, Node]:
+    """Pick one open state by `policy` and finish its route greedily.
+
+    `open_heap` holds (f, h, generation order, node) entries and must not be empty. Returns
+    the state handed over and the state its completion ends in.
+    """
+    if policy == "lowest-h":
+        start = min(open_heap, key=lambda entry: (entry[1], entry[3].g))[3]
+    elif policy == "lowest-f":
+        start = min(open_heap, key=lambda e: (e[3].g + max(problem.remaining_hops(e[3]), default=0), e[2]))[3]
+    elif policy == "lowest-f-sum":
+        start = min(open_heap, key=lambda e: (e[3].g + sum(problem.remaining_hops(e[3])), e[2]))[3]
+    elif policy == "most-gates":
+        start = min(open_heap, key=lambda e: (-problem.gates_done(e[3]), e[3].g, e[2]))[3]
+    elif policy == "best-finish":
+        ranked = [(-problem.gates_done(e[3]), e[3].g, e[2], e[3]) for e in open_heap]
+        heapq.heapify(ranked)
+        seen, best = set(), None
+        while ranked and len(seen) < BEST_FINISH_K:
+            _, _, order, node = heapq.heappop(ranked)
+            if (node.l2p, node.done) in seen:  # a costlier path to a state already tried
+                continue
+            seen.add((node.l2p, node.done))
+            end = greedy_finish_node(problem, node)
+            score = (bool(end.frontier), end.g)
+            if best is None or score < best[0]:
+                best = (score, node, end)
+        return best[1], best[2]
+    else:
+        raise ValueError(f"Unknown hand-over policy '{policy}'. Choose from {HANDOVER_POLICIES}.")
+    return start, greedy_finish_node(problem, start)
 
 
 def astar_route(
@@ -41,6 +79,7 @@ def astar_route(
     time_limit: Optional[float] = None,
     record_trace: int = 0,
     name: str = "A*",
+    handover: str = "lowest-h",
 ) -> RouteResult:
     """Execute A* search to find a low-noise, minimal-SWAP routing schedule.
 
@@ -60,10 +99,14 @@ def astar_route(
             it does not reproduce. `max_nodes` already guarantees termination.
         record_trace: Number of expansion steps to record for convergence inspection.
         name: Name tag for this compilation run.
+        handover: Which open state is completed greedily when the budget runs out, one of
+            HANDOVER_POLICIES. It has no effect on a search that finishes.
 
     Returns:
         RouteResult containing the scheduled operations and performance metrics.
     """
+    if handover not in HANDOVER_POLICIES:
+        raise ValueError(f"Unknown hand-over policy '{handover}'. Choose from {HANDOVER_POLICIES}.")
     t0 = time.perf_counter()
     root = problem.initial_node(l2p0)
     counter = itertools.count()
@@ -192,11 +235,8 @@ def astar_route(
                 nodes_generated=generated,
                 runtime=time.perf_counter() - t0,
             )
-        # Select state with lowest remaining heuristic estimate h, breaking ties by lowest g
-        _, _, _, start = min(open_heap, key=lambda entry: (entry[1], entry[3].g))
-        ops_prefix = problem.trace_ops(start)
-        extra_ops = greedy_finish(problem, start)
-        ops = ops_prefix + extra_ops
+        _, end = complete_greedily(problem, open_heap, handover)
+        ops = problem.trace_ops(end)
         if not note:
             # Reached when the heap drained into a fallback without either bound
             # firing. Name that, rather than implying a budget stop.

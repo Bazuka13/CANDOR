@@ -1,4 +1,7 @@
-"""Is the noise-weighted heuristic ever above the true remaining cost? (docs/C1_RESULT.md)
+"""Is a new heuristic ever above the true remaining cost?
+
+  --heuristic noise      the noise-weighted bound (docs/C1_RESULT.md), the default
+  --heuristic remaining  the bound over all remaining gates (docs/FALLBACK_EXPERIMENT.md)
 
   small   200 instances on 5-9 qubit devices (those of tests/test_properties_vs_exhaustive.py),
           at beta 5 and 10. The true remaining cost is computed for EVERY reachable state by a
@@ -7,8 +10,9 @@
           the least cost for the restricted SWAP set, so the cost still to pay is known at each
           state along it.
 
-Writes results/c1/admissibility.csv and exits with an error on any violation.
-Usage: python scripts/check_c1_admissibility.py [--workers 4]
+Writes results/c1/admissibility.csv, or results/fallback_experiment/admissibility.csv for
+"remaining", and exits with an error on any violation.
+Usage: python scripts/check_c1_admissibility.py [--heuristic remaining] [--workers 4]
 """
 from __future__ import annotations
 
@@ -26,6 +30,7 @@ from scripts.week3_common import BETA, MAX_NODES, device, write_csv  # noqa: E40
 from tests.test_properties_vs_exhaustive import INSTANCES  # noqa: E402
 
 TOLERANCE, STATE_CAP = 1e-9, 400_000
+OUTPUT = {"noise": "results/c1/admissibility.csv", "remaining": "results/fallback_experiment/admissibility.csv"}
 
 
 def compare(rows):
@@ -38,10 +43,10 @@ def compare(rows):
 
 
 def small(job):
-    index, beta = job
+    index, beta, heuristic = job
     name, circ, hw, l2p0, commute = INSTANCES[index]
     dag = DependencyDAG(prepare_circuit(circ), commutative=commute)
-    new, old = (RoutingProblem(hw, dag, beta=beta, heuristic=h) for h in ("noise", "hop"))
+    new, old = (RoutingProblem(hw, dag, beta=beta, heuristic=h) for h in (heuristic, "hop"))
     root = new.initial_node(l2p0)
     nodes, back, todo = {(root.l2p, root.done): root}, defaultdict(list), [root]
     while todo:                                             # every reachable state
@@ -73,13 +78,14 @@ def small(job):
 
 
 def sample(job):
-    index, cal = job
+    index, cal, heuristic = job
     entry = expanded_set()[index]
-    res, info = route(entry["build"](), device(cal), method="A*-noise+comm", beta=BETA, max_nodes=MAX_NODES, verify=False)
+    res, info = route(entry["build"](), device(cal), method="A*-noise+comm", beta=BETA, max_nodes=MAX_NODES, verify=False,
+                      heuristic="hop")
     out = dict(part="sample", instance=f"{entry['name']} cal{cal}", beta=BETA)
     if res.fallback:
         return dict(out, outcome="search did not finish")
-    new = RoutingProblem(info["hw"], info["dag"], beta=BETA, heuristic="noise")
+    new = RoutingProblem(info["hw"], info["dag"], beta=BETA, heuristic=heuristic)
     node = new.initial_node(res.l2p_init)
     path = [node] + [node := new.apply_swap(node, op[1], op[2]) for op in res.ops if op[0] == "swap"]
     assert not node.frontier and abs(node.g - res.swap_cost) < 1e-9
@@ -89,14 +95,15 @@ def sample(job):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--workers", type=int, default=4); args = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--heuristic", choices=OUTPUT, default="noise"); args = ap.parse_args()
     done = {k for k, r in load("results/expanded_matrix")["qroute"].items() if r["fallback"] == "False"}
     index = {e["name"]: i for i, e in enumerate(expanded_set())}
     with ProcessPoolExecutor(args.workers) as pool:
-        a = pool.map(small, [(i, b) for b in (5.0, 10.0) for i in range(len(INSTANCES))], chunksize=4)
-        b = pool.map(sample, sorted((index[c], cal) for c, cal in done), chunksize=2)
+        a = pool.map(small, [(i, b, args.heuristic) for b in (5.0, 10.0) for i in range(len(INSTANCES))], chunksize=4)
+        b = pool.map(sample, sorted((index[c], cal, args.heuristic) for c, cal in done), chunksize=2)
         rows = list(a) + list(b)
-    write_csv("results/c1/admissibility.csv", rows)
+    write_csv(OUTPUT[args.heuristic], rows)
     bad = 0
     for part in ("small", "sample"):
         rs = [r for r in rows if r["part"] == part and r["outcome"] == "checked"]

@@ -75,3 +75,7 @@ results/*
 !results/expanded_matrix/
 !results/cost_function/
 !results/c1/
+# The fallback experiment, the v0.2 freeze numbers, and the prepared third hardware run.
+!results/fallback_experiment/
+!results/freeze_v0.2/
+!results/hardware_v3/

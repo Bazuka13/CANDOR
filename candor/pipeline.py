@@ -166,6 +166,7 @@ def route(
     match_qiskit_layout: bool = True,
     initial_layout: Optional[Tuple[int, ...]] = None,
     heuristic: str = "hop",
+    handover: str = "lowest-h",
 ) -> Tuple[RouteResult, Dict[str, Any]]:
     """Compile and route an input quantum circuit onto target hardware coupling constraints.
 
@@ -203,9 +204,11 @@ def route(
             docs/SABRE_COMPARISON_PLAN.md tests whether CANDOR's advantage depends
             on its own placement. Defaults to None, which leaves placement
             selection exactly as it was.
-        heuristic: Lower bound used by the A* search: "hop" (default) or "noise". See
-            `RoutingProblem`. It changes how fast the search finishes, not what the
-            cheapest route costs.
+        heuristic: Lower bound used by the A* search: "hop" (default), "noise" or
+            "remaining". See `RoutingProblem`. It changes how fast the search finishes,
+            not what the cheapest route costs.
+        handover: Which open state greedy completion starts from when the A* budget runs
+            out: one of `astar.HANDOVER_POLICIES`. No effect on a finished search.
         match_qiskit_layout: Hand Qiskit the same initial placement CANDOR was
             given, so the two routers are compared on identical layouts. True by
             default; setting it False reintroduces the layout confound recorded
@@ -416,6 +419,7 @@ def route(
             max_nodes=max_nodes,
             record_trace=record_trace,
             name=method,
+            handover=handover,
         )
 
     if measure_memory:

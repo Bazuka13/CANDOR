@@ -122,10 +122,12 @@ class RoutingProblem:
             gate_weight: Optional weight on gate errors during search.
             heuristic: "hop" (default) counts each SWAP still needed as 1. "noise" counts it
                 as 1 + beta * (lowest coupler error on the device), the least any SWAP can
-                cost. Both are admissible (docs/ADMISSIBILITY.md, docs/C1_RESULT.md).
+                cost. "remaining" is "hop" taken over every gate still to run instead of the
+                ready ones; the idea is TOQM's (docs/REFERENCES.md [R6]). All three are
+                admissible (docs/ADMISSIBILITY.md, docs/C1_RESULT.md).
         """
-        if heuristic not in ("hop", "noise"):
-            raise ValueError(f"Unknown heuristic '{heuristic}'. Choose 'hop' or 'noise'.")
+        if heuristic not in ("hop", "noise", "remaining"):
+            raise ValueError(f"Unknown heuristic '{heuristic}'. Choose 'hop', 'noise' or 'remaining'.")
         if dag.n_qubits > hw.n:
             raise ValueError(
                 f"Circuit requires {dag.n_qubits} qubits, but target hardware region has only {hw.n}."
@@ -145,6 +147,12 @@ class RoutingProblem:
         # Least cost of one remaining SWAP, in the units h() counts.
         self.heuristic: str = heuristic
         self.h_unit: float = min(self.swap_cost.values(), default=1.0) if heuristic == "noise" else 1.0
+
+        # (bit in Node.done, qubit, qubit) of every two-qubit gate.
+        self.two_qubit_gates: List[Tuple[int, int, int]] = [
+            (1 << g.idx, *g.qubits) for g in dag.gates if g.is2q
+        ]
+        self.two_qubit_mask: int = sum(bit for bit, _, _ in self.two_qubit_gates)
 
     def settle(
         self,
@@ -257,13 +265,28 @@ class RoutingProblem:
         With `heuristic="noise"` the count is multiplied by the least cost any SWAP on the
         device can have. The argument is the same: at least d - 1 more SWAPs, each costing
         at least that much.
+
+        With `heuristic="remaining"` the maximum runs over all gates still to run. Each of
+        them needs its own d - 1 SWAPs, so it is a lower bound too, and never below the
+        default because ready gates are among the remaining ones.
         """
         if not node.frontier:
             return 0.0
+        if self.heuristic == "remaining":
+            return float(max(self.remaining_hops(node)))
         gates, D, l2p = self.dag.gates, self.D, node.l2p
         return float(
             max(D[l2p[gates[gi].qubits[0]]][l2p[gates[gi].qubits[1]]] - 1 for gi in node.frontier)
         ) * self.h_unit
+
+    def remaining_hops(self, node: Node) -> List[int]:
+        """Distance - 1 for every two-qubit gate that has not run yet."""
+        D, l2p, done = self.D, node.l2p, node.done
+        return [D[l2p[a]][l2p[b]] - 1 for bit, a, b in self.two_qubit_gates if not done & bit]
+
+    def gates_done(self, node: Node) -> int:
+        """Number of two-qubit gates already run."""
+        return (node.done & self.two_qubit_mask).bit_count()
 
     @staticmethod
     def trace_ops(node: Node) -> List[Tuple[Any, ...]]:

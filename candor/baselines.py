@@ -18,7 +18,7 @@ from typing import Any, List, Optional, Tuple
 from .problem import RoutingProblem, RouteResult, Node
 
 
-def greedy_finish(problem: RoutingProblem, node: Node) -> List[Tuple[Any, ...]]:
+def greedy_finish_node(problem: RoutingProblem, node: Node) -> Node:
     """Greedy local completion routine.
 
     Iteratively takes the first ready gate in the frontier and performs SWAPs moving
@@ -29,10 +29,10 @@ def greedy_finish(problem: RoutingProblem, node: Node) -> List[Tuple[Any, ...]]:
         node: Starting state Node.
 
     Returns:
-        List of generated operation tuples appended during greedy resolution.
+        The state reached. Its `g` is the cost of the whole route, and its parents lead
+        back through `node`.
     """
     D, hw, gates = problem.D, problem.hw, problem.dag.gates
-    ops: List[Tuple[Any, ...]] = []
 
     while node.frontier:
         gi = node.frontier[0]
@@ -50,9 +50,14 @@ def greedy_finish(problem: RoutingProblem, node: Node) -> List[Tuple[Any, ...]]:
             break
 
         node = problem.apply_swap(node, *best)
-        ops.extend(node.ops)
 
-    return ops
+    return node
+
+
+def greedy_finish(problem: RoutingProblem, node: Node) -> List[Tuple[Any, ...]]:
+    """Operations that `greedy_finish_node` appends after `node`."""
+    before = len(problem.trace_ops(node))
+    return problem.trace_ops(greedy_finish_node(problem, node))[before:]
 
 
 def greedy_route(

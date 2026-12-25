@@ -5,13 +5,13 @@
   c1     the default cost with the noise-weighted heuristic (docs/C1_RESULT.md)
 
 Each row adds what the search had done when it stopped and what greedy completion added. The
-router is not changed: two functions of candor.astar are wrapped to read their arguments.
+router is not changed: one function of candor.astar is wrapped to read its arguments.
 
 Usage: python scripts/run_search_variants.py split|beta0|c1 [--workers 5]
 """
 from __future__ import annotations
 
-import argparse, builtins, os, sys, time
+import argparse, os, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -29,32 +29,25 @@ VARIANTS = {
     "beta0": ("A*-hop+comm", {}, "same search with every SWAP costing 1", "results/cost_function/config_beta0.csv"),
     "c1": ("A*-noise+comm", {"heuristic": "noise"}, "default cost, noise-weighted heuristic", "results/c1/config_c1.csv"),
 }
-_open, _seen = [], {}
-_greedy_finish = astar.greedy_finish
+_seen = {}
+_complete_greedily = astar.complete_greedily
 
 
-def _recording_min(heap, key):
-    _open[:] = [heap]
-    return builtins.min(heap, key=key)
-
-
-def _recording_greedy_finish(problem, node):
-    """Measure the hand-over state, then complete the route exactly as before."""
-    two_q = sum(1 << g.idx for g in problem.dag.gates if g.is2q)
-    done = lambda n: (n.done & two_q).bit_count()
+def _recording_complete_greedily(problem, open_heap, policy):
+    """Complete the route exactly as before, and measure the hand-over state."""
+    node, end = _complete_greedily(problem, open_heap, policy)
+    done, total = problem.gates_done, len(problem.two_qubit_gates)
     swaps = lambda n: sum(op[0] == "swap" for op in problem.trace_ops(n))
-    nodes = [entry[3] for entry in _open.pop()]
-    furthest = max(nodes, key=lambda n: (done(n), -n.g))
-    ops = _greedy_finish(problem, node)
+    furthest = max((entry[3] for entry in open_heap), key=lambda n: (done(n), -n.g))
     _seen.update(
         search_2q=done(node), search_gates=node.done.bit_count(), search_swaps=swaps(node), search_h=problem.h(node),
-        greedy_2q=two_q.bit_count() - done(node), greedy_gates=problem.dag.n_gates - node.done.bit_count(),
-        greedy_swaps=sum(op[0] == "swap" for op in ops),
-        open_states=len(nodes), furthest_2q=done(furthest), furthest_swaps=swaps(furthest))
-    return ops
+        greedy_2q=total - done(node), greedy_gates=problem.dag.n_gates - node.done.bit_count(),
+        greedy_swaps=swaps(end) - swaps(node),
+        open_states=len(open_heap), furthest_2q=done(furthest), furthest_swaps=swaps(furthest))
+    return node, end
 
 
-astar.min, astar.greedy_finish = _recording_min, _recording_greedy_finish
+astar.complete_greedily = _recording_complete_greedily
 COLUMNS = ("search_2q", "search_gates", "search_swaps", "search_h", "greedy_2q", "greedy_gates", "greedy_swaps",
            "open_states", "furthest_2q", "furthest_swaps")
 
