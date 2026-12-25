@@ -571,7 +571,7 @@ SWAPs inserted (`results/results.csv`):
 | qaoa_8 | **6** | 11 | 8 | completed A\* |
 | rand_8 | 5 | 6 | **3** | completed A\* |
 | qft_5 | **5** | 8 | 5 | completed A\* |
-| qaoa_10 | 15 | 20 | **11** | ⚠️ greedy fallback |
+| qaoa_10 | 12 | 20 | **11** | ⚠️ greedy fallback |
 
 Depth and ESP, same file (ESP is a **MODEL PREDICTION**):
 
@@ -582,13 +582,14 @@ Depth and ESP, same file (ESP is a **MODEL PREDICTION**):
 | ghz_8 | **8** | **8** | 10 | **0.928** | **0.928** | 0.708 |
 | qaoa_8 | **16** | 21 | 18 | **0.588** | 0.436 | 0.296 |
 | rand_8 | 29 | 32 | **12** | **0.620** | 0.543 | 0.304 |
-| qaoa_10 ⚠️ | **17** | 28 | 21 | **0.490** | 0.377 | 0.250 |
+| qaoa_10 ⚠️ | 22 | 28 | **21** | **0.529** | 0.377 | 0.250 |
 | qft_5 | **46** | **46** | 37 | 0.635 | 0.569 | **0.647** |
 
 Against the **fair** column, CANDOR inserts fewer or equal SWAPs on all six completed circuits — five
 strictly fewer, `ghz_8` equal at zero — and has higher or equal ESP on all six. Against **default**
 SABRE it ties on `qaoa_6` and `qft_6`, wins on `qaoa_8` and `ghz_8`, and **loses on `rand_8`
-(5 vs 3) and `qaoa_10` (15 vs 11)**. `qaoa_10` is a fallback row and carries no A\* guarantee.
+(5 vs 3) and `qaoa_10` (12 vs 11)**. `qaoa_10` is a fallback row and carries no A\* guarantee. Before the fallback was
+improved (section 7.10) it had 15 SWAPs, depth 17 and ESP 0.490.
 
 `qft_6` deserves attention: on total depth CANDOR is clearly worse (72 against 61), but on
 **two-qubit** depth the two tie at 33, so the whole gap is single-qubit rotations, of which CANDOR
@@ -1238,10 +1239,10 @@ else, it does not — and that boundary, not the size of the gain, is the result
   Qiskit 2.6.1, qiskit-aer 0.18.2, qiskit-ibm-runtime 0.51.0.
 - **`reproduce.sh`** runs four stages from a clean clone: environment check against the lock file, the
   test suite twice (normally and under `python -O`), results regeneration, and figures.
-- **Test count: 341**, passing both normally and under `-O`.
+- **Test count: 616**, passing both normally and under `-O` (26 December 2026).
 - **Bit-exact regeneration.** From a clean clone, `results/results.csv` regenerates with **0 differing
   cells outside `runtime_s` and `mem_kb`**, and 107 of 107 numeric claims checked against the
-  regenerated CSV matched.
+  regenerated CSV matched. `tests/test_readme_numbers.py` now checks the README's main result tables against the files.
 - **Manifest.** `results/run-manifest.txt` records the Python and Qiskit versions, backend, β, w, node
   budget, the inert time limit and the row count, and states that every fidelity and ESP value in
   `results.csv` is simulation.

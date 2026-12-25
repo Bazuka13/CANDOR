@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-483%20passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-616%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -294,8 +294,9 @@ machine measurements and change on every run: **`runtime_s`** (wall-clock timing
 **`mem_kb`** (peak memory). In `results/run-manifest.txt`, `generated_utc`, `git_commit` and
 `git_describe` change too. Every other column is deterministic: a clean-clone rerun on
 19 December 2026 reproduced all 70 rows with zero differing cells outside `runtime_s` and
-`mem_kb`. The file has had 84 rows since two SABRE configurations were added; the original 70 are
-unchanged (`docs/DECISIONS.md` D-51). Compare those columns, not the raw diff.
+`mem_kb`. The file has had 84 rows since two SABRE configurations were added (`docs/DECISIONS.md` D-51). On
+26 December 2026 the improved fallback changed the four A\* rows of QAOA-10, which are fallback rows, and no other row
+(D-72). Compare those columns, not the raw diff.
 
 The figures (`results/*.png`) are **not** committed — `reproduce.sh` rebuilds them from the
 CSV. The `results.csv` at the repository **root** is the old superseded pilot file and is a
@@ -396,13 +397,14 @@ rows. Details are in [`docs/FALLBACK_ANALYSIS.md`](docs/FALLBACK_ANALYSIS.md), a
 | GHZ | 8 | completed A\* | **0** | **0** | 3 |
 | QAOA | 8 | completed A\* | **6** | 11 | 8 |
 | Random 2Q | 8 | completed A\* | 5 | 6 | **3** |
-| QAOA | 10 | ⚠️ **greedy fallback** | 15 ⚠️ | 20 | **11** |
+| QAOA | 10 | ⚠️ **greedy fallback** | 12 ⚠️ | 20 | **11** |
 | *QFT (below scope)* | *5* | *completed A\** | *5* | *8* | *5* |
 
 ⚠️ **The QAOA-10 CANDOR row is a budget-exhausted greedy fallback** (`fallback=true` in the
 CSV), not a completed A\* result. The A\* search exhausted its 20,000-node budget and the
 greedy fail-safe produced the route. It carries no admissibility or cost guarantee and must
-not be cited as an A\* result. It is the **only** fallback row among the CANDOR entries
+not be cited as an A\* result. With the fallback used before 26 December 2026 this row had 15 SWAPs, depth 17 and
+ESP 0.490. The new one is deeper on this circuit, although it reduces depth on average over the larger sample. It is the **only** fallback row among the CANDOR entries
 above; the other five (six including QFT-5) are completed A\* searches. No SABRE row can be
 a fallback — the flag applies only to the A\* methods.
 
@@ -418,7 +420,7 @@ All depths below are measured by **one ASAP layering applied to every method**
 | GHZ | 8 | **8** | **8** | 10 | **0.928** | **0.928** | 0.708 |
 | QAOA | 8 | **16** | 21 | 18 | **0.588** | 0.436 | 0.296 |
 | Random 2Q | 8 | 29 | 32 | **12** | **0.620** | 0.543 | 0.304 |
-| QAOA | 10 | **17** ⚠️ | 28 | 21 | **0.490** ⚠️ | 0.377 | 0.250 |
+| QAOA | 10 | 22 ⚠️ | 28 | **21** | **0.529** ⚠️ | 0.377 | 0.250 |
 
 #### Two-qubit depth
 
@@ -433,7 +435,7 @@ the hardware executes). CANDOR against SABRE L0:
 | QFT-6 | **33** | **33** | **48** | 51 |
 | GHZ-8 | **7** | **7** | **7** | **7** |
 | Random-8 | **11** | 13 | **20** | 23 |
-| QAOA-10 ⚠️ | **14** | 22 | **29** | 47 |
+| QAOA-10 ⚠️ | **18** | 22 | **36** | 47 |
 
 QFT-6 is the row that changes reading. On **total** depth CANDOR is clearly worse (72
 against 61); on **two-qubit** depth the two are **tied at 33**, so the entire gap is
@@ -452,7 +454,7 @@ explaining away.
   strictly fewer, GHZ-8 equal at zero — and has higher or equal ESP on all five, with
   GHZ-8 equal.
 
-  **Including QAOA-10 the direction is unchanged** (15 vs 20 SWAPs, ESP 0.490 vs 0.377),
+  **Including QAOA-10 the direction is unchanged** (12 vs 20 SWAPs, ESP 0.529 vs 0.377),
   **but that row is a greedy fallback, so the six-circuit version of this claim is not a
   claim about A\*.** State it as five completed rows plus one fallback, never as "all six".
 
@@ -470,7 +472,7 @@ explaining away.
 
 - **CANDOR does not beat SABRE at Qiskit's default settings.** Against `SABRE-L1` it ties
   on QAOA-6 and QFT-6, wins on QAOA-8 and GHZ-8, and **loses on Random-8 (5 vs 3) and
-  QAOA-10 (15 vs 11)**. Any claim of the form "beats SABRE" is unqualified and wrong.
+  QAOA-10 (12 vs 11)**. Any claim of the form "beats SABRE" is unqualified and wrong.
 - **Depth is not a CANDOR win.** SABRE-L1 produces shallower circuits on QFT-6 (51 vs 72)
   and Random-8 (12 vs 29). Note that L1 has had Qiskit's cancellation and commutation
   passes applied before measurement, so this is not a routing-quality comparison — the
@@ -687,7 +689,7 @@ candor/
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
-├── tests/                              # 483 tests
+├── tests/                              # 616 tests
 │   ├── test_ablation_matrix.py         # The 2x2 over (noise-aware, commutation-aware) (fix item 14)
 │   ├── test_astar_determinism.py       # A* is bounded by states, not the clock (K-29)
 │   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)

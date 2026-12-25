@@ -38,7 +38,7 @@ reproduction pipeline itself, and the paper should point at it:
 
 - `reproduce.sh` rebuilds the environment, runs the suite twice (normally and under
   `python -O`, which guards against `K-1`), regenerates `results/results.csv` and the figures;
-- 483 tests, including ~200 random instances checked against an independent uniform-cost
+- 616 tests, including ~200 random instances checked against an independent uniform-cost
   search (`tests/test_properties_vs_exhaustive.py`); and, separately from the tests, a comparison
   with exact solvers at 5-7 qubits (`docs/OPTIMALITY_CHECK.md`);
 - every number in the report traces to a committed results file (`PROJECT_BRIEF.md` rule 1),

@@ -228,6 +228,10 @@ and at 10 qubits CANDOR is still clearly behind.
 **On its own calibration sample,** `best-finish` gives −1.27 [−2.06, −0.37] and −1.34 [−2.12, −0.47] against SABRE, and
 −2.43 [−3.15, −1.59] and −2.47 [−3.20, −1.65] against t|ket⟩. It has the lowest mean on both.
 
+**Depth falls too, on average.** On the 166 fallback rows `best-finish` gives 8.5 fewer layers than the current rule
+[−10.4, −6.8] and 7.7 fewer two-qubit layers [−9.1, −6.4]. It is deeper on 24 of them, including `qaoa_10` in the
+README's table (17 → 22 layers, 15 → 12 SWAPs), because the rule compares routes by SWAP cost and not by depth.
+
 ## 8.4 Verdict against section 6
 
 1. **The success criterion is met.** `best-finish` lowers the all-rows mean by 4.98 SWAPs (at least 1.0 was needed, with
