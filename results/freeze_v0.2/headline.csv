@@ -1,0 +1,493 @@
+baseline,rows,family,n_qubits,calibration,metric,pairs,wins,ties,losses,median,median_low,median_high,mean,mean_low,mean_high
+SABRE,all,ALL,all,both,swaps,418,212,150,56,-1.0,-1.0,0.0,-1.308612,-2.082661,-0.40678
+SABRE,all,ALL,all,both,esp,418,279,77,62,0.020857,0.007507,0.033412,0.037663,0.025076,0.048678
+SABRE,all,ALL,all,both,depth,418,190,95,133,0.0,-1.0,0.0,0.148325,-1.1841,1.630435
+SABRE,all,ALL,all,both,depth_2q,418,172,105,141,0.0,-1.0,0.0,-0.215311,-1.263889,0.972826
+t|ket>,all,ALL,all,both,swaps,418,252,139,27,-1.0,-2.0,-0.5,-2.449761,-3.155983,-1.671271
+t|ket>,all,ALL,all,both,esp,418,305,78,35,0.027889,0.016534,0.045659,0.049024,0.036188,0.060133
+t|ket>,all,ALL,all,both,depth,418,181,97,140,0.0,-1.0,0.0,0.760766,-0.82377,2.525907
+t|ket>,all,ALL,all,both,depth_2q,418,173,111,134,0.0,-1.0,0.0,-0.320574,-1.440154,0.927083
+"SABRE, own placement",all,ALL,all,both,swaps,418,153,83,182,0.0,0.0,1.0,0.899522,-0.025692,1.931579
+"SABRE, own placement",all,ALL,all,both,esp,418,307,0,111,0.088132,0.061789,0.112051,0.104289,0.074271,0.132762
+"SABRE, own placement",all,ALL,all,both,depth,418,148,65,205,0.0,0.0,2.0,3.619617,1.819502,5.695545
+"SABRE, own placement",all,ALL,all,both,depth_2q,418,146,80,192,0.0,0.0,1.0,1.904306,0.702174,3.29235
+SABRE,all,ALL,all,0,swaps,209,106,73,30,-1.0,-2.0,0.0,-1.272727,-2.057252,-0.366667
+SABRE,all,ALL,all,0,esp,209,139,38,32,0.022076,0.005845,0.036526,0.037072,0.024049,0.048429
+SABRE,all,ALL,all,0,depth,209,94,47,68,0.0,-1.0,0.0,-0.028708,-1.368201,1.581522
+SABRE,all,ALL,all,0,depth_2q,209,86,51,72,0.0,-1.0,0.0,-0.244019,-1.309524,1.0
+t|ket>,all,ALL,all,0,swaps,209,126,67,16,-1.0,-2.0,-0.5,-2.425837,-3.145299,-1.590426
+t|ket>,all,ALL,all,0,esp,209,151,40,18,0.029087,0.016534,0.048304,0.048005,0.035067,0.059524
+t|ket>,all,ALL,all,0,depth,209,89,53,67,0.0,-1.0,0.0,0.741627,-0.864407,2.611399
+t|ket>,all,ALL,all,0,depth_2q,209,88,54,67,0.0,-1.0,0.0,-0.244019,-1.395161,1.022857
+"SABRE, own placement",all,ALL,all,0,swaps,209,77,42,90,0.0,0.0,1.0,0.909091,-0.099206,2.016393
+"SABRE, own placement",all,ALL,all,0,esp,209,142,0,67,0.076775,0.031936,0.123491,0.089982,0.049461,0.128101
+"SABRE, own placement",all,ALL,all,0,depth,209,74,33,102,0.0,0.0,2.0,3.574163,1.767123,5.690217
+"SABRE, own placement",all,ALL,all,0,depth_2q,209,75,38,96,0.0,0.0,1.0,1.942584,0.719844,3.376344
+SABRE,all,ALL,all,1,swaps,209,106,77,26,-1.0,-1.0,0.0,-1.344498,-2.121951,-0.468421
+SABRE,all,ALL,all,1,esp,209,140,39,30,0.019565,0.007564,0.030353,0.038255,0.025537,0.049464
+SABRE,all,ALL,all,1,depth,209,96,48,65,0.0,-1.0,0.0,0.325359,-1.100806,1.908571
+SABRE,all,ALL,all,1,depth_2q,209,86,54,69,0.0,-1.0,0.0,-0.186603,-1.279661,0.967213
+t|ket>,all,ALL,all,1,swaps,209,126,72,11,-1.0,-2.0,0.0,-2.473684,-3.201878,-1.653631
+t|ket>,all,ALL,all,1,esp,209,154,38,17,0.027806,0.016165,0.04191,0.050042,0.036913,0.061891
+t|ket>,all,ALL,all,1,depth,209,92,44,73,0.0,-1.0,0.0,0.779904,-0.896947,2.589888
+t|ket>,all,ALL,all,1,depth_2q,209,85,57,67,0.0,-1.0,0.0,-0.397129,-1.555066,0.931429
+"SABRE, own placement",all,ALL,all,1,swaps,209,76,41,92,0.0,0.0,1.0,0.889952,0.016327,1.881356
+"SABRE, own placement",all,ALL,all,1,esp,209,165,0,44,0.097637,0.069948,0.118848,0.118596,0.090573,0.14441
+"SABRE, own placement",all,ALL,all,1,depth,209,74,32,103,0.0,0.0,3.0,3.665072,1.782805,5.821053
+"SABRE, own placement",all,ALL,all,1,depth_2q,209,71,42,96,0.0,0.0,2.0,1.866029,0.612335,3.30102
+SABRE,all,qaoa,all,both,swaps,120,117,3,0,-5.0,-6.0,-5.0,-5.108333,-5.894231,-4.458333
+SABRE,all,qaoa,all,both,esp,120,117,0,3,0.09005,0.079106,0.100886,0.093795,0.08184,0.10586
+SABRE,all,qaoa,all,both,depth,120,116,2,2,-6.0,-7.0,-4.5,-5.925,-6.75,-5.084507
+SABRE,all,qaoa,all,both,depth_2q,120,114,3,3,-5.0,-6.0,-4.0,-5.225,-6.089286,-4.412281
+t|ket>,all,qaoa,all,both,swaps,120,118,2,0,-6.0,-7.0,-5.0,-6.016667,-6.927419,-5.307692
+t|ket>,all,qaoa,all,both,esp,120,116,0,4,0.104317,0.089843,0.120357,0.105684,0.093931,0.117139
+t|ket>,all,qaoa,all,both,depth,120,116,3,1,-7.0,-7.0,-5.0,-6.383333,-7.173333,-5.423077
+t|ket>,all,qaoa,all,both,depth_2q,120,115,2,3,-6.0,-6.0,-5.0,-5.666667,-6.430556,-4.78125
+"SABRE, own placement",all,qaoa,all,both,swaps,120,104,8,8,-3.0,-4.0,-2.0,-3.25,-3.91573,-2.476744
+"SABRE, own placement",all,qaoa,all,both,esp,120,107,0,13,0.232867,0.19149,0.279605,0.217207,0.176975,0.246385
+"SABRE, own placement",all,qaoa,all,both,depth,120,95,6,19,-4.0,-5.0,-3.0,-3.958333,-4.79661,-2.928571
+"SABRE, own placement",all,qaoa,all,both,depth_2q,120,100,9,11,-4.0,-5.0,-3.0,-3.716667,-4.491071,-2.954545
+SABRE,all,random,all,both,swaps,294,91,147,56,0.0,0.0,0.0,0.255102,-0.156463,0.710884
+SABRE,all,random,all,both,esp,294,158,77,59,0.0024,0.0,0.009303,0.014481,0.009704,0.019602
+SABRE,all,random,all,both,depth,294,74,93,127,0.0,0.0,0.5,2.465986,1.554422,3.408163
+SABRE,all,random,all,both,depth_2q,294,57,102,135,0.0,0.0,1.0,1.806122,1.193878,2.469388
+t|ket>,all,random,all,both,swaps,294,130,137,27,0.0,-1.0,0.0,-0.993197,-1.377551,-0.632653
+t|ket>,all,random,all,both,esp,294,185,78,31,0.011024,0.00592,0.0173,0.025752,0.020005,0.032158
+t|ket>,all,random,all,both,depth,294,65,94,135,0.0,0.0,1.0,3.513605,2.465986,4.704082
+t|ket>,all,random,all,both,depth_2q,294,57,109,128,0.0,0.0,1.0,1.819728,1.170068,2.493197
+"SABRE, own placement",all,random,all,both,swaps,294,47,74,173,1.0,1.0,1.0,2.615646,1.97619,3.319728
+"SABRE, own placement",all,random,all,both,esp,294,197,0,97,0.053951,0.03069,0.074344,0.058257,0.0412,0.075908
+"SABRE, own placement",all,random,all,both,depth,294,53,59,182,3.0,2.0,6.0,6.608844,5.105442,8.272109
+"SABRE, own placement",all,random,all,both,depth_2q,294,46,69,179,2.0,1.0,3.0,4.204082,3.251701,5.227891
+SABRE,all,qft,all,both,swaps,4,4,0,0,-2.0,-3.5,-1.0,-2.25,-3.5,-1.0
+SABRE,all,qft,all,both,esp,4,4,0,0,0.050968,0.03549,0.079695,0.057593,0.03549,0.079695
+SABRE,all,qft,all,both,depth,4,0,0,4,12.5,8.5,15.5,12.0,8.5,15.5
+SABRE,all,qft,all,both,depth_2q,4,1,0,3,2.0,1.0,2.0,1.5,1.0,2.0
+t|ket>,all,qft,all,both,swaps,4,4,0,0,-2.5,-4.0,-1.0,-2.5,-4.0,-1.0
+t|ket>,all,qft,all,both,esp,4,4,0,0,0.060307,0.033986,0.085427,0.059707,0.033986,0.085427
+t|ket>,all,qft,all,both,depth,4,0,0,4,13.5,8.0,17.5,12.75,8.0,17.5
+t|ket>,all,qft,all,both,depth_2q,4,1,0,3,2.5,1.0,4.5,2.75,1.0,4.5
+"SABRE, own placement",all,qft,all,both,swaps,4,2,1,1,-1.0,-2.0,0.5,-0.75,-2.0,0.5
+"SABRE, own placement",all,qft,all,both,esp,4,3,0,1,0.068471,0.012667,0.187608,0.100137,0.012667,0.187608
+"SABRE, own placement",all,qft,all,both,depth,4,0,0,4,12.0,10.0,12.5,11.25,10.0,12.5
+"SABRE, own placement",all,qft,all,both,depth_2q,4,0,2,2,1.5,1.5,1.5,1.5,1.5,1.5
+SABRE,all,qaoa,8,both,swaps,60,60,0,0,-5.0,-5.0,-3.0,-4.483333,-5.066667,-3.883333
+SABRE,all,qaoa,8,both,esp,60,60,0,0,0.08767,0.076839,0.097787,0.088844,0.075342,0.101587
+SABRE,all,qaoa,8,both,depth,60,60,0,0,-5.0,-7.0,-4.0,-5.616667,-6.340426,-4.55
+SABRE,all,qaoa,8,both,depth_2q,60,60,0,0,-4.5,-6.0,-3.5,-4.916667,-5.62766,-4.05
+t|ket>,all,qaoa,8,both,swaps,60,59,1,0,-5.0,-6.0,-4.5,-5.333333,-6.05,-4.633333
+t|ket>,all,qaoa,8,both,esp,60,58,0,2,0.101847,0.085581,0.115497,0.101156,0.087461,0.11506
+t|ket>,all,qaoa,8,both,depth,60,59,1,0,-6.0,-7.0,-4.0,-6.016667,-7.074468,-4.428571
+t|ket>,all,qaoa,8,both,depth_2q,60,59,1,0,-5.0,-6.0,-4.0,-5.25,-6.197917,-3.880952
+"SABRE, own placement",all,qaoa,8,both,swaps,60,55,3,2,-2.5,-4.0,-2.0,-3.05,-3.9,-2.266667
+"SABRE, own placement",all,qaoa,8,both,esp,60,55,0,5,0.248477,0.169499,0.31535,0.233213,0.184056,0.283193
+"SABRE, own placement",all,qaoa,8,both,depth,60,47,3,10,-4.0,-6.0,-2.5,-3.9,-5.15,-2.666667
+"SABRE, own placement",all,qaoa,8,both,depth_2q,60,50,6,4,-4.0,-5.0,-3.0,-3.5,-4.333333,-2.6
+SABRE,all,qaoa,10,both,swaps,60,57,3,0,-6.0,-7.0,-4.5,-5.733333,-6.585366,-4.583333
+SABRE,all,qaoa,10,both,esp,60,57,0,3,0.091672,0.061334,0.111074,0.098747,0.07637,0.11617
+SABRE,all,qaoa,10,both,depth,60,56,2,2,-6.0,-7.0,-3.0,-6.233333,-7.566667,-5.016667
+SABRE,all,qaoa,10,both,depth_2q,60,54,3,3,-5.0,-6.0,-4.0,-5.533333,-6.967742,-4.390625
+t|ket>,all,qaoa,10,both,swaps,60,59,1,0,-6.0,-7.5,-5.5,-6.7,-7.666667,-5.431818
+t|ket>,all,qaoa,10,both,esp,60,58,0,2,0.111771,0.07262,0.132255,0.110212,0.090549,0.129354
+t|ket>,all,qaoa,10,both,depth,60,57,2,1,-7.0,-8.0,-5.0,-6.75,-7.95,-5.566667
+t|ket>,all,qaoa,10,both,depth_2q,60,56,1,3,-6.0,-7.0,-5.0,-6.083333,-7.166667,-5.033333
+"SABRE, own placement",all,qaoa,10,both,swaps,60,49,5,6,-3.0,-4.0,-2.0,-3.45,-4.483871,-2.095238
+"SABRE, own placement",all,qaoa,10,both,esp,60,52,0,8,0.228697,0.151049,0.27601,0.2012,0.137406,0.247572
+"SABRE, own placement",all,qaoa,10,both,depth,60,48,3,9,-4.5,-6.5,-2.0,-4.016667,-5.405405,-2.604167
+"SABRE, own placement",all,qaoa,10,both,depth_2q,60,50,3,7,-4.0,-6.0,-2.0,-3.933333,-5.211538,-2.782609
+SABRE,all,qft,5,both,swaps,2,2,0,0,-1.0,,,-1.0,,
+SABRE,all,qft,5,both,esp,2,2,0,0,0.03549,,,0.03549,,
+SABRE,all,qft,5,both,depth,2,0,0,2,8.5,,,8.5,,
+SABRE,all,qft,5,both,depth_2q,2,1,0,1,1.0,,,1.0,,
+t|ket>,all,qft,5,both,swaps,2,2,0,0,-1.0,,,-1.0,,
+t|ket>,all,qft,5,both,esp,2,2,0,0,0.033986,,,0.033986,,
+t|ket>,all,qft,5,both,depth,2,0,0,2,8.0,,,8.0,,
+t|ket>,all,qft,5,both,depth_2q,2,1,0,1,1.0,,,1.0,,
+"SABRE, own placement",all,qft,5,both,swaps,2,0,1,1,0.5,,,0.5,,
+"SABRE, own placement",all,qft,5,both,esp,2,1,0,1,0.012667,,,0.012667,,
+"SABRE, own placement",all,qft,5,both,depth,2,0,0,2,10.0,,,10.0,,
+"SABRE, own placement",all,qft,5,both,depth_2q,2,0,1,1,1.5,,,1.5,,
+SABRE,all,qft,6,both,swaps,2,2,0,0,-3.5,,,-3.5,,
+SABRE,all,qft,6,both,esp,2,2,0,0,0.079695,,,0.079695,,
+SABRE,all,qft,6,both,depth,2,0,0,2,15.5,,,15.5,,
+SABRE,all,qft,6,both,depth_2q,2,0,0,2,2.0,,,2.0,,
+t|ket>,all,qft,6,both,swaps,2,2,0,0,-4.0,,,-4.0,,
+t|ket>,all,qft,6,both,esp,2,2,0,0,0.085427,,,0.085427,,
+t|ket>,all,qft,6,both,depth,2,0,0,2,17.5,,,17.5,,
+t|ket>,all,qft,6,both,depth_2q,2,0,0,2,4.5,,,4.5,,
+"SABRE, own placement",all,qft,6,both,swaps,2,2,0,0,-2.0,,,-2.0,,
+"SABRE, own placement",all,qft,6,both,esp,2,2,0,0,0.187608,,,0.187608,,
+"SABRE, own placement",all,qft,6,both,depth,2,0,0,2,12.5,,,12.5,,
+"SABRE, own placement",all,qft,6,both,depth_2q,2,0,1,1,1.5,,,1.5,,
+SABRE,all,random,6,both,swaps,60,20,40,0,0.0,-0.5,0.0,-0.6,-0.933333,-0.316667
+SABRE,all,random,6,both,esp,60,35,21,4,0.001824,0.0,0.015512,0.014717,0.00718,0.023303
+SABRE,all,random,6,both,depth,60,17,24,19,0.0,0.0,0.0,0.4,-0.533333,1.45
+SABRE,all,random,6,both,depth_2q,60,15,25,20,0.0,0.0,0.0,0.0,-0.55,0.583333
+t|ket>,all,random,6,both,swaps,60,24,34,2,0.0,-1.0,0.0,-0.783333,-1.233333,-0.4
+t|ket>,all,random,6,both,esp,60,36,20,4,0.003596,0.0,0.024385,0.019482,0.010111,0.029833
+t|ket>,all,random,6,both,depth,60,15,24,21,0.0,0.0,0.5,1.15,-0.133333,2.833333
+t|ket>,all,random,6,both,depth_2q,60,17,29,14,0.0,0.0,0.0,0.033333,-0.6,0.766667
+"SABRE, own placement",all,random,6,both,swaps,60,10,16,34,1.0,0.0,1.0,0.683333,0.216667,1.15
+"SABRE, own placement",all,random,6,both,esp,60,38,0,22,0.035518,0.001308,0.085288,0.064195,0.021367,0.105243
+"SABRE, own placement",all,random,6,both,depth,60,12,13,35,2.0,0.0,4.5,3.2,1.116667,5.45
+"SABRE, own placement",all,random,6,both,depth_2q,60,13,15,32,1.0,0.0,2.0,1.5,0.383333,2.65
+SABRE,all,random,7,both,swaps,58,19,38,1,0.0,0.0,0.0,-0.534483,-0.862069,-0.275862
+SABRE,all,random,7,both,esp,58,36,16,6,0.011439,0.0,0.019021,0.015287,0.008575,0.02283
+SABRE,all,random,7,both,depth,58,14,22,22,0.0,0.0,1.0,1.0,-0.258621,2.293103
+SABRE,all,random,7,both,depth_2q,58,12,19,27,0.0,0.0,1.0,0.62069,0.155172,1.103448
+t|ket>,all,random,7,both,swaps,58,19,37,2,0.0,0.0,0.0,-0.568966,-0.982759,-0.206897
+t|ket>,all,random,7,both,esp,58,35,19,4,0.00681,0.0,0.016262,0.015346,0.008185,0.022867
+t|ket>,all,random,7,both,depth,58,10,25,23,0.0,0.0,1.0,1.706897,0.637931,3.086207
+t|ket>,all,random,7,both,depth_2q,58,8,26,24,0.0,0.0,1.0,0.793103,0.310345,1.37931
+"SABRE, own placement",all,random,7,both,swaps,58,18,13,27,0.0,0.0,1.5,0.62069,0.017241,1.224138
+"SABRE, own placement",all,random,7,both,esp,58,36,0,22,0.077322,0.015327,0.145878,0.077903,0.036593,0.123231
+"SABRE, own placement",all,random,7,both,depth,58,11,11,36,2.0,0.0,3.0,2.603448,0.931034,4.293103
+"SABRE, own placement",all,random,7,both,depth_2q,58,10,11,37,2.0,0.0,2.0,1.637931,0.87931,2.431034
+SABRE,all,random,8,both,swaps,58,19,33,6,0.0,0.0,0.0,-0.327586,-0.689655,0.017241
+SABRE,all,random,8,both,esp,58,29,23,6,0.002547,0.0,0.026286,0.022882,0.012178,0.035359
+SABRE,all,random,8,both,depth,58,12,26,20,0.0,0.0,0.0,1.62069,-0.137931,3.724138
+SABRE,all,random,8,both,depth_2q,58,10,31,17,0.0,0.0,0.0,0.948276,-0.017241,2.12069
+t|ket>,all,random,8,both,swaps,58,27,29,2,0.0,-1.0,0.0,-1.258621,-2.258621,-0.534483
+t|ket>,all,random,8,both,esp,58,36,20,2,0.016618,0.0,0.040168,0.031419,0.018703,0.046017
+t|ket>,all,random,8,both,depth,58,15,24,19,0.0,0.0,0.0,1.482759,0.017241,3.034483
+t|ket>,all,random,8,both,depth_2q,58,14,27,17,0.0,0.0,0.0,0.775862,-0.068966,1.655172
+"SABRE, own placement",all,random,8,both,swaps,58,5,23,30,1.0,0.0,2.0,1.948276,1.051724,2.982759
+"SABRE, own placement",all,random,8,both,esp,58,43,0,15,0.049779,0.019514,0.071716,0.048047,0.010412,0.085266
+"SABRE, own placement",all,random,8,both,depth,58,5,24,29,0.5,0.0,6.0,5.827586,2.931034,8.965517
+"SABRE, own placement",all,random,8,both,depth_2q,58,5,26,27,0.0,0.0,5.0,3.465517,1.62069,5.482759
+SABRE,all,random,9,both,swaps,58,19,25,14,0.0,0.0,0.0,0.103448,-0.775862,1.103448
+SABRE,all,random,9,both,esp,58,27,16,15,0.0,0.0,0.022831,0.01354,0.00119,0.026534
+SABRE,all,random,9,both,depth,58,13,16,29,0.5,0.0,5.0,3.137931,1.206897,5.310345
+SABRE,all,random,9,both,depth_2q,58,10,20,28,0.0,0.0,2.5,2.362069,0.948276,4.034483
+t|ket>,all,random,9,both,swaps,58,29,22,7,-0.5,-2.0,0.0,-1.87931,-2.965517,-0.87931
+t|ket>,all,random,9,both,esp,58,35,17,6,0.01674,0.0,0.035441,0.034087,0.01895,0.050984
+t|ket>,all,random,9,both,depth,58,11,17,30,1.0,0.0,4.5,4.241379,1.896552,6.862069
+t|ket>,all,random,9,both,depth_2q,58,11,21,26,0.0,0.0,2.0,1.896552,0.465517,3.517241
+"SABRE, own placement",all,random,9,both,swaps,58,10,14,34,2.0,0.0,4.0,2.982759,1.62069,4.413793
+"SABRE, own placement",all,random,9,both,esp,58,41,0,17,0.075493,0.02903,0.094877,0.058665,0.025427,0.093692
+"SABRE, own placement",all,random,9,both,depth,58,16,10,32,3.5,0.0,12.0,6.982759,3.534483,10.517241
+"SABRE, own placement",all,random,9,both,depth_2q,58,12,13,33,3.0,0.0,5.5,4.586207,2.431034,6.982759
+SABRE,all,random,10,both,swaps,60,14,11,35,1.0,0.0,3.5,2.583333,1.116667,4.166667
+SABRE,all,random,10,both,esp,60,31,1,28,0.000673,-0.007105,0.009303,0.006257,-0.006833,0.020088
+SABRE,all,random,10,both,depth,60,18,5,37,3.0,0.0,6.0,6.116667,3.033333,9.25
+SABRE,all,random,10,both,depth_2q,60,10,7,43,3.0,1.0,6.0,5.05,3.0,7.233333
+t|ket>,all,random,10,both,swaps,60,31,15,14,-1.0,-1.0,0.0,-0.5,-1.566667,0.65
+t|ket>,all,random,10,both,esp,60,43,2,15,0.015429,0.007758,0.024014,0.028544,0.01212,0.047384
+t|ket>,all,random,10,both,depth,60,14,4,42,5.0,2.0,11.5,8.883333,5.383333,12.5
+t|ket>,all,random,10,both,depth_2q,60,7,6,47,3.0,1.0,7.5,5.533333,3.4,7.783333
+"SABRE, own placement",all,random,10,both,swaps,60,4,8,48,6.0,3.5,8.0,6.766667,4.466667,9.066667
+"SABRE, own placement",all,random,10,both,esp,60,39,0,21,0.047614,0.015346,0.086524,0.042802,0.009604,0.079086
+"SABRE, own placement",all,random,10,both,depth,60,9,1,50,15.0,9.0,19.0,14.283333,9.383333,18.85
+"SABRE, own placement",all,random,10,both,depth_2q,60,6,4,50,10.0,4.5,15.0,9.733333,6.783333,12.466667
+SABRE,finished,ALL,all,both,swaps,252,121,130,1,0.0,-1.5,0.0,-1.694444,-2.470948,-0.828431
+SABRE,finished,ALL,all,both,esp,252,167,77,8,0.017889,0.003185,0.036179,0.037522,0.02199,0.051562
+SABRE,finished,ALL,all,both,depth,252,121,86,45,0.0,-2.0,0.0,-1.47619,-2.742574,-0.13964
+SABRE,finished,ALL,all,both,depth_2q,252,114,92,46,0.0,-1.0,0.0,-1.444444,-2.477987,-0.365854
+t|ket>,finished,ALL,all,both,swaps,252,126,123,3,-0.5,-2.0,0.0,-2.02381,-2.906542,-1.009852
+t|ket>,finished,ALL,all,both,esp,252,165,78,9,0.017117,0.004446,0.040378,0.041319,0.023526,0.057227
+t|ket>,finished,ALL,all,both,depth,252,116,88,48,0.0,-2.0,0.0,-1.376984,-2.789308,0.197044
+t|ket>,finished,ALL,all,both,depth_2q,252,112,102,38,0.0,-2.0,0.0,-1.563492,-2.69967,-0.37619
+"SABRE, own placement",finished,ALL,all,both,swaps,252,103,76,73,0.0,-1.0,0.0,-0.595238,-1.323432,0.176768
+"SABRE, own placement",finished,ALL,all,both,esp,252,193,0,59,0.091873,0.055372,0.140449,0.118228,0.079539,0.154477
+"SABRE, own placement",finished,ALL,all,both,depth,252,100,61,91,0.0,-1.0,0.0,0.047619,-1.278986,1.554545
+"SABRE, own placement",finished,ALL,all,both,depth_2q,252,96,77,79,0.0,-1.0,0.0,-0.373016,-1.314465,0.606796
+SABRE,finished,ALL,all,0,swaps,126,59,66,1,0.0,-2.0,0.0,-1.642857,-2.424051,-0.76
+SABRE,finished,ALL,all,0,esp,126,83,38,5,0.019765,0.002439,0.03859,0.038398,0.02167,0.052445
+SABRE,finished,ALL,all,0,depth,126,56,44,26,0.0,-2.0,0.0,-1.365079,-2.630573,0.045045
+SABRE,finished,ALL,all,0,depth_2q,126,56,44,26,0.0,-1.0,0.0,-1.365079,-2.412903,-0.222222
+t|ket>,finished,ALL,all,0,swaps,126,61,62,3,0.0,-2.0,0.0,-1.944444,-2.84472,-0.915094
+t|ket>,finished,ALL,all,0,esp,126,81,40,5,0.017117,0.001283,0.047636,0.041671,0.02295,0.057503
+t|ket>,finished,ALL,all,0,depth,126,54,48,24,0.0,-1.0,0.0,-1.277778,-2.630573,0.22
+t|ket>,finished,ALL,all,0,depth_2q,126,56,51,19,0.0,-2.0,0.0,-1.444444,-2.516129,-0.303922
+"SABRE, own placement",finished,ALL,all,0,swaps,126,52,38,36,0.0,-1.0,0.0,-0.611111,-1.414013,0.252525
+"SABRE, own placement",finished,ALL,all,0,esp,126,90,0,36,0.088718,0.030517,0.171557,0.102075,0.048847,0.149022
+"SABRE, own placement",finished,ALL,all,0,depth,126,48,31,47,0.0,-1.0,0.0,0.134921,-1.147887,1.663265
+"SABRE, own placement",finished,ALL,all,0,depth_2q,126,47,38,41,0.0,-1.0,0.0,-0.253968,-1.208861,0.776699
+SABRE,finished,ALL,all,1,swaps,126,62,64,0,0.0,-1.5,0.0,-1.746032,-2.530201,-0.866667
+SABRE,finished,ALL,all,1,esp,126,84,39,3,0.015245,0.005355,0.032154,0.036646,0.021204,0.050941
+SABRE,finished,ALL,all,1,depth,126,65,42,19,-1.0,-2.0,0.0,-1.587302,-2.861446,-0.102804
+SABRE,finished,ALL,all,1,depth_2q,126,58,48,20,0.0,-2.0,0.0,-1.52381,-2.555556,-0.419048
+t|ket>,finished,ALL,all,1,swaps,126,65,61,0,-1.0,-2.0,0.0,-2.103175,-3.019868,-1.084112
+t|ket>,finished,ALL,all,1,esp,126,84,38,4,0.016821,0.004937,0.033893,0.040967,0.022793,0.05702
+t|ket>,finished,ALL,all,1,depth,126,62,40,24,0.0,-2.0,0.0,-1.47619,-3.018868,0.19802
+t|ket>,finished,ALL,all,1,depth_2q,126,56,51,19,0.0,-2.0,0.0,-1.68254,-2.889571,-0.384615
+"SABRE, own placement",finished,ALL,all,1,swaps,126,51,38,37,0.0,-1.0,0.0,-0.579365,-1.229299,0.115385
+"SABRE, own placement",finished,ALL,all,1,esp,126,103,0,23,0.098764,0.062685,0.147659,0.134381,0.099235,0.167317
+"SABRE, own placement",finished,ALL,all,1,depth,126,52,30,44,0.0,-1.0,0.0,-0.039683,-1.363636,1.53913
+"SABRE, own placement",finished,ALL,all,1,depth_2q,126,49,39,38,0.0,-1.0,0.0,-0.492063,-1.441718,0.528302
+SABRE,finished,qaoa,all,both,swaps,77,77,0,0,-5.0,-5.0,-4.0,-4.623377,-5.155172,-4.020833
+SABRE,finished,qaoa,all,both,esp,77,77,0,0,0.08601,0.064839,0.088413,0.087607,0.0754,0.100431
+SABRE,finished,qaoa,all,both,depth,77,77,0,0,-5.0,-7.0,-4.0,-5.649351,-6.326531,-4.650794
+SABRE,finished,qaoa,all,both,depth_2q,77,77,0,0,-5.0,-6.0,-4.0,-4.922078,-5.594595,-3.980769
+t|ket>,finished,qaoa,all,both,swaps,77,76,1,0,-5.0,-6.0,-5.0,-5.415584,-6.014925,-4.74
+t|ket>,finished,qaoa,all,both,esp,77,75,0,2,0.098024,0.067569,0.107842,0.096792,0.083923,0.108443
+t|ket>,finished,qaoa,all,both,depth,77,76,1,0,-6.0,-7.0,-4.5,-6.038961,-7.0,-4.61194
+t|ket>,finished,qaoa,all,both,depth_2q,77,76,1,0,-5.0,-6.0,-4.0,-5.285714,-6.148148,-4.071429
+"SABRE, own placement",finished,qaoa,all,both,swaps,77,69,5,3,-3.0,-4.0,-2.0,-3.038961,-3.753247,-2.394366
+"SABRE, own placement",finished,qaoa,all,both,esp,77,70,0,7,0.206277,0.168133,0.283222,0.21731,0.174491,0.260832
+"SABRE, own placement",finished,qaoa,all,both,depth,77,61,3,13,-4.0,-5.0,-3.0,-3.792208,-4.849315,-2.6625
+"SABRE, own placement",finished,qaoa,all,both,depth_2q,77,63,8,6,-4.0,-5.0,-2.0,-3.467532,-4.246753,-2.6375
+SABRE,finished,random,all,both,swaps,171,40,130,1,0.0,0.0,0.0,-0.362573,-0.502994,-0.22807
+SABRE,finished,random,all,both,esp,171,86,77,8,4.7e-05,0.0,0.007329,0.014499,0.010196,0.019379
+SABRE,finished,random,all,both,depth,171,44,86,41,0.0,0.0,0.0,0.087719,-0.372093,0.58046
+SABRE,finished,random,all,both,depth_2q,171,36,92,43,0.0,0.0,0.0,0.052632,-0.178161,0.288235
+t|ket>,finished,random,all,both,swaps,171,46,122,3,0.0,0.0,0.0,-0.48538,-0.680473,-0.310345
+t|ket>,finished,random,all,both,esp,171,86,78,7,4.7e-05,0.0,0.006233,0.01591,0.010578,0.022163
+t|ket>,finished,random,all,both,depth,171,40,87,44,0.0,0.0,0.0,0.391813,-0.053571,0.870588
+t|ket>,finished,random,all,both,depth_2q,171,35,101,35,0.0,0.0,0.0,0.011696,-0.247126,0.255814
+"SABRE, own placement",finished,random,all,both,swaps,171,32,70,69,0.0,0.0,1.0,0.508772,0.218391,0.797688
+"SABRE, own placement",finished,random,all,both,esp,171,120,0,51,0.050072,0.026307,0.081684,0.074035,0.049402,0.099731
+"SABRE, own placement",finished,random,all,both,depth,171,39,58,74,0.0,0.0,1.0,1.51462,0.406977,2.616279
+"SABRE, own placement",finished,random,all,both,depth_2q,171,33,67,71,0.0,0.0,1.0,0.976608,0.45977,1.506024
+SABRE,finished,qft,all,both,swaps,4,4,0,0,-2.0,-3.5,-1.0,-2.25,-3.5,-1.0
+SABRE,finished,qft,all,both,esp,4,4,0,0,0.050968,0.03549,0.079695,0.057593,0.03549,0.079695
+SABRE,finished,qft,all,both,depth,4,0,0,4,12.5,8.5,15.5,12.0,8.5,15.5
+SABRE,finished,qft,all,both,depth_2q,4,1,0,3,2.0,1.0,2.0,1.5,1.0,2.0
+t|ket>,finished,qft,all,both,swaps,4,4,0,0,-2.5,-4.0,-1.0,-2.5,-4.0,-1.0
+t|ket>,finished,qft,all,both,esp,4,4,0,0,0.060307,0.033986,0.085427,0.059707,0.033986,0.085427
+t|ket>,finished,qft,all,both,depth,4,0,0,4,13.5,8.0,17.5,12.75,8.0,17.5
+t|ket>,finished,qft,all,both,depth_2q,4,1,0,3,2.5,1.0,4.5,2.75,1.0,4.5
+"SABRE, own placement",finished,qft,all,both,swaps,4,2,1,1,-1.0,-2.0,0.5,-0.75,-2.0,0.5
+"SABRE, own placement",finished,qft,all,both,esp,4,3,0,1,0.068471,0.012667,0.187608,0.100137,0.012667,0.187608
+"SABRE, own placement",finished,qft,all,both,depth,4,0,0,4,12.0,10.0,12.5,11.25,10.0,12.5
+"SABRE, own placement",finished,qft,all,both,depth_2q,4,0,2,2,1.5,1.5,1.5,1.5,1.5,1.5
+SABRE,finished,qaoa,8,both,swaps,60,60,0,0,-5.0,-5.0,-3.0,-4.483333,-5.066667,-3.883333
+SABRE,finished,qaoa,8,both,esp,60,60,0,0,0.08767,0.076839,0.097787,0.088844,0.075342,0.101587
+SABRE,finished,qaoa,8,both,depth,60,60,0,0,-5.0,-7.0,-4.0,-5.616667,-6.340426,-4.55
+SABRE,finished,qaoa,8,both,depth_2q,60,60,0,0,-4.5,-6.0,-3.5,-4.916667,-5.62766,-4.05
+t|ket>,finished,qaoa,8,both,swaps,60,59,1,0,-5.0,-6.0,-4.5,-5.333333,-6.05,-4.633333
+t|ket>,finished,qaoa,8,both,esp,60,58,0,2,0.101847,0.085581,0.115497,0.101156,0.087461,0.11506
+t|ket>,finished,qaoa,8,both,depth,60,59,1,0,-6.0,-7.0,-4.0,-6.016667,-7.074468,-4.428571
+t|ket>,finished,qaoa,8,both,depth_2q,60,59,1,0,-5.0,-6.0,-4.0,-5.25,-6.197917,-3.880952
+"SABRE, own placement",finished,qaoa,8,both,swaps,60,55,3,2,-2.5,-4.0,-2.0,-3.05,-3.9,-2.266667
+"SABRE, own placement",finished,qaoa,8,both,esp,60,55,0,5,0.248477,0.169499,0.31535,0.233213,0.184056,0.283193
+"SABRE, own placement",finished,qaoa,8,both,depth,60,47,3,10,-4.0,-6.0,-2.5,-3.9,-5.15,-2.666667
+"SABRE, own placement",finished,qaoa,8,both,depth_2q,60,50,6,4,-4.0,-5.0,-3.0,-3.5,-4.333333,-2.6
+SABRE,finished,qaoa,10,both,swaps,17,17,0,0,-5.0,-6.0,-3.0,-5.117647,-6.375,-3.823529
+SABRE,finished,qaoa,10,both,esp,17,17,0,0,0.064839,0.03859,0.122219,0.083245,0.05552,0.119402
+SABRE,finished,qaoa,10,both,depth,17,17,0,0,-6.0,-6.5,-2.0,-5.764706,-7.5,-4.111111
+SABRE,finished,qaoa,10,both,depth_2q,17,17,0,0,-5.0,-6.5,-2.0,-4.941176,-6.733333,-3.388889
+t|ket>,finished,qaoa,10,both,swaps,17,17,0,0,-6.0,-8.0,-3.5,-5.705882,-7.133333,-4.090909
+t|ket>,finished,qaoa,10,both,esp,17,17,0,0,0.05867,0.034415,0.108952,0.081391,0.052231,0.11057
+t|ket>,finished,qaoa,10,both,depth,17,17,0,0,-7.0,-7.5,-3.0,-6.117647,-7.944444,-4.0
+t|ket>,finished,qaoa,10,both,depth_2q,17,17,0,0,-6.0,-7.0,-2.0,-5.411765,-7.0625,-3.333333
+"SABRE, own placement",finished,qaoa,10,both,swaps,17,14,2,1,-3.0,-5.0,-1.0,-3.0,-4.411765,-1.65
+"SABRE, own placement",finished,qaoa,10,both,esp,17,15,0,2,0.186877,0.083781,0.232742,0.161181,0.082086,0.225374
+"SABRE, own placement",finished,qaoa,10,both,depth,17,14,0,3,-5.0,-7.0,-1.0,-3.411765,-5.857143,-1.117647
+"SABRE, own placement",finished,qaoa,10,both,depth_2q,17,13,2,2,-4.0,-6.0,-1.0,-3.352941,-5.4,-1.5
+SABRE,finished,qft,5,both,swaps,2,2,0,0,-1.0,,,-1.0,,
+SABRE,finished,qft,5,both,esp,2,2,0,0,0.03549,,,0.03549,,
+SABRE,finished,qft,5,both,depth,2,0,0,2,8.5,,,8.5,,
+SABRE,finished,qft,5,both,depth_2q,2,1,0,1,1.0,,,1.0,,
+t|ket>,finished,qft,5,both,swaps,2,2,0,0,-1.0,,,-1.0,,
+t|ket>,finished,qft,5,both,esp,2,2,0,0,0.033986,,,0.033986,,
+t|ket>,finished,qft,5,both,depth,2,0,0,2,8.0,,,8.0,,
+t|ket>,finished,qft,5,both,depth_2q,2,1,0,1,1.0,,,1.0,,
+"SABRE, own placement",finished,qft,5,both,swaps,2,0,1,1,0.5,,,0.5,,
+"SABRE, own placement",finished,qft,5,both,esp,2,1,0,1,0.012667,,,0.012667,,
+"SABRE, own placement",finished,qft,5,both,depth,2,0,0,2,10.0,,,10.0,,
+"SABRE, own placement",finished,qft,5,both,depth_2q,2,0,1,1,1.5,,,1.5,,
+SABRE,finished,qft,6,both,swaps,2,2,0,0,-3.5,,,-3.5,,
+SABRE,finished,qft,6,both,esp,2,2,0,0,0.079695,,,0.079695,,
+SABRE,finished,qft,6,both,depth,2,0,0,2,15.5,,,15.5,,
+SABRE,finished,qft,6,both,depth_2q,2,0,0,2,2.0,,,2.0,,
+t|ket>,finished,qft,6,both,swaps,2,2,0,0,-4.0,,,-4.0,,
+t|ket>,finished,qft,6,both,esp,2,2,0,0,0.085427,,,0.085427,,
+t|ket>,finished,qft,6,both,depth,2,0,0,2,17.5,,,17.5,,
+t|ket>,finished,qft,6,both,depth_2q,2,0,0,2,4.5,,,4.5,,
+"SABRE, own placement",finished,qft,6,both,swaps,2,2,0,0,-2.0,,,-2.0,,
+"SABRE, own placement",finished,qft,6,both,esp,2,2,0,0,0.187608,,,0.187608,,
+"SABRE, own placement",finished,qft,6,both,depth,2,0,0,2,12.5,,,12.5,,
+"SABRE, own placement",finished,qft,6,both,depth_2q,2,0,1,1,1.5,,,1.5,,
+SABRE,finished,random,6,both,swaps,54,14,40,0,0.0,0.0,0.0,-0.481481,-0.814815,-0.214286
+SABRE,finished,random,6,both,esp,54,29,21,4,0.001257,0.0,0.013172,0.013293,0.005994,0.022539
+SABRE,finished,random,6,both,depth,54,14,24,16,0.0,0.0,0.0,0.407407,-0.490566,1.462963
+SABRE,finished,random,6,both,depth_2q,54,13,25,16,0.0,0.0,0.0,-0.037037,-0.509091,0.444444
+t|ket>,finished,random,6,both,swaps,54,20,34,0,0.0,-1.0,0.0,-0.703704,-1.096154,-0.388889
+t|ket>,finished,random,6,both,esp,54,32,20,2,0.002905,0.0,0.017014,0.01752,0.009309,0.027687
+t|ket>,finished,random,6,both,depth,54,14,23,17,0.0,0.0,0.0,0.648148,-0.296296,1.823529
+t|ket>,finished,random,6,both,depth_2q,54,16,28,10,0.0,0.0,0.0,-0.259259,-0.759259,0.290909
+"SABRE, own placement",finished,random,6,both,swaps,54,8,16,30,1.0,0.0,1.0,0.703704,0.218182,1.203704
+"SABRE, own placement",finished,random,6,both,esp,54,34,0,20,0.035518,-0.001536,0.089352,0.063858,0.01509,0.107268
+"SABRE, own placement",finished,random,6,both,depth,54,12,13,29,1.0,0.0,4.0,2.518519,0.528302,4.962264
+"SABRE, own placement",finished,random,6,both,depth_2q,54,13,15,26,0.0,0.0,2.0,1.203704,0.185185,2.415094
+SABRE,finished,random,7,both,swaps,46,13,33,0,0.0,0.0,0.0,-0.391304,-0.681818,-0.152174
+SABRE,finished,random,7,both,esp,46,27,16,3,0.010593,0.0,0.016232,0.013689,0.006843,0.021089
+SABRE,finished,random,7,both,depth,46,11,22,13,0.0,0.0,0.0,0.195652,-0.595745,1.086957
+SABRE,finished,random,7,both,depth_2q,46,11,19,16,0.0,0.0,1.0,0.217391,-0.2,0.711111
+t|ket>,finished,random,7,both,swaps,46,10,34,2,0.0,0.0,0.0,-0.26087,-0.511628,-0.021739
+t|ket>,finished,random,7,both,esp,46,25,19,2,0.00499,0.0,0.012011,0.010262,0.004011,0.017261
+t|ket>,finished,random,7,both,depth,46,7,24,15,0.0,0.0,0.0,0.804348,0.208333,1.545455
+t|ket>,finished,random,7,both,depth_2q,46,6,25,15,0.0,0.0,0.5,0.456522,0.086957,0.909091
+"SABRE, own placement",finished,random,7,both,swaps,46,15,13,18,0.0,-0.5,1.0,0.304348,-0.266667,0.934783
+"SABRE, own placement",finished,random,7,both,esp,46,30,0,16,0.077322,0.015327,0.16074,0.081701,0.027823,0.135801
+"SABRE, own placement",finished,random,7,both,depth,46,7,11,28,2.0,0.0,3.0,2.130435,0.363636,3.727273
+"SABRE, own placement",finished,random,7,both,depth_2q,46,8,11,27,1.5,0.0,2.0,1.434783,0.634146,2.270833
+SABRE,finished,random,8,both,swaps,35,5,30,0,0.0,0.0,0.0,-0.171429,-0.34375,-0.027778
+SABRE,finished,random,8,both,esp,35,12,23,0,0.0,0.0,0.006595,0.015987,0.00519,0.0297
+SABRE,finished,random,8,both,depth,35,8,24,3,0.0,0.0,0.0,-0.457143,-1.03125,-0.027778
+SABRE,finished,random,8,both,depth_2q,35,6,28,1,0.0,0.0,0.0,-0.228571,-0.5,0.0
+t|ket>,finished,random,8,both,swaps,35,7,28,0,0.0,0.0,0.0,-0.2,-0.375,-0.055556
+t|ket>,finished,random,8,both,esp,35,13,20,2,0.0,0.0,0.009165,0.012248,0.003099,0.024645
+t|ket>,finished,random,8,both,depth,35,8,24,3,0.0,0.0,0.0,-0.285714,-0.777778,0.166667
+t|ket>,finished,random,8,both,depth_2q,35,7,26,2,0.0,0.0,0.0,-0.2,-0.485714,0.028571
+"SABRE, own placement",finished,random,8,both,swaps,35,1,23,11,0.0,0.0,1.0,0.4,0.0625,0.8
+"SABRE, own placement",finished,random,8,both,esp,35,30,0,5,0.050072,0.025744,0.072233,0.08352,0.049988,0.117851
+"SABRE, own placement",finished,random,8,both,depth,35,3,23,9,0.0,0.0,0.0,0.571429,-0.527778,1.787879
+"SABRE, own placement",finished,random,8,both,depth_2q,35,2,26,7,0.0,0.0,0.0,0.342857,-0.277778,1.0
+SABRE,finished,random,9,both,swaps,25,4,21,0,0.0,0.0,0.0,-0.32,-0.72,0.0
+SABRE,finished,random,9,both,esp,25,8,16,1,0.0,0.0,0.012864,0.00891,0.001862,0.018339
+SABRE,finished,random,9,both,depth,25,3,15,7,0.0,0.0,1.0,0.96,-0.346154,2.64
+SABRE,finished,random,9,both,depth_2q,25,1,18,6,0.0,0.0,0.0,0.52,-0.076923,1.347826
+t|ket>,finished,random,9,both,swaps,25,4,21,0,0.0,0.0,0.0,-0.48,-1.041667,0.0
+t|ket>,finished,random,9,both,esp,25,8,17,0,0.0,0.0,0.010308,0.018906,0.002131,0.048131
+t|ket>,finished,random,9,both,depth,25,3,15,7,0.0,0.0,1.0,0.92,0.153846,1.913043
+t|ket>,finished,random,9,both,depth_2q,25,1,19,5,0.0,0.0,0.0,0.36,-0.076923,1.0
+"SABRE, own placement",finished,random,9,both,swaps,25,6,12,7,0.0,0.0,1.0,0.56,-0.2,1.538462
+"SABRE, own placement",finished,random,9,both,esp,25,18,0,7,0.030517,0.009224,0.090594,0.05603,-0.00174,0.108597
+"SABRE, own placement",finished,random,9,both,depth,25,10,10,5,0.0,-1.0,0.0,1.4,-0.576923,4.576923
+"SABRE, own placement",finished,random,9,both,depth_2q,25,6,13,6,0.0,-0.5,0.0,0.88,-0.307692,2.434783
+SABRE,finished,random,10,both,swaps,11,4,6,1,0.0,-1.0,0.0,-0.363636,-0.75,0.111111
+SABRE,finished,random,10,both,esp,11,10,1,0,0.020792,0.003185,0.061839,0.031778,0.009634,0.062352
+SABRE,finished,random,10,both,depth,11,8,1,2,-2.0,-2.5,0.0,-2.181818,-3.416667,-0.444444
+SABRE,finished,random,10,both,depth_2q,11,5,2,4,0.0,-1.5,1.0,-0.363636,-1.25,0.888889
+t|ket>,finished,random,10,both,swaps,11,5,5,1,0.0,-3.0,0.0,-1.272727,-2.583333,0.0
+t|ket>,finished,random,10,both,esp,11,8,2,1,0.00857,0.006224,0.080277,0.036472,0.003228,0.072464
+t|ket>,finished,random,10,both,depth,11,8,1,2,-2.0,-4.0,0.0,-1.636364,-3.5,1.333333
+t|ket>,finished,random,10,both,depth_2q,11,5,3,3,0.0,-2.0,1.0,-0.636364,-2.0,1.3
+"SABRE, own placement",finished,random,10,both,swaps,11,2,6,3,0.0,-2.0,3.0,0.636364,-0.727273,2.272727
+"SABRE, own placement",finished,random,10,both,esp,11,8,0,3,0.171797,-0.013498,0.23798,0.102678,-0.022082,0.198147
+"SABRE, own placement",finished,random,10,both,depth,11,7,1,3,-5.0,-17.0,8.0,-2.727273,-10.4,4.5
+"SABRE, own placement",finished,random,10,both,depth_2q,11,4,2,5,0.0,-5.0,3.0,0.181818,-2.909091,2.9
+SABRE,fallback,ALL,all,both,swaps,166,91,20,55,-1.0,-2.0,0.0,-0.722892,-2.0,0.704225
+SABRE,fallback,ALL,all,both,esp,166,112,0,54,0.023858,0.005809,0.037924,0.037879,0.020111,0.054121
+SABRE,fallback,ALL,all,both,depth,166,69,9,88,1.0,-1.0,4.0,2.614458,0.373563,5.005952
+SABRE,fallback,ALL,all,both,depth_2q,166,58,13,95,1.5,0.0,3.0,1.650602,-0.027027,3.445205
+t|ket>,fallback,ALL,all,both,swaps,166,126,16,24,-2.0,-4.0,-1.0,-3.096386,-4.150538,-1.92517
+t|ket>,fallback,ALL,all,both,esp,166,140,0,26,0.045674,0.031287,0.060095,0.060719,0.043751,0.076166
+t|ket>,fallback,ALL,all,both,depth,166,65,9,92,2.0,-1.0,6.0,4.006024,1.494898,6.891892
+t|ket>,fallback,ALL,all,both,depth_2q,166,61,9,96,1.0,0.0,3.0,1.566265,-0.213115,3.536765
+"SABRE, own placement",fallback,ALL,all,both,swaps,166,50,7,109,3.0,1.0,5.0,3.168675,1.491803,5.098684
+"SABRE, own placement",fallback,ALL,all,both,esp,166,114,0,52,0.079421,0.041421,0.110529,0.083129,0.042795,0.12145
+"SABRE, own placement",fallback,ALL,all,both,depth,166,48,4,114,9.0,3.0,13.0,9.042169,5.778947,12.615385
+"SABRE, own placement",fallback,ALL,all,both,depth_2q,166,50,3,113,4.0,2.0,8.0,5.361446,3.139896,7.867089
+SABRE,fallback,ALL,all,0,swaps,83,47,7,29,-1.0,-2.0,0.0,-0.710843,-2.094737,0.863014
+SABRE,fallback,ALL,all,0,esp,83,56,0,27,0.023941,0.005094,0.044503,0.03506,0.016599,0.051868
+SABRE,fallback,ALL,all,0,depth,83,38,3,42,1.0,-2.0,4.0,2.0,-0.388889,4.679487
+SABRE,fallback,ALL,all,0,depth_2q,83,30,7,46,2.0,0.0,3.0,1.457831,-0.43299,3.569444
+t|ket>,fallback,ALL,all,0,swaps,83,65,5,13,-2.0,-4.0,-1.0,-3.156627,-4.280899,-1.863014
+t|ket>,fallback,ALL,all,0,esp,83,70,0,13,0.04683,0.026831,0.058563,0.057621,0.039549,0.073147
+t|ket>,fallback,ALL,all,0,depth,83,35,5,43,1.0,-2.0,6.0,3.807229,0.821782,7.148649
+t|ket>,fallback,ALL,all,0,depth_2q,83,32,3,48,1.0,-1.0,3.0,1.578313,-0.423913,3.847222
+"SABRE, own placement",fallback,ALL,all,0,swaps,83,25,4,54,3.0,1.0,5.0,3.216867,1.307692,5.226667
+"SABRE, own placement",fallback,ALL,all,0,esp,83,52,0,31,0.07116,0.007027,0.149542,0.071623,0.016525,0.124018
+"SABRE, own placement",fallback,ALL,all,0,depth,83,26,2,55,8.0,1.5,14.0,8.795181,5.35514,12.608108
+"SABRE, own placement",fallback,ALL,all,0,depth_2q,83,28,0,55,4.0,1.0,8.0,5.277108,2.85567,7.943662
+SABRE,fallback,ALL,all,1,swaps,83,44,13,26,-1.0,-2.0,0.0,-0.73494,-2.179775,0.741176
+SABRE,fallback,ALL,all,1,esp,83,56,0,27,0.022831,0.004773,0.037011,0.040697,0.022284,0.059416
+SABRE,fallback,ALL,all,1,depth,83,31,6,46,1.0,0.0,6.0,3.228916,0.635135,6.056338
+SABRE,fallback,ALL,all,1,depth_2q,83,28,6,49,1.0,0.0,3.0,1.843373,0.134831,3.705128
+t|ket>,fallback,ALL,all,1,swaps,83,61,11,11,-2.0,-4.0,-1.0,-3.036145,-4.247312,-1.792208
+t|ket>,fallback,ALL,all,1,esp,83,70,0,13,0.044295,0.030383,0.073141,0.063818,0.045835,0.080923
+t|ket>,fallback,ALL,all,1,depth,83,30,4,49,4.0,0.0,7.0,4.204819,1.393617,7.346667
+t|ket>,fallback,ALL,all,1,depth_2q,83,29,6,48,1.0,0.0,3.0,1.554217,-0.295918,3.597403
+"SABRE, own placement",fallback,ALL,all,1,swaps,83,25,3,55,3.0,1.0,4.0,3.120482,1.376238,4.972222
+"SABRE, own placement",fallback,ALL,all,1,esp,83,62,0,21,0.095952,0.058219,0.124493,0.094635,0.058846,0.128586
+"SABRE, own placement",fallback,ALL,all,1,depth,83,22,2,59,10.0,4.0,13.0,9.289157,5.865169,13.118421
+"SABRE, own placement",fallback,ALL,all,1,depth_2q,83,22,3,58,4.0,2.0,9.0,5.445783,3.123596,8.013333
+SABRE,fallback,qaoa,all,both,swaps,43,40,3,0,-6.0,-7.0,-4.0,-5.976744,-6.914894,-4.571429
+SABRE,fallback,qaoa,all,both,esp,43,40,0,3,0.102578,0.081174,0.140777,0.104875,0.080666,0.129794
+SABRE,fallback,qaoa,all,both,depth,43,39,2,2,-6.0,-8.0,-3.0,-6.418605,-8.025,-4.954545
+SABRE,fallback,qaoa,all,both,depth_2q,43,37,3,3,-5.0,-7.5,-4.0,-5.767442,-7.517241,-4.545455
+t|ket>,fallback,qaoa,all,both,swaps,43,42,1,0,-7.0,-8.0,-6.0,-7.093023,-8.210526,-5.714286
+t|ket>,fallback,qaoa,all,both,esp,43,41,0,2,0.125703,0.095845,0.143628,0.121606,0.09859,0.144847
+t|ket>,fallback,qaoa,all,both,depth,43,40,2,1,-7.0,-8.0,-5.0,-7.0,-8.577778,-5.55814
+t|ket>,fallback,qaoa,all,both,depth_2q,43,39,1,3,-6.0,-8.0,-5.0,-6.348837,-7.731707,-5.090909
+"SABRE, own placement",fallback,qaoa,all,both,swaps,43,35,3,5,-3.0,-5.0,-2.0,-3.627907,-4.811321,-1.727273
+"SABRE, own placement",fallback,qaoa,all,both,esp,43,37,0,6,0.255637,0.14723,0.314152,0.217021,0.134829,0.268824
+"SABRE, own placement",fallback,qaoa,all,both,depth,43,34,3,6,-4.0,-7.0,-1.0,-4.255814,-6.113636,-2.630435
+"SABRE, own placement",fallback,qaoa,all,both,depth_2q,43,37,1,5,-4.0,-6.5,-2.0,-4.162791,-5.681818,-2.795455
+SABRE,fallback,random,all,both,swaps,123,51,17,55,0.0,-1.0,1.0,1.113821,0.185484,2.096774
+SABRE,fallback,random,all,both,esp,123,72,0,51,0.005809,-0.001751,0.0216,0.014457,0.005223,0.024456
+SABRE,fallback,random,all,both,depth,123,30,7,86,5.0,2.5,7.0,5.772358,4.0,7.704
+SABRE,fallback,random,all,both,depth_2q,123,21,10,92,3.0,2.0,4.5,4.243902,3.082645,5.581967
+t|ket>,fallback,random,all,both,swaps,123,84,15,24,-1.0,-2.0,-1.0,-1.699187,-2.516129,-0.884298
+t|ket>,fallback,random,all,both,esp,123,99,0,24,0.031167,0.021183,0.04191,0.039434,0.02903,0.050495
+t|ket>,fallback,random,all,both,depth,123,25,7,91,6.0,4.0,9.0,7.853659,5.789916,10.03252
+t|ket>,fallback,random,all,both,depth_2q,123,22,8,93,3.0,2.0,5.0,4.333333,3.057377,5.698413
+"SABRE, own placement",fallback,random,all,both,swaps,123,15,4,104,5.0,4.0,6.5,5.544715,4.322034,6.848
+"SABRE, own placement",fallback,random,all,both,esp,123,77,0,46,0.054095,0.025698,0.079874,0.036321,0.013824,0.061128
+"SABRE, own placement",fallback,random,all,both,depth,123,14,1,108,14.0,12.0,16.0,13.691057,11.203252,16.258065
+"SABRE, own placement",fallback,random,all,both,depth_2q,123,13,2,108,9.0,6.0,11.0,8.691057,6.991736,10.46281
+SABRE,fallback,qaoa,10,both,swaps,43,40,3,0,-6.0,-7.0,-4.0,-5.976744,-6.914894,-4.571429
+SABRE,fallback,qaoa,10,both,esp,43,40,0,3,0.102578,0.081174,0.140777,0.104875,0.080666,0.129794
+SABRE,fallback,qaoa,10,both,depth,43,39,2,2,-6.0,-8.0,-3.0,-6.418605,-8.025,-4.954545
+SABRE,fallback,qaoa,10,both,depth_2q,43,37,3,3,-5.0,-7.5,-4.0,-5.767442,-7.517241,-4.545455
+t|ket>,fallback,qaoa,10,both,swaps,43,42,1,0,-7.0,-8.0,-6.0,-7.093023,-8.210526,-5.714286
+t|ket>,fallback,qaoa,10,both,esp,43,41,0,2,0.125703,0.095845,0.143628,0.121606,0.09859,0.144847
+t|ket>,fallback,qaoa,10,both,depth,43,40,2,1,-7.0,-8.0,-5.0,-7.0,-8.577778,-5.55814
+t|ket>,fallback,qaoa,10,both,depth_2q,43,39,1,3,-6.0,-8.0,-5.0,-6.348837,-7.731707,-5.090909
+"SABRE, own placement",fallback,qaoa,10,both,swaps,43,35,3,5,-3.0,-5.0,-2.0,-3.627907,-4.811321,-1.727273
+"SABRE, own placement",fallback,qaoa,10,both,esp,43,37,0,6,0.255637,0.14723,0.314152,0.217021,0.134829,0.268824
+"SABRE, own placement",fallback,qaoa,10,both,depth,43,34,3,6,-4.0,-7.0,-1.0,-4.255814,-6.113636,-2.630435
+"SABRE, own placement",fallback,qaoa,10,both,depth_2q,43,37,1,5,-4.0,-6.5,-2.0,-4.162791,-5.681818,-2.795455
+SABRE,fallback,random,6,both,swaps,6,6,0,0,-1.5,-3.0,-1.0,-1.666667,-2.5,-1.0
+SABRE,fallback,random,6,both,esp,6,6,0,0,0.024599,0.001783,0.077131,0.027539,0.00789,0.057474
+SABRE,fallback,random,6,both,depth,6,3,0,3,1.0,-10.0,6.0,0.333333,-5.8,4.625
+SABRE,fallback,random,6,both,depth_2q,6,2,0,4,1.0,-5.0,2.0,0.333333,-4.0,3.0
+t|ket>,fallback,random,6,both,swaps,6,4,0,2,-2.0,-4.0,1.0,-1.5,-3.333333,0.333333
+t|ket>,fallback,random,6,both,esp,6,4,0,2,0.048818,-0.004019,0.094032,0.037144,-0.001427,0.080262
+t|ket>,fallback,random,6,both,depth,6,1,1,4,3.0,-6.0,17.0,5.666667,-2.6,13.714286
+t|ket>,fallback,random,6,both,depth_2q,6,1,1,4,4.0,-4.0,6.0,2.666667,-2.0,5.142857
+"SABRE, own placement",fallback,random,6,both,swaps,6,2,0,4,1.0,-1.0,2.0,0.5,-0.571429,1.6
+"SABRE, own placement",fallback,random,6,both,esp,6,4,0,2,0.047017,-0.001754,0.095952,0.067223,0.012204,0.113907
+"SABRE, own placement",fallback,random,6,both,depth,6,0,0,6,8.5,5.0,12.0,9.333333,5.666667,13.0
+"SABRE, own placement",fallback,random,6,both,depth_2q,6,0,0,6,4.0,1.0,6.0,4.166667,1.666667,6.666667
+SABRE,fallback,random,7,both,swaps,12,6,5,1,-0.5,-2.0,0.0,-1.083333,-1.769231,-0.416667
+SABRE,fallback,random,7,both,esp,12,9,0,3,0.024199,-0.006082,0.047662,0.021413,0.00249,0.039585
+SABRE,fallback,random,7,both,depth,12,3,0,9,3.5,-2.0,7.0,4.083333,-0.153846,8.833333
+SABRE,fallback,random,7,both,depth_2q,12,1,0,11,2.0,1.5,2.0,2.166667,1.272727,3.0
+t|ket>,fallback,random,7,both,swaps,12,9,3,0,-1.0,-3.0,0.0,-1.75,-3.083333,-0.666667
+t|ket>,fallback,random,7,both,esp,12,10,0,2,0.036971,0.01432,0.051208,0.034838,0.017911,0.053732
+t|ket>,fallback,random,7,both,depth,12,3,1,8,3.0,0.0,12.0,5.166667,1.166667,10.363636
+t|ket>,fallback,random,7,both,depth_2q,12,2,1,9,2.0,1.0,5.0,2.083333,0.416667,3.769231
+"SABRE, own placement",fallback,random,7,both,swaps,12,3,0,9,3.0,-1.0,3.5,1.833333,0.615385,3.0
+"SABRE, own placement",fallback,random,7,both,esp,12,6,0,6,0.041548,-0.061774,0.156225,0.063342,0.012029,0.144035
+"SABRE, own placement",fallback,random,7,both,depth,12,4,0,8,4.5,-2.0,10.0,4.416667,-0.416667,9.076923
+"SABRE, own placement",fallback,random,7,both,depth_2q,12,2,0,10,3.0,0.0,4.0,2.416667,0.333333,4.3
+SABRE,fallback,random,8,both,swaps,23,14,3,6,-1.0,-2.0,1.0,-0.565217,-1.333333,0.272727
+SABRE,fallback,random,8,both,esp,23,17,0,6,0.037011,-0.002279,0.046547,0.033373,0.014581,0.054052
+SABRE,fallback,random,8,both,depth,23,4,2,17,5.0,2.0,12.0,4.782609,0.636364,9.173913
+SABRE,fallback,random,8,both,depth_2q,23,4,3,16,2.0,0.5,6.5,2.73913,0.434783,5.181818
+t|ket>,fallback,random,8,both,swaps,23,20,1,2,-2.0,-4.0,-1.0,-2.869565,-4.916667,-1.363636
+t|ket>,fallback,random,8,both,esp,23,23,0,0,0.058313,0.038576,0.075102,0.060591,0.044228,0.080753
+t|ket>,fallback,random,8,both,depth,23,7,0,16,6.0,-1.0,10.0,4.173913,0.708333,6.875
+t|ket>,fallback,random,8,both,depth_2q,23,7,1,15,2.0,0.0,5.5,2.26087,0.391304,4.041667
+"SABRE, own placement",fallback,random,8,both,swaps,23,4,0,19,5.0,3.5,6.0,4.304348,2.666667,5.952381
+"SABRE, own placement",fallback,random,8,both,esp,23,13,0,10,0.049486,-0.056736,0.116454,-0.005935,-0.066206,0.059477
+"SABRE, own placement",fallback,random,8,both,depth,23,2,1,20,14.0,12.0,17.0,13.826087,8.956522,18.521739
+"SABRE, own placement",fallback,random,8,both,depth_2q,23,3,0,20,10.0,5.0,12.0,8.217391,4.652174,11.15
+SABRE,fallback,random,9,both,swaps,33,15,4,14,0.0,-2.0,2.0,0.424242,-1.147059,2.151515
+SABRE,fallback,random,9,both,esp,33,19,0,14,0.008836,-0.013713,0.028479,0.017047,-0.002952,0.039627
+SABRE,fallback,random,9,both,depth,33,10,1,22,6.0,0.0,9.0,4.787879,1.757576,7.969697
+SABRE,fallback,random,9,both,depth_2q,33,9,2,22,3.0,0.0,6.5,3.757576,1.529412,6.242424
+t|ket>,fallback,random,9,both,swaps,33,25,1,7,-3.0,-5.0,-1.0,-2.939394,-4.515152,-1.323529
+t|ket>,fallback,random,9,both,esp,33,27,0,6,0.036559,0.019745,0.058179,0.045588,0.026577,0.06579
+t|ket>,fallback,random,9,both,depth,33,8,2,23,7.0,1.0,9.0,6.757576,3.125,10.575758
+t|ket>,fallback,random,9,both,depth_2q,33,10,2,21,3.0,0.0,5.0,3.060606,0.757576,5.636364
+"SABRE, own placement",fallback,random,9,both,swaps,33,4,2,27,4.0,2.0,8.0,4.818182,2.875,6.666667
+"SABRE, own placement",fallback,random,9,both,esp,33,23,0,10,0.078969,0.037849,0.11404,0.060661,0.015596,0.102064
+"SABRE, own placement",fallback,random,9,both,depth,33,6,0,27,13.0,5.0,16.0,11.212121,6.060606,16.0
+"SABRE, own placement",fallback,random,9,both,depth_2q,33,6,0,27,6.0,3.0,11.0,7.393939,4.375,10.484848
+SABRE,fallback,random,10,both,swaps,49,10,5,34,2.0,1.0,5.0,3.244898,1.54,5.081633
+SABRE,fallback,random,10,both,esp,49,21,0,28,-0.003675,-0.013447,0.005113,0.000528,-0.013176,0.015744
+SABRE,fallback,random,10,both,depth,49,10,4,35,5.0,1.5,9.0,7.979592,4.659574,11.693878
+SABRE,fallback,random,10,both,depth_2q,49,5,5,39,4.0,2.0,8.0,6.265306,4.06,8.64
+t|ket>,fallback,random,10,both,swaps,49,26,10,13,-1.0,-1.0,0.0,-0.326531,-1.54,0.98
+t|ket>,fallback,random,10,both,esp,49,35,0,14,0.016706,0.007956,0.024705,0.026764,0.007561,0.048695
+t|ket>,fallback,random,10,both,depth,49,6,3,40,9.0,4.0,14.0,11.244898,7.469388,15.22449
+t|ket>,fallback,random,10,both,depth_2q,49,2,3,44,5.0,2.0,9.0,6.918367,4.632653,9.285714
+"SABRE, own placement",fallback,random,10,both,swaps,49,2,2,45,7.0,5.5,10.0,8.142857,5.765957,10.64
+"SABRE, own placement",fallback,random,10,both,esp,49,31,0,18,0.031495,-0.000374,0.07592,0.029361,-0.003526,0.063603
+"SABRE, own placement",fallback,random,10,both,depth,49,2,0,47,17.0,12.0,21.0,18.102041,13.897959,22.62
+"SABRE, own placement",fallback,random,10,both,depth_2q,49,2,2,45,12.0,9.0,16.0,11.877551,9.2,14.612245

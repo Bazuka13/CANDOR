@@ -98,7 +98,9 @@ When an abstract quantum algorithm specifies an entangling operation between two
   **This does not establish cost-minimal routing.** A\* returns a least-cost solution only *within* the model it searches: a fixed initial placement, the relaxed commutation DAG, and the frontier-restricted SWAP action set. The restriction gap against unrestricted search is **measured on small devices only**: 0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits (`results/restriction_gap.csv`). It remains **partially open for the 68-qubit device**, where the restriction prunes much harder and no exact comparison is tractable (`K-13`). Budget-exhausted runs fall back to greedy and carry no guarantee at all.
 - **🧯 Bounded greedy fallback (not a contribution).** A bounded fallback is standard practice in this
   literature — FIDLS, HAIL, TANGO and Duostra use one, and TOQM ships an approximate mode. CANDOR's exists so the router
-  terminates on instances its budget cannot search, not as a contribution. Every fallback row is
+  terminates on instances its budget cannot search, not as a contribution. It completes the 100 most advanced
+  open states greedily and keeps the cheapest route, a rule picked in a
+  [pre-registered test](docs/FALLBACK_EXPERIMENT.md). Every fallback row is
   flagged and excluded from every claim about A\* behaviour.
 
 ---
@@ -327,33 +329,40 @@ routers start from CANDOR's placement. Each number is CANDOR minus the baseline 
 favours CANDOR. t|ket⟩ is `pytket` 2.18.6, routing only, with bridges disabled.
 
 The search has a budget of 20,000 states. When it runs out, a greedy routine finishes the route and the row
-carries no A\* guarantee.
+carries no A\* guarantee. That happens on 166 of the 418 pairs (39.2% of all 424 rows). These are the numbers of the
+[frozen configuration](docs/FREEZE_v0.2.md), from `results/freeze_v0.2/headline.csv`:
 
-| | Fallback rate | Pairs finished / fallback | Finished vs SABRE: W / T / L, mean [95% CI] | Finished vs t\|ket⟩: W / T / L, mean [95% CI] | Fallback vs SABRE | Fallback vs t\|ket⟩ |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| QAOA | 35.8% | 77 / 43 | 77 / 0 / 0, −4.62 [−5.16, −4.02] | 76 / 1 / 0, −5.42 [−6.01, −4.74] | 25 / 5 / 13, −2.40 | 31 / 4 / 8, −3.51 |
-| Random | 41.0% | 171 / 123 | 40 / 130 / 1, −0.36 [−0.50, −0.23] | 46 / 122 / 3, −0.49 [−0.68, −0.31] | 1 / 2 / 120, +16.78 | 1 / 1 / 121, +13.97 |
-| **All** (with QFT) | **39.2%** | 252 / 166 | 121 / 130 / 1, −1.69 [−2.47, −0.83] | 126 / 123 / 3, −2.02 [−2.91, −1.01] | 26 / 7 / 133, +11.81 | 32 / 5 / 129, +9.44 |
+| CANDOR's placement for all | Pairs | vs SABRE: W / T / L | mean [95% CI] | vs t\|ket⟩: W / T / L | mean [95% CI] |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **All pairs** | 418 | 212 / 150 / 56 | **−1.31 [−2.08, −0.41]** | 252 / 139 / 27 | **−2.45 [−3.16, −1.67]** |
+| Search finished | 252 | 121 / 130 / 1 | −1.69 [−2.47, −0.83] | 126 / 123 / 3 | −2.02 [−2.91, −1.01] |
+| Fallback | 166 | 91 / 20 / 55 | −0.72 [−2.00, +0.70] | 126 / 16 / 24 | −3.10 [−4.15, −1.93] |
+| QAOA | 120 | 117 / 3 / 0 | −5.11 [−5.89, −4.46] | 118 / 2 / 0 | −6.02 [−6.93, −5.31] |
+| Random | 294 | 91 / 147 / 56 | +0.26 [−0.16, +0.71] | 130 / 137 / 27 | −0.99 [−1.38, −0.63] |
+| Random, 10 qubits | 60 | 14 / 11 / 35 | **+2.58 [+1.12, +4.17]** | 31 / 15 / 14 | −0.50 [−1.57, +0.65] |
 
-- **Where the search finishes, CANDOR matches or beats both routers on nearly every pair.** The gain is about
-  5 SWAPs on QAOA and about half a SWAP on random circuits.
-- **Over all 418 pairs it averages more SWAPs than either:** +3.67 against SABRE, +2.53 against t|ket⟩.
-  **All of that excess is on fallback rows, and most of it is added by the greedy completion**, not by the
-  search ([breakdown](docs/FALLBACK_ANALYSIS.md)).
+- **From the same placement CANDOR averages fewer SWAPs than both routers.** Against SABRE the gain comes from QAOA.
+  On random circuits no difference is detectable, and at 10 qubits CANDOR loses.
+- **When SABRE chooses its own placement, the gain is gone:** CANDOR averages 0.90 more SWAPs [−0.03, +1.93] over all
+  pairs, and 2.62 more [+1.98, +3.32] on random circuits.
+- **The routers do not spend equal effort.** CANDOR searches for seconds and then completes up to 100 routes. SABRE
+  runs 5 trials.
+- **This changed on 26 December 2026.** With the earlier fallback CANDOR averaged 3.67 more SWAPs than SABRE and 2.53
+  more than t|ket⟩, all of it on fallback rows ([analysis](docs/FALLBACK_ANALYSIS.md)).
 - **The noise-weighted cost is not what produces the gain.** Switched off (β = 0), the lead over t|ket⟩ on QAOA is
   the same size. In a pre-registered test the cost raised predicted success by 0.0019 [+0.0007, +0.0039] where
   both searches finish, and gave no detectable benefit over all rows
-  ([experiment](docs/COST_FUNCTION_EXPERIMENT.md)).
-- **SABRE with its own placement beats CANDOR on random circuits** even where the search finishes
-  (32 / 70 / 69, mean +0.51).
-- **Depth improves on QAOA only.**
+  ([experiment](docs/COST_FUNCTION_EXPERIMENT.md), run with the earlier fallback).
+- **Depth improves on QAOA only:** 5.9 fewer layers than SABRE on average [−6.75, −5.08]. On random circuits CANDOR
+  needs 2.5 more [+1.55, +3.41].
 
 SABRE is `Qiskit-Sabre-L0-decay`. The full results, the interval method and every sign change since the
 smaller sample are in [`docs/EXPANDED_SAMPLE.md`](docs/EXPANDED_SAMPLE.md), with data in `results/expanded_matrix/`.
 
 ### Fallback rate and the original 68-row comparison
 
-This is the first 34 of the circuits above, kept because the pre-set success rule was applied to them.
+This is the first 34 of the circuits above, kept because the pre-set success rule was applied to them. **It was run with
+the earlier fallback, so its fallback rows are worse than what the current code gives.**
 
 The A\* search has a budget of 20,000 states. When it runs out, a greedy routine finishes the route and
 the row carries no A\* guarantee. **On this set (34 circuits, two calibration samples

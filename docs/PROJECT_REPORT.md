@@ -42,12 +42,15 @@ the fairness condition earlier versions of this work got wrong.
   (`KNOWN_ISSUES` K-32).
 - **Larger sample, with t|ket⟩ (section 7.8).** On 212 circuits, from the same placement and where the
   search finishes, CANDOR's SWAP count is better / equal / worse than SABRE's on 121 / 130 / 1 pairs and
-  t|ket⟩'s on 126 / 123 / 3. The gain is about 5 SWAPs on QAOA and half a SWAP on random circuits. **Over
-  all pairs CANDOR averages more SWAPs than either router**, because the search does not finish on 40% of
-  them, and SABRE on its own placement beats it on random circuits
+  t|ket⟩'s on 126 / 123 / 3. The gain is about 5 SWAPs on QAOA and half a SWAP on random circuits
   (`results/expanded_matrix/comparisons.csv`).
-- **What drives those two results (section 7.9).** The whole overall loss sits on the rows where the search did
-  not finish, mostly in the greedy completion. The noise-weighted cost adds about 0.2 percentage points of
+- **All 418 pairs, frozen configuration (section 7.10).** From the same placement CANDOR averages **1.31 fewer SWAPs
+  than SABRE** [−2.08, −0.41] and **2.45 fewer than t|ket⟩** [−3.16, −1.67], after the fallback was improved on 26
+  December 2026. QAOA carries the gain over SABRE; on random circuits there is no detectable difference. **When SABRE
+  chooses its own placement the average is 0.90 more** [−0.03, +1.93], which is no detectable difference
+  (`results/freeze_v0.2/headline.csv`).
+- **What drove the earlier overall loss (section 7.9).** Before that change CANDOR averaged 3.67 more SWAPs than
+  SABRE. The whole loss sat on the rows where the search did not finish, mostly in the greedy completion. The noise-weighted cost adds about 0.2 percentage points of
   predicted success on QAOA where the search finishes, and no detectable benefit over all rows
   (`results/fallback_analysis/excess_by_class.csv`, `results/cost_function/comparisons.csv`).
 - **Commutation is the active ingredient.** With the cost function held fixed, turning commutation on
@@ -450,7 +453,9 @@ This keeps the state space over permutations rather than interleavings.
 **Greedy fallback.** A bounded fallback is standard practice in this literature: FIDLS, HAIL, TANGO and
 Duostra use one, and TOQM ships a separate approximate mode. CANDOR's exists so that the router terminates on instances its budget
 cannot search, not as a contribution. If the search expands 20,000 nodes without completing, it stops
-and a greedy router finishes by repeatedly moving the nearest executable gate together. **A fallback
+and a greedy router finishes by repeatedly moving the nearest executable gate together. Since 26 December 2026 this is
+done from the 100 open states with the most two-qubit gates completed, and the cheapest route is kept (section 7.10).
+Before that, one state was completed. **A fallback
 result is never reported as an A\* result.** Every row carries a `fallback` flag (`results/results.csv`,
 `results/week3/benchmark_set.csv`), and fallbacks are excluded from every claim about A\* behaviour.
 
@@ -753,7 +758,7 @@ Added 25 December 2026. Simulation, on the same 212 circuits.
 excess over SABRE and 148% of the excess over t|ket⟩. The rows where the search finished hold −28% and −48%.
 All of it is on random circuits. The search hands greedy a state with 35% of the two-qubit gates done, although
 its open list holds one with 69% done, and greedy then adds 1.32 SWAPs per gate against SABRE's 0.75. Improving
-the fallback is the change with the most to gain. It has not been attempted.
+the fallback was the change with the most to gain. Section 7.10 reports it.
 
 **The noise-weighted cost adds little** ([`COST_FUNCTION_EXPERIMENT.md`](COST_FUNCTION_EXPERIMENT.md)). It was
 pre-registered as β = 10 against β = 0 with everything else fixed. On QAOA with both searches finished, the
@@ -766,6 +771,36 @@ it and −5.61 without.
 **A tighter heuristic does not move the boundary** ([`C1_RESULT.md`](C1_RESULT.md)). Pricing each remaining SWAP at
 the device's lowest possible cost is still admissible, saves about 5% of the states, and finishes 255 searches of
 418 instead of 252.
+
+### 7.10 The improved fallback, and the frozen comparison
+
+Added 26 December 2026. Simulation, same 212 circuits. This is engineering on the fallback and not a contribution.
+
+Five rules for choosing the hand-over state were pre-registered and tested, alone and with a tighter search bound that
+follows TOQM's idea ([`FALLBACK_EXPERIMENT.md`](FALLBACK_EXPERIMENT.md)). The best one completes the 100 most advanced
+open states greedily and keeps the cheapest route. It costs 10% more routing time and does not touch finished searches.
+The tighter bound is valid, but adds nothing on top. The frozen configuration uses the new rule and the original bound
+([`FREEZE_v0.2.md`](FREEZE_v0.2.md)).
+
+Added SWAPs, CANDOR minus baseline, mean [95% CI] and W / T / L:
+
+| Rows | Pairs | SABRE, CANDOR's placement | t\|ket⟩, CANDOR's placement |
+|---|---|---|---|
+| All, before the change | 418 | +3.67 [+1.91, +5.77] | +2.53 [+0.87, +4.43] |
+| **All, frozen** | 418 | **−1.31 [−2.08, −0.41]**, 212 / 150 / 56 | **−2.45 [−3.16, −1.67]**, 252 / 139 / 27 |
+| Search finished | 252 | −1.69 [−2.47, −0.83], 121 / 130 / 1 | −2.02 [−2.91, −1.01], 126 / 123 / 3 |
+| Fallback, frozen | 166 | −0.72 [−2.00, +0.70], 91 / 20 / 55 | −3.10 [−4.15, −1.93], 126 / 16 / 24 |
+| QAOA, frozen | 120 | −5.11 [−5.89, −4.46], 117 / 3 / 0 | −6.02 [−6.93, −5.31], 118 / 2 / 0 |
+| Random, frozen | 294 | +0.26 [−0.16, +0.71], 91 / 147 / 56 | −0.99 [−1.38, −0.63], 130 / 137 / 27 |
+| Random, 10 qubits, frozen | 60 | **+2.58 [+1.12, +4.17]**, 14 / 11 / 35 | −0.50 [−1.57, +0.65], 31 / 15 / 14 |
+
+- **The gain over SABRE comes from QAOA.** On random circuits as a group no difference is detectable, and the
+  10-qubit ones still lose.
+- **It depends on the shared placement.** Against SABRE on its own placement CANDOR averages +0.90 [−0.03, +1.93] over
+  all pairs, and +2.62 [+1.98, +3.32] on random circuits.
+- **The routers do not spend equal effort.** CANDOR searches for seconds and then completes up to 100 routes. SABRE
+  runs 5 trials.
+- The rule was chosen and is reported on the same circuits. It is the best of the five on each calibration sample.
 
 ---
 
@@ -954,7 +989,7 @@ pairs the completed and fallback subsets behave like two different tools:
 | Median SWAP ratio | **0.89×** | **1.74×** |
 
 Within this completed subset the method never loses on either metric, across both synthetic calibration
-samples, three circuit families and widths of 5 to 10 qubits. **"Never" did not survive a larger sample:**
+samples, three circuit families and widths of 5 to 10 qubits. (These rows use the original fallback. Section 7.10 has the improved one.) **"Never" did not survive a larger sample:**
 on 252 completed pairs it loses 1 on SWAPs and 6 on predicted ESP (section 7.8). That sample also shows
 the benefit is mostly on QAOA circuits, where CANDOR wins even on fallback rows. On the headline suite the same pattern holds against the fair baseline: fewer or equal
 SWAPs on all six completed circuits, higher or equal ESP on all six.
@@ -1023,11 +1058,10 @@ reading.
    unreliable from about 15 upward; nothing above 30 completed (`results/week3/benchmark_set.csv`).
    By width: 10 of 12 instances complete at 6 qubits, 1 of 12 at 12
    (`results/week3/scaling_summary.csv`).
-2. **The fallback is a loss, not a graceful degradation.** On the 37 pairs where the budget ran out,
-   greedy completion lost to SABRE on 34 and inserted a median of **1.74×** as many SWAPs. Flagged
-   everywhere and excluded from A\* claims, but it is what the tool would actually do on a larger
-   circuit today. On 212 circuits the exception is QAOA, where fallback rows still beat SABRE and t|ket⟩
-   from the same placement (section 7.8).
+2. **The fallback carries no guarantee, and it still loses on the largest random circuits.** It is used on 166 of 418
+   pairs. In the frozen configuration those rows are level with SABRE on average (−0.72 [−2.00, +0.70]), but random
+   circuits at 10 qubits need 3.24 more SWAPs [+1.54, +5.08] (section 7.10). Every result made before 26 December
+   2026, including the 37 fallback pairs of section 9, uses the older and much weaker fallback.
 3. **One device, three runs, six circuits.** 18 circuit-run pairs, 12 of which are two runs of the
    same routed circuits. Not an independent sample of 18.
 4. **Hardware intervals cover shot noise only.** Several circuits changed between runs by more than
@@ -1066,7 +1100,7 @@ reading.
 - It does **not** show that CANDOR beats SABRE when SABRE chooses its own placement: 10 wins, 10 ties
   and 9 losses on the pairs where the search completed.
 - It does **not** show a benefit on circuits large enough to matter in practice. Above about 30
-  two-qubit gates the search does not complete, and the fallback loses.
+  two-qubit gates the search does not complete, and on random circuits of that size the fallback loses to SABRE.
 - It does **not** show that noise-awareness is the mechanism. The ablation separates commutation
   cleanly; no hardware result isolates the noise term.
 - It does **not** reproduce the magnitude of the published commutation benefit, and 3.4 gives the
@@ -1116,8 +1150,9 @@ optimization passes. At present those two are confounded in the `Qiskit-Sabre` c
 
 ### 13.4 Replace the greedy fallback with something that degrades gracefully (limitation 2)
 
-The fallback is the method's worst behaviour and what a larger circuit actually meets. Section 7.9 shows two
-separate faults: which state is handed over, and how greedy finishes it. Bounded beam
+The fallback is what a larger circuit actually meets. Section 7.10 repaired the choice of state, and the mean over
+fallback rows is now level with SABRE's. Greedy itself still adds 1.07 SWAPs per gate against SABRE's 0.75, and random
+circuits at 10 qubits still lose. Bounded beam
 search, iterative deepening, or restarting A\* on sub-circuits would each keep some search quality
 past the budget. Any of them must keep the fallback flag and be reported as a distinct method, not
 folded into the A\* column.
@@ -1169,9 +1204,10 @@ circuits and about half a SWAP on random ones. Against SABRE on its own placemen
 QAOA and **behind on random circuits**.
 
 **When it loses: when the search runs out.** Past that size the search exhausts its budget and a
-greedy fallback finishes the job. On random circuits those runs lost to SABRE on 120 of 123 pairs, by
-about 17 SWAPs on average. Over all 418 pairs CANDOR averages more SWAPs than either router. The method does not degrade gently; it has a working range and a failure range, and the two
-are sharply separated.
+greedy fallback finishes the job. With the original fallback, those runs lost to SABRE on 120 of 123 random pairs, by
+about 17 SWAPs on average. The improved fallback (section 7.10) cuts that to about 1 SWAP, and over all 418 pairs
+CANDOR now averages fewer SWAPs than either router from the same placement. Random circuits at 10 qubits still
+lose, and with its own placement SABRE is level overall and ahead on random circuits.
 
 **Where the benefit comes from: commutation, not noise-weighting.** Switching commutation off, with
 everything else fixed, costs performance on a third of the pairs and never helps. Circuits with more
@@ -1227,6 +1263,7 @@ Every number in sections 1, 7, 8, 9 and 10 traces to one of these files.
 | 29 completed / 37 fallback of 66 pairs | `results/week3/benchmark_summary.csv` |
 | Corrected medians 0.8889 and 1.7368, win/tie/loss counts, and every figure they replace | `results/sabre_swap_correction/corrections.csv` |
 | Fallback rates; search on versus off | `results/fallback_analysis/` |
+| Improved fallback and the frozen comparison (section 7.10) | `results/fallback_experiment/`, `results/freeze_v0.2/headline.csv` |
 | t\|ket⟩ and the 212-circuit sample (section 7.8) | `results/expanded_matrix/comparisons.csv`, `changes.csv`, `fallback_rates.csv` |
 | Commutation ablation (9 of 26, 17 equal, 0 worse, mean 8.4%; 10 of 27, 9.4%); two-qubit gate ranges for completed and fallback runs | `results/week3/benchmark_set.csv` |
 | ρ +0.6291 [+0.5468, +0.7015], 178 circuits | `results/week3/structure_summary.csv` |

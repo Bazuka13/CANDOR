@@ -7,6 +7,7 @@ Routes the 212-circuit sample on both calibration samples with the frozen CANDOR
 
 It stops if a CANDOR route fails a check, if CANDOR differs from the same configuration in
 results/fallback_experiment/, or if a baseline differs from its row in results/expanded_matrix/.
+headline.csv also compares with SABRE on its OWN placement, from the committed config_c.csv.
 Needs pytket. Usage: python scripts/freeze_comparison.py [--workers 6] [--analyse-only]
 """
 from __future__ import annotations
@@ -74,11 +75,12 @@ def analyse():
             different = [c for c in SAME if r[c] != reference[k][c]]
             assert not different, (name, k, different)
     print("CANDOR equals the experiment's rows, and both baselines equal their committed rows, on all 424")
-    candor, out = new["candor"], []
+    candor, out, own = new["candor"], [], "SABRE, own placement"
+    tables = {label: new[name] for label, (name, _) in BASELINES.items()} | {own: old["c"]}
     for (where, family, width, cal), keys in cells(candor).items():
-        for label, (name, _) in BASELINES.items():
+        for label, baseline in tables.items():
             for metric, better in METRICS.items():
-                d = [(k, float(candor[k][metric]) - float(new[name][k][metric])) for k in keys]
+                d = [(k, float(candor[k][metric]) - float(baseline[k][metric])) for k in keys]
                 group = {k: candor[k]["group"] for k in keys}
                 row = dict(baseline=label, rows=where, family=family, n_qubits=width, calibration=cal, metric=metric, pairs=len(keys),
                            **dict(zip(("wins", "ties", "losses"), win_tie_loss(d, better))))
@@ -88,7 +90,7 @@ def analyse():
     write_csv(f"{OUT}/headline.csv", out)
     for r in out:
         if r["metric"] in ("swaps", "esp") and r["family"] == "ALL" and r["calibration"] == "both":
-            print(f"{r['rows']:9s} {r['baseline']:6s} {r['metric']:6s} {r['wins']:3d}/{r['ties']:3d}/{r['losses']:3d}  "
+            print(f"{r['rows']:9s} {r['baseline']:20s} {r['metric']:6s} {r['wins']:3d}/{r['ties']:3d}/{r['losses']:3d}  "
                   f"median {r['median']:+.4f} [{r['median_low']:+.4f}, {r['median_high']:+.4f}]  mean {r['mean']:+.4f} [{r['mean_low']:+.4f}, {r['mean_high']:+.4f}]")
 
 
