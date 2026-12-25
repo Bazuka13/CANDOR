@@ -49,13 +49,21 @@ METRICS = [
 ]
 
 
-def load(directory: str) -> Dict[str, Dict[Tuple[str, int], Dict[str, Any]]]:
-    """Read every configuration CSV, keyed by configuration then (circuit, calibration)."""
+def load(directory: str, corrected: bool = False) -> Dict[str, Dict[Tuple[str, int], Dict[str, Any]]]:
+    """Read every configuration CSV, keyed by configuration then (circuit, calibration).
+
+    results/sabre_matrix/ also holds `config_X.corrected.csv` files (KNOWN_ISSUES K-32).
+    They are never read as configurations of their own; `corrected=True` uses each one in
+    place of its original.
+    """
     out: Dict[str, Dict[Tuple[str, int], Dict[str, Any]]] = {}
     for fname in sorted(os.listdir(directory)):
-        if not (fname.startswith("config_") and fname.endswith(".csv")):
+        if not (fname.startswith("config_") and fname.endswith(".csv")) or ".corrected." in fname:
             continue
         config_id = fname[len("config_"):-len(".csv")]
+        companion = fname[:-len(".csv")] + ".corrected.csv"
+        if corrected and os.path.exists(os.path.join(directory, companion)):
+            fname = companion
         rows: Dict[Tuple[str, int], Dict[str, Any]] = {}
         with open(os.path.join(directory, fname), newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
@@ -343,9 +351,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="results/sabre_matrix")
     ap.add_argument("--json", default=None)
+    ap.add_argument("--corrected", action="store_true",
+                    help="use the corrected SWAP counts (K-32); writes analysis.corrected.json")
     args = ap.parse_args()
 
-    data = load(args.dir)
+    data = load(args.dir, corrected=args.corrected)
     if not data:
         print(f"no configuration CSVs in {args.dir}", file=sys.stderr)
         raise SystemExit(1)
@@ -353,7 +363,8 @@ def main() -> None:
     report = analyse(data)
     report["verdict"] = apply_criterion(data, report)
 
-    out = args.json or os.path.join(args.dir, "analysis.json")
+    out = args.json or os.path.join(
+        args.dir, "analysis.corrected.json" if args.corrected else "analysis.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2, default=str)
     print(f"wrote {out}")

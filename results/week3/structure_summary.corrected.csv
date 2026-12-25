@@ -1,0 +1,12 @@
+dataset,gain,note,spearman_rho,ci95_low,ci95_high,verdict,circuits,points,bootstrap_resamples,gain_median,gain_min,gain_max,excluded_fallback,excluded_undefined,excluded_trivial,excluded_missing,fallback_rate,primary_gain_median_completed,primary_gain_n,mechanism_gain_median_completed,mechanism_gain_n
+structure_sweep,primary,controlled: width and gate count fixed,0.6291,0.5468,0.7015,positive,178,318,2000,0.3333,0.0,0.7,78,0,0,0,,,,,
+structure_sweep,mechanism,controlled: width and gate count fixed,0.5772,0.4805,0.6622,positive,156,270,2000,2.0,0.0,8.0,126,0,0,0,,,,,
+benchmark_set,primary,CONFOUNDED: commuting fraction tracks circuit family,0.861,0.5764,0.9836,positive,13,25,2000,0.1111,0.0,0.5,37,4,2,0,,,,,
+benchmark_set,mechanism,CONFOUNDED: commuting fraction tracks circuit family,0.7986,0.48,0.9441,positive,15,27,1999,0.0,0.0,4.0,39,0,2,0,,,,,
+structure_sweep,primary,"SENSITIVITY, NOT PRE-REGISTERED: fallback rows kept (pipeline output, not A* result)",0.5479,0.4609,0.624,positive,198,396,2000,0.3,-2.3571,0.7,0,0,0,0,,,,,
+structure_sweep,mechanism,"SENSITIVITY, NOT PRE-REGISTERED: fallback rows kept (pipeline output, not A* result)",0.442,0.3545,0.5269,positive,198,396,2000,2.0,-17.0,33.0,0,0,0,0,,,,,
+structure_sweep,by_commuting_fraction_bin,"commuting_fraction in [0.0, 0.2]",,,,,,18,,,,,2,,,,0.1111,0.125,16,0.0,15
+structure_sweep,by_commuting_fraction_bin,"commuting_fraction in [0.2, 0.4]",,,,,,96,,,,,22,,,,0.2292,0.2222,74,1.0,72
+structure_sweep,by_commuting_fraction_bin,"commuting_fraction in [0.4, 0.6]",,,,,,130,,,,,38,,,,0.2923,0.3246,92,2.0,82
+structure_sweep,by_commuting_fraction_bin,"commuting_fraction in [0.6, 0.8]",,,,,,76,,,,,16,,,,0.2105,0.4286,60,3.0,50
+structure_sweep,by_commuting_fraction_bin,"commuting_fraction in [0.8, 1.0]",,,,,,76,,,,,0,,,,0.0,0.5,76,3.0,51

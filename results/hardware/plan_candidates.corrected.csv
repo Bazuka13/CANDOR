@@ -1,0 +1,38 @@
+circuit,family,n_qubits,uniform_vs_ideal_F,astar_fallback,qroute_swaps,sabre_swaps,same_initial_layout,circuits_identical,predicted_esp_qroute_MODEL,predicted_esp_sabre_MODEL,unitary_check_qroute,unitary_check_sabre,perfect_device_F_at_4000_shots,eligible,reason,selected
+qaoa_6,qaoa,6,0.669,False,5,8,True,False,0.9444,0.9314,passed,passed,0.9953,True,eligible,True
+qaoa_8,qaoa,8,0.7781,False,8,14,True,False,0.9134,0.881,passed,passed,0.9819,True,eligible,True
+qaoa_10,qaoa,10,0.6664,True,14,14,True,False,0.8442,0.8289,passed,passed,0.919,False,A* fell back,False
+qft_5,qft,5,,,,,,,,,,,,False,outside 6-10 qubits,False
+qft_6,qft,6,1.0,False,9,13,True,False,0.9052,0.8874,passed,passed,0.9961,False,uniform scores 1.000 >= 0.9 against ideal,False
+ghz_8,ghz,8,0.0078,False,0,0,True,True,0.9856,0.9856,passed,passed,1.0,False,routed circuits identical,False
+rand_8,rand,8,0.2023,False,5,5,True,False,0.9438,0.9432,passed,passed,0.9926,True,eligible,True
+rand_6_s1000,random,6,0.3302,False,5,7,True,False,0.9324,0.9203,passed,passed,0.9985,True,eligible,True
+rand_7_s1001,random,7,0.2788,False,0,0,True,True,1.0,1.0,passed,passed,0.9915,False,routed circuits identical,False
+rand_8_s1002,random,8,0.0233,True,34,23,True,False,0.7463,0.7982,passed,passed,0.9993,False,A* fell back,False
+rand_9_s1003,random,9,0.1738,True,29,16,True,False,0.7576,0.814,passed,passed,0.9871,False,A* fell back,False
+rand_10_s1004,random,10,0.1079,True,55,30,True,False,0.612,0.7198,passed,passed,0.9773,False,A* fell back,False
+rand_6_s1005,random,6,0.1316,False,7,10,True,False,0.904,0.8907,passed,passed,0.9989,True,eligible,True
+rand_7_s1006,random,7,0.274,False,8,9,True,False,0.8641,0.8547,passed,passed,0.9956,True,eligible,True
+rand_8_s1007,random,8,0.1933,True,44,17,True,False,0.0288,0.8262,passed,passed,0.9934,False,A* fell back,False
+rand_9_s1008,random,9,0.053,True,24,20,True,False,0.8035,0.8214,passed,passed,0.9928,False,A* fell back,False
+rand_10_s1009,random,10,0.0736,True,45,30,True,False,0.1062,0.7527,passed,passed,0.99,False,A* fell back,False
+rand_6_s1010,random,6,0.0499,False,6,6,True,False,0.8947,0.8947,passed,passed,0.9997,True,eligible,False
+rand_7_s1011,random,7,0.0654,True,22,16,True,False,0.8468,0.871,passed,passed,0.9985,False,A* fell back,False
+rand_8_s1012,random,8,0.1338,True,32,15,True,False,0.7599,0.8394,passed,passed,0.9954,False,A* fell back,False
+rand_9_s1013,random,9,0.0867,False,7,9,True,False,0.6811,0.6718,passed,passed,0.9904,True,eligible,False
+rand_10_s1014,random,10,0.3094,True,43,18,True,False,0.6424,0.7726,passed,passed,0.9537,False,A* fell back,False
+rand_6_s1015,random,6,0.2732,False,6,7,True,False,0.9198,0.9169,passed,passed,0.9979,True,eligible,False
+rand_7_s1016,random,7,0.1858,True,25,15,True,False,0.7832,0.8406,passed,passed,0.9961,False,A* fell back,False
+rand_8_s1017,random,8,0.1423,True,35,19,True,False,0.7239,0.8083,passed,passed,0.9953,False,A* fell back,False
+rand_9_s1018,random,9,0.0527,True,39,27,True,False,0.0732,0.1599,passed,passed,0.9966,False,A* fell back,False
+rand_10_s1019,random,10,0.0579,True,28,20,True,False,0.1153,0.7365,passed,skipped,0.9881,False,A* fell back,False
+rand_6_s1020,random,6,0.4046,False,0,0,True,True,0.9888,0.9888,passed,passed,0.9954,False,routed circuits identical,False
+rand_7_s1021,random,7,0.8042,False,4,4,True,False,0.965,0.9642,passed,passed,0.9917,True,eligible,False
+rand_8_s1022,random,8,0.2277,True,35,21,True,False,0.7552,0.8145,passed,passed,0.9932,False,A* fell back,False
+rand_9_s1023,random,9,0.0359,True,41,24,True,False,0.7303,0.8012,passed,passed,0.9964,False,A* fell back,False
+rand_10_s1024,random,10,0.1905,False,9,9,True,False,0.8889,0.8881,passed,passed,0.9702,True,eligible,False
+rand_6_s1025,random,6,0.1617,False,6,6,True,False,0.9191,0.9191,passed,passed,0.9984,True,eligible,False
+rand_7_s1026,random,7,0.2004,False,0,0,True,True,0.9789,0.9789,passed,passed,0.9939,False,routed circuits identical,False
+rand_8_s1027,random,8,0.0571,True,39,27,True,False,0.1478,0.1578,passed,passed,0.9963,False,A* fell back,False
+rand_9_s1028,random,9,0.0863,True,16,11,True,False,0.8496,0.8707,passed,passed,0.9888,False,A* fell back,False
+rand_10_s1029,random,10,0.0956,True,55,24,True,False,0.6218,0.7856,passed,passed,0.9761,False,A* fell back,False

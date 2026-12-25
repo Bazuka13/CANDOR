@@ -28,7 +28,8 @@ SOURCES = [("results/results.csv", SYNTH), ("results/week3/benchmark_set.csv", S
            ("results/week3/scaling.csv", SYNTH), ("results/week3/structure_runs.csv", SYNTH),
            ("results/week3/noisy_simulation.csv", SYNTH)]
 SOURCES += [("results.csv", "superseded pilot: region=True, do not cite")]
-SOURCES += [(p.replace("\\", "/"), SYNTH) for p in sorted(glob.glob("results/sabre_matrix/config_*.csv"))]
+SOURCES += [(p.replace("\\", "/"), SYNTH) for p in sorted(glob.glob("results/sabre_matrix/config_*.csv"))
+            if ".corrected." not in p]
 
 
 def read(path):

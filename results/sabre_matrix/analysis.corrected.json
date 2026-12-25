@@ -1,0 +1,1162 @@
+{
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 20261222,
+    "unit": "whole circuit (both calibration samples together)"
+  },
+  "n_completed_astar_pairs": 29,
+  "n_non_trivial_pairs": 66,
+  "totals": {
+    "a": {
+      "method": "Qiskit-Sabre-L1",
+      "rows": 68,
+      "ok": 68,
+      "errored": 0,
+      "fallback": 0,
+      "verified": 60,
+      "unitary_check_values": [
+        "passed",
+        "skipped"
+      ],
+      "total_swaps": 684,
+      "median_swaps": 10.0,
+      "total_2q": 2274,
+      "median_depth": 24.0,
+      "median_esp": 0.325185
+    },
+    "b": {
+      "method": "Qiskit-Sabre",
+      "rows": 68,
+      "ok": 68,
+      "errored": 0,
+      "fallback": 0,
+      "verified": 64,
+      "unitary_check_values": [
+        "passed",
+        "skipped"
+      ],
+      "total_swaps": 1027,
+      "median_swaps": 15.0,
+      "total_2q": 2629,
+      "median_depth": 43.0,
+      "median_esp": 0.356398
+    },
+    "b-decay": {
+      "method": "Qiskit-Sabre-L0-decay",
+      "rows": 68,
+      "ok": 68,
+      "errored": 0,
+      "fallback": 0,
+      "verified": 64,
+      "unitary_check_values": [
+        "passed",
+        "skipped"
+      ],
+      "total_swaps": 948,
+      "median_swaps": 13.5,
+      "total_2q": 2550,
+      "median_depth": 41.0,
+      "median_esp": 0.347864
+    },
+    "c": {
+      "method": "Qiskit-Sabre-L0-ownlayout",
+      "rows": 68,
+      "ok": 68,
+      "errored": 0,
+      "fallback": 0,
+      "verified": 64,
+      "unitary_check_values": [
+        "passed",
+        "skipped"
+      ],
+      "total_swaps": 762,
+      "median_swaps": 11.0,
+      "total_2q": 2364,
+      "median_depth": 40.0,
+      "median_esp": 0.315586
+    },
+    "d": {
+      "method": "A*-noise+comm",
+      "rows": 68,
+      "ok": 68,
+      "errored": 0,
+      "fallback": 33,
+      "verified": 68,
+      "unitary_check_values": [
+        "passed"
+      ],
+      "total_swaps": 1273,
+      "median_swaps": 9.5,
+      "total_2q": 2875,
+      "median_depth": 44.5,
+      "median_esp": 0.23284
+    },
+    "qroute": {
+      "method": "A*-noise+comm",
+      "rows": 68,
+      "ok": 68,
+      "errored": 0,
+      "fallback": 37,
+      "verified": 68,
+      "unitary_check_values": [
+        "passed"
+      ],
+      "total_swaps": 1515,
+      "median_swaps": 22.5,
+      "total_2q": 3117,
+      "median_depth": 50.0,
+      "median_esp": 0.283126
+    }
+  },
+  "comparisons": [
+    {
+      "left": "qroute",
+      "right": "b",
+      "question": "The existing headline claim, unchanged",
+      "metrics": {
+        "swaps": {
+          "completed_astar": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": -1.0,
+            "median_ci": [
+              -2.0,
+              0.0
+            ],
+            "mean_diff": -1.5172413793103448,
+            "mean_ci": [
+              -2.730769230769231,
+              -0.5862068965517241
+            ],
+            "left_wins": 15,
+            "ties": 14,
+            "left_losses": 0
+          },
+          "all_non_trivial": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 2.0,
+            "median_ci": [
+              0.0,
+              12.5
+            ],
+            "mean_diff": 7.393939393939394,
+            "mean_ci": [
+              4.242424242424242,
+              10.651515151515152
+            ],
+            "left_wins": 17,
+            "ties": 15,
+            "left_losses": 34
+          }
+        },
+        "n_2q_routed": {
+          "completed_astar": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": -1.0,
+            "median_ci": [
+              -2.0,
+              0.0
+            ],
+            "mean_diff": -1.5172413793103448,
+            "mean_ci": [
+              -2.730769230769231,
+              -0.5862068965517241
+            ],
+            "left_wins": 15,
+            "ties": 14,
+            "left_losses": 0
+          },
+          "all_non_trivial": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 2.0,
+            "median_ci": [
+              0.0,
+              12.5
+            ],
+            "mean_diff": 7.393939393939394,
+            "mean_ci": [
+              4.242424242424242,
+              10.651515151515152
+            ],
+            "left_wins": 17,
+            "ties": 15,
+            "left_losses": 34
+          }
+        },
+        "depth": {
+          "completed_astar": {
+            "label": "depth",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": -1.0,
+            "median_ci": [
+              -2.0,
+              0.0
+            ],
+            "mean_diff": 0.4482758620689655,
+            "mean_ci": [
+              -2.0,
+              3.4827586206896552
+            ],
+            "left_wins": 15,
+            "ties": 7,
+            "left_losses": 7
+          },
+          "all_non_trivial": {
+            "label": "depth",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 6.5,
+            "median_ci": [
+              0.0,
+              13.0
+            ],
+            "mean_diff": 8.030303030303031,
+            "mean_ci": [
+              4.7727272727272725,
+              11.409090909090908
+            ],
+            "left_wins": 20,
+            "ties": 7,
+            "left_losses": 39
+          }
+        },
+        "esp": {
+          "completed_astar": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.024695674300000026,
+            "median_ci": [
+              0.011270795550000018,
+              0.053835209300000006
+            ],
+            "mean_diff": 0.0414857779137931,
+            "mean_ci": [
+              0.022659723575862073,
+              0.06446696742666666
+            ],
+            "left_wins": 22,
+            "ties": 7,
+            "left_losses": 0
+          },
+          "all_non_trivial": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": -0.0016934896000000005,
+            "median_ci": [
+              -0.0461835919,
+              0.01186190370000001
+            ],
+            "mean_diff": -0.035208609834848484,
+            "mean_ci": [
+              -0.06733726320909092,
+              -0.004682611901515153
+            ],
+            "left_wins": 25,
+            "ties": 7,
+            "left_losses": 34
+          }
+        }
+      }
+    },
+    {
+      "left": "qroute",
+      "right": "a",
+      "question": "Does CANDOR beat Qiskit as it is actually used?",
+      "metrics": {
+        "swaps": {
+          "completed_astar": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              0.0,
+              1.5
+            ],
+            "mean_diff": 0.5862068965517241,
+            "mean_ci": [
+              -0.06666666666666667,
+              1.3103448275862069
+            ],
+            "left_wins": 6,
+            "ties": 12,
+            "left_losses": 11
+          },
+          "all_non_trivial": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 10.0,
+            "median_ci": [
+              2.0,
+              18.5
+            ],
+            "mean_diff": 12.590909090909092,
+            "mean_ci": [
+              8.469696969696969,
+              16.939393939393938
+            ],
+            "left_wins": 6,
+            "ties": 12,
+            "left_losses": 48
+          }
+        },
+        "n_2q_routed": {
+          "completed_astar": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              0.0,
+              1.5
+            ],
+            "mean_diff": 0.5862068965517241,
+            "mean_ci": [
+              -0.06666666666666667,
+              1.3103448275862069
+            ],
+            "left_wins": 6,
+            "ties": 12,
+            "left_losses": 11
+          },
+          "all_non_trivial": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 10.0,
+            "median_ci": [
+              2.0,
+              18.5
+            ],
+            "mean_diff": 12.772727272727273,
+            "mean_ci": [
+              8.575757575757576,
+              17.166666666666668
+            ],
+            "left_wins": 6,
+            "ties": 12,
+            "left_losses": 48
+          }
+        },
+        "depth": {
+          "completed_astar": {
+            "label": "depth",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 12.0,
+            "median_ci": [
+              6.0,
+              17.0
+            ],
+            "mean_diff": 11.655172413793103,
+            "mean_ci": [
+              7.8,
+              15.413793103448276
+            ],
+            "left_wins": 2,
+            "ties": 0,
+            "left_losses": 27
+          },
+          "all_non_trivial": {
+            "label": "depth",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 22.0,
+            "median_ci": [
+              14.0,
+              27.5
+            ],
+            "mean_diff": 23.21212121212121,
+            "mean_ci": [
+              18.09090909090909,
+              28.803030303030305
+            ],
+            "left_wins": 4,
+            "ties": 0,
+            "left_losses": 62
+          }
+        },
+        "esp": {
+          "completed_astar": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0996590691,
+            "median_ci": [
+              0.0377115824,
+              0.18368801519999994
+            ],
+            "mean_diff": 0.10271514251379311,
+            "mean_ci": [
+              0.04770281130714287,
+              0.15716301087586207
+            ],
+            "left_wins": 22,
+            "ties": 0,
+            "left_losses": 7
+          },
+          "all_non_trivial": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": -0.01997116640000001,
+            "median_ci": [
+              -0.07780192929999998,
+              0.0377115824
+            ],
+            "mean_diff": -0.02356994191212121,
+            "mean_ci": [
+              -0.08069802398333333,
+              0.031954776515151516
+            ],
+            "left_wins": 29,
+            "ties": 0,
+            "left_losses": 37
+          }
+        }
+      }
+    },
+    {
+      "left": "b",
+      "right": "b-decay",
+      "question": "How much of the fair column is the 'basic' heuristic?",
+      "metrics": {
+        "swaps": {
+          "completed_astar": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              0.0,
+              0.0
+            ],
+            "mean_diff": 0.20689655172413793,
+            "mean_ci": [
+              0.06896551724137931,
+              0.36666666666666664
+            ],
+            "left_wins": 1,
+            "ties": 22,
+            "left_losses": 6
+          },
+          "all_non_trivial": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 0.5,
+            "median_ci": [
+              0.0,
+              1.0
+            ],
+            "mean_diff": 1.196969696969697,
+            "mean_ci": [
+              0.6818181818181818,
+              1.8333333333333333
+            ],
+            "left_wins": 6,
+            "ties": 27,
+            "left_losses": 33
+          }
+        },
+        "n_2q_routed": {
+          "completed_astar": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              0.0,
+              0.0
+            ],
+            "mean_diff": 0.20689655172413793,
+            "mean_ci": [
+              0.06896551724137931,
+              0.36666666666666664
+            ],
+            "left_wins": 1,
+            "ties": 22,
+            "left_losses": 6
+          },
+          "all_non_trivial": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 0.5,
+            "median_ci": [
+              0.0,
+              1.0
+            ],
+            "mean_diff": 1.196969696969697,
+            "mean_ci": [
+              0.6818181818181818,
+              1.8333333333333333
+            ],
+            "left_wins": 6,
+            "ties": 27,
+            "left_losses": 33
+          }
+        },
+        "depth": {
+          "completed_astar": {
+            "label": "depth",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              0.0,
+              1.0
+            ],
+            "mean_diff": 0.8620689655172413,
+            "mean_ci": [
+              0.1724137931034483,
+              1.5666666666666667
+            ],
+            "left_wins": 2,
+            "ties": 16,
+            "left_losses": 11
+          },
+          "all_non_trivial": {
+            "label": "depth",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 1.0,
+            "median_ci": [
+              0.0,
+              2.0
+            ],
+            "mean_diff": 1.3181818181818181,
+            "mean_ci": [
+              0.10606060606060606,
+              2.757575757575758
+            ],
+            "left_wins": 14,
+            "ties": 18,
+            "left_losses": 34
+          }
+        },
+        "esp": {
+          "completed_astar": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              -0.0021080560999999776,
+              0.0
+            ],
+            "mean_diff": -0.006621115896551723,
+            "mean_ci": [
+              -0.011871606078571422,
+              -0.002921510471428571
+            ],
+            "left_wins": 4,
+            "ties": 13,
+            "left_losses": 12
+          },
+          "all_non_trivial": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": -0.00501106355,
+            "median_ci": [
+              -0.010502153050000018,
+              0.0
+            ],
+            "mean_diff": -0.015043797936363635,
+            "mean_ci": [
+              -0.023962130287878792,
+              -0.007168165378787874
+            ],
+            "left_wins": 12,
+            "ties": 14,
+            "left_losses": 40
+          }
+        }
+      }
+    },
+    {
+      "left": "b-decay",
+      "right": "c",
+      "question": "How much is the layout?",
+      "metrics": {
+        "swaps": {
+          "completed_astar": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 1.0,
+            "median_ci": [
+              0.0,
+              2.0
+            ],
+            "mean_diff": 1.3793103448275863,
+            "mean_ci": [
+              0.4,
+              2.5172413793103448
+            ],
+            "left_wins": 5,
+            "ties": 9,
+            "left_losses": 15
+          },
+          "all_non_trivial": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 2.5,
+            "median_ci": [
+              0.0,
+              3.0
+            ],
+            "mean_diff": 2.8181818181818183,
+            "mean_ci": [
+              1.621212121212121,
+              4.015151515151516
+            ],
+            "left_wins": 10,
+            "ties": 14,
+            "left_losses": 42
+          }
+        },
+        "n_2q_routed": {
+          "completed_astar": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 1.0,
+            "median_ci": [
+              0.0,
+              2.0
+            ],
+            "mean_diff": 1.3793103448275863,
+            "mean_ci": [
+              0.4,
+              2.5172413793103448
+            ],
+            "left_wins": 5,
+            "ties": 9,
+            "left_losses": 15
+          },
+          "all_non_trivial": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 2.5,
+            "median_ci": [
+              0.0,
+              3.0
+            ],
+            "mean_diff": 2.8181818181818183,
+            "mean_ci": [
+              1.621212121212121,
+              4.015151515151516
+            ],
+            "left_wins": 10,
+            "ties": 14,
+            "left_losses": 42
+          }
+        },
+        "depth": {
+          "completed_astar": {
+            "label": "depth",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              -1.5,
+              2.5
+            ],
+            "mean_diff": 0.06896551724137931,
+            "mean_ci": [
+              -2.8333333333333335,
+              2.1379310344827585
+            ],
+            "left_wins": 10,
+            "ties": 6,
+            "left_losses": 13
+          },
+          "all_non_trivial": {
+            "label": "depth",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 2.0,
+            "median_ci": [
+              0.0,
+              5.0
+            ],
+            "mean_diff": 3.5303030303030303,
+            "mean_ci": [
+              0.803030303030303,
+              6.348484848484849
+            ],
+            "left_wins": 20,
+            "ties": 7,
+            "left_losses": 39
+          }
+        },
+        "esp": {
+          "completed_astar": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.05268908830000002,
+            "median_ci": [
+              -0.009196564599999957,
+              0.1592448426
+            ],
+            "mean_diff": 0.08102709439655173,
+            "mean_ci": [
+              0.03413368490000001,
+              0.12704547964333332
+            ],
+            "left_wins": 16,
+            "ties": 0,
+            "left_losses": 13
+          },
+          "all_non_trivial": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 0.024260332300000007,
+            "median_ci": [
+              -0.0012560435000000258,
+              0.07430656440000001
+            ],
+            "mean_diff": 0.037906052957575764,
+            "mean_ci": [
+              0.0035338307484848496,
+              0.07171662231969697
+            ],
+            "left_wins": 39,
+            "ties": 0,
+            "left_losses": 27
+          }
+        }
+      }
+    },
+    {
+      "left": "c",
+      "right": "a",
+      "question": "How much is Qiskit's optimization passes?",
+      "metrics": {
+        "swaps": {
+          "completed_astar": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              0.0,
+              1.0
+            ],
+            "mean_diff": 0.5172413793103449,
+            "mean_ci": [
+              0.1724137931034483,
+              0.9310344827586207
+            ],
+            "left_wins": 0,
+            "ties": 18,
+            "left_losses": 11
+          },
+          "all_non_trivial": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 1.0,
+            "median_ci": [
+              0.0,
+              2.0
+            ],
+            "mean_diff": 1.1818181818181819,
+            "mean_ci": [
+              0.5454545454545454,
+              1.8484848484848484
+            ],
+            "left_wins": 8,
+            "ties": 24,
+            "left_losses": 34
+          }
+        },
+        "n_2q_routed": {
+          "completed_astar": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              0.0,
+              1.0
+            ],
+            "mean_diff": 0.5172413793103449,
+            "mean_ci": [
+              0.1724137931034483,
+              0.9310344827586207
+            ],
+            "left_wins": 0,
+            "ties": 18,
+            "left_losses": 11
+          },
+          "all_non_trivial": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 1.0,
+            "median_ci": [
+              0.0,
+              2.0
+            ],
+            "mean_diff": 1.3636363636363635,
+            "mean_ci": [
+              0.6363636363636364,
+              2.242424242424242
+            ],
+            "left_wins": 8,
+            "ties": 24,
+            "left_losses": 34
+          }
+        },
+        "depth": {
+          "completed_astar": {
+            "label": "depth",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 8.0,
+            "median_ci": [
+              5.0,
+              18.0
+            ],
+            "mean_diff": 10.275862068965518,
+            "mean_ci": [
+              6.8,
+              13.642857142857142
+            ],
+            "left_wins": 0,
+            "ties": 0,
+            "left_losses": 29
+          },
+          "all_non_trivial": {
+            "label": "depth",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 9.0,
+            "median_ci": [
+              5.0,
+              14.0
+            ],
+            "mean_diff": 10.333333333333334,
+            "mean_ci": [
+              7.909090909090909,
+              12.818181818181818
+            ],
+            "left_wins": 2,
+            "ties": 2,
+            "left_losses": 62
+          }
+        },
+        "esp": {
+          "completed_astar": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              -0.013125847250000003,
+              0.0
+            ],
+            "mean_diff": -0.013176613899999998,
+            "mean_ci": [
+              -0.028137971251724136,
+              0.0005808886689655163
+            ],
+            "left_wins": 8,
+            "ties": 8,
+            "left_losses": 13
+          },
+          "all_non_trivial": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": -0.009641464900000007,
+            "median_ci": [
+              -0.018862477900000035,
+              -0.00018368829999999836
+            ],
+            "mean_diff": -0.011223587098484847,
+            "mean_ci": [
+              -0.03318154163181818,
+              0.010658690698484852
+            ],
+            "left_wins": 17,
+            "ties": 8,
+            "left_losses": 41
+          }
+        }
+      }
+    },
+    {
+      "left": "qroute",
+      "right": "d",
+      "question": "Does CANDOR's advantage depend on its own placement?",
+      "metrics": {
+        "swaps": {
+          "completed_astar": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              0.0,
+              1.0
+            ],
+            "mean_diff": 0.27586206896551724,
+            "mean_ci": [
+              -0.9259259259259259,
+              1.3
+            ],
+            "left_wins": 6,
+            "ties": 10,
+            "left_losses": 13
+          },
+          "all_non_trivial": {
+            "label": "SWAP count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 1.0,
+            "median_ci": [
+              0.0,
+              3.0
+            ],
+            "mean_diff": 3.6666666666666665,
+            "mean_ci": [
+              0.696969696969697,
+              6.984848484848484
+            ],
+            "left_wins": 17,
+            "ties": 11,
+            "left_losses": 38
+          }
+        },
+        "n_2q_routed": {
+          "completed_astar": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              0.0,
+              1.0
+            ],
+            "mean_diff": 0.27586206896551724,
+            "mean_ci": [
+              -0.9259259259259259,
+              1.3
+            ],
+            "left_wins": 6,
+            "ties": 10,
+            "left_losses": 13
+          },
+          "all_non_trivial": {
+            "label": "two-qubit gate count",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 1.0,
+            "median_ci": [
+              0.0,
+              3.0
+            ],
+            "mean_diff": 3.6666666666666665,
+            "mean_ci": [
+              0.696969696969697,
+              6.984848484848484
+            ],
+            "left_wins": 17,
+            "ties": 11,
+            "left_losses": 38
+          }
+        },
+        "depth": {
+          "completed_astar": {
+            "label": "depth",
+            "better": "lower",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.0,
+            "median_ci": [
+              -1.0,
+              4.0
+            ],
+            "mean_diff": 2.3448275862068964,
+            "mean_ci": [
+              0.3103448275862069,
+              5.0
+            ],
+            "left_wins": 10,
+            "ties": 5,
+            "left_losses": 14
+          },
+          "all_non_trivial": {
+            "label": "depth",
+            "better": "lower",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 5.0,
+            "median_ci": [
+              0.0,
+              7.0
+            ],
+            "mean_diff": 5.181818181818182,
+            "mean_ci": [
+              2.3333333333333335,
+              8.121212121212121
+            ],
+            "left_wins": 18,
+            "ties": 7,
+            "left_losses": 41
+          }
+        },
+        "esp": {
+          "completed_astar": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 29,
+            "skipped": 0,
+            "median_diff": 0.06448521709999999,
+            "median_ci": [
+              0.002011256199999978,
+              0.17131611039999994
+            ],
+            "mean_diff": 0.10500866813103447,
+            "mean_ci": [
+              0.04971601482000001,
+              0.16262559262142856
+            ],
+            "left_wins": 20,
+            "ties": 0,
+            "left_losses": 9
+          },
+          "all_non_trivial": {
+            "label": "ESP (model prediction)",
+            "better": "higher",
+            "n": 66,
+            "skipped": 0,
+            "median_diff": 0.011158203150000011,
+            "median_ci": [
+              -0.027799367449999998,
+              0.055942519399999974
+            ],
+            "mean_diff": 0.03665425607575758,
+            "mean_ci": [
+              -0.0038955341015151457,
+              0.07633669235909091
+            ],
+            "left_wins": 37,
+            "ties": 0,
+            "left_losses": 29
+          }
+        }
+      }
+    }
+  ],
+  "n_pairs_all_configs_ok": 66,
+  "verdict": {
+    "subset": "completed-A* subset",
+    "n": 29,
+    "judged_against": "b-decay",
+    "conditions": [
+      {
+        "id": 1,
+        "text": "CANDOR's SWAP count lower than or equal to (b-decay) on at least 80% of pairs, with no pair losing by more than 2 SWAPs",
+        "observed": "29/29 = 100.0% at least as good; worst loss +0 SWAPs",
+        "passed": true
+      },
+      {
+        "id": 2,
+        "text": "Median paired SWAP difference against (b-decay) at most 0, with a bootstrap 95% interval whose upper bound does not exceed +1 SWAP",
+        "observed": "median +0.00, 95% CI [-2.00, +0.00]",
+        "passed": true
+      },
+      {
+        "id": 3,
+        "text": "CANDOR's advantage against (d) has a bootstrap 95% interval that includes the (b-decay) comparison's point estimate",
+        "observed": "CANDOR-vs-(d) median +0.00, 95% CI [+0.00, +1.00]; (b-decay) point estimate +0.00",
+        "passed": true
+      }
+    ],
+    "weakening": [
+      {
+        "text": "More than half of the existing fair-column advantage is attributable to the 'basic' heuristic rather than to routing quality",
+        "observed": "CANDOR vs (b) median -1.00; CANDOR vs (b-decay) median +0.00; heuristic accounts for 100.0% of the (b) margin",
+        "triggered": true
+      }
+    ],
+    "failure": [
+      {
+        "text": "CANDOR loses to (b-decay) on more pairs than it wins",
+        "observed": "wins 13, ties 16, losses 0",
+        "triggered": false
+      },
+      {
+        "text": "CANDOR's advantage disappears when handed SABRE's layout in (d)",
+        "observed": "CANDOR vs (d): wins 6, ties 10, losses 13, median +0.00",
+        "triggered": true
+      }
+    ],
+    "outcome": "FAILED",
+    "weakened": true
+  }
+}
