@@ -11,7 +11,7 @@ Usage: python scripts/run_fallback_experiment.py run|timing [--workers 5]
 """
 from __future__ import annotations
 
-import argparse, dataclasses, os, sys, time
+import argparse, dataclasses, json, os, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -53,7 +53,7 @@ def verify(res, info):
     widened.compose(circuit, range(circuit.num_qubits), inplace=True)
     operators, states = check_unitary_transpiled(widened, routed, start, tuple(end)), None
     if operators.skipped:                               # more than 10 device qubits
-        states = check_states_transpiled(widened, routed, start, tuple(end))
+        states = check_states_transpiled(widened, routed, start, tuple(end), max_qubits=24)
     final = operators if states is None else states
     if not final.verified:
         raise AssertionError(final.reason)
@@ -100,21 +100,29 @@ def run(workers):
     listed, t0 = committed_rows(), time.perf_counter()
     rows = {(s, p): {} for s in SEARCHES for p in astar.HANDOVER_POLICIES}
     todo = [(s, i, cal) for s in SEARCHES for cal in CALIBRATION_SEEDS for i in range(len(listed))]
-    with ProcessPoolExecutor(workers, max_tasks_per_child=20) as pool:
-        for n, future in enumerate(as_completed([pool.submit(job, *t) for t in todo]), 1):
+    done, partial = [], f"{OUT}/partial.jsonl"          # finished rows survive an interrupted run
+    if os.path.exists(partial):
+        with open(partial, encoding="utf-8") as f:
+            done = [json.loads(line) for line in f]
+    left = sorted(set(todo) - {tuple(d[:3]) for d in done}, key=todo.index)
+    with open(partial, "a", encoding="utf-8") as f, ProcessPoolExecutor(workers, max_tasks_per_child=20) as pool:
+        for future in as_completed([pool.submit(job, *t) for t in left]):
             if future.exception():                      # any failed check stops the run
                 pool.shutdown(wait=False, cancel_futures=True)
-            search, i, cal, out = future.result()
-            for policy, row in out.items():
-                rows[search, policy][cal, i] = dict(row, group=listed[i]["group"], original_set=listed[i]["original_set"])
-            if n % 40 == 0:
-                print(f"  {n}/{len(todo)} after {time.perf_counter() - t0:.0f} s", flush=True)
+            done.append(future.result())
+            f.write(json.dumps(done[-1]) + "\n"); f.flush()
+            if len(done) % 40 == 0:
+                print(f"  {len(done)}/{len(todo)} after {time.perf_counter() - t0:.0f} s", flush=True)
+    for search, i, cal, out in done:
+        for policy, row in out.items():
+            rows[search, policy][cal, i] = dict(row, group=listed[i]["group"], original_set=listed[i]["original_set"])
     for (search, policy), found in rows.items():
         ordered = [found[k] for k in sorted(found)]
         write_csv(f"{OUT}/config_{search}_{policy}.csv", ordered)
         print(f"{search:9s} {policy:12s} {len(ordered)} rows, {sum(r['fallback'] for r in ordered)} fallbacks, "
               f"{sum(r['unitary_transpiled_check'] == 'passed' for r in ordered)} by operator, "
               f"{sum(r['state_check'] == 'passed' for r in ordered)} by states")
+    os.remove(partial)
     print(f"done after {time.perf_counter() - t0:.0f} s")
 
 
