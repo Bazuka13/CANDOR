@@ -38,7 +38,7 @@ from scipy.stats import binom  # noqa: E402
 
 from candor.benchmarks import SUITE  # noqa: E402
 from candor.hardware import from_backend  # noqa: E402
-from candor.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.pipeline import BEFORE_V0_2, build_routed_circuit, route  # noqa: E402
 from week3_common import benchmark_set  # noqa: E402
 
 BACKEND = "ibm_fez"
@@ -115,7 +115,7 @@ def main() -> None:
         routed = {}
         for m in ROUTERS:
             res, info = route(circ, hw, method=m, region=False, beta=BETA,
-                              verify=True, measure_memory=False)
+                              verify=True, measure_memory=False, **BEFORE_V0_2)
             phys = build_routed_circuit(res, info)
             routed[m] = (res, phys)
         q, s = routed["A*-noise+comm"][0], routed["Qiskit-Sabre"][0]

@@ -38,7 +38,7 @@ from candor.hardware import (  # noqa: E402
     Hardware,
     heavy_hex,
 )
-from candor.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.pipeline import BEFORE_V0_2, build_routed_circuit, route  # noqa: E402
 
 # Parameters shared with run_benchmarks.py / reproduce.sh, so Week 3 rows are
 # directly comparable with the Week 2 headline table.
@@ -191,7 +191,7 @@ def run_one(
     t0 = time.perf_counter()
     res, info = route(
         circ, hw, method=method, region=False, beta=beta, weight=weight,
-        max_nodes=max_nodes, verify=True, measure_memory=False,
+        max_nodes=max_nodes, verify=True, measure_memory=False, **BEFORE_V0_2,
     )
     wall = time.perf_counter() - t0
     row: Dict[str, Any] = dict(

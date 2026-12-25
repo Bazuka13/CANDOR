@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from candor.circuit import DependencyDAG, prepare_circuit  # noqa: E402
 from candor.depth import depth_metrics  # noqa: E402
-from candor.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.pipeline import BEFORE_V0_2, build_routed_circuit, route  # noqa: E402
 from scripts.week3_common import (  # noqa: E402
     BETA,
     CALIBRATION_SEEDS,
@@ -72,7 +72,7 @@ def route_row(config_id: str, method: str, description: str,
 
     A pair that raises is recorded with its error and `ok=False`; it is never dropped,
     because a silently shorter denominator is how a comparison lies.
-    `options` go to `route()` unchanged; the plan's own configurations pass none.
+    `options` go to `route()`, on top of the router settings these results were made with.
     """
     from candor.qiskit_bench import sabre_reverse_traversal_layout
 
@@ -94,7 +94,7 @@ def route_row(config_id: str, method: str, description: str,
         commuting_fraction=round(commuting_fraction(circ), 6),
     )
     try:
-        kwargs: Dict[str, Any] = dict(options)
+        kwargs: Dict[str, Any] = {**BEFORE_V0_2, **options}
         if config_id == "d":
             # Configuration (d) is CANDOR handed configuration (c)'s layout.
             # Recomputed here with the same seed (c) uses, so the two columns

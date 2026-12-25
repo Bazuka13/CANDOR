@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from candor.benchmarks import SUITE  # noqa: E402
 from candor.hardware import from_backend  # noqa: E402
-from candor.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.pipeline import BEFORE_V0_2, build_routed_circuit, route  # noqa: E402
 from ibm_test_job import (RECORD_PATH, ROUTERS, BETA, _calibration_timestamp,  # noqa: E402
                           _git_commit, _to_native, _with_measurements)
 from week3_common import benchmark_set  # noqa: E402
@@ -54,7 +54,7 @@ def build_day(backend, names):
         entries = []
         for method in ROUTERS:
             res, info = route(circ, hw, method=method, region=False, beta=BETA,
-                              verify=True, measure_memory=False)
+                              verify=True, measure_memory=False, **BEFORE_V0_2)
             if not res.success or res.fallback:
                 entries = None
                 skipped.append(dict(circuit=name, router=method, note=res.note))

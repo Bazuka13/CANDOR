@@ -51,7 +51,7 @@ from qiskit import QuantumCircuit, transpile  # noqa: E402
 
 from candor.benchmarks import SUITE  # noqa: E402
 from candor.hardware import from_backend  # noqa: E402
-from candor.pipeline import build_routed_circuit, route  # noqa: E402
+from candor.pipeline import BEFORE_V0_2, build_routed_circuit, route  # noqa: E402
 
 RECORD_PATH = os.path.join("results", "hardware", "jobs.jsonl")
 DEFAULT_CIRCUIT = "qaoa_6"
@@ -117,7 +117,7 @@ def build_jobs(backend, circuit_name: str) -> List[Dict[str, Any]]:
     jobs = []
     for method in ROUTERS:
         res, info = route(circ, hw, method=method, region=False, beta=BETA,
-                          verify=True, measure_memory=False)
+                          verify=True, measure_memory=False, **BEFORE_V0_2)
         if not res.success or res.fallback:
             raise RuntimeError(f"{method} did not produce a completed routing: {res.note}")
         phys = build_routed_circuit(res, info)

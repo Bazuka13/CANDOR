@@ -93,6 +93,14 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     "Qiskit-Sabre-L0-ownlayout": ("qiskit_sabre_l0_ownlayout", False, False),
 }
 
+# The two settings that every result committed before 26 December 2026 used. The scripts behind
+# those results pass them explicitly, so a new default cannot change what they reproduce.
+BEFORE_V0_2: Dict[str, str] = dict(heuristic="hop", handover="lowest-h")
+
+# The configuration of the paper (docs/FREEZE_v0.2.md).
+FROZEN_V0_2: Dict[str, Any] = dict(
+    beta=10.0, weight=1.0, max_nodes=20_000, restrict_swaps=True, region=False, placement="greedy", **BEFORE_V0_2)
+
 # t|ket> baselines (docs/SABRE_COMPARISON_PLAN.md section 10). Kept out of METHODS because
 # they need pytket, which is not a pinned dependency: everything that iterates METHODS,
 # run_benchmarks.py and reproduce.sh included, must run without it.

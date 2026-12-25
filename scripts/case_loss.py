@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from candor.circuit import prepare_circuit  # noqa: E402
-from candor.pipeline import route  # noqa: E402
+from candor.pipeline import BEFORE_V0_2, route  # noqa: E402
 from scripts.expanded_set import expanded_set  # noqa: E402
 from scripts.week3_common import device  # noqa: E402
 
@@ -31,7 +31,7 @@ def main() -> None:
            "device_median_error": statistics.median(errors), "device_worst_error": max(errors),
            "device_worst_coupler": edge(max(hw.edges, key=lambda e: hw.err(*e))), "routings": {}}
     for config, method in CONFIGS.items():
-        res, _ = route(circuit, hw, method=method, region=False, beta=BETA)
+        res, _ = route(circuit, hw, method=method, region=False, beta=BETA, **BEFORE_V0_2)
         with open(f"results/expanded_matrix/config_{config}.csv", newline="", encoding="utf-8") as f:
             row = next(r for r in csv.DictReader(f) if (r["circuit"], r["calibration"]) == (NAME, str(CAL)))
         assert res.swaps == int(row["swaps"]) and abs(res.swap_cost - float(row["noise_cost"])) < 1e-5
