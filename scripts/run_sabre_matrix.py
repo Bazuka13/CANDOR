@@ -67,11 +67,12 @@ def _routed_2q_count(res, info) -> int:
 
 
 def route_row(config_id: str, method: str, description: str,
-              entry: Dict[str, Any], cal: int) -> Dict[str, Any]:
+              entry: Dict[str, Any], cal: int, **options) -> Dict[str, Any]:
     """Route one circuit-device pair under one configuration.
 
     A pair that raises is recorded with its error and `ok=False`; it is never dropped,
     because a silently shorter denominator is how a comparison lies.
+    `options` go to `route()` unchanged; the plan's own configurations pass none.
     """
     from candor.qiskit_bench import sabre_reverse_traversal_layout
 
@@ -93,7 +94,7 @@ def route_row(config_id: str, method: str, description: str,
         commuting_fraction=round(commuting_fraction(circ), 6),
     )
     try:
-        kwargs: Dict[str, Any] = {}
+        kwargs: Dict[str, Any] = dict(options)
         if config_id == "d":
             # Configuration (d) is CANDOR handed configuration (c)'s layout.
             # Recomputed here with the same seed (c) uses, so the two columns

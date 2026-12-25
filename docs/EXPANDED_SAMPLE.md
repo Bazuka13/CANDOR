@@ -192,6 +192,11 @@ are laid out in [`CASE_LOSS.md`](CASE_LOSS.md). There are
 also 3 losses to (t) and 11 to (t-bridge). Ten of those 11 are cases where t|ket⟩ used a bridge, which
 CANDOR does not have.
 
+### Where the overall loss comes from
+
+All of it is on fallback rows, and most of that is added by the greedy completion. The breakdown by outcome,
+family and width is in [`FALLBACK_ANALYSIS.md`](FALLBACK_ANALYSIS.md).
+
 ## Is t|ket⟩ really the stronger baseline?
 
 It was added because the literature reports it ahead of SABRE. Here, from the same placement, (t) minus

@@ -8,9 +8,108 @@ that happens and which kind of row the headline comes from.
 
 > **Extended the same day.** This document covers the original 34 circuits. On 212 circuits the fallback rate
 > is 39.2%, there is one loss to SABRE among 252 finished pairs, and CANDOR wins on QAOA even on fallback
-> rows. See [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md).
+> rows. See [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md). The next section uses that larger sample to find where
+> CANDOR's overall loss comes from.
 
-## Conclusion
+## Where the overall loss comes from (212 circuits)
+
+Over all 418 pairs CANDOR adds 3.67 more SWAPs than SABRE and 2.53 more than t|ket⟩ on average, although it
+almost never loses when its search finishes.
+
+**Conclusion: the whole excess is in the fallback rows, and most of it is added by the greedy completion, not
+by the A\* search. Improving the fallback is the highest-leverage change available.** Nothing has been changed:
+this section only measures.
+
+### By outcome of the search
+
+SWAPs added, CANDOR minus the baseline, both from CANDOR's placement. Positive is worse for CANDOR.
+
+| Rows | Pairs | vs SABRE: median | mean | Share of total excess | vs t\|ket⟩: median | mean | Share of total excess |
+|---|---|---|---|---|---|---|---|
+| Search finished | 252 | 0 [−1.5, 0] | −1.69 [−2.47, −0.83] | **−28%** | −0.5 [−2, 0] | −2.02 [−2.91, −1.01] | **−48%** |
+| Fallback | 166 | +12 [+9, +15] | +11.81 [+8.73, +15.13] | **+128%** | +9 [+7, +12] | +9.44 [+6.62, +12.50] | **+148%** |
+| All | 418 | 0 [0, 0] | +3.67 [+1.91, +5.77] | 100% | 0 [0, 0] | +2.53 [+0.87, +4.43] | 100% |
+
+The finished rows pull the average down, so their share is negative. If CANDOR only matched the baseline on
+fallback rows, the average over all pairs would be −1.02 against SABRE and −1.22 against t|ket⟩.
+
+### Which fallback rows
+
+| Fallback rows | Pairs | Mean vs SABRE | Share of total excess | Mean vs t\|ket⟩ | Share of total excess |
+|---|---|---|---|---|---|
+| QAOA, 10 qubits | 43 | **−2.40** [−3.92, −0.59] | −7% | **−3.51** [−5.12, −1.69] | −14% |
+| Random, 6 qubits | 6 | +13.17 [+10.86, +15.50] | 5% | +13.33 [+10.00, +16.00] | 8% |
+| Random, 7 qubits | 12 | +13.67 [+11.69, +15.75] | 11% | +13.00 [+10.62, +15.15] | 15% |
+| Random, 8 qubits | 23 | +17.70 [+13.86, +22.14] | 27% | +15.39 [+12.09, +18.63] | 33% |
+| Random, 9 qubits | 33 | +15.12 [+12.84, +17.56] | 33% | +11.76 [+9.89, +13.88] | 37% |
+| **Random, 10 qubits** | 49 | **+18.67** [+15.90, +21.36] | **60%** | **+15.10** [+12.60, +17.66] | **70%** |
+
+- **All of it is in the random circuits**, and the 10-qubit ones contribute most: they fall back most often and
+  lose most per row.
+- **QAOA still wins on fallback rows.** No 8-qubit QAOA circuit and no QFT circuit fell back.
+
+### How far the search got
+
+Every fallback row used the full 20,000 states. The table splits each route at the point where greedy took over.
+
+| Fallback rows | Two-qubit gates done by A\* | by greedy | SWAPs from A\* | from greedy | SWAPs per gate: A\* part | greedy part | SABRE, whole route |
+|---|---|---|---|---|---|---|---|
+| All (166) | 35% | 65% | 9.0 | **22.5** | 0.97 | **1.32** | 0.75 |
+| Random (123) | 29% | 71% | 9.3 | **27.9** | 1.07 | **1.29** | 0.67 |
+| QAOA (43) | 73% | 27% | 8.3 | 6.9 | 0.76 | **1.72** | 1.17 |
+
+Greedy adds 71% of the SWAPs on these rows. If a baseline's SWAPs are spread evenly over its gates, greedy's
+part holds **87%** of the excess over SABRE (1,703 of 1,961) and **90%** of the excess over t|ket⟩ (1,418 of
+1,567). The even spread is an assumption, so read those two as estimates.
+
+### Two separate faults
+
+1. **The wrong state is handed over.** When the budget runs out, the code picks the open state with the lowest
+   heuristic value, and among those the one with the least cost so far (`candor/astar.py`). The heuristic only
+   looks at gates that are ready now, so it says nothing about how much of the circuit is left, and "least cost
+   so far" favours early states. The state chosen has **35%** of the two-qubit gates done after 9.0 SWAPs. The
+   same open list held a state with **69%** done after 8.7 SWAPs.
+2. **Greedy is an expensive finisher.** It adds 1.32 SWAPs per gate where SABRE needs 0.75.
+
+A check on the first point: plain greedy from the start, with no search at all, averages 29.2 SWAPs on these
+rows against CANDOR's 31.5, a difference of +2.28 [+0.70, +4.07]. On random circuits the 20,000 states make the
+route worse (+4.08 [+2.44, +5.81]); on QAOA they help (−2.86 [−4.27, −1.64]).
+
+A check on the second: plain greedy's 29.2 is still far above SABRE's 19.7. That suggests a better hand-over
+alone would not be enough. It was not tested, because this work was to measure only.
+
+On 3 of the 166 rows the search had already found a complete route and ran out of budget before confirming that
+it was the cheapest. Greedy added nothing there.
+
+Data: `excess_by_class.csv`, `handover_summary.csv` and `handover.csv` in `results/fallback_analysis/`, from
+`scripts/analyse_excess.py`. The re-run matched the committed SWAP count on all 166 rows.
+
+### The boundary, and how it compares with the nearest exact router
+
+Finished searches on the 212 circuits, by number of two-qubit gates:
+
+| Two-qubit gates | 1-10 | 11-15 | 16-20 | 21-25 | 26-30 | 31 or more |
+|---|---|---|---|---|---|---|
+| All | 58/58 | 119/162 | 38/42 | 24/54 | 13/50 | **0/52** |
+| Random | 58/58 | 42/42 | 36/40 | 24/54 | 11/48 | 0/52 |
+| QAOA | - | 77/120 | - | - | - | - |
+
+**This is a result: it says where exact noise-aware search stops being practical on a 68-qubit device.** With
+20,000 states, nearly every random circuit up to 20 two-qubit gates finishes and none above 30 does. QAOA is
+harder at the same size, because its gates commute and the search has more orders to consider: 60 of 60 finish
+at 8 qubits and 12 gates, but 17 of 60 at 10 qubits and 15 gates. (The smaller sample below suggested that only
+size matters. That does not hold here.)
+
+The nearest published exact A\* router, TOQM ([R6]), reports a comparable regime. Its exact mode reaches QFT-6
+on a linear-nearest-neighbour device in under 1 second and QFT-8 on a 2×4 grid in under 30 seconds, and its
+Table 1 covers 3-5 qubit benchmarks on a 5-qubit device. For larger circuits it ships an approximate mode,
+stated to be not optimal: top-k pruning with k = 10, a queue threshold of 2,000 and a cut size of 1,000.
+
+So CANDOR's **39.2% fallback rate on a 68-qubit device is consistent with the known scaling of exact search** in
+this problem. The two are not a like-for-like comparison: TOQM minimises circuit time in cycles, on much smaller
+devices, and reports run times rather than a completion rate.
+
+## Conclusion on the original 34 circuits
 
 1. **Where CANDOR beats SABRE, the A\* search is doing the work.** All 13 of its wins over
    `Qiskit-Sabre-L0-decay` are on finished searches; none is on a fallback row. On those same
@@ -92,7 +191,8 @@ file, method and family are in `fallback_rates.csv`.
 At weight 2 the scaling sweep fell back on 48 of 48. Two of the 68 benchmark rows have no two-qubit
 gates and are excluded from comparisons, which leaves 37 of 66 (56.1%).
 
-What decides it is size, not family. Finished searches by two-qubit gate count: 6 of 6 at 1-10, 10 of 12
+On these circuits, size decides it and family does not. (On the 212 circuits QAOA is harder than random at
+the same size; see above.) Finished searches by two-qubit gate count: 6 of 6 at 1-10, 10 of 12
 at 11-20, 13 of 32 at 21-30, and **0 of 16 above 30** (`results/week3/benchmark_summary.csv`).
 
 ## What the paper can and cannot say

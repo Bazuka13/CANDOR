@@ -1,0 +1,47 @@
+baseline,search,family,n_qubits,pairs,circuits,distinct_problems,wins,ties,losses,median_excess,median_low,median_high,mean_excess,mean_low,mean_high,summed_excess,share_of_total_excess
+"SABRE (level 0, decay)",finished,ALL,all,252,133,101,121,130,1,0.0,-1.5,0,-1.694,-2.471,-0.828,-427,-0.2784
+"SABRE (level 0, decay)",fallback,ALL,all,166,90,75,26,7,133,12.0,9.0,15,11.813,8.734,15.134,1961,1.2784
+"SABRE (level 0, decay)",all rows,ALL,all,418,209,165,147,137,134,0.0,0.0,0.0,3.67,1.913,5.771,1534,1.0
+"SABRE (level 0, decay)",finished,qaoa,all,77,42,10,77,0,0,-5,-5,-4,-4.623,-5.155,-4.021,-356,-0.2321
+"SABRE (level 0, decay)",finished,qaoa,8,60,30,4,60,0,0,-5.0,-5.0,-3.0,-4.483,-5.067,-3.883,-269,-0.1754
+"SABRE (level 0, decay)",finished,qaoa,10,17,12,6,17,0,0,-5,-6.0,-3.0,-5.118,-6.375,-3.824,-87,-0.0567
+"SABRE (level 0, decay)",finished,random,all,171,89,89,40,130,1,0,0,0,-0.363,-0.503,-0.228,-62,-0.0404
+"SABRE (level 0, decay)",finished,random,6,54,28,28,14,40,0,0.0,0.0,0.0,-0.481,-0.815,-0.214,-26,-0.0169
+"SABRE (level 0, decay)",finished,random,7,46,24,24,13,33,0,0.0,0.0,0,-0.391,-0.682,-0.152,-18,-0.0117
+"SABRE (level 0, decay)",finished,random,8,35,18,18,5,30,0,0,0.0,0.0,-0.171,-0.344,-0.028,-6,-0.0039
+"SABRE (level 0, decay)",finished,random,9,25,13,13,4,21,0,0,0.0,0,-0.32,-0.72,0.0,-8,-0.0052
+"SABRE (level 0, decay)",finished,random,10,11,6,6,4,6,1,0,-1,0,-0.364,-0.75,0.111,-4,-0.0026
+"SABRE (level 0, decay)",finished,qft,all,4,2,2,4,0,0,-2.0,-3.5,-1.0,-2.25,-3.5,-1.0,-9,-0.0059
+"SABRE (level 0, decay)",finished,qft,5,2,1,1,2,0,0,-1.0,,,-1.0,,,-2,-0.0013
+"SABRE (level 0, decay)",finished,qft,6,2,1,1,2,0,0,-3.5,,,-3.5,,,-7,-0.0046
+"SABRE (level 0, decay)",fallback,qaoa,all,43,25,10,25,5,13,-3,-5.0,0,-2.395,-3.918,-0.591,-103,-0.0671
+"SABRE (level 0, decay)",fallback,qaoa,10,43,25,10,25,5,13,-3,-5.0,0,-2.395,-3.918,-0.591,-103,-0.0671
+"SABRE (level 0, decay)",fallback,random,all,123,65,65,1,2,120,16,14.0,18,16.78,15.218,18.424,2064,1.3455
+"SABRE (level 0, decay)",fallback,random,6,6,4,4,0,0,6,13.0,10,16,13.167,10.857,15.5,79,0.0515
+"SABRE (level 0, decay)",fallback,random,7,12,7,7,1,0,11,13.5,10,16.5,13.667,11.692,15.75,164,0.1069
+"SABRE (level 0, decay)",fallback,random,8,23,12,12,0,1,22,17,15,21,17.696,13.864,22.143,407,0.2653
+"SABRE (level 0, decay)",fallback,random,9,33,17,17,0,0,33,14,11.0,17.5,15.121,12.844,17.562,499,0.3253
+"SABRE (level 0, decay)",fallback,random,10,49,25,25,0,1,48,20,15.0,23.0,18.673,15.898,21.36,915,0.5965
+t|ket> (SWAPs only),finished,ALL,all,252,133,101,126,123,3,-0.5,-2.0,0.0,-2.024,-2.907,-1.01,-510,-0.4825
+t|ket> (SWAPs only),fallback,ALL,all,166,90,75,32,5,129,9.0,7,12,9.44,6.624,12.497,1567,1.4825
+t|ket> (SWAPs only),all rows,ALL,all,418,209,165,158,128,132,0.0,0.0,0.0,2.529,0.867,4.427,1057,1.0
+t|ket> (SWAPs only),finished,qaoa,all,77,42,10,76,1,0,-5,-6,-5,-5.416,-6.015,-4.74,-417,-0.3945
+t|ket> (SWAPs only),finished,qaoa,8,60,30,4,59,1,0,-5.0,-6.0,-4.5,-5.333,-6.05,-4.633,-320,-0.3027
+t|ket> (SWAPs only),finished,qaoa,10,17,12,6,17,0,0,-6,-8.0,-3.5,-5.706,-7.133,-4.091,-97,-0.0918
+t|ket> (SWAPs only),finished,random,all,171,89,89,46,122,3,0,0,0,-0.485,-0.68,-0.31,-83,-0.0785
+t|ket> (SWAPs only),finished,random,6,54,28,28,20,34,0,0.0,-1,0.0,-0.704,-1.096,-0.389,-38,-0.036
+t|ket> (SWAPs only),finished,random,7,46,24,24,10,34,2,0.0,0.0,0,-0.261,-0.512,-0.022,-12,-0.0114
+t|ket> (SWAPs only),finished,random,8,35,18,18,7,28,0,0,0.0,0.0,-0.2,-0.375,-0.056,-7,-0.0066
+t|ket> (SWAPs only),finished,random,9,25,13,13,4,21,0,0,0.0,0,-0.48,-1.042,0.0,-12,-0.0114
+t|ket> (SWAPs only),finished,random,10,11,6,6,5,5,1,0,-3.0,0,-1.273,-2.583,0.0,-14,-0.0132
+t|ket> (SWAPs only),finished,qft,all,4,2,2,4,0,0,-2.5,-4.0,-1.0,-2.5,-4.0,-1.0,-10,-0.0095
+t|ket> (SWAPs only),finished,qft,5,2,1,1,2,0,0,-1.0,,,-1.0,,,-2,-0.0019
+t|ket> (SWAPs only),finished,qft,6,2,1,1,2,0,0,-4.0,,,-4.0,,,-8,-0.0076
+t|ket> (SWAPs only),fallback,qaoa,all,43,25,10,31,4,8,-4,-6,-1,-3.512,-5.115,-1.69,-151,-0.1429
+t|ket> (SWAPs only),fallback,qaoa,10,43,25,10,31,4,8,-4,-6,-1,-3.512,-5.115,-1.69,-151,-0.1429
+t|ket> (SWAPs only),fallback,random,all,123,65,65,1,1,121,13,12,15.0,13.967,12.626,15.479,1718,1.6254
+t|ket> (SWAPs only),fallback,random,6,6,4,4,0,0,6,13.5,9,16,13.333,10.0,16.0,80,0.0757
+t|ket> (SWAPs only),fallback,random,7,12,7,7,1,0,11,12.5,8,17,13.0,10.615,15.154,156,0.1476
+t|ket> (SWAPs only),fallback,random,8,23,12,12,0,0,23,15,11,20,15.391,12.091,18.625,354,0.3349
+t|ket> (SWAPs only),fallback,random,9,33,17,17,0,0,33,11,9.0,12,11.758,9.893,13.882,388,0.3671
+t|ket> (SWAPs only),fallback,random,10,49,25,25,0,1,48,15,11,18.0,15.102,12.6,17.66,740,0.7001

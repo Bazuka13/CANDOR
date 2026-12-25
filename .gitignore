@@ -73,3 +73,5 @@ results/*
 !results/fallback_analysis/
 !results/sabre_swap_correction/
 !results/expanded_matrix/
+!results/cost_function/
+!results/c1/
