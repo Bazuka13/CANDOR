@@ -1024,3 +1024,13 @@ system's name. The expansion was removed everywhere, and no other one replaces i
 committed (`eb0c093`) before the circuit list existed. It compares β = 10 with β = 0 in measured fidelity and expects
 no detectable difference. `scripts/hw3_run.py` is a dry run unless the owner passes `--owner-approves-submission`, and it
 refuses even then without the freeze tag.
+
+**D-75. Freeze v0.2 is prepared and not tagged (26 Dec 2026).** `docs/FREEZE_v0.2.md` has the settings, the final numbers,
+the reproduction check and the tag command. The tag is the owner's.
+
+- **β stays 10.** Every published result and the hardware pre-registration use it. The case for 0 rests on a comparison
+  made with the old fallback, which has not been repeated. This is the owner's call.
+- **A clean clone reproduces `results/results.csv` exactly.** The file was regenerated first: the four QAOA-10 rows, all
+  fallbacks, changed with D-72. The main one went from 15 to 12 SWAPs and from depth 17 to 22.
+- **The README's result tables are now tested against the files** (`tests/test_readme_numbers.py`), so a table cannot
+  drift from its data unnoticed.

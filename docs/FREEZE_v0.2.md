@@ -75,7 +75,20 @@ scripts pass `BEFORE_V0_2` explicitly, so they still reproduce.
 
 ## 4. Reproduction
 
-RESULT_PENDING
+Checked on 26 December 2026 with a fresh clone from GitHub at `b014897`, installed from `requirements.lock.txt`:
+
+| Check | Result |
+|---|---|
+| Environment | 76 of 76 packages match the lock file |
+| Tests | 607 passed and 1 skipped, plain and under `python -O`. The skip is the t\|ket⟩ test file (9 tests), because `pytket` is not in the lock file |
+| `results/results.csv` | 84 of 84 rows, **0 differing cells** outside `runtime_s` and `mem_kb` |
+| `results/run-manifest.txt` | Same settings, versions and row count. Only the time, the commit fields and the list of uncommitted files differ |
+
+`reproduce.sh` took 14.5 minutes. In the working environment, which has `pytket`, all 616 tests pass, plain and under `-O`.
+
+**`reproduce.sh` does not cover section 2.** The 212-circuit comparison needs `pytket` and about 25 minutes:
+`python scripts/freeze_comparison.py`. It was run once more for this freeze. All 424 CANDOR rows equal the experiment's, and
+all SABRE and t|ket⟩ rows equal the ones committed on 25 December. It was not run from the clean clone.
 
 ## 5. Open decisions for the owner, before tagging
 

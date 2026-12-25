@@ -294,7 +294,7 @@ machine measurements and change on every run: **`runtime_s`** (wall-clock timing
 **`mem_kb`** (peak memory). In `results/run-manifest.txt`, `generated_utc`, `git_commit` and
 `git_describe` change too. Every other column is deterministic: a clean-clone rerun on
 19 December 2026 reproduced all 70 rows with zero differing cells outside `runtime_s` and
-`mem_kb`. The file has had 84 rows since two SABRE configurations were added (`docs/DECISIONS.md` D-51). On
+`mem_kb`, and one on 26 December 2026 did the same for all 84 current rows. The file has had 84 rows since two SABRE configurations were added (`docs/DECISIONS.md` D-51). On
 26 December 2026 the improved fallback changed the four A\* rows of QAOA-10, which are fallback rows, and no other row
 (D-72). Compare those columns, not the raw diff.
 
@@ -343,7 +343,7 @@ carries no A\* guarantee. That happens on 166 of the 418 pairs (39.2% of all 424
 | Random, 10 qubits | 60 | 14 / 11 / 35 | **+2.58 [+1.12, +4.17]** | 31 / 15 / 14 | −0.50 [−1.57, +0.65] |
 
 - **From the same placement CANDOR averages fewer SWAPs than both routers.** Against SABRE the gain comes from QAOA.
-  On random circuits no difference is detectable, and at 10 qubits CANDOR loses.
+  On random circuits no difference is detectable, and at 10 qubits CANDOR loses to SABRE.
 - **When SABRE chooses its own placement, the gain is gone:** CANDOR averages 0.90 more SWAPs [−0.03, +1.93] over all
   pairs, and 2.62 more [+1.98, +3.32] on random circuits.
 - **The routers do not spend equal effort.** CANDOR searches for seconds and then completes up to 100 routes. SABRE
@@ -359,6 +359,7 @@ carries no A\* guarantee. That happens on 166 of the 418 pairs (39.2% of all 424
 
 SABRE is `Qiskit-Sabre-L0-decay`. The full results, the interval method and every sign change since the
 smaller sample are in [`docs/EXPANDED_SAMPLE.md`](docs/EXPANDED_SAMPLE.md), with data in `results/expanded_matrix/`.
+CANDOR's numbers there use the earlier fallback.
 
 ### Fallback rate and the original 68-row comparison
 
@@ -473,8 +474,8 @@ explaining away.
 - **CANDOR does not beat SABRE at Qiskit's default settings.** Against `SABRE-L1` it ties
   on QAOA-6 and QFT-6, wins on QAOA-8 and GHZ-8, and **loses on Random-8 (5 vs 3) and
   QAOA-10 (12 vs 11)**. Any claim of the form "beats SABRE" is unqualified and wrong.
-- **Depth is not a CANDOR win.** SABRE-L1 produces shallower circuits on QFT-6 (51 vs 72)
-  and Random-8 (12 vs 29). Note that L1 has had Qiskit's cancellation and commutation
+- **Depth is not a CANDOR win.** SABRE-L1 produces shallower circuits on QFT-6 (51 vs 72),
+  Random-8 (12 vs 29) and QAOA-10 (21 vs 22, a fallback row). Note that L1 has had Qiskit's cancellation and commutation
   passes applied before measurement, so this is not a routing-quality comparison — the
   circuits differ, not the ruler.
 
@@ -550,7 +551,7 @@ Two cautions apply to any depth claim drawn from it:
   (`candor/depth.py`) is applied to every method. Before the fix, SABRE's depth was read after
   Qiskit's own passes and CANDOR's on the raw emitted order.
 - Under the fair protocol CANDOR is **not** uniformly shallower: SABRE-L1 is shallower on
-  QFT-6 and Random-8. The depth percentages previously quoted here came from the
+  QFT-6, Random-8 and QAOA-10. The depth percentages previously quoted here came from the
   superseded pilot protocol and are now in
   [Provenance](#-provenance-superseded-pilot-results-do-not-cite).
 
@@ -699,7 +700,9 @@ candor/
 │   ├── test_depth_uniform.py           # One ASAP depth scheme for all methods (K-10)
 │   ├── test_device_and_region.py       # Device size and region setting (K-4, K-11)
 │   ├── test_fallback.py                # Budget-exhausted runs are flagged, not reported as A* (K-2)
+│   ├── test_fallback_policies.py       # Hand-over rules; the defaults equal the frozen configuration
 │   ├── test_fidelity.py                # Noisy simulation and Hellinger fidelity (K-9)
+│   ├── test_hardware_v3.py             # Preparation and analysis of the third hardware series
 │   ├── test_noise_convention.py        # Depolarizing error convention (fix item 12)
 │   ├── test_noise_heuristic.py         # The noise-weighted heuristic stays a lower bound (C1)
 │   ├── test_profile_separation.py      # Timing and memory measured in separate passes (K-12)
@@ -707,6 +710,7 @@ candor/
 │   ├── test_properties_vs_exhaustive.py # Heuristic properties vs exhaustive search, 200 instances
 │   ├── test_qiskit.py                  # Qiskit Transpiler integration
 │   ├── test_qiskit_verification.py     # Qiskit path verification and layout matching (K-7, K-18, K-21)
+│   ├── test_readme_numbers.py          # This README's result tables equal the committed files
 │   ├── test_references.py              # One status per bibliography entry, counts that add up
 │   ├── test_requirements.py            # requirements.txt agrees with the lock file (E-2)
 │   ├── test_tket_baseline.py           # t|ket⟩ routing and its verification; skipped without pytket
@@ -718,7 +722,10 @@ candor/
 ├── docs/
 │   ├── DECISIONS.md                    # Decision log: what changed and why
 │   ├── EXPANDED_SAMPLE.md              # t|ket⟩ baseline and the 212-circuit comparison
-│   ├── FALLBACK_ANALYSIS.md            # How often the search finishes, and where the overall loss comes from
+│   ├── FREEZE_v0.2.md                  # The frozen configuration and its final numbers
+│   ├── FALLBACK_ANALYSIS.md            # How often the search finishes, and where the overall loss came from
+│   ├── FALLBACK_EXPERIMENT.md          # Pre-registered test of five hand-over rules, every result
+│   ├── HARDWARE_PREREG_V3.md           # Pre-registration of the third hardware series (nothing sent)
 │   ├── COST_FUNCTION_EXPERIMENT.md     # Pre-registered test of the noise-weighted cost, with results
 │   ├── C1_RESULT.md                    # A tighter admissible heuristic: does it finish more searches?
 │   └── KNOWN_ISSUES.md                 # Open and closed issues (K-*, E-*)

@@ -5,6 +5,10 @@ heavy-hex reference device. The configurations, circuits and analysis rules were
 [`SABRE_COMPARISON_PLAN.md`](SABRE_COMPARISON_PLAN.md) sections 10 and 11 and committed (`9e18766`)
 before the runs.
 
+> **Added 26 December 2026.** CANDOR's fallback was improved after this document was written. Point 2 below and every
+> fallback row here describe the router before that. The current numbers for the same circuits are in
+> [`FREEZE_v0.2.md`](FREEZE_v0.2.md). The rows where the search finished are unchanged.
+
 ## Conclusion
 
 1. **CANDOR matches or beats t|ket⟩ where its search finishes.** From the same placement it added fewer
