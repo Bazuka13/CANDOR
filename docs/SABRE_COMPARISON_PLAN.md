@@ -327,3 +327,21 @@ real limitations, not because they are being tested.
 On approval, the order of work is: add the two code paths and their tests; run the five
 configurations over the 66 pairs; write the results to a new file; then report against the criterion
 in section 7 exactly as written above, including if it fails.
+
+---
+
+## 9. Rules added 25 December 2026
+
+**Fallback rate.** Every results table that includes a CANDOR row must carry the fallback rate per
+circuit family as a column, and must report finished searches and greedy fallbacks separately. A
+headline that covers only finished searches must say so in the same sentence. Reason:
+[`FALLBACK_ANALYSIS.md`](FALLBACK_ANALYSIS.md).
+
+**What counts as a SWAP.** Only SWAPs the router inserted. A `swap` gate already in the circuit is an
+ordinary two-qubit gate for every router. The CSVs in `results/sabre_matrix/` were written before this
+was enforced (`KNOWN_ISSUES` K-32), so `SUMMARY.md` and `VERDICT_V2.md` there quote uncorrected counts.
+That directory is frozen; the corrected figures are in `results/sabre_swap_correction/corrections.csv`.
+
+**Effect on the v2 verdict.** The three pass conditions in section 7.2 require a median SWAP difference
+of at most 0. Corrected, the medians are 0.00, −1.00 and 0.00 (published: −1.00, −1.00, −1.00), so all
+three still pass, conditions 1 and 3 with nothing to spare.

@@ -1,0 +1,5 @@
+comparison,rows,pairs,circuits,wins,ties,losses,median_diff,median_ci95_low,median_ci95_high,mean_diff,mean_ci95_low,mean_ci95_high
+greedy alone minus SABRE-L0-decay,completed,29,15,2,8,19,3,0,5.0,2.8966,1.3667,4.3929
+CANDOR minus greedy alone,completed,29,15,24,5,0,-4,-6.0,-2.0,-4.2069,-5.5172,-2.8667
+greedy alone minus SABRE-L0-decay,greedy_fallback,37,19,0,0,37,9,8.0,16,11.027,8.4054,13.7568
+CANDOR minus greedy alone,greedy_fallback,37,19,10,0,27,4,1.0,10.0,5.3243,2.0263,8.9444
