@@ -67,8 +67,11 @@ scripts pass `BEFORE_V0_2` explicitly, so they still reproduce.
   rows show the older, weaker fallback.** Finished rows are identical in both configurations.
 - `results/cost_function/` and `results/c1/`: same remark. β = 10 against β = 0 has not been repeated with the new
   fallback.
-- `results/hardware/`: not affected. Only finished searches were ever sent to a device.
-- `results/optimality_check/`, `results/restriction_gap.csv`: not affected.
+- `results/hardware/`: no measurement is affected. All six circuits ever sent to a device were finished searches. The
+  planning file `plan_candidates.csv` has 19 rows with the older fallback, and none of them was sent.
+- `results/optimality_check/`, `results/restriction_gap.csv`: not affected, they hold no fallback row.
+- `results/results.csv` **was** regenerated in the frozen configuration. Four of its 84 rows changed, all of them
+  fallback rows of QAOA-10.
 
 ## 4. Reproduction
 
