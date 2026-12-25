@@ -93,6 +93,16 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     "Qiskit-Sabre-L0-ownlayout": ("qiskit_sabre_l0_ownlayout", False, False),
 }
 
+# t|ket> baselines (docs/SABRE_COMPARISON_PLAN.md section 10). Kept out of METHODS because
+# they need pytket, which is not a pinned dependency: everything that iterates METHODS,
+# run_benchmarks.py and reproduce.sh included, must run without it.
+# method_name -> (use CANDOR's placement, allow BRIDGE gates)
+TKET_METHODS: Dict[str, Tuple[bool, bool]] = {
+    "TKET-swap": (True, False),
+    "TKET-bridge": (True, True),
+    "TKET-ownlayout": (False, True),
+}
+
 # Methods routed through Qiskit's transpiler, mapped to the pass name and the
 # transpiler optimization level they run at.
 _QISKIT_METHODS: Dict[str, Tuple[str, int]] = {
@@ -206,10 +216,15 @@ def route(
             - 'circ': Prepared QuantumCircuit.
             - 'l2p0': Initial logical-to-physical placement tuple.
     """
-    if method not in METHODS:
-        raise ValueError(f"Unknown routing method '{method}'. Choose from: {list(METHODS.keys())}")
-
-    algo, comm, noisy = METHODS[method]
+    if method in TKET_METHODS:
+        algo, comm, noisy = "tket", False, False
+    elif method in METHODS:
+        algo, comm, noisy = METHODS[method]
+    else:
+        raise ValueError(
+            f"Unknown routing method '{method}'. "
+            f"Choose from: {list(METHODS) + list(TKET_METHODS)}"
+        )
     prepared = prepare_circuit(circ)
 
     # Extract lowest-noise connected sub-region if processor is larger than circuit
@@ -276,8 +291,8 @@ def route(
             "l2p0": l2p0,
         }
 
-    if algo.startswith("qiskit_"):
-        pass_name, opt_level = _QISKIT_METHODS[algo]
+    if algo == "tket" or algo.startswith("qiskit_"):
+        pass_name, opt_level = _QISKIT_METHODS.get(algo, ("", 0))
         from .qiskit_bench import (
             qiskit_route,
             qiskit_sabre_decay_route,
@@ -290,7 +305,19 @@ def route(
         # regardless, which is why that column is labelled separately.
         qiskit_layout = list(l2p0) if (match_qiskit_layout and opt_level == 0) else None
 
-        if algo == "qiskit_sabre_l0_ownlayout":
+        if algo == "tket":
+            from .tket_bench import tket_route
+
+            matched, bridges = TKET_METHODS[method]
+            res, qinfo = tket_route(
+                prepared,
+                sub,
+                beta=beta,
+                initial_layout=list(l2p0) if matched else None,
+                allow_bridges=bridges,
+                display_name=method,
+            )
+        elif algo == "qiskit_sabre_l0_ownlayout":
             # The one Qiskit column that deliberately does NOT take CANDOR's
             # placement: it runs SABRE's own reverse-traversal layout, so that the
             # layout's contribution can be told apart from the router's.
@@ -358,6 +385,7 @@ def route(
             "sabre_heuristic": qinfo.get("sabre_heuristic"),
             "sabre_trials": qinfo.get("sabre_trials"),
             "sabre_own_layout": qinfo.get("sabre_own_layout"),
+            "bridges": qinfo.get("bridges", 0),
             "layout_source": qinfo.get("layout_source"),
         }
     elif algo == "bfs":

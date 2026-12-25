@@ -72,3 +72,4 @@ results/*
 # Which rows finished the A* search, and the corrected SABRE SWAP counts (K-32).
 !results/fallback_analysis/
 !results/sabre_swap_correction/
+!results/expanded_matrix/

@@ -345,3 +345,121 @@ That directory is frozen; the corrected figures are in `results/sabre_swap_corre
 **Effect on the v2 verdict.** The three pass conditions in section 7.2 require a median SWAP difference
 of at most 0. Corrected, the medians are 0.00, −1.00 and 0.00 (published: −1.00, −1.00, −1.00), so all
 three still pass, conditions 1 and 3 with nothing to spare.
+
+---
+
+## 10. t|ket⟩ configurations (written 25 December 2026, before the runs)
+
+SABRE alone is a narrow baseline, so t|ket⟩'s router is added under the same protocol.
+
+**What had been seen when this was written.** The interface was tested on about a dozen circuits of the
+existing set, which printed t|ket⟩'s SWAP counts. Those counts were not compared with CANDOR's, and no
+setting below was chosen from them.
+
+### 10.1 Exact configuration
+
+| Item | Value |
+|---|---|
+| Package | `pytket` **2.18.6** from PyPI, Python 3.12, no extension packages |
+| Routing pass | `CustomRoutingPass(arc, [LexiLabellingMethod(), LexiRouteRoutingMethod(10)])`; 10 is the default lookahead |
+| Placement, matched | `Placement.place_with_map` with CANDOR's greedy placement |
+| Placement, own | `PlacementPass(GraphPlacement(arc, 1000, 60000, 100, 100))`: match limit, timeout in ms, pattern gates, pattern depth |
+| Passes **not** used | Every optimisation, rebase, synthesis and gate-reordering pass. No `FullPeepholeOptimise`, no `MultiGateReorderRoutingMethod`, no SWAP decomposition |
+| Device information | The coupling graph only. t|ket⟩ is never given error rates |
+| Randomness | None. No seed is set or needed |
+
+Code: `candor/tket_bench.py`. Tests: `tests/test_tket_baseline.py`.
+
+| ID | Method name | Placement | BRIDGE gates |
+|---|---|---|---|
+| **(t)** | `TKET-swap` | CANDOR's | disabled |
+| **(t-bridge)** | `TKET-bridge` | CANDOR's | allowed |
+| **(t-own)** | `TKET-ownlayout` | t|ket⟩'s `GraphPlacement` | allowed |
+
+**How bridges are disabled.** pytket 2.18.6 has no switch for it. The router only turns `CX` gates into
+BRIDGEs, so in (t) each `CX` is given to it as a `CZ` and restored in the output. The two route the same
+way otherwise: neither gate changes which qubits must meet.
+
+**Why the timeout is not the default.** `GraphPlacement` stops after 1,000 matches or 1,000 ms, whichever
+comes first. `DefaultMappingPass` uses other limits, and on 10-qubit circuits its placement changed with
+machine load: `rand_10_s1004` took 39 SWAPs and 2 BRIDGEs on an idle machine, and 36 and 1 on a busy one.
+A clock limit makes a result irreproducible (the reason behind K-24 and K-29). At 60,000 ms the match
+limit always stops the search first, and the results are the same as at 1,000 and 10,000 ms on the eight
+circuits tried.
+
+### 10.2 What is counted
+
+- **SWAPs** as in section 9: only those the router added.
+- **BRIDGEs.** A BRIDGE replaces one CX by four, so it adds three CXs, as a SWAP does. t|ket⟩ is therefore
+  compared on **added operations = SWAPs + BRIDGEs**. For every other configuration that equals the SWAP
+  count.
+- **Depth and predicted ESP** on the rebuilt circuit, by the same code as every other column.
+
+### 10.3 Verification
+
+Every row must pass `check_physical_circuit` and `check_unitary_transpiled`. The second skips circuits
+that touch more than 10 device qubits, for the SABRE columns as well; those rows must pass
+`check_states_transpiled`, which runs both circuits on two random states. **One failure keeps the column
+out of the results.**
+
+### 10.4 Comparisons and rule
+
+Reported for each of (t), (t-bridge) and (t-own): added operations, depth and ESP, with medians, means,
+95% intervals and win / tie / loss counts, **split into finished searches and greedy fallbacks**. The
+fallback rate is stated beside them.
+
+The headline is CANDOR against **(t)**: same placement, same allowed operations. The claim "CANDOR matches
+or beats t|ket⟩ where its search finishes" is upheld only if the median paired difference in added
+operations is **at most 0 against both (t) and (t-bridge)** on finished searches. (t-own) has no pass
+mark, like configuration (a). (t) against (b-decay) is also reported, because the reason for adding
+t|ket⟩ is that it is expected to be the stronger baseline, and that should be checked.
+
+---
+
+## 11. Larger sample (written 25 December 2026, before the runs)
+
+The finished-search result rests on 15 circuits. This section enlarges the sample with seeds only: no new
+family, width, device, parameter or calibration sample.
+
+### 11.1 Circuits
+
+30 seeds per width for each seeded family. The original 34 circuits are all included, under the same names.
+The list is `results/expanded_matrix/seed_list.csv`, written by `scripts/expanded_set.py`, and the runner
+refuses to start if the circuits do not match it.
+
+| Family | Widths | Circuits | Distinct problems |
+|---|---|---|---|
+| Random | 6, 7, 8, 9, 10 | 150 | 150 |
+| QAOA, 3-regular graphs | 8 | 30 | **4** |
+| QAOA, 3-regular graphs | 10 | 30 | **12** |
+| QFT | 5, 6 | 2 | 2 |
+| **Total** | | **212** | **168** |
+
+- **QFT cannot be enlarged.** It is one fixed circuit per width.
+- **QAOA grows less than it seems.** There are few 3-regular graphs this small, so the 30 seeds are
+  relabellings of 4 graphs at 8 qubits and of 12 at 10. Routers can treat relabelled copies differently,
+  but they are not independent problems.
+- Three random circuits have no two-qubit gates and are excluded, as before. That leaves 209 circuits and
+  418 pairs over the two calibration samples.
+
+### 11.2 Runs
+
+Configurations (a), (b), (b-decay), (c), (d), CANDOR, (t), (t-bridge) and (t-own), on all 424 rows, into
+`results/expanded_matrix/`. CANDOR's settings are unchanged. Pairs run in parallel, so no timing is
+recorded.
+
+**Reproduction check.** On the original 34 circuits, every configuration must match
+`results/sabre_matrix/` after the K-32 correction. A mismatch is reported before anything else.
+
+### 11.3 Analysis
+
+- Section 5 applies: paired differences, 2,000 bootstrap resamples over whole circuits, seed 20261222.
+- **Second interval.** The bootstrap is repeated over distinct problems, so that relabelled QAOA graphs
+  move together. Where the two intervals disagree about zero, the wider reading is the one to quote.
+- **Per family as well as pooled.** QAOA goes from 2 of 34 circuits to 60 of 212, so a pooled value can
+  move because the mix changed. A change is attributed to sample size only if it holds within a family.
+- **Narrowing** compares interval widths with the corrected original values.
+- **A sign change** is a median or mean difference that moves from below zero to above, or the reverse, or
+  an interval that starts or stops excluding zero. Every one is listed.
+- The sample is reported as a circuit count, with the distinct-problem count beside it.
+- No seed is added, dropped or replaced after the runs.

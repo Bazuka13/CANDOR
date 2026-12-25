@@ -66,105 +66,105 @@ def _routed_2q_count(res, info) -> int:
     return sum(1 for inst in qc.data if len(inst.qubits) == 2)
 
 
-def run_configuration(config_id: str, method: str, description: str) -> List[Dict[str, Any]]:
-    """Route every circuit-device pair under one configuration.
+def route_row(config_id: str, method: str, description: str,
+              entry: Dict[str, Any], cal: int) -> Dict[str, Any]:
+    """Route one circuit-device pair under one configuration.
 
     A pair that raises is recorded with its error and `ok=False`; it is never dropped,
     because a silently shorter denominator is how a comparison lies.
     """
     from candor.qiskit_bench import sabre_reverse_traversal_layout
 
+    hw = device(cal)
+    circ = entry["build"]()
+    prepared = prepare_circuit(circ)
+    n2q = n_2q_gates(circ)
+    row: Dict[str, Any] = dict(
+        configuration=config_id,
+        config_description=description,
+        method=method,
+        circuit=entry["name"],
+        family=entry["family"],
+        n_qubits=entry["n"],
+        circuit_seed=entry["seed"],
+        calibration=cal,
+        n_2q=n2q,
+        trivial=(n2q == 0),
+        commuting_fraction=round(commuting_fraction(circ), 6),
+    )
+    try:
+        kwargs: Dict[str, Any] = {}
+        if config_id == "d":
+            # Configuration (d) is CANDOR handed configuration (c)'s layout.
+            # Recomputed here with the same seed (c) uses, so the two columns
+            # genuinely share one placement.
+            kwargs["initial_layout"] = sabre_reverse_traversal_layout(prepared, hw, seed=42)
+
+        t0 = time.perf_counter()
+        res, info = route(
+            circ,
+            hw,
+            method=method,
+            region=False,
+            beta=BETA,
+            weight=1.0,
+            max_nodes=MAX_NODES,
+            verify=True,
+            measure_memory=False,
+            **kwargs,
+        )
+        wall = time.perf_counter() - t0
+
+        row.update(
+            ok=res.success,
+            fallback=bool(res.fallback),
+            unitary_check=res.unitary_check,
+            swaps=res.swaps if res.success else None,
+            noise_cost=round(res.swap_cost, 6) if res.success else None,
+            esp=round(res.esp, 10) if res.success else None,
+            expanded=res.nodes_expanded,
+            generated=res.nodes_generated,
+            runtime_s=round(res.runtime, 4),
+            wall_s=round(wall, 4),
+            note=res.note,
+            error="",
+        )
+        if res.success:
+            row.update(depth_metrics(build_routed_circuit(res, info)))
+            row["n_2q_routed"] = _routed_2q_count(res, info)
+            row["layout"] = ",".join(str(p) for p in res.l2p_init)
+        else:
+            row.update(depth=None, depth_2q=None, depth_2q_cx=None,
+                       n_2q_routed=None, layout="")
+        row["_routed"] = (res, info)
+
+    except Exception as exc:  # noqa: BLE001 - the error is the datum here
+        row.update(
+            ok=False, fallback=None, unitary_check="error", swaps=None,
+            noise_cost=None, esp=None, expanded=None, generated=None,
+            runtime_s=None, wall_s=None, note="", depth=None, depth_2q=None,
+            depth_2q_cx=None, n_2q_routed=None, layout="",
+            error=f"{type(exc).__name__}: {exc}",
+        )
+        print(f"    ERROR {entry['name']} cal{cal}: {type(exc).__name__}: {exc}", flush=True)
+        traceback.print_exc(limit=3)
+    return row
+
+
+def run_configuration(config_id: str, method: str, description: str) -> List[Dict[str, Any]]:
+    """Route every circuit-device pair of the benchmark set under one configuration."""
     rows: List[Dict[str, Any]] = []
     entries = benchmark_set()
     total = len(entries) * len(CALIBRATION_SEEDS)
-    done = 0
-
     for cal in CALIBRATION_SEEDS:
-        hw = device(cal)
         for e in entries:
-            circ = e["build"]()
-            prepared = prepare_circuit(circ)
-            n2q = n_2q_gates(circ)
-            row: Dict[str, Any] = dict(
-                configuration=config_id,
-                config_description=description,
-                method=method,
-                circuit=e["name"],
-                family=e["family"],
-                n_qubits=e["n"],
-                circuit_seed=e["seed"],
-                calibration=cal,
-                n_2q=n2q,
-                trivial=(n2q == 0),
-                commuting_fraction=round(commuting_fraction(circ), 6),
-            )
-            done += 1
-
-            try:
-                kwargs: Dict[str, Any] = {}
-                if config_id == "d":
-                    # Configuration (d) is CANDOR handed configuration (c)'s layout.
-                    # Recomputed here with the same seed (c) uses, so the two columns
-                    # genuinely share one placement.
-                    kwargs["initial_layout"] = sabre_reverse_traversal_layout(
-                        prepared, hw, seed=42
-                    )
-
-                t0 = time.perf_counter()
-                res, info = route(
-                    circ,
-                    hw,
-                    method=method,
-                    region=False,
-                    beta=BETA,
-                    weight=1.0,
-                    max_nodes=MAX_NODES,
-                    verify=True,
-                    measure_memory=False,
-                    **kwargs,
-                )
-                wall = time.perf_counter() - t0
-
-                row.update(
-                    ok=res.success,
-                    fallback=bool(res.fallback),
-                    unitary_check=res.unitary_check,
-                    swaps=res.swaps if res.success else None,
-                    noise_cost=round(res.swap_cost, 6) if res.success else None,
-                    esp=round(res.esp, 10) if res.success else None,
-                    expanded=res.nodes_expanded,
-                    generated=res.nodes_generated,
-                    runtime_s=round(res.runtime, 4),
-                    wall_s=round(wall, 4),
-                    note=res.note,
-                    error="",
-                )
-                if res.success:
-                    row.update(depth_metrics(build_routed_circuit(res, info)))
-                    row["n_2q_routed"] = _routed_2q_count(res, info)
-                    row["layout"] = ",".join(str(p) for p in res.l2p_init)
-                else:
-                    row.update(depth=None, depth_2q=None, depth_2q_cx=None,
-                               n_2q_routed=None, layout="")
-
-            except Exception as exc:  # noqa: BLE001 - the error is the datum here
-                row.update(
-                    ok=False, fallback=None, unitary_check="error", swaps=None,
-                    noise_cost=None, esp=None, expanded=None, generated=None,
-                    runtime_s=None, wall_s=None, note="", depth=None, depth_2q=None,
-                    depth_2q_cx=None, n_2q_routed=None, layout="",
-                    error=f"{type(exc).__name__}: {exc}",
-                )
-                print(f"    ERROR {e['name']} cal{cal}: {type(exc).__name__}: {exc}",
-                      flush=True)
-                traceback.print_exc(limit=3)
-
+            row = route_row(config_id, method, description, e, cal)
+            row.pop("_routed", None)
             rows.append(row)
-            print(f"  [{done:3d}/{total}] cal{cal} {e['name']:16s} "
+            print(f"  [{len(rows):3d}/{total}] cal{cal} {e['name']:16s} "
                   f"ok={row['ok']!s:5s} fb={row['fallback']!s:5s} "
                   f"swaps={row['swaps']!s:5s} depth={row['depth']!s:5s} "
                   f"{row['unitary_check']}", flush=True)
-
     return rows
 
 

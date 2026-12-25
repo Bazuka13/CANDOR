@@ -25,10 +25,10 @@ circuit that passed (KNOWN_ISSUES K-6).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, Union
 
 from qiskit import QuantumCircuit
-from qiskit.quantum_info import Operator
+from qiskit.quantum_info import Operator, random_statevector
 
 from .problem import RoutingProblem
 
@@ -247,44 +247,17 @@ def _permutation_circuit(width: int, destination: List[int]) -> QuantumCircuit:
     return qc
 
 
-def check_unitary_transpiled(
+def _comparable_circuits(
     original: QuantumCircuit,
     transpiled: QuantumCircuit,
     l2p_init: Tuple[int, ...],
     l2p_final: Tuple[int, ...],
-    max_qubits: int = DEFAULT_MAX_UNITARY_QUBITS,
-) -> UnitaryCheckStatus:
-    """Check that a Qiskit-transpiled circuit preserves the original unitary.
+    max_qubits: int,
+) -> Union[UnitaryCheckStatus, Tuple[QuantumCircuit, QuantumCircuit, List[int]]]:
+    """Routed circuit, and original followed by the routing permutation, on the same qubits.
 
-    The counterpart of `check_unitary` for the Qiskit path. At v0.1-baseline no
-    Qiskit result was verified at all, so a results table placed a verified A*
-    row beside an unverified SABRE row (KNOWN_ISSUES K-7, K-18).
-
-    Two obstacles make this harder than the A* case; both are handled here.
-
-    1. The transpiled circuit is defined on the whole device -- 68 qubits for
-       the reference heavy-hex -- so its full operator is 2^68 and cannot be
-       built. The comparison is therefore restricted to the physical qubits the
-       routed circuit actually touches, closed under the routing permutation.
-       With a fixed `initial_layout` at `optimization_level=0` that support
-       equals the logical qubit count, so this check runs at the same ceiling as
-       the A* path rather than being skipped more often on one side.
-
-    2. Routing permutes where each qubit's content lives, so the routed circuit
-       equals the original followed by that permutation: ``U_routed == P . U_orig``.
-       P is rebuilt from the full-width layout and appended to the original
-       before comparing.
-
-    Args:
-        original: The logical circuit before transpilation.
-        transpiled: The routed circuit on physical qubits.
-        l2p_init: Physical qubit holding each logical qubit before routing.
-        l2p_final: Physical qubit holding each logical qubit after routing.
-        max_qubits: Ceiling on support size for the 2^n comparison. Above it the
-            check is reported as skipped, never as passing.
-
-    Returns:
-        UnitaryCheckStatus, with the same semantics as `check_unitary`.
+    Both are restricted to the physical qubits the routed circuit uses, which are returned
+    too. Returns a skipped status instead when the two cannot be compared.
     """
     n_log = original.num_qubits
     if len(l2p_init) < n_log or len(l2p_final) < n_log:
@@ -367,6 +340,53 @@ def check_unitary_transpiled(
         )
 
     expected = expected.compose(_permutation_circuit(width, destination))
+    return routed, expected, used
+
+
+def check_unitary_transpiled(
+    original: QuantumCircuit,
+    transpiled: QuantumCircuit,
+    l2p_init: Tuple[int, ...],
+    l2p_final: Tuple[int, ...],
+    max_qubits: int = DEFAULT_MAX_UNITARY_QUBITS,
+) -> UnitaryCheckStatus:
+    """Check that a Qiskit-transpiled circuit preserves the original unitary.
+
+    The counterpart of `check_unitary` for the Qiskit path. At v0.1-baseline no
+    Qiskit result was verified at all, so a results table placed a verified A*
+    row beside an unverified SABRE row (KNOWN_ISSUES K-7, K-18).
+
+    Two obstacles make this harder than the A* case; both are handled here.
+
+    1. The transpiled circuit is defined on the whole device -- 68 qubits for
+       the reference heavy-hex -- so its full operator is 2^68 and cannot be
+       built. The comparison is therefore restricted to the physical qubits the
+       routed circuit actually touches, closed under the routing permutation.
+       With a fixed `initial_layout` at `optimization_level=0` that support
+       equals the logical qubit count, so this check runs at the same ceiling as
+       the A* path rather than being skipped more often on one side.
+
+    2. Routing permutes where each qubit's content lives, so the routed circuit
+       equals the original followed by that permutation: ``U_routed == P . U_orig``.
+       P is rebuilt from the full-width layout and appended to the original
+       before comparing.
+
+    Args:
+        original: The logical circuit before transpilation.
+        transpiled: The routed circuit on physical qubits.
+        l2p_init: Physical qubit holding each logical qubit before routing.
+        l2p_final: Physical qubit holding each logical qubit after routing.
+        max_qubits: Ceiling on support size for the 2^n comparison. Above it the
+            check is reported as skipped, never as passing.
+
+    Returns:
+        UnitaryCheckStatus, with the same semantics as `check_unitary`.
+    """
+    compared = _comparable_circuits(original, transpiled, l2p_init, l2p_final, max_qubits)
+    if isinstance(compared, UnitaryCheckStatus):
+        return compared
+    routed, expected, used = compared
+    width = len(used)
 
     equivalent = bool(Operator(routed).equiv(Operator(expected)))
     return UnitaryCheckStatus(
@@ -377,6 +397,37 @@ def check_unitary_transpiled(
             "routing permutation applied: "
             f"{'equivalent up to global phase' if equivalent else 'NOT equivalent'}"
         ),
+    )
+
+
+def check_states_transpiled(
+    original: QuantumCircuit,
+    transpiled: QuantumCircuit,
+    l2p_init: Tuple[int, ...],
+    l2p_final: Tuple[int, ...],
+    max_qubits: int = 20,
+    seeds: Tuple[int, ...] = (0, 1),
+) -> UnitaryCheckStatus:
+    """`check_unitary_transpiled` on random states, for circuits above its size ceiling.
+
+    Runs both circuits on the same random states instead of comparing full operators. Two
+    different unitaries agree on a random state with probability zero, so a pass is strong
+    evidence rather than a proof; a failure is conclusive.
+    """
+    compared = _comparable_circuits(original, transpiled, l2p_init, l2p_final, max_qubits)
+    if isinstance(compared, UnitaryCheckStatus):
+        return compared
+    routed, expected, used = compared
+    overlaps = []
+    for seed in seeds:
+        state = random_statevector(2 ** len(used), seed=seed)
+        overlaps.append(abs(state.evolve(routed).inner(state.evolve(expected))))
+    equivalent = all(abs(x - 1.0) < 1e-8 for x in overlaps)
+    return UnitaryCheckStatus(
+        checked=True,
+        equivalent=equivalent,
+        reason=(f"compared {len(used)}-qubit circuits on {len(seeds)} random states: "
+                f"{'same output up to global phase' if equivalent else 'NOT equivalent'}"),
     )
 
 
