@@ -1,9 +1,9 @@
 CANDOR results manifest
-generated_utc   : 2026-12-25T16:26:21Z
-git_commit      : 64d9b7b523699fd63d884919346de4c65b5911ba
-git_describe    : backup/pre-text-scrub-20261221-38-g64d9b7b-dirty
+generated_utc   : 2026-12-25T20:01:42Z
+git_commit      : cf77382e95fe16382141faad3f307f0f08226247
+git_describe    : backup/pre-text-scrub-20261221-51-gcf77382-dirty
 git_dirty       : yes
-git_dirty_files : results/results.csv results/run-manifest.txt 
+git_dirty_files : docs/FREEZE_v0.2.md results/results.csv results/run-manifest.txt 
 python          : 3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]
 qiskit          : 2.6.1
 qiskit_aer      : 0.18.2
