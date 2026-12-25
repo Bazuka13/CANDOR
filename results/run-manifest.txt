@@ -1,7 +1,7 @@
 CANDOR results manifest
-generated_utc   : 2026-12-25T09:01:22Z
-git_commit      : 024b71c78bf059456c895a02a15afc83f4589de7
-git_describe    : backup/pre-text-scrub-20261221-19-g024b71c-dirty
+generated_utc   : 2026-12-25T10:48:09Z
+git_commit      : 4c4102ba0c93498e48c0e593b2d42fabc191277e
+git_describe    : backup/pre-text-scrub-20261221-23-g4c4102b-dirty
 git_dirty       : yes
 git_dirty_files : results/results.csv results/run-manifest.txt 
 python          : 3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]
