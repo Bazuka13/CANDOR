@@ -79,3 +79,5 @@ results/*
 !results/fallback_experiment/
 !results/freeze_v0.2/
 !results/hardware_v3/
+!results/fresh_set/
+!results/fairness/
