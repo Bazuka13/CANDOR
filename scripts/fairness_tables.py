@@ -240,9 +240,8 @@ def text(test):
              "*[`INDEPENDENT_TEST_SET.md`](INDEPENDENT_TEST_SET.md).*" if new else "*[`FAIRNESS_EXPERIMENTS.md`](FAIRNESS_EXPERIMENTS.md).*", "",
              "Everything here is simulation on synthetic calibrations. Differences are CANDOR minus the baseline unless a row says otherwise, so a",
              "negative SWAP difference favours CANDOR. Brackets are 95% intervals. ESP is a success probability predicted by a model."]
-    if new:
-        lines += ["\"All pairs\" are the QAOA and random circuits. QFT and GHZ have no seed, so they cannot be held out, and they are in section 11 only.",
-                  "How far ESP can be trusted: [`ESP_VALIDATION.md`](ESP_VALIDATION.md)."]
+    lines += ["\"All pairs\" are the QAOA and random circuits. QFT and GHZ have no seed, so they cannot be held out, and they are in section 11 only."] if new else ["This test set carried the headline until 27 December 2026. The one that does now: [`INDEPENDENT_TABLES.md`](INDEPENDENT_TABLES.md)."]
+    lines += ["How far ESP can be trusted: [`ESP_VALIDATION.md`](ESP_VALIDATION.md)."]
     def add(title, *tables):
         lines.extend(["", f"## {title}"])
         for caption, table in tables:

@@ -5,6 +5,8 @@
 
 Everything here is simulation on synthetic calibrations. Differences are CANDOR minus the baseline unless a row says otherwise, so a
 negative SWAP difference favours CANDOR. Brackets are 95% intervals. ESP is a success probability predicted by a model.
+This test set carried the headline until 27 December 2026. The one that does now: [`INDEPENDENT_TABLES.md`](INDEPENDENT_TABLES.md).
+How far ESP can be trusted: [`ESP_VALIDATION.md`](ESP_VALIDATION.md).
 
 ## 1. Summary: against SABRE under every condition
 
