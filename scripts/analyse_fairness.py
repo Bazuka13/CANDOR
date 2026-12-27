@@ -37,19 +37,25 @@ def draws(n):
     return np.array([[rng.randrange(n) for _ in range(n)] for _ in range(BOOTSTRAP_RESAMPLES)])
 
 
-def ratio(top, bottom, group):
-    """Mean of `top` over mean of `bottom`, resampled together. The wider of the two 95% intervals, as in `interval`."""
+def ratio(top, bottom, group, open_ended=False):
+    """Mean of `top` over mean of `bottom`, resampled together. The wider of the two 95% intervals, as in `interval`.
+
+    A resample where `bottom` is 0 or less has no finite ratio. Without `open_ended` one such resample means no interval at all.
+    With it that resample counts as infinite, which it is as long as `top` stays above 0, so the lower limit is still valid.
+    """
     a, b, ends = np.array([v for _, v in top]), np.array([v for _, v in bottom]), []
     for cluster in ({k: k[0] for k, _ in top}, group):
         names = {c: i for i, c in enumerate(sorted({cluster[k] for k, _ in top}))}
         member = np.array([names[cluster[k]] for k, _ in top])
         times = np.zeros((BOOTSTRAP_RESAMPLES, len(names)), int)
         np.add.at(times, (np.arange(BOOTSTRAP_RESAMPLES)[:, None], draws(len(names))), 1)
-        below = times @ np.bincount(member, b)
-        if (below <= 0).any():                                # the lower effect reaches 0 in a resample: no finite interval
+        above, below = times @ np.bincount(member, a), times @ np.bincount(member, b)
+        if (below <= 0).any() and not (open_ended and (above > 0).all()):      # the lower effect reaches 0 in a resample: no finite interval
             return float(a.mean() / b.mean()), None, None
-        found = np.sort(times @ np.bincount(member, a) / below)
+        found = np.sort(np.divide(above, below, out=np.full(len(above), np.inf), where=below > 0))
         ends.append((float(found[int(0.025 * len(found))]), float(found[int(0.975 * len(found))])))
+    if open_ended:                                            # an infinite width cannot be compared: take the lower of the lower limits
+        return float(a.mean() / b.mean()), min(e[0] for e in ends), max(e[1] for e in ends)
     return (float(a.mean() / b.mean()), *max(ends, key=lambda e: e[1] - e[0]))
 
 

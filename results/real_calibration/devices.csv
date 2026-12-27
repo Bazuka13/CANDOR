@@ -1,0 +1,5 @@
+device,qubits,couplers,median_error,mean_error,tenth_percentile,ninetieth_percentile,spread_90_over_10
+"synthetic device, calibration 4",68,76,0.009927,0.021271,0.00497,0.024473,4.924
+"synthetic device, calibration 5",68,76,0.010681,0.018764,0.005841,0.049478,8.47
+"ibm_fez, snapshot",154,169,0.003815,0.00556,0.002758,0.00946,3.43
+"ibm_kingston, snapshot",153,169,0.001804,0.004289,0.001159,0.0059,5.092

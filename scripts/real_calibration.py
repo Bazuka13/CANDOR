@@ -86,7 +86,7 @@ def analyse(rows):
                 compared.append(row)
             for m in METRICS[1:]:
                 top, bottom = diff("scored", "frozen", m), diff("frozen", "beta 0", m)
-                routing, found = interval(bottom, group), ratio(top, bottom, group)
+                routing, found = interval(bottom, group), ratio(top, bottom, group, open_ended=True)
                 ratios.append(dict(device=where, family=family, pairs=len(keys), measure=m, placement_gain=round(float(np.mean([v for _, v in top])), 6), routing_gain=round(routing[0], 6), routing_gain_low=round(routing[1], 6), routing_gain_high=round(routing[2], 6),
                                    routing_gain_above_zero=routing[1] > 0, **{f"ratio{e}": "" if v is None else round(v, 4) for e, v in zip(("", "_low", "_high"), found)}))
             errors = {c: sum(-math.log(float(data[c, *k]["esp"])) for k in keys) for c in ("frozen", "scored", "beta 0")}

@@ -71,14 +71,21 @@ def summary(test="independent"):
         yield f"| {name} | {value(get(test, comparison, cell, test))} | {value(get('development', comparison, cell, test))} |"
 
 
+LAYOUTS = (("Both from CANDOR's", "CANDOR - SABRE"), ("Both from SABRE's", "CANDOR - SABRE, both from SABRE's placement"), ("Each from its own", OWN))
+
+
+def reading(low, high):
+    return "CANDOR adds fewer SWAPs" if float(high) < 0 else "SABRE adds fewer SWAPs" if float(low) > 0 else "no detectable difference"
+
+
 def layouts(test="independent"):
-    """The main result: who is ahead depends on the starting placement. Positive ESP favours CANDOR, negative SWAPs favour CANDOR."""
-    yield "| Starting placement | Added SWAPs, CANDOR minus SABRE | Predicted success (ESP), CANDOR minus SABRE | Reading |"
-    yield "|---|---:|---:|---|"
-    for name, comparison, reading in (("Both from CANDOR's", "CANDOR - SABRE", None), ("Both from SABRE's", "CANDOR - SABRE, both from SABRE's placement", None), ("Each from its own", OWN, None)):
-        r = get(test, comparison, ALL, test)
-        low, high = float(r["swaps_mean_low"]), float(r["swaps_mean_high"])
-        yield f"| {name} | {value(r)} | {value(r, 'esp_mean')} | {'CANDOR adds fewer SWAPs' if high < 0 else 'SABRE adds fewer SWAPs' if low > 0 else 'no detectable difference in SWAPs'} |"
+    """Who is ahead depends on the starting placement, and on the family. "All" alone hides that QAOA and random circuits go opposite ways."""
+    yield "| Starting placement | Circuits | Added SWAPs, CANDOR minus SABRE | Predicted success (ESP), CANDOR minus SABRE | SWAPs |"
+    yield "|---|---|---:|---:|---|"
+    for name, comparison in LAYOUTS:
+        for label, cell in (("**All**", ALL), ("QAOA", QAOA), ("Random", RANDOM)):
+            r = get(test, comparison, cell, test)
+            yield f"| {name} | {label} | {value(r)} | {value(r, 'esp_mean')} | {reading(r['swaps_mean_low'], r['swaps_mean_high'])} |"
 
 
 def errors(test="independent"):

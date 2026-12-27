@@ -1,0 +1,64 @@
+question,comparison,device,family,pairs,swaps_mean,swaps_mean_low,swaps_mean_high,swaps_wins,swaps_ties,swaps_losses,esp_mean,esp_mean_low,esp_mean_high,esp_wins,esp_ties,esp_losses,state_fidelity_mean,state_fidelity_mean_low,state_fidelity_mean_high,state_fidelity_wins,state_fidelity_ties,state_fidelity_losses
+placement,scored - greedy placement,both devices,qaoa+random,420,-0.404762,-0.680952,-0.138095,123,230,67,0.035866,0.029627,0.043247,270,104,46,0.035053,0.028826,0.042379,250,104,66
+placement,scored with - without error rates,both devices,qaoa+random,420,0.302381,0.07619,0.52381,73,236,111,0.053486,0.045081,0.063226,373,34,13,0.048367,0.040649,0.057143,353,34,33
+routing,beta 10 - beta 0,both devices,qaoa+random,420,0.12381,0.05,0.207143,16,364,40,0.001514,0.00055,0.002526,191,147,82,0.000458,-0.001072,0.001926,153,142,125
+layout,"CANDOR - SABRE, both from CANDOR's placement",both devices,qaoa+random,420,-2.07619,-2.733333,-1.435714,225,136,59,0.0158,0.011895,0.019909,284,65,71,0.017923,0.012056,0.0238,253,58,109
+layout,"CANDOR - SABRE, both from SABRE's placement",both devices,qaoa+random,420,-0.114286,-0.535714,0.292857,119,236,65,0.003353,0.000871,0.006104,217,103,100,0.001044,-0.002705,0.004942,182,83,155
+layout,"CANDOR - SABRE, each its own placement",both devices,qaoa+random,420,1.071429,0.364286,1.764286,149,63,208,0.03617,0.025002,0.047703,293,0,127,0.029259,0.017949,0.040699,277,0,143
+layout,"CANDOR - t|ket>, both from CANDOR's placement",both devices,qaoa+random,420,-3.4,-4.169048,-2.671429,261,129,30,0.025448,0.020849,0.03018,316,66,38,0.029329,0.023041,0.035682,278,58,84
+placement,scored - greedy placement,both devices,qaoa,120,-0.491667,-0.766667,-0.191667,34,69,17,0.027303,0.019875,0.035588,76,26,18,0.031249,0.022532,0.040895,77,26,17
+placement,scored with - without error rates,both devices,qaoa,120,-0.025,-0.341667,0.316667,33,58,29,0.057573,0.04268,0.0774,108,10,2,0.054952,0.040343,0.074063,99,10,11
+routing,beta 10 - beta 0,both devices,qaoa,120,0.083333,-0.008333,0.191667,5,105,10,0.001264,-0.000101,0.002759,63,25,32,-0.001622,-0.004674,0.001374,48,25,47
+layout,"CANDOR - SABRE, both from CANDOR's placement",both devices,qaoa,120,-7.25,-8.633333,-5.966667,112,8,0,0.045717,0.038504,0.053444,116,4,0,0.066238,0.057328,0.075654,112,4,4
+layout,"CANDOR - SABRE, both from SABRE's placement",both devices,qaoa,120,-2.141667,-2.958333,-1.466667,77,38,5,0.015976,0.011379,0.021336,100,6,14,0.019462,0.013195,0.025822,85,5,30
+layout,"CANDOR - SABRE, each its own placement",both devices,qaoa,120,-3.708333,-4.75,-2.8,102,10,8,0.06228,0.048722,0.076386,100,0,20,0.07036,0.057945,0.083421,101,0,19
+layout,"CANDOR - t|ket>, both from CANDOR's placement",both devices,qaoa,120,-8.9,-10.566667,-7.283333,112,8,0,0.055961,0.046946,0.065847,116,4,0,0.080244,0.069338,0.091214,113,4,3
+placement,scored - greedy placement,both devices,random,300,-0.37,-0.743333,0.0,89,161,50,0.039291,0.031111,0.048742,194,78,28,0.036575,0.028427,0.04573,173,78,49
+placement,scored with - without error rates,both devices,random,300,0.433333,0.156667,0.73,40,178,82,0.051851,0.042052,0.063636,265,24,11,0.045733,0.037197,0.055441,254,24,22
+routing,beta 10 - beta 0,both devices,random,300,0.14,0.05,0.243333,11,259,30,0.001614,0.000424,0.002795,128,122,50,0.00129,-0.000374,0.002811,105,117,78
+layout,"CANDOR - SABRE, both from CANDOR's placement",both devices,random,300,-0.006667,-0.336667,0.353333,113,128,59,0.003832,0.001147,0.006535,168,61,71,-0.001403,-0.005528,0.002365,141,54,105
+layout,"CANDOR - SABRE, both from SABRE's placement",both devices,random,300,0.696667,0.326667,1.136667,42,198,60,-0.001697,-0.004434,0.00091,117,97,86,-0.006323,-0.010575,-0.002373,97,78,125
+layout,"CANDOR - SABRE, each its own placement",both devices,random,300,2.983333,2.37,3.64,47,53,200,0.025726,0.011627,0.040545,193,0,107,0.012819,-0.001455,0.027526,176,0,124
+layout,"CANDOR - t|ket>, both from CANDOR's placement",both devices,random,300,-1.2,-1.6,-0.796667,149,121,30,0.013242,0.009847,0.016759,200,62,38,0.008963,0.004758,0.013145,165,54,81
+placement,scored - greedy placement,ibm_fez,qaoa+random,210,-0.204762,-0.504762,0.1,54,119,37,0.033993,0.027673,0.040988,150,37,23,0.030404,0.023569,0.037824,133,37,40
+placement,scored with - without error rates,ibm_fez,qaoa+random,210,0.385714,0.071429,0.7,36,116,58,0.07303,0.063288,0.08399,200,9,1,0.063758,0.055254,0.072904,191,9,10
+routing,beta 10 - beta 0,ibm_fez,qaoa+random,210,0.161905,0.061905,0.280952,5,186,19,0.001142,-0.000293,0.002548,90,79,41,0.000529,-0.001586,0.00264,73,78,59
+layout,"CANDOR - SABRE, both from CANDOR's placement",ibm_fez,qaoa+random,210,-2.009524,-2.680952,-1.338095,111,66,33,0.018701,0.013415,0.02427,137,32,41,0.020888,0.013354,0.028284,124,29,57
+layout,"CANDOR - SABRE, both from SABRE's placement",ibm_fez,qaoa+random,210,-0.204762,-0.633333,0.228571,65,115,30,0.005542,0.002139,0.009332,115,48,47,0.002683,-0.002152,0.007757,93,37,80
+layout,"CANDOR - SABRE, each its own placement",ibm_fez,qaoa+random,210,0.752381,0.038095,1.485714,81,32,97,0.042158,0.029045,0.055397,151,0,59,0.034908,0.021441,0.048269,143,0,67
+layout,"CANDOR - t|ket>, both from CANDOR's placement",ibm_fez,qaoa+random,210,-3.361905,-4.161905,-2.62381,129,64,17,0.030409,0.024572,0.036815,152,32,26,0.034388,0.026276,0.042692,136,28,46
+placement,scored - greedy placement,ibm_fez,qaoa,60,-0.133333,-0.466667,0.166667,11,39,10,0.023793,0.014617,0.033873,38,12,10,0.023465,0.013222,0.034531,36,12,12
+placement,scored with - without error rates,ibm_fez,qaoa,60,0.2,-0.133333,0.566667,15,30,15,0.075548,0.056311,0.098311,57,3,0,0.068192,0.051087,0.087471,53,3,4
+routing,beta 10 - beta 0,ibm_fez,qaoa,60,0.1,0.0,0.2,0,57,3,0.001451,-0.000576,0.003825,26,19,15,-0.001941,-0.006276,0.002015,21,19,20
+layout,"CANDOR - SABRE, both from CANDOR's placement",ibm_fez,qaoa,60,-7.016667,-8.45,-5.683333,57,3,0,0.058695,0.047917,0.070526,58,2,0,0.0807,0.068855,0.093002,56,2,2
+layout,"CANDOR - SABRE, both from SABRE's placement",ibm_fez,qaoa,60,-2.283333,-3.2,-1.533333,40,18,2,0.022358,0.015613,0.030328,54,2,4,0.026694,0.017979,0.035629,44,1,15
+layout,"CANDOR - SABRE, each its own placement",ibm_fez,qaoa,60,-4.2,-5.266667,-3.25,54,4,2,0.08875,0.071535,0.107653,55,0,5,0.098313,0.081536,0.116335,57,0,3
+layout,"CANDOR - t|ket>, both from CANDOR's placement",ibm_fez,qaoa,60,-8.933333,-10.633333,-7.316667,57,3,0,0.073404,0.060329,0.087357,58,2,0,0.099208,0.085196,0.113447,56,2,2
+placement,scored - greedy placement,ibm_fez,random,150,-0.233333,-0.64,0.18,43,80,27,0.038073,0.029689,0.04712,112,25,13,0.03318,0.024304,0.04228,97,25,28
+placement,scored with - without error rates,ibm_fez,random,150,0.46,0.04,0.886667,21,86,43,0.072023,0.061215,0.085518,143,6,1,0.061984,0.052106,0.072948,138,6,6
+routing,beta 10 - beta 0,ibm_fez,random,150,0.186667,0.06,0.333333,5,129,16,0.001018,-0.000678,0.002824,64,60,26,0.001517,-0.000956,0.003871,52,59,39
+layout,"CANDOR - SABRE, both from CANDOR's placement",ibm_fez,random,150,-0.006667,-0.386667,0.4,54,63,33,0.002704,-0.000909,0.006066,79,30,41,-0.003036,-0.008558,0.002089,68,27,55
+layout,"CANDOR - SABRE, both from SABRE's placement",ibm_fez,random,150,0.626667,0.24,1.073333,25,97,28,-0.001184,-0.004916,0.002617,61,46,43,-0.006921,-0.012316,-0.001791,49,36,65
+layout,"CANDOR - SABRE, each its own placement",ibm_fez,random,150,2.733333,2.126667,3.393333,27,28,95,0.023521,0.007771,0.040164,96,0,54,0.009545,-0.005637,0.025305,86,0,64
+layout,"CANDOR - t|ket>, both from CANDOR's placement",ibm_fez,random,150,-1.133333,-1.606667,-0.66,72,61,17,0.013211,0.008871,0.017654,94,30,26,0.00846,0.002781,0.014057,80,26,44
+placement,scored - greedy placement,ibm_kingston,qaoa+random,210,-0.604762,-1.004762,-0.238095,69,111,30,0.037739,0.02751,0.049797,120,67,23,0.039702,0.02981,0.050999,117,67,26
+placement,scored with - without error rates,ibm_kingston,qaoa+random,210,0.219048,-0.028571,0.466667,37,120,53,0.033941,0.02468,0.045545,173,25,12,0.032976,0.023893,0.043755,162,25,23
+routing,beta 10 - beta 0,ibm_kingston,qaoa+random,210,0.085714,0.0,0.17619,11,178,21,0.001886,0.000839,0.003118,101,68,41,0.000388,-0.001275,0.002023,80,64,66
+layout,"CANDOR - SABRE, both from CANDOR's placement",ibm_kingston,qaoa+random,210,-2.142857,-2.847619,-1.47619,114,70,26,0.012898,0.009554,0.016455,147,33,30,0.014958,0.0097,0.020081,129,29,52
+layout,"CANDOR - SABRE, both from SABRE's placement",ibm_kingston,qaoa+random,210,-0.02381,-0.457143,0.390476,54,121,35,0.001163,-0.001065,0.003353,102,55,53,-0.000594,-0.00401,0.002943,89,46,75
+layout,"CANDOR - SABRE, each its own placement",ibm_kingston,qaoa+random,210,1.390476,0.619048,2.1,68,31,111,0.030182,0.011218,0.051491,142,0,68,0.023611,0.005508,0.043863,134,0,76
+layout,"CANDOR - t|ket>, both from CANDOR's placement",ibm_kingston,qaoa+random,210,-3.438095,-4.195238,-2.704762,132,65,13,0.020486,0.016665,0.024668,164,34,12,0.02427,0.018938,0.029648,142,30,38
+placement,scored - greedy placement,ibm_kingston,qaoa,60,-0.85,-1.316667,-0.383333,23,30,7,0.030813,0.019961,0.043436,38,14,8,0.039033,0.026754,0.052663,41,14,5
+placement,scored with - without error rates,ibm_kingston,qaoa,60,-0.25,-0.666667,0.183333,18,28,14,0.039598,0.024451,0.060534,51,7,2,0.041713,0.025223,0.063641,46,7,7
+routing,beta 10 - beta 0,ibm_kingston,qaoa,60,0.066667,-0.083333,0.233333,5,48,7,0.001077,-0.000341,0.002802,37,6,17,-0.001303,-0.005228,0.002354,27,6,27
+layout,"CANDOR - SABRE, both from CANDOR's placement",ibm_kingston,qaoa,60,-7.483333,-8.983333,-6.166667,55,5,0,0.03274,0.026852,0.039614,58,2,0,0.051776,0.04348,0.060865,56,2,2
+layout,"CANDOR - SABRE, both from SABRE's placement",ibm_kingston,qaoa,60,-2.0,-2.916667,-1.266667,37,20,3,0.009595,0.005549,0.01403,46,4,10,0.01223,0.006136,0.018431,41,4,15
+layout,"CANDOR - SABRE, each its own placement",ibm_kingston,qaoa,60,-3.216667,-4.316667,-2.233333,48,6,6,0.03581,0.018205,0.054693,45,0,15,0.042406,0.023727,0.061743,44,0,16
+layout,"CANDOR - t|ket>, both from CANDOR's placement",ibm_kingston,qaoa,60,-8.866667,-10.7,-7.2,55,5,0,0.038518,0.03117,0.046968,58,2,0,0.061279,0.05132,0.071713,57,2,1
+placement,scored - greedy placement,ibm_kingston,random,150,-0.506667,-1.013333,-0.006667,46,81,23,0.040509,0.026726,0.057263,82,53,15,0.03997,0.026858,0.055393,76,53,21
+placement,scored with - without error rates,ibm_kingston,random,150,0.406667,0.113333,0.733333,19,92,39,0.031678,0.020779,0.044594,122,18,10,0.029482,0.019257,0.041118,116,18,16
+routing,beta 10 - beta 0,ibm_kingston,random,150,0.093333,-0.006667,0.206667,6,130,14,0.00221,0.000912,0.003706,64,62,24,0.001064,-0.000552,0.002721,53,58,39
+layout,"CANDOR - SABRE, both from CANDOR's placement",ibm_kingston,random,150,-0.006667,-0.373333,0.42,59,65,26,0.004961,0.001538,0.008563,89,31,30,0.000231,-0.004024,0.004286,73,27,50
+layout,"CANDOR - SABRE, both from SABRE's placement",ibm_kingston,random,150,0.766667,0.373333,1.24,17,101,32,-0.00221,-0.004795,6.9e-05,56,51,43,-0.005724,-0.009545,-0.002183,48,42,60
+layout,"CANDOR - SABRE, each its own placement",ibm_kingston,random,150,3.233333,2.54,4.006667,20,25,105,0.027931,0.00169,0.055205,97,0,53,0.016093,-0.009058,0.042197,90,0,60
+layout,"CANDOR - t|ket>, both from CANDOR's placement",ibm_kingston,random,150,-1.266667,-1.706667,-0.813333,77,60,13,0.013273,0.009289,0.017641,106,32,12,0.009466,0.00476,0.01422,85,28,37

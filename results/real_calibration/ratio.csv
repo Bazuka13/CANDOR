@@ -1,0 +1,19 @@
+device,family,pairs,measure,placement_gain,routing_gain,routing_gain_low,routing_gain_high,routing_gain_above_zero,ratio,ratio_low,ratio_high
+both devices,qaoa+random,420,esp,0.035866,0.001514,0.00055,0.002526,True,23.693,14.2243,62.6735
+both devices,qaoa+random,420,state_fidelity,0.035053,0.000458,-0.001072,0.001926,False,76.5012,18.3616,inf
+both devices,qaoa,120,esp,0.027303,0.001264,-0.000101,0.002759,False,21.6059,9.9497,inf
+both devices,qaoa,120,state_fidelity,0.031249,-0.001622,-0.004674,0.001374,False,-19.264,24.4061,inf
+both devices,random,300,esp,0.039291,0.001614,0.000424,0.002795,True,24.3467,14.0173,91.326
+both devices,random,300,state_fidelity,0.036575,0.00129,-0.000374,0.002811,False,28.3454,12.7386,inf
+ibm_fez,qaoa+random,210,esp,0.033993,0.001142,-0.000293,0.002548,False,29.7754,13.033,inf
+ibm_fez,qaoa+random,210,state_fidelity,0.030404,0.000529,-0.001586,0.00264,False,57.5045,11.1853,inf
+ibm_fez,qaoa,60,esp,0.023793,0.001451,-0.000576,0.003825,False,16.4032,6.9316,inf
+ibm_fez,qaoa,60,state_fidelity,0.023465,-0.001941,-0.006276,0.002015,False,-12.0905,11.4692,inf
+ibm_fez,random,150,esp,0.038073,0.001018,-0.000678,0.002824,False,37.3962,13.2147,inf
+ibm_fez,random,150,state_fidelity,0.03318,0.001517,-0.000956,0.003871,False,21.8791,7.7423,inf
+ibm_kingston,qaoa+random,210,esp,0.037739,0.001886,0.000839,0.003118,True,20.011,11.9929,43.1744
+ibm_kingston,qaoa+random,210,state_fidelity,0.039702,0.000388,-0.001275,0.002023,False,102.4093,19.9944,inf
+ibm_kingston,qaoa,60,esp,0.030813,0.001077,-0.000341,0.002802,False,28.6141,10.8854,inf
+ibm_kingston,qaoa,60,state_fidelity,0.039033,-0.001303,-0.005228,0.002354,False,-29.9445,16.8214,inf
+ibm_kingston,random,150,esp,0.040509,0.00221,0.000912,0.003706,True,18.3338,10.4312,43.808
+ibm_kingston,random,150,state_fidelity,0.03997,0.001064,-0.000552,0.002721,False,37.5605,14.7712,inf
