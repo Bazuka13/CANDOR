@@ -295,3 +295,8 @@ mechanism ρ = +0.442, CI [+0.354, +0.527], over all 396 points.
 ### Timings (ranges only)
 
 Routing time per run across the structure set, all methods: 0.000-17.870 s (`results/week3/structure_runs.csv`).
+
+---
+
+**Added on 27 December 2026.** The ESP values in this document were later checked against density-matrix simulation. ESP is too optimistic, it ranks circuits correctly, and it overstates the gain from error rates in
+the routing cost (β). See [`ESP_VALIDATION.md`](ESP_VALIDATION.md). Nothing above was changed.

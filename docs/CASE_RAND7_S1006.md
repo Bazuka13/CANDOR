@@ -141,3 +141,8 @@ Not run, and not planned before the 4 January freeze:
 
 Until then `rand_7_s1006` stays in every table with the reversal stated and the cause open. It is not
 excluded: dropping a circuit after seeing its result would be selection on the outcome (D-38).
+
+---
+
+**Added on 27 December 2026.** The ESP values in this document were later checked against density-matrix simulation. ESP is too optimistic, it ranks circuits correctly, and it overstates the gain from error rates in
+the routing cost (β). See [`ESP_VALIDATION.md`](ESP_VALIDATION.md). Nothing above was changed.

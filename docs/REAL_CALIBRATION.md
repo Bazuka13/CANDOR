@@ -176,3 +176,37 @@ Expected errors are the mean of −ln(ESP) per circuit.
   calibration" next to them.
 - The SWAP headline against SABRE is on the synthetic device, because that is where it was planned, and this table repeats it on real ones: −2.08 [−2.73, −1.44] from CANDOR's placement.
 - The frozen router does **not** use the scored placement. The gain in section 6 is what the freeze leaves out, by the owner's decision (D-82).
+
+## 11. The gain on current calibrations, day by day (added 27 December 2026)
+
+The snapshots above are from February 2025 and April 2026. For the hardware plan, the calibrations of eight days were read from IBM and stored (`results/hardware_v3/calibration_history.json`). The 59 QAOA circuits of the hardware
+list that belong to the independent test set were routed on each of them, from both placements. **Simulation.** The intervals are over circuits, on one calibration.
+
+| Calibration | `ibm_fez`: gain in ESP | Circuits with a gain of 0.05 or more | `ibm_kingston`: gain in ESP | Circuits with a gain of 0.05 or more |
+|---|---:|---:|---:|---:|
+| 2026-12-20 | +0.0463 [+0.0216, +0.0763] | 10 of 59 | +0.0020 [+0.0005, +0.0033] | 0 of 59 |
+| 2026-12-21 | +0.1080 [+0.0611, +0.1595] | 15 of 59 | +0.0071 [+0.0049, +0.0095] | 0 of 59 |
+| 2026-12-22 | +0.1080 [+0.0611, +0.1595] (same coupler errors as the day before) | 15 of 59 | +0.0071 [+0.0049, +0.0095] (same coupler errors as the day before) | 0 of 59 |
+| 2026-12-23 | +0.0397 [+0.0161, +0.0692] | 6 of 59 | +0.0053 [+0.0026, +0.0084] | 0 of 59 |
+| 2026-12-24 | +0.0243 [+0.0173, +0.0317] | 9 of 59 | +0.0039 [+0.0026, +0.0054] | 0 of 59 |
+| 2026-12-25 | +0.0095 [+0.0056, +0.0141] | 4 of 59 | +0.0059 [+0.0032, +0.0088] | 1 of 59 |
+| 2026-12-26 | +0.0095 [+0.0056, +0.0141] (same coupler errors as the day before) | 4 of 59 | +0.0037 [+0.0020, +0.0058] | 0 of 59 |
+| 2026-12-27 | +0.0245 [+0.0170, +0.0327] | 10 of 59 | +0.0045 [+0.0028, +0.0063] | 0 of 59 |
+
+- **The gain is there on every day and on both devices,** but its size is not a constant. On `ibm_fez` it changes by a factor of ten within a week.
+- **On `ibm_kingston` it is small now.** It is about +0.002 to +0.007, while the April snapshot gives +0.0308 [+0.0200, +0.0434] for QAOA circuits. **The headline of section 6 is therefore not a forecast for that device today.**
+- **The likely reason:** the greedy placement always starts at the best-connected qubit with the lowest average error around it. On a given day that is the same qubit for every circuit, so all circuits land in the same place. It used 18 to 28 of the 156 qubits, and 4 to 6 of them in at least 80% of the circuits. If a bad coupler is near, every circuit pays for it and the scored placement gains
+  much. Otherwise it gains little. **The circuits of one day are therefore not independent of each other,** and the intervals in the table do not cover that.
+
+**On the latest calibration, with decoherence simulated as well:**
+
+| Device, calibration of 27 December 2026 | Comparison | ESP | Simulated fidelity |
+|---|---|---:|---:|
+| `ibm_fez` | Scored minus greedy placement | +0.0245 [+0.0170, +0.0327] | +0.0293 [+0.0180, +0.0407] |
+| `ibm_fez` | β = 10 minus β = 0 | +0.0012 [−0.0001, +0.0025] | −0.0024 [−0.0053, +0.0003] |
+| `ibm_kingston` | Scored minus greedy placement | +0.0045 [+0.0028, +0.0063] | +0.0079 [+0.0025, +0.0136] |
+| `ibm_kingston` | β = 10 minus β = 0 | −0.0003 [−0.0011, +0.0005] | −0.0041 [−0.0071, −0.0012] |
+
+- **The order holds on both devices:** the placement gains, the routing does not. On `ibm_kingston`, β = 10 even loses simulated fidelity on these circuits. It adds SWAPs, and SWAPs take time.
+
+Data: `results/hardware_v3/power_daily.csv` and `power_circuits.csv`. Script: `scripts/hw3_power.py`.

@@ -36,14 +36,15 @@ def test_frozen_comparison_table(name):
     pairs, sabre_wtl, sabre = headline("SABRE", FROZEN[name])
     _, tket_wtl, tket = headline("t|ket>", FROZEN[name])
     assert f"| {name} | {pairs} | {sabre_wtl} | {sabre} | {tket_wtl} | {tket} |" in read("docs/FREEZE_v0.2.md")
-    for document in ("docs/PROJECT_REPORT.md", "README.md", "docs/FALLBACK_EXPERIMENT.md")[:3 if name == "All pairs" else 1]:
+    for document in ("docs/PROJECT_REPORT.md", "docs/FALLBACK_EXPERIMENT.md")[:2 if name == "All pairs" else 1]:
         assert sabre in re.sub(r"\s+", " ", read(document)), document
 
 
 def test_the_comparison_with_sabres_own_placement_is_stated_everywhere():
+    """The development set. The README and the freeze document have quoted the independent test set instead since 27 December 2026, which tests/test_fairness_tables.py checks."""
     for cell in (("all", "ALL", "all"), ("all", "random", "all")):
         mean = headline("SABRE, own placement", cell)[2]
-        for document in ("README.md", "docs/PROJECT_REPORT.md", "docs/FREEZE_v0.2.md", "docs/FALLBACK_EXPERIMENT.md")[cell[1] == "random":]:
+        for document in ("docs/PROJECT_REPORT.md", "docs/FALLBACK_EXPERIMENT.md"):
             text = re.sub(r"\s+", " ", read(document))
             assert mean[mean.index("["):] in text and mean.split(" ")[0].lstrip("+") in text, (document, mean)
 

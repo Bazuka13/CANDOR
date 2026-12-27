@@ -51,3 +51,23 @@ def test_the_esp_document_quotes_the_real_calibration_run():
         assert t.value(t.compared(label, "both devices"), column) in text
     gain = t.compared("scored - greedy placement", "both devices")
     assert f"{t.signed(gain['esp_mean'])} and {t.signed(gain['state_fidelity_mean'])}" in text
+
+
+def test_every_document_with_an_esp_value_points_to_the_validation():
+    documents = [f"docs/{name}" for name in os.listdir(os.path.join(ROOT, "docs")) if name.endswith(".md") and name not in ("REFERENCES.md", "ESP_VALIDATION.md")] + ["README.md"]
+    missing = [path for path in documents if "ESP" in read(path) and "ESP_VALIDATION" not in read(path)]
+    assert not missing
+
+
+def test_the_later_checks_of_beta_are_quoted_as_they_are():
+    text = read("docs/COST_FUNCTION_EXPERIMENT.md")
+    for times in ("Eagle", "Heron"):
+        r = t.pick(f"{t.ESP}/comparisons.csv", times=times, noise="full", comparison="beta 10 - beta 0", family="all")
+        assert f"| {t.value(r, 'predictor_a_mean')} | {t.value(r, 'simulated_mean')} |" in text
+    r = t.compared("beta 10 - beta 0", "both devices")
+    assert f"| {t.value(r, 'esp_mean')} | {t.value(r, 'state_fidelity_mean')} |" in text
+
+
+def test_the_known_issue_quotes_the_gate_error_gap():
+    r = t.pick(f"{t.ESP}/predictors.csv", times="Eagle", noise="gates only", family="all", predictor="our ESP")
+    assert f"differ by {float(r['mean_signed_error']):.3f} on average and by up to {abs(float(r['largest_signed_error'])):.3f}" in read("docs/KNOWN_ISSUES.md")

@@ -15,6 +15,43 @@
 
 ---
 
+## 🏁 Main result
+
+**Error rates help when they choose the starting placement. In the routing itself they bring almost nothing.** The same 210 circuits, the same router, and
+the error rates IBM reported for two devices, `ibm_fez` and `ibm_kingston`:
+
+| Where error rates are used (420 pairs, real calibrations, simulation) | Predicted success (ESP) | Simulated fidelity |
+|---|---:|---:|
+| **In the placement:** scored by expected fidelity, against the greedy placement in use | **+0.0359 [+0.0296, +0.0432]** | **+0.0351 [+0.0288, +0.0424]** |
+| **In the routing cost:** β = 10 against β = 0 | +0.0015 [+0.0006, +0.0025] | +0.0005 [−0.0011, +0.0019] |
+
+- **The routing gain cannot be told from zero** once decoherence is simulated. The predicted success (ESP) shows a small gain, but ESP overstates exactly this comparison
+  ([check](docs/ESP_VALIDATION.md)). In simulated fidelity the placement gain is at least 18 times larger. In ESP it is 23.7 [14.2, 62.7] times larger.
+- **The size of the placement gain depends on the device and on the day.** The two calibrations above are stored snapshots. On the eight daily calibrations from 20 to 27 December 2026, the gain in ESP on 59 QAOA circuits was +0.0095 to +0.1080 on `ibm_fez` and only +0.0020 to +0.0071 on `ibm_kingston`
+  ([table](docs/REAL_CALIBRATION.md)).
+- **The idea of placing by error rates is not ours.** It comes from t|ket⟩ (Sivarajah et al., 2020) and Murali et al. (ASPLOS 2019). What this project adds is a measurement of both uses of the same
+  data under one protocol. The frozen router uses the greedy placement, so it does **not** contain this gain.
+- **The gain comes from the error data.** The greedy placement uses error rates only to settle ties. The same scoring without error rates is 0.2545 lower in ESP [+0.2408, +0.2681] (synthetic calibrations).
+- **On synthetic calibrations the numbers are larger:** +0.1050 [+0.0854, +0.1252] for the placement and +0.0076 [+0.0049, +0.0104] for the routing, in ESP. That device has a median coupler error of
+  about 1.0%. The real ones have 0.38% and 0.18%.
+
+**The starting placement also decides the comparison with Qiskit's SABRE.** Negative favours CANDOR:
+
+| Added SWAPs, CANDOR minus SABRE (420 pairs, real calibrations, simulation) | All | QAOA | Random |
+|---|---:|---:|---:|
+| Both from CANDOR's placement | −2.08 [−2.73, −1.44] | −7.25 [−8.63, −5.97] | −0.01 [−0.34, +0.35] |
+| Both from SABRE's placement | −0.11 [−0.54, +0.29] | −2.14 [−2.96, −1.47] | +0.70 [+0.33, +1.14] |
+| Each from its own placement | +1.07 [+0.36, +1.76] | −3.71 [−4.75, −2.80] | +2.98 [+2.37, +3.64] |
+
+- Over all circuits CANDOR is ahead from its own placement, level from SABRE's, and behind when each router places for itself.
+- **"Level" hides two opposite results.** CANDOR adds fewer SWAPs on QAOA circuits from every placement. On random circuits it does not.
+- The lead on QAOA comes from using commuting gates. Without that, CANDOR is behind SABRE ([details](docs/INDEPENDENT_TEST_SET.md)).
+
+All of this is simulation. The full tables are in [`docs/REAL_CALIBRATION.md`](docs/REAL_CALIBRATION.md). The comparison with SABRE and t|ket⟩ under every condition is
+[further down](#larger-comparison-212-circuits-sabre-and-tket).
+
+---
+
 ## 📑 Table of Contents
 
 1. [Overview & Motivation](#-overview--motivation)
@@ -71,7 +108,7 @@ When an abstract quantum algorithm specifies an entangling operation between two
 2. **Calibration Blindness:** Couplers on real quantum processors have non-uniform error rates (below $0.5\%$ to above $5\%$ on the Brisbane snapshot). Distance-only routers frequently route through defective "hot" couplers, destroying coherence.
 3. **Rigid Dependency Constraints:** Standard compilers treat circuits as strict sequential sequences, ignoring that quantum gates often commute algebraically ($[A, B] = 0$) and can be executed out-of-order whenever intermediate qubits become adjacent.
 
-**CANDOR** combines three mechanisms against these three limitations: **calibration-aware cost modeling**, **algebraic commutation relaxation**, and **admissible A\* heuristic search**. None of the three is new; the next section says whose work each comes from. What this project contributes is a measurement of when the combination helps, under a protocol where the comparison is fair and every number traces to a committed file.
+**CANDOR** combines three mechanisms against these three limitations: **calibration-aware cost modeling**, **algebraic commutation relaxation**, and **admissible A\* heuristic search**. None of the three is new; the next section says whose work each comes from. What this project contributes is a measurement of where each of them helps, under a protocol where the comparison is fair and every number traces to a committed file. The result is [at the top](#-main-result): error rates belong in the placement, and commutation carries the lead on QAOA.
 
 ---
 
@@ -324,60 +361,69 @@ routing quality". **Quote both columns** (`K-20`).
 
 ### Larger comparison: 212 circuits, SABRE and t|ket⟩
 
-The tables further down cover seven circuits. This is the largest comparison: **a fresh test set of 212 circuits, with two
-new calibration samples each**, on the 68-qubit reference device. **Simulation only.** 210 of the circuits come from new random seeds, and the two QFT
-circuits have no seed and repeat. The configuration was fixed first and then run once on this set. Each number is CANDOR minus the baseline in added SWAPs, so
-negative favours CANDOR. t|ket⟩ is `pytket` 2.18.6, routing only, with bridges disabled.
+The tables further down cover seven circuits. This is the largest comparison: **an independent test set of 210 circuits, with two
+new calibration samples each**, on the 68-qubit reference device. **Simulation only, on synthetic calibrations.** The configuration was fixed on 212 other circuits (the development set)
+and then run once on this set. No QAOA graph and no random circuit repeats one that the project had used before, also not with renamed qubits. Each number is CANDOR minus the baseline in added
+SWAPs, so negative favours CANDOR. t|ket⟩ is `pytket` 2.18.6, routing only, with bridges disabled.
 
 **1. All routers start from CANDOR's placement:**
 
 | CANDOR's placement for all | Pairs | vs SABRE: W / T / L | mean [95% CI] | vs t\|ket⟩: W / T / L | mean [95% CI] |
 |---|:---:|:---:|:---:|:---:|:---:|
-| **All pairs** | 420 | 214 / 136 / 70 | −1.33 [−2.09, −0.45] | 253 / 123 / 44 | −2.37 [−3.06, −1.57] |
-| Search finished | 243 | 124 / 113 / 6 | −1.67 [−2.33, −0.93] | 132 / 109 / 2 | −1.98 [−2.72, −1.15] |
-| Fallback | 177 | 90 / 23 / 64 | −0.86 [−2.22, +0.65] | 121 / 14 / 42 | −2.90 [−4.05, −1.64] |
-| QAOA | 120 | 118 / 2 / 0 | −5.41 [−6.62, −4.56] | 118 / 1 / 1 | −5.94 [−7.21, −5.00] |
-| Random | 296 | 92 / 134 / 70 | +0.35 [−0.05, +0.78] | 131 / 122 / 43 | −0.90 [−1.31, −0.52] |
-| Random, 10 qubits | 60 | 8 / 27 / 25 | +2.18 [+0.90, +3.67] | 17 / 24 / 19 | +0.05 [−1.17, +1.25] |
+| **All pairs** | 420 | 199 / 145 / 76 | −1.66 [−2.33, −1.00] | 244 / 128 / 48 | −3.11 [−3.91, −2.38] |
+| Search finished | 235 | 107 / 125 / 3 | −1.40 [−1.80, −1.04] | 117 / 116 / 2 | −1.91 [−2.41, −1.44] |
+| Fallback | 185 | 92 / 20 / 73 | −1.98 [−3.40, −0.57] | 127 / 12 / 46 | −4.63 [−6.20, −3.21] |
+| QAOA | 120 | 112 / 8 / 0 | −6.87 [−8.18, −5.60] | 112 / 8 / 0 | −8.64 [−10.34, −6.99] |
+| Random | 300 | 87 / 137 / 76 | +0.43 [+0.03, +0.86] | 132 / 120 / 48 | −0.90 [−1.33, −0.48] |
+| Random, 10 qubits | 60 | 9 / 21 / 30 | +2.75 [+1.38, +4.15] | 21 / 17 / 22 | +0.27 [−0.92, +1.43] |
 
 The search has a budget of 20,000 states. When it runs out, a greedy routine finishes the route and the row carries no A\*
-guarantee. That happens on 177 of the 420 pairs.
+guarantee. **That happens on 185 of the 420 pairs.**
 
 **2. The same comparison with SABRE under other conditions.** The first table alone would flatter CANDOR:
 
-| CANDOR minus SABRE, added SWAPs per circuit | Fresh test set, 420 pairs | Development set, 418 pairs |
+| CANDOR minus SABRE, added SWAPs per circuit | Independent test set, 420 pairs | Development set, 414 pairs |
 |---|---:|---:|
-| Same placement, SABRE at its 5 trials (**headline**) | −1.33 [−2.09, −0.45] | −1.31 [−2.08, −0.41] |
-| Same placement, same time per circuit | −1.03 [−1.80, −0.15] | −1.05 [−1.85, −0.12] |
-| Same placement, 5 candidates each | −0.68 [−1.55, +0.34] | −0.72 [−1.59, +0.28] |
-| **Each from its own placement** | +2.30 [+1.56, +3.19] | +2.01 [+1.21, +2.95] |
-| Each from its own placement, SABRE with Qiskit's level-0 heuristic | +1.21 [+0.46, +2.11] | +0.90 [−0.03, +1.93] |
-| Both from SABRE's placement | +0.21 [−0.26, +0.76] | +0.21 [−0.21, +0.70] |
-| Random circuits, same placement | +0.35 [−0.05, +0.78] | +0.26 [−0.16, +0.71] |
-| Random circuits with 10 qubits, same placement | +2.18 [+0.90, +3.67] | +2.58 [+1.12, +4.17] |
+| Same placement, SABRE at its 5 trials (**headline**) | −1.66 [−2.33, −1.00] | −1.30 [−2.06, −0.40] |
+| Same placement, same time per circuit | −1.26 [−1.92, −0.61] | −1.04 [−1.82, −0.08] |
+| Same placement, 5 candidates each | −0.90 [−1.62, −0.18] | −0.70 [−1.54, +0.33] |
+| **Each from its own placement** | +1.68 [+0.90, +2.44] | +2.03 [+1.24, +3.00] |
+| Each from its own placement, SABRE with Qiskit's level-0 heuristic | +0.53 [−0.29, +1.32] | +0.92 [+0.00, +2.04] |
+| Both from SABRE's placement | +0.03 [−0.40, +0.46] | +0.21 [−0.20, +0.73] |
+| Random circuits, same placement | +0.43 [+0.03, +0.86] | +0.26 [−0.16, +0.71] |
+| Random circuits with 10 qubits, same placement | +2.75 [+1.38, +4.15] | +2.58 [+1.12, +4.17] |
 
-- **From the same placement CANDOR adds fewer SWAPs than both routers.** Against SABRE the gain comes from QAOA. On random
-  circuits no difference is detectable, and at 10 qubits CANDOR loses to SABRE.
-- **When each router chooses its own placement, SABRE wins on SWAPs,** by 2.30 on average. SABRE's placement is better for both routers. When both start
-  from it, CANDOR's average advantage is gone, although it still wins on QAOA. CANDOR's predicted success is still 0.135 higher
-  [+0.1093, +0.1597], because its placement looks at error rates and SABRE's does not.
-- **CANDOR is far slower.** It needs a median of 0.52 s per circuit and SABRE 2.1 ms, a factor of 244. SABRE does not catch up when it gets the
-  same time for more trials from the same placement. With 5 candidates each, CANDOR's lead is no longer resolved.
-- **The choice of configuration did not inflate the result.** It was made on another 212 circuits (168 distinct problems), the development set. The
-  gap between the two sets is −0.02 SWAPs [−1.18, +1.18]. Most QAOA graphs of the fresh set (53 of 60) repeat a structure from there; the others agree with the rest.
-- **The noise-weighted cost does not save SWAPs.** Switched off (β = 0), CANDOR's lead over SABRE is larger: −1.61 against −1.33. The
-  cost raises predicted success by 0.0203 [+0.0142, +0.0264], and by 0.0060 [+0.0038, +0.0085] on the development set
-  ([experiment](docs/COST_FUNCTION_EXPERIMENT.md)).
-- **Error rates help more when choosing the placement than in the routing:** +0.1634 [+0.1498, +0.1768] in predicted success. Scoring
-  placements this way is the idea of t|ket⟩'s authors and of Murali et al., not ours, and it is not part of the frozen configuration.
-- **Depth improves on QAOA only:** 5.4 fewer layers than SABRE on average [−6.25, −4.63]. On random circuits CANDOR
-  needs 2.8 more [+1.92, +3.78].
+**3. The same comparison from three starting placements:**
 
-![Added SWAPs against routing time for the three routers](results/fairness/fresh_effort_curve.png)
+| Starting placement | Circuits | Added SWAPs, CANDOR minus SABRE | Predicted success (ESP), CANDOR minus SABRE | SWAPs |
+|---|---|---:|---:|---|
+| Both from CANDOR's | **All** | −1.66 [−2.33, −1.00] | +0.0344 [+0.0270, +0.0417] | CANDOR adds fewer SWAPs |
+| Both from CANDOR's | QAOA | −6.87 [−8.18, −5.60] | +0.0895 [+0.0776, +0.1008] | CANDOR adds fewer SWAPs |
+| Both from CANDOR's | Random | +0.43 [+0.03, +0.86] | +0.0123 [+0.0063, +0.0183] | SABRE adds fewer SWAPs |
+| Both from SABRE's | **All** | +0.03 [−0.40, +0.46] | +0.0100 [+0.0062, +0.0138] | no detectable difference |
+| Both from SABRE's | QAOA | −2.06 [−2.82, −1.40] | +0.0276 [+0.0213, +0.0343] | CANDOR adds fewer SWAPs |
+| Both from SABRE's | Random | +0.86 [+0.44, +1.35] | +0.0029 [−0.0012, +0.0071] | SABRE adds fewer SWAPs |
+| Each from its own | **All** | +1.68 [+0.90, +2.44] | +0.0711 [+0.0448, +0.0971] | SABRE adds fewer SWAPs |
+| Each from its own | QAOA | −3.19 [−4.20, −2.29] | +0.1696 [+0.1328, +0.2072] | CANDOR adds fewer SWAPs |
+| Each from its own | Random | +3.63 [+2.89, +4.46] | +0.0317 [+0.0024, +0.0621] | SABRE adds fewer SWAPs |
 
-Rules, committed before the runs, and results: [`docs/FAIRNESS_EXPERIMENTS.md`](docs/FAIRNESS_EXPERIMENTS.md). Every table:
-[`docs/FAIRNESS_TABLES.md`](docs/FAIRNESS_TABLES.md). Data: `results/fairness/`. The configuration:
-[`docs/FREEZE_v0.2.md`](docs/FREEZE_v0.2.md).
+- **From the same placement CANDOR adds fewer SWAPs than both routers.** Against SABRE all of the gain comes from QAOA. On random
+  circuits CANDOR is slightly behind, and at 10 qubits clearly.
+- **When each router chooses its own placement, SABRE wins on SWAPs,** by 1.68 on average. CANDOR still leads on QAOA. Its predicted success is 0.0711 higher
+  [+0.0448, +0.0971], because its placement looks at error rates and SABRE's does not.
+- **Commutation is the whole lead.** With commuting gates kept in program order, CANDOR adds 1.15 *more* SWAPs than SABRE from the same placement [+0.72, +1.63], on QAOA too (+1.75 [+0.72, +2.88]).
+  The rules recognise an RZZ interaction written as one gate. The same interaction written as CX, RZ, CX is not recognised.
+- **CANDOR is far slower.** It needs a median of 0.43 s per circuit and SABRE 1.8 ms, a factor of 243. At equal time per circuit the difference is −1.26 [−1.92, −0.61], and with 5 candidates each it is −0.90 [−1.62, −0.18].
+  CANDOR is Python and SABRE is compiled. How much of the factor that explains was not measured.
+- **The choice of configuration did not inflate the QAOA result.** The lead is −6.87 here and −5.11 on the development set, a gap of −1.76 [−3.19, −0.24]. It is larger here because the graphs are denser: the saving is
+  −42.1% here and −36.3% there. An earlier test set could not show this, because 53 of its 60 QAOA graphs repeated development graphs.
+- **QFT and GHZ are not in these numbers.** They have no random seed, so there is no independent test for them. On QFT-9 and QFT-10 CANDOR loses to both routers.
+
+![Added SWAPs against routing time for the three routers](results/fairness/independent_effort_curve.png)
+
+Rules, committed before the run, and results: [`docs/INDEPENDENT_TEST_SET.md`](docs/INDEPENDENT_TEST_SET.md). Every table:
+[`docs/INDEPENDENT_TABLES.md`](docs/INDEPENDENT_TABLES.md). Data: `results/fairness/`. The configuration:
+[`docs/FREEZE_v0.2.md`](docs/FREEZE_v0.2.md). The earlier test set of 26 December 2026: [`docs/FAIRNESS_EXPERIMENTS.md`](docs/FAIRNESS_EXPERIMENTS.md).
 
 **Earlier numbers.** Until 26 December 2026 a weaker fallback was used. With it CANDOR averaged 3.67 more SWAPs than SABRE and 2.53
 more than t|ket⟩ on the development set, all of it on fallback rows ([analysis](docs/FALLBACK_ANALYSIS.md)).
@@ -519,7 +565,7 @@ explaining away.
   machine. Every non-timing column was verified identical across three consecutive runs of
   `reproduce.sh` (`runtime_s` and `mem_kb` vary by design). Removing the A\* clock bound changed no routing result — it never fired
   — only the four QAOA-10 fallback notes, which now name the limit that stopped the search.
-- **Every `runtime_s` published before this release overstates the search cost by 4-8x**
+- **Every `runtime_s` published before this release overstates the search cost, by an estimated 4-8x**
   (`K-12`, fixed). `tracemalloc` was running during every timed row. Timing and memory now
   come from two separate passes, and each row records `timing_source`. The SWAP, depth and
   ESP figures are unaffected: tracing changes allocation accounting, not the search, and a
@@ -606,7 +652,8 @@ term, the SWAP count is the same ([experiment](docs/COST_FUNCTION_EXPERIMENT.md)
 
 SWAPs executed on noisy couplers carry a compounding $3 \times$ error penalty from the
 3-CNOT decomposition ($1 - (1 - \varepsilon)^3 \approx 3\varepsilon$), so steering SWAPs away
-from bad couplers is worth more than the hop it costs.
+from bad couplers looks worth more than the hop it costs. On real calibrations this gain cannot be told from zero
+([main result](#-main-result)).
 
 #### What is actually measured
 
@@ -617,8 +664,10 @@ quoting any of it:
 - **All coupler error rates on the reference device are generated, not measured.** The
   synthetic heavy-hex device draws $\varepsilon$ from a log-normal distribution with
   hotspots. A noise-aware router is being rewarded here for avoiding *synthetic* hotspots.
-  Whether that transfers to measured calibration data is an open question, and is what the
-  Brisbane snapshot and the Week 3 hardware runs are for.
+  With error rates reported for two real devices the gain in the routing almost disappears, and the gain at the placement stays
+  ([`docs/REAL_CALIBRATION.md`](docs/REAL_CALIBRATION.md)). That is still simulation.
+- **ESP is too optimistic, and it ranks well.** Checked against density-matrix simulation in [`docs/ESP_VALIDATION.md`](docs/ESP_VALIDATION.md):
+  it orders circuits correctly, and it fails for one comparison of this project, the β gain.
 - **ESP is a product of per-gate error terms, not a simulated fidelity.** ESP and
   `sim_fidelity` use two different conventions for `hw.err` (`K-15`) and must never be
   mixed in one claim.
@@ -859,7 +908,7 @@ grown to 84 rows, with those 70 unchanged (D-51).
 runs differed by seconds on the slowest rows. Neither column feeds any claim in this README.
 
 **Timing and memory come from separate passes** (`K-12`). `tracemalloc` inflated the
-runtime of search-heavy rows by **4–8x** when it was measured (`docs/DECISIONS.md` D-26), so one pass cannot report an honest runtime and
+runtime of search-heavy rows by an estimated **4–8x** (no result file holds it, `docs/DECISIONS.md` D-26), so one pass cannot report an honest runtime and
 an honest peak memory at once. `--profile both` (the default) runs the suite twice:
 `runtime_s` comes from an untraced pass, `mem_kb` from a traced one, and every row records
 `timing_source`. Every `runtime_s` published before this change is a traced number and

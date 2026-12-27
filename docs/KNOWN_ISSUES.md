@@ -353,7 +353,7 @@ Test suite at the end of this pass: **67 passed**, up from 11 at baseline.
 | K-9 | SABRE layout confound | **Fixed** in `34aa1a5`. SABRE at level 0 with CANDOR's placement |
 | K-10 | Inconsistent depth measurement | **Fixed.** One ASAP scheme for all methods; changed no number (see entry) |
 | K-11 | Inconsistent region setting | **Fixed.** One device, one region setting |
-| K-12 | Timing biased by tracing | **Fixed.** Separate passes; prior runtimes were 4-8x inflated |
+| K-12 | Timing biased by tracing | **Fixed.** Separate passes; prior runtimes were inflated by an estimated 4-8x (no result file) |
 | K-13 | Unsupported "99%+" claim | **Partially open** (19 Dec). Claim removed; gap measured on small instances only; a limitation on the 68-qubit device. See "Status roll-up, 19 December 2026" |
 | K-14 | `t1`/`t2` unused | **Open.** Low priority (re-confirmed 19 Dec) |
 | Fix 12 | Depolarizing convention | **Resolved, no change needed.** See K-16 |
@@ -374,6 +374,9 @@ Those are different quantities. For small `e` they are numerically close, so thi
 does not invalidate the pilot ESP figures, but the report must not describe ESP
 and the simulated fidelity as measuring the same thing. Decide one convention,
 state it in `docs/MODEL.md`, and say which metric uses which.
+
+**27 December 2026: measured.** [`ESP_VALIDATION.md`](ESP_VALIDATION.md) compares ESP with a density-matrix simulation of the same errors. With gate errors alone the two differ by 0.008 on average and by up to 0.138, so the two
+conventions do matter for single circuits. The larger gap comes from decoherence, which ESP leaves out. Still open: one convention has not been chosen.
 
 ### K-16. Qiskit 2.x has removed the StochasticSwap routing pass (closed, informational)
 **Severity: informational, but it closes off one of fix item 6's two options.**

@@ -411,3 +411,8 @@ stopped excluding zero. In the comparison column the second router is subtracted
 
 Scripts: `expanded_set.py`, `run_expanded_matrix.py` (a little over an hour with 5 workers) and
 `analyse_expanded_matrix.py`. They need `pytket==2.18.6`, which `reproduce.sh` does not install.
+
+---
+
+**Added on 27 December 2026.** The ESP values in this document were later checked against density-matrix simulation. ESP is too optimistic, it ranks circuits correctly, and it overstates the gain from error rates in
+the routing cost (β). See [`ESP_VALIDATION.md`](ESP_VALIDATION.md). Nothing above was changed.

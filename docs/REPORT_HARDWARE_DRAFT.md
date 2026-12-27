@@ -196,3 +196,8 @@ cases, while `rand_7_s1006`'s rank moved from the top of the outcome ordering to
 - No significance test across circuits is reported. The planned 18-pair sign test (D-33) is not
   applied here because the pairs are not independent: 12 of the 18 come from two runs of the same
   routed circuits.
+
+---
+
+**Added on 27 December 2026.** The ESP values in this document were later checked against density-matrix simulation. ESP is too optimistic, it ranks circuits correctly, and it overstates the gain from error rates in
+the routing cost (β). See [`ESP_VALIDATION.md`](ESP_VALIDATION.md). Nothing above was changed.

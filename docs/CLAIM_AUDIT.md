@@ -58,4 +58,15 @@ Corrected in the second pass, because the new results contradict the text:
 
 - **15 QPU-seconds per hardware job** (report 8, `docs/HARDWARE_PREREG_V3.md`) comes from IBM's job record, not from this repository.
 - **Runtimes slowed 4-8x by memory tracing** was measured when the two passes were separated (`docs/DECISIONS.md` D-26). The runs were not kept.
+  **It is an estimate, and every document now says so.** On 27 December 2026 `scripts/tracing_overhead.py` was run three times to replace it. The laptop was too slow for all three (`docs/DECISIONS.md` D-88), so no measured value is filed.
 - **57 of 70 commits with a trailer** is a count of the git history at `f56f865`. Repeated today: the same.
+
+## Third pass, 27 December 2026
+
+| Where | Was | Is |
+|---|---|---|
+| README, report, freeze: headline | CANDOR against SABRE on the first test set, −1.33 SWAPs | Placement against routing on real calibrations. The comparison with SABRE is supporting evidence, on the independent test set |
+| README, report: selection bias | "No selection bias is detectable" | True of the numbers, but 53 of the 60 QAOA graphs were development graphs. Tested again on new ones |
+| README, report, freeze: ESP gains of the placement and of β | Synthetic calibrations, not always stated | Real calibrations first, synthetic ones labelled ([`REAL_CALIBRATION.md`](REAL_CALIBRATION.md)) |
+| README, report, freeze: β = 10 | Raises predicted success | In simulated fidelity on real calibrations the gain cannot be told from zero ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)) |
+| README, report | Random circuits: no detectable difference to SABRE | A small loss on the independent test set |

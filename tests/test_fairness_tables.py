@@ -6,6 +6,7 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
+import central_tables as central
 import fairness_tables as t
 
 HEADLINE = next(iter(t.current()))                            # the independent test set as soon as it has results
@@ -21,10 +22,14 @@ def intervals():
     """Every interval of the result files, written with two and with four decimals."""
     tables = [r for which in ("development", *t.current()) for r in t.rows(f"{which}_comparisons") + t.rows(f"{which}_effort")] + t.rows("selection_bias")
     tables += t.rows("independent_bias") + t.rows("unseen_cubic_graphs") if HEADLINE == "independent" else []
+    tables += central.rows("results/real_calibration/comparisons.csv") + central.rows("results/real_calibration/ratio.csv") + central.rows("results/esp_validation/comparisons.csv")
     for r in tables:
         for low in (k for k in r if k.endswith("_low") and r[k]):
             for places in (2, 4):
                 yield f"[{t.signed(r[low], places)}, {t.signed(r[low[:-3] + 'high'], places)}]".replace("+0.0000", "0.0000")
+    for r in central.rows("results/real_calibration/ratio.csv") + (t.rows("independent_ratio") if HEADLINE == "independent" else []):
+        if r["ratio_low"] and r["ratio_high"] not in ("", "inf"):
+            yield f"[{float(r['ratio_low']):.1f}, {float(r['ratio_high']):.1f}]"
 
 
 @pytest.mark.parametrize("test, path", t.current().items())

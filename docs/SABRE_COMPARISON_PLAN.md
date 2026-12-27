@@ -500,3 +500,8 @@ Nothing in sections 10 and 11 was changed after the runs. The t|ket⟩ rule in 1
 original 34 circuits (medians −1.00 and −1.00) and on all 212 (−0.50 and −1.00). The reproduction check in
 11.2 found 0 differences. Every row passed verification. Results, including the ones that go against
 CANDOR, are in [`EXPANDED_SAMPLE.md`](EXPANDED_SAMPLE.md).
+
+---
+
+**Added on 27 December 2026.** The ESP values in this document were later checked against density-matrix simulation. ESP is too optimistic, it ranks circuits correctly, and it overstates the gain from error rates in
+the routing cost (β). See [`ESP_VALIDATION.md`](ESP_VALIDATION.md). Nothing above was changed.

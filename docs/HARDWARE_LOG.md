@@ -468,3 +468,8 @@ At the day-3 calibration, couplers **32-33, 71-72 and 72-73 each report a two-qu
 0.999**, which looks like a placeholder or a non-operational coupler rather than a measurement.
 **None of the six circuits uses any of them** on either router. They are recorded here only so
 that a later reader does not mistake them for an error in the noise model.
+
+---
+
+**Added on 27 December 2026.** The ESP values in this document were later checked against density-matrix simulation. ESP is too optimistic, it ranks circuits correctly, and it overstates the gain from error rates in
+the routing cost (β). See [`ESP_VALIDATION.md`](ESP_VALIDATION.md). Nothing above was changed.

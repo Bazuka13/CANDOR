@@ -61,3 +61,11 @@ Changes after it go to v0.3.
 | C1. Noise-aware admissible heuristic | Done and tested; not the default (`docs/C1_RESULT.md`) |
 | C4. Better fallback | Done differently: finish the 100 most advanced states (`docs/FALLBACK_EXPERIMENT.md`) |
 | C2, C3, C5. Fidelity cost, readout, idle decoherence | Not done; future work |
+
+## Update, 27 December 2026
+
+- **C6 changed its question.** The hardware series no longer compares β = 10 with β = 0. It compares the scored placement with the greedy one, on `ibm_fez`, with a different circuit for every measurement. The reason and the power calculation are in
+  `docs/HARDWARE_PREREG_V3.md`, sections 10 and 11. Still not sent.
+- **The scored placement is the first candidate for v0.3.** It is implemented and measured, and not the default (`docs/DECISIONS.md` D-82). Making it the default needs another test set. Its gain depends strongly on the device and the day (`docs/REAL_CALIBRATION.md`, section 11).
+- **Commutation of an RZZ interaction that is already written as CX, RZ, CX is not recognised.** Almost all of the lead on QAOA comes from commuting gates (`docs/INDEPENDENT_TEST_SET.md`), so this is the change to the router with the clearest expected use.
+- **C5 has a reason now.** ESP leaves out decoherence, and this is where it is wrong about β (`docs/ESP_VALIDATION.md`).

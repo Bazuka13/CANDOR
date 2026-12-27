@@ -4,7 +4,7 @@
 """
 from __future__ import annotations
 
-import csv, os, sys
+import csv, json, os, sys
 from functools import lru_cache
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -130,8 +130,78 @@ def coupler_errors():
     return table(["Device", "Couplers", "Median error", "Mean error", "90th ÷ 10th percentile"], [[r["device"].replace("ibm_fez", "`ibm_fez`").replace("ibm_kingston", "`ibm_kingston`"), r["couplers"], f"{100 * float(r['median_error']):.2f}%", f"{100 * float(r['mean_error']):.2f}%", f"{float(r['spread_90_over_10']):.1f}"] for r in rows(f"{REAL}/devices.csv")])
 
 
+POWER, RULE = "results/hardware_v3/power.json", "predicted gain of 0.05 or more"
+DESIGNS = (("first_plan", "Same circuits every day"), ("first_plan_four_times_the_shots", "The same, four times the shots"), ("first_plan_six_days", "The same, six days"), ("final_plan", "**Different circuits every day**"),
+           ("final_plan_half_the_circuits", "The same, if only half of the circuits are found"), ("final_plan_no_shrinkage", "The same, if the full prediction held"), ("final_plan_half_the_prediction", "The same, if only half of the prediction held"),
+           ("final_plan_jobs_vary_as_on_day_3", "The same, if jobs vary as much as on day 3"))
+
+
+def power_file():
+    with open(os.path.join(ROOT, POWER), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def power_effect(device, comparison="placement: scored - greedy", rule=RULE):
+    return power_file()["devices"][device]["effects"][f"{comparison} | {rule}"]
+
+
+def power_designs(device, metric="hellinger", **which):
+    effect = power_effect(device, **which)[metric]
+    yield "| Design | Circuits × days × shots | Predicted difference | Smallest detectable difference | Power | Circuits needed for 80% | QPU-seconds, estimate |"
+    yield "|---|---:|---:|---:|---:|---:|---:|"
+    for key, name in DESIGNS:
+        d = effect[key]
+        yield (f"| {name} | {d['circuits']} × {d['days']} × {d['shots']:,} | {signed(d['predicted'], 4)} | {d['detectable']:.4f} | {100 * d['power']:.0f}% | "
+               f"{format(d['circuits_needed'], ',') if d['circuits_needed'] else 'more than 100,000'} | {d['qpu_seconds_estimate']:.0f} |")
+
+
+def power_widths(device):
+    yield "| Width | Circuits | Hellinger: shot noise of one score | Hellinger: smallest difference for one circuit | Linear: shot noise of one score | Linear: smallest difference for one circuit |"
+    yield "|---:|---:|---:|---:|---:|---:|"
+    for n, w in power_file()["devices"][device]["widths"].items():
+        yield f"| {n} | {w['circuits']} | " + " | ".join(f"{w[m]['shot_noise_se_of_one_score']:.4f} | {w[m]['smallest_difference_for_one_circuit_in_one_job']:.4f}" for m in ("hellinger", "linear")) + " |"
+
+
+def power_shrinkage():
+    yield "| Device | Circuits | Pairs of days and circuits | Gain on the day of planning | Same routes, next day's calibration | Share kept | Lowest and highest day | Still positive |"
+    yield "|---|---|---:|---:|---:|---:|---:|---:|"
+    for name, d in power_file()["devices"].items():
+        for label in ("chosen by the rule", "all circuits"):
+            r = d["shrinkage"][label]
+            if not r["pairs"]:
+                yield f"| `{name}` | {label.capitalize()} | 0 | – | – | – | – | – |"
+                continue
+            yield (f"| `{name}` | {label.capitalize()} | {r['pairs']} | {signed(r['planned_gain'], 4)} | {signed(r['gain_with_next_calibration'], 4)} | {100 * r['share_kept']:.0f}% | "
+                   f"{100 * r['smallest_and_largest_day'][0]:.0f}% to {100 * r['smallest_and_largest_day'][1]:.0f}% | {100 * r['share_still_positive']:.0f}% |")
+
+
+DAILY = "results/hardware_v3/power_daily.csv"
+
+
+def daily_gains():
+    """The gain of the scored placement on each stored calibration, QAOA circuits of the independent test set."""
+    yield "| Calibration | `ibm_fez`: gain in ESP | Circuits with a gain of 0.05 or more | `ibm_kingston`: gain in ESP | Circuits with a gain of 0.05 or more |"
+    yield "|---|---:|---:|---:|---:|"
+    of = {d: [r for r in rows(DAILY) if r["device"] == d and r["comparison"] == "scored - greedy placement"] for d in ("ibm_fez", "ibm_kingston")}
+    for pair in zip(*of.values()):
+        cells = [f"{value(r, 'esp_mean')}{' (same coupler errors as the day before)' if r['coupler_errors_unchanged_since_the_day_before'] == 'True' else ''} | {r['circuits_with_a_clear_gain']} of {r['circuits']}" for r in pair]
+        if pair[0]["calibration"][:10] != pair[1]["calibration"][:10]:
+            raise ValueError("the two devices are listed on different days")
+        yield f"| {pair[0]['calibration'][:10]} | {cells[0]} | {cells[1]} |"
+
+
+def daily_latest():
+    """Both uses of the error rates on the latest calibration, in both measures."""
+    yield "| Device, calibration of 27 December 2026 | Comparison | ESP | Simulated fidelity |"
+    yield "|---|---|---:|---:|"
+    for device in ("ibm_fez", "ibm_kingston"):
+        for name, label in (("Scored minus greedy placement", "scored - greedy placement"), ("β = 10 minus β = 0", "beta 10 - beta 0")):
+            r = [r for r in rows(DAILY) if r["device"] == device and r["comparison"] == label][-1]
+            yield f"| `{device}` | {name} | {value(r, 'esp_mean')} | {value(r, 'state_fidelity_mean')} |"
+
+
 SECTIONS = {"docs/ESP_VALIDATION.md": [esp_predictors, esp_comparisons, lambda: esp_comparisons("Heron"), lambda: esp_comparisons(family="qaoa")],
-            "docs/REAL_CALIBRATION.md": [real_gains, lambda: real_gains("qaoa"), lambda: real_gains("random"), real_ratios, real_layouts, shares, coupler_errors]}
+            "docs/REAL_CALIBRATION.md": [real_gains, lambda: real_gains("qaoa"), lambda: real_gains("random"), real_ratios, real_layouts, shares, coupler_errors, daily_gains, daily_latest]}
 
 
 def main():

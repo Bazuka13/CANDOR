@@ -1,8 +1,8 @@
 # Freeze v0.2: the configuration of the paper
 
-**Status: prepared on 26 December 2026, NOT TAGGED.** The tag is the owner's decision. Section 6 has the exact command.
+**Status: prepared on 26 December 2026, numbers updated on 27 December 2026, NOT TAGGED.** The tag is the owner's decision. Section 6 has the exact command.
 
-All numbers here are simulation on synthetic calibration data.
+All numbers here are simulation. Section 2 says for each table whether the calibrations are real or synthetic.
 
 ## 1. The configuration
 
@@ -15,14 +15,15 @@ These are the defaults of `candor.route()`. They are stored as `FROZEN_V0_2` in 
 | Heuristic (`heuristic`) | `"hop"`: largest (distance − 1) over the gates that are ready | The tighter bounds are valid but bring nothing on top of the new fallback |
 | Fallback selection (`handover`) | `"best-finish"`: complete the 100 open states with the most two-qubit gates done, keep the cheapest route | Best of five pre-registered rules ([`FALLBACK_EXPERIMENT.md`](FALLBACK_EXPERIMENT.md)) |
 | k for that rule (`BEST_FINISH_K`) | 100 | Fixed before the fallback experiment. The effort grid later measured 1, 5 and 20 as well, and nothing was chosen from it |
-| `beta` | 10 | Chosen by a rule written before the run: +0.0060 [+0.0038, +0.0085] in ESP on the development set. The fresh set agrees (+0.0203 [+0.0142, +0.0264]). It costs 0.28 SWAPs there |
+| `beta` | 10 | The owner's decision. Chosen by a rule written before the run, on ESP with synthetic calibrations: +0.0060 [+0.0038, +0.0085] on the development set, +0.0076 [+0.0049, +0.0104] on the independent one. **On real calibrations the gain in simulated fidelity cannot be told from zero** (+0.0005 [−0.0011, +0.0019]) |
 | `weight` | 1.0 | Above 1 the search loses its guarantee |
 | `restrict_swaps` | `True` | Only SWAPs that touch a waiting gate are considered |
 | `max_nodes` | 20,000 | The only bound on the search. No time limit |
 | `placement`, `region` | `"greedy"`, `False` | The owner kept this placement on 27 December 2026 (section 5). Full 68-qubit device |
 
 **Seeds.** The 212 development circuits and their seeds are in `results/expanded_matrix/seed_list.csv`, routed on
-calibration seeds 0 and 1 of `heavy_hex(3, 3)`. The 212 fresh circuits are in `results/fresh_set/seed_list.csv`, routed on calibration seeds 2 and 3.
+calibration seeds 0 and 1 of `heavy_hex(3, 3)`. The 212 circuits of the first test set are in `results/fresh_set/seed_list.csv`, routed on calibration seeds 2 and 3. The 210 held-out circuits and the 5 deterministic ones of the independent
+test set are in `results/independent_set/seed_list.csv`, routed on calibration seeds 4 and 5 and on the snapshots of `ibm_fez` and `ibm_kingston`.
 The scripts refuse to run if a circuit no longer matches its hash in those lists. Bootstrap seed: 20261222, 2,000 resamples. SABRE seed 42, 5 trials.
 
 **Environment.** `requirements.lock.txt` on Python 3.12. The t|ket⟩ rows also need `pytket` 2.18.6, which is not in
@@ -30,50 +31,87 @@ the lock file.
 
 ## 2. Final headline numbers
 
-**Quote these together or not at all.** Added SWAPs per circuit, CANDOR minus SABRE, mean [95% CI]. Negative favours CANDOR. The configuration was
-fixed on the development set and then run once on the fresh test set. **The fresh column is the headline.**
+**Quote these together or not at all.** The configuration was fixed on the development set and then run once on the independent test set ([`INDEPENDENT_TEST_SET.md`](INDEPENDENT_TEST_SET.md)).
+The first test set (26 December, −1.33 SWAPs) is no longer the headline, because 53 of its 60 QAOA graphs repeat development graphs.
 
-| CANDOR minus SABRE, added SWAPs per circuit | Fresh test set, 420 pairs | Development set, 418 pairs |
+**2.1 The central claim: error rates belong in the placement.** Real calibrations of `ibm_fez` and `ibm_kingston`:
+
+| Where error rates are used (420 pairs, real calibrations, simulation) | Predicted success (ESP) | Simulated fidelity |
 |---|---:|---:|
-| Same placement, SABRE at its 5 trials (**headline**) | −1.33 [−2.09, −0.45] | −1.31 [−2.08, −0.41] |
-| Same placement, same time per circuit | −1.03 [−1.80, −0.15] | −1.05 [−1.85, −0.12] |
-| Same placement, 5 candidates each | −0.68 [−1.55, +0.34] | −0.72 [−1.59, +0.28] |
-| **Each from its own placement** | +2.30 [+1.56, +3.19] | +2.01 [+1.21, +2.95] |
-| Each from its own placement, SABRE with Qiskit's level-0 heuristic | +1.21 [+0.46, +2.11] | +0.90 [−0.03, +1.93] |
-| Both from SABRE's placement | +0.21 [−0.26, +0.76] | +0.21 [−0.21, +0.70] |
-| Random circuits, same placement | +0.35 [−0.05, +0.78] | +0.26 [−0.16, +0.71] |
-| Random circuits with 10 qubits, same placement | +2.18 [+0.90, +3.67] | +2.58 [+1.12, +4.17] |
+| **In the placement:** scored by expected fidelity, against the greedy placement in use | **+0.0359 [+0.0296, +0.0432]** | **+0.0351 [+0.0288, +0.0424]** |
+| **In the routing cost:** β = 10 against β = 0 | +0.0015 [+0.0006, +0.0025] | +0.0005 [−0.0011, +0.0019] |
 
-Both routers, all from CANDOR's placement, fresh test set:
+- **The ratio** is 23.7 [14.2, 62.7] in ESP. In simulated fidelity there is no number, because the routing gain may be zero; the placement gain is at least 18 times larger.
+- **The size of the placement gain depends on the device and on the day.** The two calibrations above are stored snapshots. On the eight daily calibrations from 20 to 27 December 2026, the gain in ESP on 59 QAOA circuits was +0.0095 to +0.1080 on `ibm_fez` and only +0.0020 to +0.0071 on `ibm_kingston`.
+- **The frozen router uses the greedy placement,** so it does not contain the first gain. The idea is t|ket⟩'s [R28] and Murali et al.'s [R7].
+- On synthetic calibrations ESP gives +0.1050 [+0.0854, +0.1252] and +0.0076 [+0.0049, +0.0104], a ratio of 13.8 [9.9, 21.3]. Those couplers are several times worse ([`REAL_CALIBRATION.md`](REAL_CALIBRATION.md), section 9).
+- How far ESP can be trusted: [`ESP_VALIDATION.md`](ESP_VALIDATION.md). It is too optimistic, it ranks well, and it does not support the β gain.
+
+**2.2 CANDOR against SABRE, every condition.** Added SWAPs per circuit, CANDOR minus SABRE, mean [95% CI]. Negative favours CANDOR. **Synthetic calibrations.**
+
+| CANDOR minus SABRE, added SWAPs per circuit | Independent test set, 420 pairs | Development set, 414 pairs |
+|---|---:|---:|
+| Same placement, SABRE at its 5 trials (**headline**) | −1.66 [−2.33, −1.00] | −1.30 [−2.06, −0.40] |
+| Same placement, same time per circuit | −1.26 [−1.92, −0.61] | −1.04 [−1.82, −0.08] |
+| Same placement, 5 candidates each | −0.90 [−1.62, −0.18] | −0.70 [−1.54, +0.33] |
+| **Each from its own placement** | +1.68 [+0.90, +2.44] | +2.03 [+1.24, +3.00] |
+| Each from its own placement, SABRE with Qiskit's level-0 heuristic | +0.53 [−0.29, +1.32] | +0.92 [+0.00, +2.04] |
+| Both from SABRE's placement | +0.03 [−0.40, +0.46] | +0.21 [−0.20, +0.73] |
+| Random circuits, same placement | +0.43 [+0.03, +0.86] | +0.26 [−0.16, +0.71] |
+| Random circuits with 10 qubits, same placement | +2.75 [+1.38, +4.15] | +2.58 [+1.12, +4.17] |
+
+| Also part of the headline | |
+|---|---|
+| **Fallback coverage** | The search does not finish on 185 of 420 pairs (44.0%). Those routes have no A\* guarantee |
+| **Routing time** | CANDOR takes a median of 0.43 s per circuit and SABRE at 5 trials 1.8 ms: a factor of 243, and 523 for the means. CANDOR is Python and SABRE is compiled |
+| **Commutation** | Without it the difference to SABRE is +1.15 [+0.72, +1.63], so it carries the whole lead |
+
+**2.3 The three layout conditions,** synthetic calibrations:
+
+| Starting placement | Circuits | Added SWAPs, CANDOR minus SABRE | Predicted success (ESP), CANDOR minus SABRE | SWAPs |
+|---|---|---:|---:|---|
+| Both from CANDOR's | **All** | −1.66 [−2.33, −1.00] | +0.0344 [+0.0270, +0.0417] | CANDOR adds fewer SWAPs |
+| Both from CANDOR's | QAOA | −6.87 [−8.18, −5.60] | +0.0895 [+0.0776, +0.1008] | CANDOR adds fewer SWAPs |
+| Both from CANDOR's | Random | +0.43 [+0.03, +0.86] | +0.0123 [+0.0063, +0.0183] | SABRE adds fewer SWAPs |
+| Both from SABRE's | **All** | +0.03 [−0.40, +0.46] | +0.0100 [+0.0062, +0.0138] | no detectable difference |
+| Both from SABRE's | QAOA | −2.06 [−2.82, −1.40] | +0.0276 [+0.0213, +0.0343] | CANDOR adds fewer SWAPs |
+| Both from SABRE's | Random | +0.86 [+0.44, +1.35] | +0.0029 [−0.0012, +0.0071] | SABRE adds fewer SWAPs |
+| Each from its own | **All** | +1.68 [+0.90, +2.44] | +0.0711 [+0.0448, +0.0971] | SABRE adds fewer SWAPs |
+| Each from its own | QAOA | −3.19 [−4.20, −2.29] | +0.1696 [+0.1328, +0.2072] | CANDOR adds fewer SWAPs |
+| Each from its own | Random | +3.63 [+2.89, +4.46] | +0.0317 [+0.0024, +0.0621] | SABRE adds fewer SWAPs |
+
+The same on real calibrations:
+
+| Added SWAPs, CANDOR minus SABRE (420 pairs, real calibrations, simulation) | All | QAOA | Random |
+|---|---:|---:|---:|
+| Both from CANDOR's placement | −2.08 [−2.73, −1.44] | −7.25 [−8.63, −5.97] | −0.01 [−0.34, +0.35] |
+| Both from SABRE's placement | −0.11 [−0.54, +0.29] | −2.14 [−2.96, −1.47] | +0.70 [+0.33, +1.14] |
+| Each from its own placement | +1.07 [+0.36, +1.76] | −3.71 [−4.75, −2.80] | +2.98 [+2.37, +3.64] |
+
+From SABRE's placement the average hides a lead on QAOA and a loss on random circuits.
+
+**2.4 Both routers,** all from CANDOR's placement, independent test set, synthetic calibrations:
 
 | CANDOR's placement for all | Pairs | vs SABRE: W / T / L | mean [95% CI] | vs t\|ket⟩: W / T / L | mean [95% CI] |
 |---|:---:|:---:|:---:|:---:|:---:|
-| All pairs | 420 | 214 / 136 / 70 | −1.33 [−2.09, −0.45] | 253 / 123 / 44 | −2.37 [−3.06, −1.57] |
-| Search finished | 243 | 124 / 113 / 6 | −1.67 [−2.33, −0.93] | 132 / 109 / 2 | −1.98 [−2.72, −1.15] |
-| Fallback | 177 | 90 / 23 / 64 | −0.86 [−2.22, +0.65] | 121 / 14 / 42 | −2.90 [−4.05, −1.64] |
-| QAOA | 120 | 118 / 2 / 0 | −5.41 [−6.62, −4.56] | 118 / 1 / 1 | −5.94 [−7.21, −5.00] |
-| Random | 296 | 92 / 134 / 70 | +0.35 [−0.05, +0.78] | 131 / 122 / 43 | −0.90 [−1.31, −0.52] |
-| Random, 10 qubits | 60 | 8 / 27 / 25 | +2.18 [+0.90, +3.67] | 17 / 24 / 19 | +0.05 [−1.17, +1.25] |
+| All pairs | 420 | 199 / 145 / 76 | −1.66 [−2.33, −1.00] | 244 / 128 / 48 | −3.11 [−3.91, −2.38] |
+| Search finished | 235 | 107 / 125 / 3 | −1.40 [−1.80, −1.04] | 117 / 116 / 2 | −1.91 [−2.41, −1.44] |
+| Fallback | 185 | 92 / 20 / 73 | −1.98 [−3.40, −0.57] | 127 / 12 / 46 | −4.63 [−6.20, −3.21] |
+| QAOA | 120 | 112 / 8 / 0 | −6.87 [−8.18, −5.60] | 112 / 8 / 0 | −8.64 [−10.34, −6.99] |
+| Random | 300 | 87 / 137 / 76 | +0.43 [+0.03, +0.86] | 132 / 120 / 48 | −0.90 [−1.33, −0.48] |
+| Random, 10 qubits | 60 | 9 / 21 / 30 | +2.75 [+1.38, +4.15] | 21 / 17 / 22 | +0.27 [−0.92, +1.43] |
 
-Predicted success probability (ESP, a model value), all fresh pairs, same placement: **+0.0440 [+0.0326, +0.0540]** against SABRE and
-**+0.0517 [+0.0398, +0.0632]** against t|ket⟩.
+Predicted success (ESP), all pairs, same placement: **+0.0344 [+0.0270, +0.0417]** against SABRE and **+0.0465 [+0.0389, +0.0549]** against t|ket⟩.
 
 **What each number means:**
 
-1. **Selection bias: −0.02 SWAPs [−1.18, +1.18].** The fallback rule and β were chosen on the development set, and k was fixed before it. The fresh set shows the same lead. A bias
-   of about 1 SWAP cannot be excluded. The fresh set has new seeds and calibrations, but 53 of its 60 QAOA graphs repeat a structure and the two QFT
-   circuits repeat.
-2. **Compute budget.** The lead needs the search of up to 20,000 states and at least 20 completed routes. CANDOR takes a median of 0.52 s per circuit and SABRE at
-   5 trials 2.1 ms: a factor of 244, and 485 for the means. CANDOR is Python and SABRE is compiled.
-3. **Equal time, equal candidates.** CANDOR is ahead when SABRE gets the same time for trials from the same placement. At 5 candidates each
-   the lead is not resolved. The full effort grid is in [`FAIRNESS_TABLES.md`](FAIRNESS_TABLES.md), sections 4 and 5, and as a curve in
-   `results/fairness/fresh_effort_curve.png`.
-4. **Placement. Each from its own placement, SABRE is ahead by 2.30 SWAPs.** Against SABRE's weaker level-0 heuristic, the figure used before
-   (+0.90 [−0.03, +1.93], and +2.62 [+1.98, +3.32] on random circuits), the fresh set gives +1.21 [+0.46, +2.11]. CANDOR's predicted success
-   is higher from own placements (+0.1348 [+0.1093, +0.1597]), because its placement looks at error rates.
-5. **QAOA carries the lead over SABRE.** Random circuits show no detectable difference, and with 10 qubits CANDOR loses.
-6. **The search does not finish on 177 of 420 pairs.** Those routes have no A\* guarantee.
-7. The improved fallback is engineering and is not described as new. Scoring placements by fidelity is not part of this configuration.
+1. **Selection bias, QAOA: −1.76 [−3.19, −0.24] SWAPs,** test set minus development set. The lead did not shrink. It is larger because the graphs are denser: −42.1% here and −36.3% in development. Random circuits: +0.17 [−0.42, +0.79].
+   **The check covers QAOA and random circuits only.** QFT and GHZ have no random seed and are development results.
+2. **Effort.** At equal time per circuit the difference is −1.26 [−1.92, −0.61], and at 5 candidates each −0.90 [−1.62, −0.18]. The full effort grid is in [`INDEPENDENT_TABLES.md`](INDEPENDENT_TABLES.md), sections 4 and 5, and as a curve in
+   `results/fairness/independent_effort_curve.png`.
+3. **Placement.** Each from its own placement, SABRE adds 1.68 fewer SWAPs and CANDOR has the higher predicted success (+0.0711 [+0.0448, +0.0971]), because its placement looks at error rates.
+4. **QAOA carries the lead over SABRE.** Random circuits are a small loss, and with 10 qubits a clear one.
+5. The improved fallback is engineering and is not described as new. Scoring placements by fidelity is not part of this configuration.
 
 **Development set,** from `results/freeze_v0.2/headline.csv` and equal to `results/fairness/development_comparisons.csv`:
 
@@ -122,13 +160,13 @@ fairness checks and gave the same numbers as `python scripts/freeze_comparison.p
 
 ## 5. The owner's decisions before tagging
 
-1. **The placement: decided on 27 December 2026. The current one stays** (`DECISIONS.md` D-82). A placement scored by expected fidelity raises predicted success by 0.1444 [+0.1268, +0.1610] and saves 0.46 SWAPs [−0.72, −0.21]
-   (`FAIRNESS_EXPERIMENTS.md`, section 15). It is not in this freeze. Adopting it would change every number in section 2 and the prepared hardware
-   series, and would need another fresh test set. The idea is t|ket⟩'s and Murali et al.'s.
+1. **The placement: decided on 27 December 2026. The current one stays** (`DECISIONS.md` D-82). A placement scored by expected fidelity raises the simulated fidelity by +0.0351 [+0.0288, +0.0424] on real calibrations, and ESP by +0.1050 [+0.0854, +0.1252] on
+   synthetic ones. It is reported as a measured variant and is not in this freeze. Adopting it would change every number in section 2 and would need another test set. The idea is t|ket⟩'s and Murali et al.'s.
+   The prepared hardware series compares the two placements ([`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md)).
 2. **Setting the tag: open.** The plan is `v0.2-results` on 4 January 2027 (`FUTURE_CHANGES.md`, update of 26 December 2026). It would be the first
    results tag. The owner sets it.
 
-β is no longer open. The rule decided it.
+β stays 10, by the owner's decision of 27 December 2026.
 
 ## 6. The tag command
 

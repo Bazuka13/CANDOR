@@ -286,3 +286,17 @@ Data: `results/fairness/development_candor.csv` and `development_comparisons.csv
   ([`FAIRNESS_EXPERIMENTS.md`](FAIRNESS_EXPERIMENTS.md), section 15).
 
 Data: `results/fairness/fresh_candor.csv` and `fresh_comparisons.csv`.
+
+## 15. Added on 27 December 2026: the β gain does not survive a better measure
+
+Nothing above is changed. Two later checks look at the same comparison, β = 10 minus β = 0:
+
+| Check | ESP | Simulated fidelity |
+|---|---:|---:|
+| Synthetic calibration, up to 8 qubits, Eagle times ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)) | +0.0082 [+0.0047, +0.0117] | +0.0018 [−0.0012, +0.0050] |
+| Synthetic calibration, up to 8 qubits, Heron times (same) | +0.0082 [+0.0047, +0.0117] | +0.0043 [+0.0017, +0.0071] |
+| Real calibrations of `ibm_fez` and `ibm_kingston` ([`REAL_CALIBRATION.md`](REAL_CALIBRATION.md)) | +0.0015 [+0.0006, +0.0025] | +0.0005 [−0.0011, +0.0019] |
+
+**On real calibrations the gain cannot be told from zero** once decoherence is simulated. ESP has no term for time, and β = 10 adds SWAPs, which take time. This agrees with what the authors of t|ket⟩ report (section 11).
+β stays 10 by the owner's decision, because every result was made with it. No measure shows harm over all circuits. On QAOA circuits with Eagle times the simulated difference is
+slightly negative (−0.0059 [−0.0117, −0.0001]).

@@ -1066,3 +1066,28 @@ minutes end to end. The measured time is 14.5 minutes, so it now says about 15. 
 the headline numbers and the prepared hardware series stay as they are. The scored placement stays in the documents as a measured
 simulation result, credited to t|ket⟩ and Murali et al. The tag itself is still open: `v0.2-results`, planned
 for 4 January 2027 in `docs/FUTURE_CHANGES.md`, set by the owner.
+
+**D-83. The central claim is now placement against routing (27 Dec 2026).** Decided by the owner. The comparison with SABRE becomes supporting evidence. On the error
+rates of `ibm_fez` and `ibm_kingston`, over 420 pairs in simulation, a placement scored by expected fidelity gains +0.0351 [+0.0288, +0.0424] in simulated fidelity, and the noise term in
+the routing +0.0005 [−0.0011, +0.0019] (`results/real_calibration/comparisons.csv`). The frozen router keeps the greedy placement (D-82) and β = 10.
+
+**D-84. The headline test set is replaced (27 Dec 2026).** 53 of the 60 QAOA graphs of the first test set repeat a development graph, so D-77's "no selection bias is detectable" did not test the family that carries
+the lead. A new set of 210 circuits without any repeat, also up to renamed qubits, was committed before it was routed and routed once. The QAOA lead did not shrink. QFT and GHZ have no seed, so they stay development results.
+Record: `docs/INDEPENDENT_TEST_SET.md`.
+
+**D-85. One sentence of the new claim was not adopted as worded (27 Dec 2026).** The task text said that from a strong placement the routing makes no detectable difference and that CANDOR's advantage appears only on the
+weaker layout. Over all circuits the average from SABRE's placement is indeed not distinguishable from zero. By family it is not a null: CANDOR leads on QAOA and loses on random circuits, and the two cancel. The same holds in all three
+sets of circuits. The documents therefore state the result per family.
+
+**D-86. ESP is reported as optimistic, and one comparison is no longer supported by it (27 Dec 2026).** Checked against density-matrix simulation (`docs/ESP_VALIDATION.md`), ESP is above the simulated fidelity on most circuits and
+ranks them well. The gain of β = 10 does not hold in simulated fidelity. No frozen ESP value was changed, and every document that quotes ESP now points to the check. A test enforces that.
+
+**D-87. Headline error-rate figures come from real calibrations (27 Dec 2026).** Synthetic figures are kept and labelled, because their coupler errors are several times larger than on current devices. The ratio of the two gains
+is not claimed to be larger on real calibrations: the intervals overlap.
+
+**D-88. Timing passes are kept only from a quiet machine (27 Dec 2026).** Windows sometimes parks most processor cores, which makes one pass several times slower than the next. Every two seconds a check measures which share of 50 ms a core was really given to
+a thread, with the cycle counter. A pass is thrown away if more than 5% of the checks see less than 80%. A calm machine shows about 2%, a crowded one 100%. The first version of the check used the ordinary processor-time clock, which moves in steps of 15.6 ms and gave
+false alarms. It was replaced, and the limit set, before any pass was read. Both routers are timed in the same pass, so a slow pass cannot favour one of them.
+**One exception to the letter of this rule, decided before the SWAP results of the run were read.** The first equal-time run had 50 slow checks in 790 and was thrown away automatically. 24 of them came after the timing had ended, while several
+workers checked the routes. In the timed part it was 26 of about 676 (3.8%), so the run is kept. A second run was stopped early, because it was already over the limit. The remaining slow moments can only cost SABRE and t|ket⟩ a few trials, which favours CANDOR slightly.
+The tracing measurement was rejected three times by the same rule, so the "4-8x" slowdown stays an estimate and is labelled as one.

@@ -361,3 +361,13 @@ python scripts/plot_fairness.py development fresh
 The same run commands with `--set fresh` made the fresh results. `routes --set fresh` refuses to run while those exist. Times depend on the machine,
 and with them the number of trials in the equal-time runs. That number is stored for every circuit. The laptop slept from 18:50 to 22:28 during the
 routing of the fresh set. Routes do not depend on time, and the timing passes began afterwards and were not interrupted.
+
+## 19. Added on 27 December 2026: this test set no longer carries the headline
+
+Nothing above is changed. Two weaknesses were found after the run:
+
+- **The QAOA circuits were not independent.** 53 of the 60 graphs repeat a development graph, and so do both QFT circuits. The estimate of selection bias in section 13
+  therefore did not test the family that carries the lead. A test set without such repeats was generated and run once: [`INDEPENDENT_TEST_SET.md`](INDEPENDENT_TEST_SET.md). The lead on QAOA
+  held there.
+- **All ESP values above come from synthetic calibrations,** whose coupler errors are several times larger than on current devices. The comparison of placement and routing was repeated with the error rates of
+  `ibm_fez` and `ibm_kingston`: [`REAL_CALIBRATION.md`](REAL_CALIBRATION.md). The β gain of section 16 cannot be told from zero there in simulated fidelity, and ESP overstates it ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)).
