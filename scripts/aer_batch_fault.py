@@ -17,7 +17,7 @@ from qiskit_aer import AerSimulator  # noqa: E402
 from qiskit_aer.noise import NoiseModel, thermal_relaxation_error  # noqa: E402
 
 OUT = "results/hardware_v3/simulator_fault.json"
-DAY3 = "results/hardware_v3/dry_run/dryrun-day3_executed.qpy"
+DAY3 = "results/hardware_v3/superseded_beta_design/dry_run/dryrun-day3_executed.qpy"
 
 
 def ones(n):

@@ -127,9 +127,9 @@ def example(extra_swap):
 
 def pubs():
     out = []
-    for cost, extra in (("beta10", False), ("beta0", True)):
+    for placement, extra in (("scored", False), ("greedy", True)):
         c, ends = example(extra)
-        out.append((c, dict(circuit="x", cost=cost, l2p_final=ends, **run.identity(c))))
+        out.append((c, dict(circuit="x", placement=placement, l2p_final=ends, **run.identity(c))))
     logical = QuantumCircuit(3)
     logical.h(0), logical.cx(0, 1), logical.rx(0.4, 2), logical.cx(1, 2)
     return [c for c, _ in out], [p for _, p in out], Statevector(logical).probabilities_dict()
@@ -153,7 +153,7 @@ def test_wrong_bit_order_and_wrong_circuit_are_caught():
 
 
 @pytest.mark.parametrize("low, high, expected", [
-    (0.001, 0.03, "THE COST HELPS"), (-0.03, -0.001, "THE COST HURTS"), (-0.004, 0.006, "NULL"),
+    (0.001, 0.03, "THE SCORED PLACEMENT HELPS"), (-0.03, -0.001, "THE SCORED PLACEMENT HURTS"), (-0.004, 0.006, "NULL"),
     (-0.02, 0.02, "NULL"), (-0.004, 0.021, "INCONCLUSIVE"), (None, None, "INCONCLUSIVE")])
 def test_outcomes_are_the_pre_registered_ones(low, high, expected):
     assert analyse.outcome(low, high).startswith(expected)
@@ -191,15 +191,31 @@ def test_rejected_counts_are_still_saved(tmp_path):
 
 
 def test_no_planned_circuit_could_trip_the_guard():
-    """The likeliest ideal outcome of every planned circuit is far below the guard's share."""
+    """The likeliest ideal outcome of every planned circuit is at most half the guard's share."""
     with open(run.PLAN, encoding="utf-8") as f:
         planned = [e["circuit"] for family in json.load(f)["candidates"].values() for e in family]
-    builders = {e["name"]: e["build"] for e in run.expanded_set()}
-    assert len(planned) == 78
-    assert max(max(analyse.ideal_distribution(builders[name]()).values()) for name in planned) < 0.15 + 5e-3
+    builders = {e["name"]: e["build"] for e in run.independent_set()}
+    assert len(planned) == 74 and len(set(planned)) == 74
+    assert max(max(analyse.ideal_distribution(builders[name]()).values()) for name in planned) <= run.COLLAPSED_SHARE / 2
 
 
 def test_the_dry_run_sends_one_circuit_per_call():
     """Several circuits in one simulator call can come back wrong (KNOWN_ISSUES K-33)."""
     with open(run.__file__, encoding="utf-8") as f:
         assert "[send_job([c]).result()[0] for c in circuits]" in f.read()
+
+
+def test_both_versions_differ_in_the_placement_only():
+    """One planned circuit on FakeFez: the frozen router for both, two different starting placements, and both identified."""
+    fake = pytest.importorskip("qiskit_ibm_runtime.fake_provider")
+    backend = fake.FakeFez()
+    hw, _ = run.usable_device(backend)
+    with open(run.PLAN, encoding="utf-8") as f:
+        entry = json.load(f)["candidates"]["qaoa"][3]
+    build = next(e["build"] for e in run.independent_set() if e["name"] == entry["circuit"])
+    pair, reason = run.build_pair(entry, build, hw, backend)
+    assert reason == "" and [p["placement"] for p in pair] == ["scored", "greedy"]
+    assert {p["method"] for p in pair} == {"A*-noise+comm"} and pair[0]["l2p_initial"] != pair[1]["l2p_initial"]
+    ideal = analyse.ideal_distribution(build())
+    for i, p in enumerate(pair):
+        assert analyse.check_pub(i, p["native"], pair, ideal) == pytest.approx(1)

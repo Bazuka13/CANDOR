@@ -2,7 +2,7 @@
 
 One point per effort setting, three routers, two time axes. The median time hides CANDOR's completion step, which only
 runs on the pairs where the search does not finish, so the mean is shown beside it.
-Usage: python scripts/plot_fairness.py development [fresh]
+Usage: python scripts/plot_fairness.py development fresh independent
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 OUT = "results/fairness"
 INK, QUIET, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
 SERIES = {"candor": ("CANDOR, k routes completed", "#257de0"), "sabre": ("SABRE, trials", "#f47230"), "tket": ("t|ket⟩, lookahead", "#00b894")}
-SETS = {"development": "development set", "fresh": "fresh test set"}
+SETS = {"development": "development set", "fresh": "fresh test set", "independent": "independent test set"}
 
 
 def seconds(x, _):

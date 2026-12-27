@@ -1315,6 +1315,12 @@ Aer. `candor/quantum_eval.py` sends one circuit per call, so no published simula
 or has more than half its shots on one outcome. The largest such share expected in this series is 0.149. The error is
 raised, not asserted, so `python -O` keeps it. It comes after the counts are saved, so a paid result is never lost.
 
+**Status, 27 December 2026: open.** The guard stays. We searched for a public description and found none. The closest pages are
+[Aer pull request 2120](https://www.github.com/Qiskit/qiskit-aer/pull/2120), which fixes how the V2 primitives store the `method` option,
+and the [Aer release notes](https://qiskit.github.io/qiskit-aer/release_notes.html), where version 0.18.3 lists a fix to the conversion of
+noise models to superoperators. **Neither describes this fault, and neither is offered as its explanation.** Whether a version after 0.18.2 behaves
+differently has not been tried, because the project pins 0.18.2.
+
 ## Status roll-up, 19 December 2026 (supersedes the earlier roll-ups in this file)
 
 The previous roll-up ("Open issues after this branch: K-14 only, plus the partially-closed K-13")

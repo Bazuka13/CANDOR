@@ -27,12 +27,15 @@ from qiskit import QuantumCircuit, qpy  # noqa: E402
 from candor.circuit import prepare_circuit  # noqa: E402
 from candor.hardware import Hardware, from_backend  # noqa: E402
 from candor.pipeline import FROZEN_V0_2, build_routed_circuit, route  # noqa: E402
+from candor.placement import greedy_placement, scored_placement  # noqa: E402
+from candor.circuit import DependencyDAG  # noqa: E402
 from ibm_test_job import _calibration_timestamp, _git_commit, _to_native, _with_measurements  # noqa: E402
-from scripts.expanded_set import expanded_set, fingerprint  # noqa: E402
+from scripts.expanded_set import fingerprint  # noqa: E402
+from scripts.independent_set import independent_set  # noqa: E402
 
 DIR, TAG = "results/hardware_v3", "v0.2-results"
 PLAN = f"{DIR}/circuits.json"
-COSTS = {"beta10": "A*-noise+comm", "beta0": "A*-hop+comm"}
+METHOD, PLACEMENTS = "A*-noise+comm", {"scored": scored_placement, "greedy": greedy_placement}      # the frozen router for both
 DEAD, ORDER_SEED = 0.5, 20270100
 SIMULATOR_SEED = 20270101
 COLLAPSED_SHARE = 0.5                                       # one outcome above this share: a fault, not a result
@@ -64,32 +67,30 @@ def identity(circuit):
 
 
 def build_pair(entry, build, hw, backend):
-    """Both versions of one circuit, or the reason why it cannot be used today."""
+    """One circuit from both placements, or the reason why it cannot be used today."""
     circuit = build()
     assert fingerprint(prepare_circuit(circuit)) == entry["gate_list_sha256_16"], f"{entry['circuit']} no longer matches {PLAN}"
-    pair = []
-    for cost, method in COSTS.items():
-        res, info = route(circuit, hw, method=method, **FROZEN_V0_2)
-        if res.fallback:
-            return None, f"search did not finish ({cost})"
+    pair, dag = [], DependencyDAG(prepare_circuit(circuit))
+    layouts = {name: place(dag, hw) for name, place in PLACEMENTS.items()}
+    if layouts["scored"] == layouts["greedy"]:
+        return None, "both placements are the same"
+    for name, layout in layouts.items():
+        res, info = route(circuit, hw, method=METHOD, initial_layout=layout, **FROZEN_V0_2)
         if res.unitary_check != "passed":
-            return None, f"equivalence check {res.unitary_check} ({cost})"
+            return None, f"equivalence check {res.unitary_check} ({name})"
         on_device = lambda layout: [hw.origin[p] for p in layout]           # from here on, the device's own numbers
         routed = QuantumCircuit(backend.num_qubits)
         routed.compose(build_routed_circuit(res, info), hw.origin, inplace=True)
         native = _to_native(_with_measurements(routed, tuple(on_device(res.l2p_final))), backend)
         seen = identity(native)
         error = {f"{hw.origin[u]}-{hw.origin[v]}": hw.err(u, v) for u, v in hw.edges}
-        pair.append(dict(circuit=entry["circuit"], distinct_problem=entry["distinct_problem"], n_qubits=entry["n_qubits"], cost=cost, method=method,
-                         swaps=res.swaps, predicted_esp=round(res.esp, 6), l2p_initial=on_device(res.l2p_init), l2p_final=on_device(res.l2p_final),
+        pair.append(dict(circuit=entry["circuit"], distinct_problem=entry["distinct_problem"], n_qubits=entry["n_qubits"], placement=name, method=METHOD,
+                         search_finished=not res.fallback, swaps=res.swaps, predicted_esp=round(res.esp, 6), l2p_initial=on_device(res.l2p_init), l2p_final=on_device(res.l2p_final),
                          unitary_check=res.unitary_check, worst_coupler_error=round(max(error[c] for c in seen["couplers"]), 6),
                          **seen, native=native))
     a, b = pair
-    if a["l2p_initial"] != b["l2p_initial"]:
-        raise RuntimeError(f"{entry['circuit']}: the two versions start from different layouts")
     if all(a[k] == b[k] for k in ("native_ops", "native_depth", "measured_qubits", "couplers")):
-        same = a["instructions_sha256_16"] == b["instructions_sha256_16"]
-        return None, "both costs gave the same route" if same else "same gates on the same couplers, cannot be told apart"
+        return None, "same gates on the same couplers, cannot be told apart"
     return pair, ""
 
 
@@ -97,7 +98,7 @@ def build_day(backend, day, used):
     with open(PLAN, encoding="utf-8") as f:
         plan = json.load(f)
     hw, dead = usable_device(backend)
-    builders = {e["name"]: e["build"] for e in expanded_set()}
+    builders = {e["name"]: e["build"] for e in independent_set()}
     pairs, passed_over = [], []
     for family, wanted in plan["circuits_per_job"].items():
         found = 0
@@ -149,8 +150,8 @@ def refuse_unless_ready(day, submitted):
 def reject_collapsed(counts, label):
     """Stop if one outcome holds most of the shots, all zeros above all.
 
-    In the 78 planned circuits the likeliest ideal outcome has a probability of 0.15, and noise spreads
-    outcomes out. A share above one half is a fault of the machine or of the simulator, never a
+    In every planned circuit the likeliest ideal outcome has a probability of at most 0.25 (hw3_circuits.py), and
+    noise spreads outcomes out. A share above one half is a fault of the machine or of the simulator, never a
     result (KNOWN_ISSUES K-33). Raised, not asserted, so that `python -O` keeps it.
     """
     for i, c in enumerate(counts):
@@ -223,7 +224,7 @@ def main():
     calibration = _calibration_timestamp(backend)
     print(f"backend {backend.name}, calibration {calibration}, day {args.day}, {len(pubs)} pubs x {shots} shots, couplers left out: {dead}")
     for i, p in enumerate(pubs):
-        print(f"  pub {i:2d} {p['circuit']:14s} {p['cost']:6s} swaps {p['swaps']:2d}  predicted ESP {p['predicted_esp']:.4f}  "
+        print(f"  pub {i:2d} {p['circuit']:28s} {p['placement']:6s} swaps {p['swaps']:2d}  predicted ESP {p['predicted_esp']:.4f}  "
               f"depth {p['native_depth']:3d}  cz {p['native_ops'].get('cz', 0):3d}  worst coupler {p['worst_coupler_error']:.4f}")
     for s in passed_over:
         print(f"  passed over: {s['circuit']} ({s['family']}): {s['reason']}")
