@@ -1,0 +1,4 @@
+comparison,graphs,source,pairs,distinct_graphs,swaps_mean,swaps_mean_low,swaps_mean_high
+CANDOR - SABRE,"3-regular, not in development",both test sets,22,10,-5.954545,-7.65,-4.45
+CANDOR - SABRE,"3-regular, not in development",independent test set,8,4,-5.75,-8.0,-3.75
+CANDOR - SABRE,"3-regular, not in development",first test set,14,6,-6.071429,-8.583333,-4.0

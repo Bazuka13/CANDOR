@@ -25,6 +25,7 @@ IBM_SCRIPTS = {
     "ibm_day_run.py": {"backend"},      # one planned day; submits only with --submit
     "compare_calibrations.py": {"backend"},   # read-only calibration comparison
     "router_resources.py": {"job"},     # read-only: qubits and couplers each router used
+    "hw3_devices.py": {"backends", "usage"},   # read-only: queues and calibrations of the available devices
     "hw3_run.py": {"backend", "job"},   # third series; sends only with --owner-approves-submission
 }
 
@@ -149,7 +150,7 @@ def test_service_is_used_only_for_its_one_purpose(name):
     assert used == IBM_SCRIPTS[name], f"{name}: service used for {used}, allowed {IBM_SCRIPTS[name]}"
 
 
-@pytest.mark.parametrize("name", ["analyse_ibm_job.py", "plan_hardware_runs.py"])
+@pytest.mark.parametrize("name", ["analyse_ibm_job.py", "plan_hardware_runs.py", "hw3_devices.py"])
 def test_read_only_scripts_cannot_submit(name):
     code = _code_only(_read(name))
     for forbidden in ("SamplerV2", "EstimatorV2", "Sampler(", ".run(", "Session(", "Batch("):
@@ -158,10 +159,11 @@ def test_read_only_scripts_cannot_submit(name):
 
 def test_planner_reads_only_named_quota_numbers():
     """service.usage() also returns instance and plan identifiers; they must never be read."""
-    code = _code_only(_read("plan_hardware_runs.py"))
-    for ident in ("instance_id", "plan_id", "usage_consumed_ru", "usage_limit_ru"):
-        assert ident not in code, f"planner references {ident}"
-    assert "for k in QUOTA_FIELDS if k in quota_raw" in code, "quota must be read through the allowlist"
+    for name, raw in (("plan_hardware_runs.py", "quota_raw"), ("hw3_devices.py", "raw")):
+        code = _code_only(_read(name))
+        for ident in ("instance_id", "plan_id", "usage_consumed_ru", "usage_limit_ru"):
+            assert ident not in code, f"{name} references {ident}"
+        assert f"for k in QUOTA_FIELDS if k in {raw}" in code, "quota must be read through the allowlist"
 
 
 def test_planner_identity_ignores_emission_order_and_global_phase():
