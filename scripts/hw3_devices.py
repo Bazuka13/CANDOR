@@ -1,7 +1,9 @@
 """Which IBM devices the instance offers today: queue, calibration, and the errors the power calculation needs. Reads only, submits nothing.
 
 Writes results/hardware_v3/devices.json: for every device its size, status, queue and calibration time, the median errors and times, the
-error of every coupler and the readout error of every qubit. scripts/hw3_power.py reads it, so the calculation can be repeated without an account.
+error of every coupler and the readout error of every qubit. Also results/hardware_v3/calibration_history.json: the same errors on each of the last
+DAYS days, which show how much a prediction loses when the calibration moves on. scripts/hw3_power.py reads both, so the calculation can be repeated
+without an account.
 
 CREDENTIALS: only `QiskitRuntimeService()` with no arguments (tests/test_ibm_job_script.py). Of the usage record only the fields in QUOTA_FIELDS
 are read. The library's own messages are switched off, because they can name the instance.
@@ -13,7 +15,7 @@ from __future__ import annotations
 import datetime, json, logging, sys, warnings
 from statistics import median
 
-OUT = "results/hardware_v3/devices.json"
+OUT, HISTORY, DAYS = "results/hardware_v3/devices.json", "results/hardware_v3/calibration_history.json", 8
 QUOTA_FIELDS = ("usage_consumed_seconds", "usage_limit_seconds", "usage_remaining_seconds", "usage_limit_reached")
 
 
@@ -35,18 +37,36 @@ def describe(backend):
                 coupler_errors=couplers, readout_errors=readout)
 
 
+def past(backend, when):
+    """Coupler and readout errors of the calibration that was valid at `when`."""
+    properties = backend.properties(datetime=when)
+    couplers = {}
+    for gate in properties.gates:
+        if gate.gate == "cz":
+            key, found = "-".join(map(str, sorted(gate.qubits))), [float(p.value) for p in gate.parameters if p.name == "gate_error"]
+            couplers[key] = min([couplers.get(key, 1.0), *found])
+    value = lambda q, name: next((float(p.value) for p in properties.qubits[q] if p.name == name), None)
+    return dict(calibration=properties.last_update_date.isoformat(), coupler_errors=dict(sorted(couplers.items())), readout_errors=[value(q, "readout_error") for q in range(len(properties.qubits))])
+
+
 def main():
     logging.disable(logging.CRITICAL); warnings.filterwarnings("ignore")
     from qiskit_ibm_runtime import QiskitRuntimeService
     try:
         service = QiskitRuntimeService()                        # the ONLY credential path
-        found = {b.name: describe(b) for b in service.backends(simulator=False)}
+        backends, now = service.backends(simulator=False), datetime.datetime.now(datetime.timezone.utc)
+        found = {b.name: describe(b) for b in backends}
+        history = {b.name: [past(b, now - datetime.timedelta(days=d)) for d in reversed(range(DAYS))] for b in backends}
         raw = service.usage()
     except Exception as problem:                                # its text could name the instance
         sys.exit(f"the account could not be read: {type(problem).__name__}")
     quota = {k: raw[k] for k in QUOTA_FIELDS if k in raw}
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(dict(source="reported by IBM, not measured here", read_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), quota=quota, devices=found), f, indent=1); f.write("\n")
+        json.dump(dict(source="reported by IBM, not measured here", read_utc=now.isoformat(timespec="seconds"), quota=quota, devices=found), f, indent=1); f.write("\n")
+    with open(HISTORY, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(dict(source="reported by IBM, not measured here", devices=history), f, separators=(",", ":")); f.write("\n")
+    for name, days in history.items():
+        print(name, "calibrations:", [d["calibration"] for d in days])
     for name, d in sorted(found.items()):
         print(name, {k: v for k, v in d.items() if k not in ("coupler_errors", "readout_errors")})
     print("quota", quota)

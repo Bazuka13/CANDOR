@@ -1,5 +1,7 @@
 # Third hardware series: does the noise-weighted cost matter on a real device?
 
+> **Superseded on 27 December 2026.** Sections 1 to 9 describe a comparison of β = 10 with β = 0. It was never submitted. The plan that counts starts at **section 10**, which gives the reason. The old text is kept unchanged.
+
 **Written and committed on 25 December 2026, before the circuit list was generated and before anything was
 submitted.** Nothing in this file is a result. No job may be sent without the owner's approval of that job.
 
@@ -172,3 +174,176 @@ circuit has more than half its shots on one outcome. Nothing else in this docume
 4. After it has run: `python scripts/hw3_run.py --fetch JOB_ID`, then `python scripts/hw3_analyse.py`
 
 Expected use: about 15 QPU-seconds a job, 45 in all, of the 552 that remained on 21 December.
+
+---
+
+# The plan in force (written 27 December 2026, before anything was submitted)
+
+## 10. Why the first plan was dropped
+
+- **The effect it looked for is too small to see.** On the snapshots of two real devices the gain of β = 10 over β = 0 is +0.0005 [−0.0011, +0.0019] in simulated fidelity ([`REAL_CALIBRATION.md`](REAL_CALIBRATION.md)). Its dry run gave
+  +0.0000, and both costs added the same number of SWAPs in all 18 pairs. Section 11 has the number of circuits it would need.
+- **The project's main claim changed.** It is now that error rates help at the placement and hardly in the routing (`DECISIONS.md` D-83). The run tests the half of it that could be visible.
+- **No hardware result was seen in between.** No job of this series has been sent. The old circuit list and its dry run are in `results/hardware_v3/superseded_beta_design/`.
+
+## 11. Power calculation, done first
+
+`scripts/hw3_power.py`, output `results/hardware_v3/power.json`. **Simulation,** with the calibrations of 20 to 27 December 2026. What goes in:
+
+- The predicted difference of each circuit, from a density-matrix simulation with coupler errors, T1, T2 and readout errors, scored as in section 15.
+- Shot noise at 4,000 shots, by resampling.
+- **The scatter from job to job,** from the counts of the three earlier hardware days on `ibm_fez`: a standard deviation of 0.0141 for one Hellinger difference. One circuit is left out of this number, `rand_7_s1006`, which collapsed for both routers on day 3. With it the
+  value is 0.0548, and the last row of the first table uses that.
+- The spread between circuits, which neither more shots nor repeats can reduce.
+- The share of the prediction that is lost because the circuits are chosen for it (section 14).
+
+**Test:** two-sided, 5%, over circuits. "Detectable" means found with 80% power.
+
+**The first design, and the one in this plan.** Hellinger fidelity, scored minus greedy placement, `ibm_fez`, circuits with a predicted ESP gain of 0.05 or more:
+
+| Design | Circuits × days × shots | Predicted difference | Smallest detectable difference | Power | Circuits needed for 80% | QPU-seconds, estimate |
+|---|---:|---:|---:|---:|---:|---:|
+| Same circuits every day | 14 × 3 × 4,000 | +0.0093 | 0.0104 | 71% | 17 | 105 |
+| The same, four times the shots | 14 × 3 × 16,000 | +0.0093 | 0.0101 | 73% | 17 | 420 |
+| The same, six days | 14 × 6 × 4,000 | +0.0093 | 0.0090 | 82% | 14 | 210 |
+| **Different circuits every day** | 54 × 1 × 4,000 | +0.0093 | 0.0070 | 96% | 32 | 135 |
+| The same, if only half of the circuits are found | 27 × 1 × 4,000 | +0.0093 | 0.0100 | 74% | 32 | 68 |
+| The same, if the full prediction held | 54 × 1 × 4,000 | +0.0111 | 0.0070 | 99% | 23 | 135 |
+| The same, if only half of the prediction held | 54 × 1 × 4,000 | +0.0056 | 0.0070 | 61% | 84 | 135 |
+| The same, if jobs vary as much as on day 3 | 54 × 1 × 4,000 | +0.0093 | 0.0217 | 22% | 285 | 135 |
+
+**What this says:**
+
+- **The first design, 14 circuits on each of three days, is underpowered.** It has 71% power, and the smallest difference it can detect (0.0104) is larger than the one predicted (0.0093). It must not be run as it was.
+- **More shots do not repair it.** Four times the shots give 73%, because the limits are the scatter from job to job and the spread between circuits. Six days instead of three give 82%, for 210 QPU-seconds.
+- **Different circuits every day do repair it,** for the 135 QPU-seconds that three full jobs cost: 54 circuits, each measured once, give 96%. They can detect 0.0070, and 32 circuits would be enough for 80%. **This is the plan.**
+- **Where it is still weak.** If only half of the prediction held, the power would be 61%. If jobs scatter as much as on day 3, it would be 22%. If only 27 circuits qualify in three days, it would be 74%, and that will be said next to the result.
+- **An earlier estimate from 10 circuits gave the first design 40%.** The present one rests on the 101 candidates that meet the rule on the calibration of 27 December. It is one calibration, and other days will differ.
+- The linear score needs fewer circuits. It stays secondary (section 15).
+
+**Shot noise by width,** `ibm_fez`, one job, 4,000 shots. "Smallest difference" is what one circuit could show on its own, with 80% power, if shot noise were the only noise:
+
+| Width | Circuits | Hellinger: shot noise of one score | Hellinger: smallest difference for one circuit | Linear: shot noise of one score | Linear: smallest difference for one circuit |
+|---:|---:|---:|---:|---:|---:|
+| 7 | 9 | 0.0023 | 0.0090 | 0.0205 | 0.0811 |
+| 8 | 193 | 0.0028 | 0.0110 | 0.0202 | 0.0801 |
+| 9 | 195 | 0.0035 | 0.0137 | 0.0203 | 0.0803 |
+| 10 | 202 | 0.0047 | 0.0186 | 0.0203 | 0.0805 |
+
+**All candidates without the rule,** and **the dropped comparison** β = 10 minus β = 0:
+
+| Device | Comparison | Circuits simulated | Predicted Hellinger difference | Circuits needed for 80% power, each measured once |
+|---|---|---:|---:|---:|
+| `ibm_fez` | Scored minus greedy placement | 599 | +0.0031 | 223 |
+| `ibm_fez` | β = 10 minus β = 0 | 59 | −0.0003 | 14,971 |
+| `ibm_kingston` | Scored minus greedy placement | 599 | +0.0016 | 766 |
+| `ibm_kingston` | β = 10 minus β = 0 | 59 | −0.0003 | 14,510 |
+
+## 12. The question, and the device
+
+**Does a placement scored by expected fidelity give a higher measured fidelity than the greedy placement, WHERE THE MODEL PREDICTS A CLEAR GAIN?**
+
+- **This is a conditional claim.** Circuits enter only if the predicted gain in ESP is at least 0.05 on that day's calibration. The run says nothing about the average circuit, and **every document that quotes the result must carry this condition.**
+- **Hypothesis:** the mean difference in Hellinger fidelity over the QAOA circuits is above 0.
+- **What is compared:** the same circuit, the same frozen router (`A*-noise+comm`, β = 10, `docs/FREEZE_v0.2.md`), the same job and the same shots. Only the starting placement differs: `greedy_placement`, the frozen one, against `scored_placement`.
+  Both see the error rates of the day. The greedy one uses them only to settle ties between equally good positions. The scored one compares whole placements by expected fidelity.
+- **The idea of scoring placements by fidelity is not ours.** It is in t|ket⟩ (Sivarajah et al. [R28]) and Murali et al. [R7].
+
+**The device is `ibm_fez`.** The instance offered two devices on 27 December 2026 (`results/hardware_v3/devices.json`):
+
+| Device | Operational | Jobs waiting | Median CZ error | Median readout error | Circuits with a clear predicted gain, per day, 20 to 27 December | The same, among all candidates, 27 December |
+|---|---|---:|---:|---:|---:|---:|
+| `ibm_fez` | yes | 0 | 0.25% | 1.04% | 4 to 15 of 59 | 101 of 599 |
+| `ibm_kingston` | yes | 0 | 0.20% | 1.03% | 0 to 1 of 59 | 0 of 599 |
+
+- **`ibm_kingston` was expected to be the better choice and is not.** An early version of this calculation used a stored snapshot of April 2026. On the calibrations of this week almost no circuit reaches the rule there, because the greedy placement leaves little to gain.
+  The question of this section cannot be asked on that device now.
+- **Days 1 to 3 also used `ibm_fez`** (`docs/HARDWARE_LOG.md`), but they compared CANDOR with SABRE. This is a different experiment. The two series are not pooled and not compared.
+- The script refuses to submit to any other device.
+
+## 13. The circuits
+
+- **One family, QAOA.** 599 candidates on 7 to 10 qubits, each on a different graph: 59 circuits of the independent test set ([`INDEPENDENT_TEST_SET.md`](INDEPENDENT_TEST_SET.md)) and 540 new ones on random graphs. No graph was used by an earlier
+  experiment of the project, also not with renamed vertices.
+- **Random circuits are left out.** A few of them could not settle anything (the first plan said so too), and their places are worth more to QAOA.
+- **Order:** the test-set circuits first, one of each kind of graph in turn, then the new ones, in turn over density and width. Order, seeds and edges are in `results/hardware_v3/circuits.json`, committed before the first job.
+- **Left out beforehand,** from the ideal output only: circuits for which uniform noise would score 0.90 or more, and circuits with one outcome above 0.25. This applies to `qaoa_8_barbell_s6000`.
+- **On the day** the list is walked in order on that day's calibration. The first 18 circuits are taken that meet all of these: the two placements differ; both routes pass the equivalence check; the predicted ESP gain is at least 0.05; the two native circuits can be told apart;
+  and **the circuit was not measured on another day.** Each circuit passed over is recorded with its reason. If fewer than 18 qualify, the job runs with those that do.
+- **A search that does not finish does not exclude a circuit.** The routing is the same on both sides and is not what is tested. The number of such routes is reported.
+- Couplers with a reported error of 0.5 or more are left out for both sides, with the qubits this cuts off.
+
+## 14. Regression to the mean
+
+**Circuits are chosen because the prediction is high, so the measured gain is expected to fall below the prediction even if the model is right.** Part of a high prediction is a calibration value that happened to be extreme that day.
+
+**How much, estimated beforehand:** the routes planned on one day were scored again with the next calibration. Days on which IBM kept every coupler error unchanged are left out, because they cannot show a loss.
+
+| Device | Circuits | Pairs of days and circuits | Gain on the day of planning | Same routes, next day's calibration | Share kept | Lowest and highest day | Still positive |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `ibm_fez` | Chosen by the rule | 44 | +0.2485 | +0.2069 | 83% | 52% to 104% | 98% |
+| `ibm_fez` | All circuits | 295 | +0.0456 | +0.0360 | 79% | 47% to 99% | 63% |
+| `ibm_kingston` | Chosen by the rule | 1 | +0.0560 | +0.0216 | 39% | 39% to 39% | 100% |
+| `ibm_kingston` | All circuits | 354 | +0.0046 | +0.0066 | 142% | 82% to 323% | 53% |
+
+- **The fair reference is 83% of the raw prediction** on `ibm_fez`. The number is fixed now, in `power.json`, and the analysis reads it from there.
+- **What this covers:** error rates that change from one calibration to the next. **What it does not cover:** errors that the calibration never contains, such as crosstalk, and errors of the model itself. The real loss can therefore be larger. The table in section 11 has a row for a loss of one half.
+
+**How a shortfall will be read,** from the 95% interval of the measured gain:
+
+| Result | Reading |
+|---|---|
+| The interval contains the raw prediction | Consistent with the model |
+| It lies below the raw prediction and contains the fair reference | Consistent with the model once the choice of circuits is allowed for. **Not evidence against the model** |
+| It lies below the fair reference | The model promises more than the device gives, by more than the choice of circuits explains |
+| It lies above the fair reference | The device gives more than the model promises |
+
+This reading is separate from the outcome of section 16. A gain can be real and still fall short.
+
+## 15. Metrics and checks
+
+- **Primary: Hellinger fidelity** of the measured counts against the exact ideal distribution, scored minus greedy, on the same circuit in the same job.
+  - For one circuit: the difference with a shot-noise interval, ±1.96 bootstrap standard errors, 2,000 resamples.
+  - For the series: the mean over circuits with the wider of a t-interval and a bootstrap over circuits (2,000 resamples, seed 20270101).
+- **Secondary: the linear score,** (2ⁿ Σ q·p − 1) / (2ⁿ Σ p² − 1), with ideal probabilities p and measured shares q. It is 1 for the ideal output and 0 for uniform noise.
+- **The rule for the secondary score:** an effect that shows only in the linear score is reported as a secondary observation. **It never becomes the headline, and it does not change the outcome of section 16.**
+- **Also reported:** the mean difference of each day on its own, SWAPs, predicted ESP, predicted Hellinger and linear scores (stored before submission), and whether the signs agree. ESP is too optimistic ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)); here it only chooses circuits, and it does support this comparison.
+- **Checks before any score:** each executed circuit is identified by gate counts, depth, measured qubits and couplers; each measurement reads the right qubit; without noise the executed circuit gives the ideal output; no single outcome holds more than half of the shots. A failed check stops the analysis.
+
+## 16. Outcomes, fixed before the run
+
+They are read from the 95% interval of the mean difference in Hellinger fidelity, over all circuits of all days.
+
+| Outcome | Rule | What will be reported |
+|---|---|---|
+| **The scored placement helps** | Interval entirely above 0 | A measured gain with its size, where the model predicts a clear gain |
+| **It hurts** | Interval entirely below 0 | A measured loss. The project's claim about placement would then not hold on this device |
+| **Null, with a limit** | Interval contains 0 and lies inside ±0.01 | No detectable difference, and any effect is smaller than 0.01 |
+| **Inconclusive** | Interval contains 0 and reaches beyond ±0.01 | The run could not answer the question |
+
+- **A null result is reportable and will be reported,** in the README and the report, with the same prominence as a gain.
+- **Success** means that one of the first three applies. **Failure** is the fourth, or a failed check.
+- No circuit is dropped, repeated or replaced after its counts are seen. No day is added to reach an outcome.
+- If fewer than three jobs can run, the analysis is the same on those that ran, and the lower power is stated.
+- If the calibration changes between submission and execution, the job is kept and labelled.
+
+## 17. Jobs and quota
+
+- Three jobs on three days, 36 pubs each: 18 circuits in both placements, 4,000 shots. 54 different circuits in all.
+- The two versions of a circuit run next to each other. The order of the pairs, and inside each pair, is random with seed 20270100 + day.
+- **Estimated use: about 45 QPU-seconds a job, 135 in all,** of the 552 that remained of 600 on 27 December 2026. The estimate scales the 15 seconds of the earlier 12-circuit jobs. After day 1 the real use is known, and days 2 and 3 go ahead
+  only if it leaves enough for them.
+- **This costs the same as the first design,** 14 QAOA and 4 random circuits a day. Only the choice of circuits is different.
+
+## 18. β is not part of the run
+
+It was allowed as a second arm only if the power is there. It is not: see the last table of section 11.
+
+## 19. What this run cannot show
+
+- Nothing about circuits where the model predicts a small gain or none, and so nothing about the average circuit.
+- Nothing about CANDOR against SABRE or t|ket⟩, about β, about random circuits, or about other devices.
+- **The circuits of one day share a place on the device.** The greedy placement used only 18 to 28 qubits of `ibm_fez` for all 59 test-set circuits of a day, and 4 to 6 of them in at least 80% of the circuits. The interval over circuits treats them as independent. It answers "did it help on these
+  days, in these places", and not "does it help on any day". Three days are three places at most. This is why the mean of each day is reported as well.
+- A gain would confirm that placing by expected fidelity works here. The idea is not ours.
+

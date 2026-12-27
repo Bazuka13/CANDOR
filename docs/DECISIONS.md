@@ -1091,3 +1091,7 @@ false alarms. It was replaced, and the limit set, before any pass was read. Both
 **One exception to the letter of this rule, decided before the SWAP results of the run were read.** The first equal-time run had 50 slow checks in 790 and was thrown away automatically. 24 of them came after the timing had ended, while several
 workers checked the routes. In the timed part it was 26 of about 676 (3.8%), so the run is kept. A second run was stopped early, because it was already over the limit. The remaining slow moments can only cost SABRE and t|ket⟩ a few trials, which favours CANDOR slightly.
 The tracing measurement was rejected three times by the same rule, so the "4-8x" slowdown stays an estimate and is labelled as one.
+
+**D-89. The hardware series compares the two placements, on `ibm_fez`, with 54 different circuits (27 Dec 2026).** `ibm_kingston` is available, but on its calibrations of 20 to 27 December at most 1 of 59 circuits reached the predicted gain of 0.05, and none of 599 on the last day. The first design, 14 QAOA circuits on
+three days, has 71% power on `ibm_fez`. Four times the shots give 73%. With a different circuit for every measurement, 54 in all, it is 96% for an estimated 135 QPU-seconds. Random circuits and β are left out. Hellinger fidelity is primary, and an effect in the linear score alone is never promoted.
+The claim is conditional: where the model predicts a clear gain. Nothing was submitted. Record: `docs/HARDWARE_PREREG_V3.md`, sections 10 to 20.

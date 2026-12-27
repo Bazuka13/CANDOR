@@ -1,0 +1,1067 @@
+{
+ "source": "SIMULATION with stored calibrations; the scatter between jobs comes from HARDWARE counts of ibm_fez",
+ "test": "two-sided 5% t-test over circuits, 80% power",
+ "minimum_predicted_gain": 0.05,
+ "job_to_job_sd": {
+  "hellinger": {
+   "used": 0.014102,
+   "with_the_collapsed_circuit": 0.054757
+  },
+  "linear": {
+   "used": 0.036116,
+   "with_the_collapsed_circuit": 0.053045
+  }
+ },
+ "devices": {
+  "ibm_fez": {
+   "calibration": "2026-12-27T17:27:08+05:30",
+   "candidates": 599,
+   "widths": {
+    "7": {
+     "circuits": 9,
+     "hellinger": {
+      "shot_noise_se_of_one_score": 0.002281,
+      "smallest_difference_for_one_circuit_in_one_job": 0.009039
+     },
+     "linear": {
+      "shot_noise_se_of_one_score": 0.020481,
+      "smallest_difference_for_one_circuit_in_one_job": 0.081147
+     }
+    },
+    "8": {
+     "circuits": 193,
+     "hellinger": {
+      "shot_noise_se_of_one_score": 0.002764,
+      "smallest_difference_for_one_circuit_in_one_job": 0.010952
+     },
+     "linear": {
+      "shot_noise_se_of_one_score": 0.020228,
+      "smallest_difference_for_one_circuit_in_one_job": 0.080145
+     }
+    },
+    "9": {
+     "circuits": 195,
+     "hellinger": {
+      "shot_noise_se_of_one_score": 0.003462,
+      "smallest_difference_for_one_circuit_in_one_job": 0.013718
+     },
+     "linear": {
+      "shot_noise_se_of_one_score": 0.020277,
+      "smallest_difference_for_one_circuit_in_one_job": 0.080337
+     }
+    },
+    "10": {
+     "circuits": 202,
+     "hellinger": {
+      "shot_noise_se_of_one_score": 0.004684,
+      "smallest_difference_for_one_circuit_in_one_job": 0.018559
+     },
+     "linear": {
+      "shot_noise_se_of_one_score": 0.020329,
+      "smallest_difference_for_one_circuit_in_one_job": 0.080544
+     }
+    }
+   },
+   "shrinkage": {
+    "calibration_changes_used": 5,
+    "calibration_changes_without_any_new_coupler_error": 2,
+    "chosen by the rule": {
+     "pairs": 44,
+     "days": 5,
+     "planned_gain": 0.24845,
+     "gain_with_next_calibration": 0.206875,
+     "share_kept": 0.8327,
+     "smallest_and_largest_day": [
+      0.5201,
+      1.0412
+     ],
+     "share_still_positive": 0.9773
+    },
+    "all circuits": {
+     "pairs": 295,
+     "days": 5,
+     "planned_gain": 0.045555,
+     "gain_with_next_calibration": 0.035999,
+     "share_kept": 0.7902,
+     "smallest_and_largest_day": [
+      0.4653,
+      0.9857
+     ],
+     "share_still_positive": 0.6271
+    }
+   },
+   "effects": {
+    "placement: scored - greedy | all circuits": {
+     "comparison": "placement: scored - greedy",
+     "rule": "all circuits",
+     "circuits": 599,
+     "mean_esp_difference": 0.025213,
+     "mean_state_fidelity_difference": 0.029392,
+     "hellinger": {
+      "median_effect": 0.001797,
+      "sd_between_circuits": 0.006417,
+      "share_positive": 0.6227,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": 0.003074,
+       "detectable": 0.008758,
+       "power": 0.1668,
+       "circuits_needed": 100,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": 0.003074,
+       "detectable": 0.00849,
+       "power": 0.1745,
+       "circuits_needed": 94,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": 0.003074,
+       "detectable": 0.007202,
+       "power": 0.2243,
+       "circuits_needed": 68,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.003074,
+       "detectable": 0.006359,
+       "power": 0.2728,
+       "circuits_needed": 223,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.003074,
+       "detectable": 0.009173,
+       "power": 0.1556,
+       "circuits_needed": 223,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.003074,
+       "detectable": 0.006359,
+       "power": 0.2728,
+       "circuits_needed": 223,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.001537,
+       "detectable": 0.006359,
+       "power": 0.104,
+       "circuits_needed": 892,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.003074,
+       "detectable": 0.021508,
+       "power": 0.0686,
+       "circuits_needed": 2549,
+       "qpu_seconds_estimate": 135.0
+      }
+     },
+     "linear": {
+      "median_effect": 0.009867,
+      "sd_between_circuits": 0.030831,
+      "share_positive": 0.611,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": 0.015739,
+       "detectable": 0.033026,
+       "power": 0.2678,
+       "circuits_needed": 55,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": 0.015739,
+       "detectable": 0.030897,
+       "power": 0.2988,
+       "circuits_needed": 49,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": 0.015739,
+       "detectable": 0.02928,
+       "power": 0.3266,
+       "circuits_needed": 44,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.015739,
+       "detectable": 0.021567,
+       "power": 0.5338,
+       "circuits_needed": 100,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.015739,
+       "detectable": 0.031109,
+       "power": 0.2944,
+       "circuits_needed": 100,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.015739,
+       "detectable": 0.021567,
+       "power": 0.5338,
+       "circuits_needed": 100,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.007869,
+       "detectable": 0.021567,
+       "power": 0.1757,
+       "circuits_needed": 391,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.015739,
+       "detectable": 0.02632,
+       "power": 0.3882,
+       "circuits_needed": 148,
+       "qpu_seconds_estimate": 135.0
+      }
+     }
+    },
+    "placement: scored - greedy | predicted gain of 0.05 or more": {
+     "comparison": "placement: scored - greedy",
+     "rule": "predicted gain of 0.05 or more",
+     "circuits": 101,
+     "mean_esp_difference": 0.075777,
+     "mean_state_fidelity_difference": 0.086445,
+     "hellinger": {
+      "median_effect": 0.009917,
+      "sd_between_circuits": 0.009228,
+      "share_positive": 0.9901,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": 0.009278,
+       "detectable": 0.010373,
+       "power": 0.7079,
+       "circuits_needed": 17,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": 0.009278,
+       "detectable": 0.010072,
+       "power": 0.733,
+       "circuits_needed": 17,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": 0.009278,
+       "detectable": 0.009041,
+       "power": 0.8198,
+       "circuits_needed": 14,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009278,
+       "detectable": 0.006963,
+       "power": 0.9619,
+       "circuits_needed": 32,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009278,
+       "detectable": 0.010043,
+       "power": 0.7351,
+       "circuits_needed": 32,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.011142,
+       "detectable": 0.006963,
+       "power": 0.9942,
+       "circuits_needed": 23,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.005571,
+       "detectable": 0.006963,
+       "power": 0.6109,
+       "circuits_needed": 84,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009278,
+       "detectable": 0.021694,
+       "power": 0.2239,
+       "circuits_needed": 285,
+       "qpu_seconds_estimate": 135.0
+      }
+     },
+     "linear": {
+      "median_effect": 0.053978,
+      "sd_between_circuits": 0.03534,
+      "share_positive": 0.9901,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": 0.045963,
+       "detectable": 0.035934,
+       "power": 0.9472,
+       "circuits_needed": 10,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": 0.045963,
+       "detectable": 0.033935,
+       "power": 0.9662,
+       "circuits_needed": 9,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": 0.045963,
+       "detectable": 0.032488,
+       "power": 0.977,
+       "circuits_needed": 9,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.045963,
+       "detectable": 0.022658,
+       "power": 0.9999,
+       "circuits_needed": 15,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.045963,
+       "detectable": 0.032682,
+       "power": 0.976,
+       "circuits_needed": 15,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.055198,
+       "detectable": 0.022658,
+       "power": 1.0,
+       "circuits_needed": 11,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.027599,
+       "detectable": 0.022658,
+       "power": 0.9268,
+       "circuits_needed": 38,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.045963,
+       "detectable": 0.027221,
+       "power": 0.9972,
+       "circuits_needed": 21,
+       "qpu_seconds_estimate": 135.0
+      }
+     }
+    },
+    "routing: beta 10 - beta 0 | all circuits": {
+     "comparison": "routing: beta 10 - beta 0",
+     "rule": "all circuits",
+     "circuits": 59,
+     "mean_esp_difference": 0.001201,
+     "mean_state_fidelity_difference": -0.002421,
+     "hellinger": {
+      "median_effect": 0.0,
+      "sd_between_circuits": 0.001853,
+      "share_positive": 0.3898,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": -0.000347,
+       "detectable": 0.0072,
+       "power": 0.0521,
+       "circuits_needed": 5140,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": -0.000347,
+       "detectable": 0.006876,
+       "power": 0.0523,
+       "circuits_needed": 4688,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": -0.000347,
+       "detectable": 0.0052,
+       "power": 0.0541,
+       "circuits_needed": 2682,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000347,
+       "detectable": 0.00589,
+       "power": 0.0531,
+       "circuits_needed": 14971,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000347,
+       "detectable": 0.008496,
+       "power": 0.0515,
+       "circuits_needed": 14971,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000347,
+       "detectable": 0.00589,
+       "power": 0.0531,
+       "circuits_needed": 14971,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000174,
+       "detectable": 0.00589,
+       "power": 0.0508,
+       "circuits_needed": 59883,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000347,
+       "detectable": 0.021374,
+       "power": 0.0502,
+       "circuits_needed": null,
+       "qpu_seconds_estimate": 135.0
+      }
+     },
+     "linear": {
+      "median_effect": 0.0,
+      "sd_between_circuits": 0.007745,
+      "share_positive": 0.3559,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": -0.00108,
+       "detectable": 0.022536,
+       "power": 0.0521,
+       "circuits_needed": 5210,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": -0.00108,
+       "detectable": 0.019249,
+       "power": 0.0529,
+       "circuits_needed": 3801,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": -0.00108,
+       "detectable": 0.016542,
+       "power": 0.0539,
+       "circuits_needed": 2807,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.00108,
+       "detectable": 0.01822,
+       "power": 0.0532,
+       "circuits_needed": 14821,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.00108,
+       "detectable": 0.026281,
+       "power": 0.0515,
+       "circuits_needed": 14821,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.00108,
+       "detectable": 0.01822,
+       "power": 0.0532,
+       "circuits_needed": 14821,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.00054,
+       "detectable": 0.01822,
+       "power": 0.0508,
+       "circuits_needed": 59284,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.00108,
+       "detectable": 0.023656,
+       "power": 0.0519,
+       "circuits_needed": 24983,
+       "qpu_seconds_estimate": 135.0
+      }
+     }
+    }
+   }
+  },
+  "ibm_kingston": {
+   "calibration": "2026-12-27T17:35:39+05:30",
+   "candidates": 599,
+   "widths": {
+    "7": {
+     "circuits": 9,
+     "hellinger": {
+      "shot_noise_se_of_one_score": 0.001964,
+      "smallest_difference_for_one_circuit_in_one_job": 0.007781
+     },
+     "linear": {
+      "shot_noise_se_of_one_score": 0.020605,
+      "smallest_difference_for_one_circuit_in_one_job": 0.081636
+     }
+    },
+    "8": {
+     "circuits": 193,
+     "hellinger": {
+      "shot_noise_se_of_one_score": 0.002508,
+      "smallest_difference_for_one_circuit_in_one_job": 0.009938
+     },
+     "linear": {
+      "shot_noise_se_of_one_score": 0.020238,
+      "smallest_difference_for_one_circuit_in_one_job": 0.080184
+     }
+    },
+    "9": {
+     "circuits": 195,
+     "hellinger": {
+      "shot_noise_se_of_one_score": 0.003219,
+      "smallest_difference_for_one_circuit_in_one_job": 0.012755
+     },
+     "linear": {
+      "shot_noise_se_of_one_score": 0.020371,
+      "smallest_difference_for_one_circuit_in_one_job": 0.080709
+     }
+    },
+    "10": {
+     "circuits": 202,
+     "hellinger": {
+      "shot_noise_se_of_one_score": 0.00443,
+      "smallest_difference_for_one_circuit_in_one_job": 0.017552
+     },
+     "linear": {
+      "shot_noise_se_of_one_score": 0.02049,
+      "smallest_difference_for_one_circuit_in_one_job": 0.081183
+     }
+    }
+   },
+   "shrinkage": {
+    "calibration_changes_used": 6,
+    "calibration_changes_without_any_new_coupler_error": 1,
+    "chosen by the rule": {
+     "pairs": 1,
+     "days": 1,
+     "planned_gain": 0.056041,
+     "gain_with_next_calibration": 0.021615,
+     "share_kept": 0.3857,
+     "smallest_and_largest_day": [
+      0.3857,
+      0.3857
+     ],
+     "share_still_positive": 1.0
+    },
+    "all circuits": {
+     "pairs": 354,
+     "days": 6,
+     "planned_gain": 0.00465,
+     "gain_with_next_calibration": 0.006605,
+     "share_kept": 1.4204,
+     "smallest_and_largest_day": [
+      0.8224,
+      3.2272
+     ],
+     "share_still_positive": 0.5254
+    }
+   },
+   "effects": {
+    "placement: scored - greedy | all circuits": {
+     "comparison": "placement: scored - greedy",
+     "rule": "all circuits",
+     "circuits": 599,
+     "mean_esp_difference": 0.003083,
+     "mean_state_fidelity_difference": 0.005712,
+     "hellinger": {
+      "median_effect": 0.0,
+      "sd_between_circuits": 0.003407,
+      "share_positive": 0.4558,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": 0.001552,
+       "detectable": 0.007515,
+       "power": 0.0895,
+       "circuits_needed": 281,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": 0.001552,
+       "detectable": 0.007243,
+       "power": 0.0926,
+       "circuits_needed": 261,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": 0.001552,
+       "detectable": 0.005661,
+       "power": 0.1204,
+       "circuits_needed": 162,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.001552,
+       "detectable": 0.005952,
+       "power": 0.113,
+       "circuits_needed": 766,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.001552,
+       "detectable": 0.008585,
+       "power": 0.0799,
+       "circuits_needed": 766,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.001552,
+       "detectable": 0.005952,
+       "power": 0.113,
+       "circuits_needed": 766,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.000776,
+       "detectable": 0.005952,
+       "power": 0.0654,
+       "circuits_needed": 3063,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.001552,
+       "detectable": 0.021391,
+       "power": 0.0547,
+       "circuits_needed": 9888,
+       "qpu_seconds_estimate": 135.0
+      }
+     },
+     "linear": {
+      "median_effect": 0.0,
+      "sd_between_circuits": 0.020367,
+      "share_positive": 0.4591,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": 0.009762,
+       "detectable": 0.027217,
+       "power": 0.1721,
+       "circuits_needed": 95,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": 0.009762,
+       "detectable": 0.024565,
+       "power": 0.2007,
+       "circuits_needed": 78,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": 0.009762,
+       "detectable": 0.022506,
+       "power": 0.2301,
+       "circuits_needed": 66,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009762,
+       "detectable": 0.019634,
+       "power": 0.2858,
+       "circuits_needed": 211,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009762,
+       "detectable": 0.02832,
+       "power": 0.162,
+       "circuits_needed": 211,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009762,
+       "detectable": 0.019634,
+       "power": 0.2858,
+       "circuits_needed": 211,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.004881,
+       "detectable": 0.019634,
+       "power": 0.1072,
+       "circuits_needed": 843,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009762,
+       "detectable": 0.024761,
+       "power": 0.1973,
+       "circuits_needed": 335,
+       "qpu_seconds_estimate": 135.0
+      }
+     }
+    },
+    "placement: scored - greedy | predicted gain of 0.05 or more": {
+     "comparison": "placement: scored - greedy",
+     "rule": "predicted gain of 0.05 or more",
+     "circuits": 0
+    },
+    "routing: beta 10 - beta 0 | all circuits": {
+     "comparison": "routing: beta 10 - beta 0",
+     "rule": "all circuits",
+     "circuits": 59,
+     "mean_esp_difference": -0.000334,
+     "mean_state_fidelity_difference": -0.004145,
+     "hellinger": {
+      "median_effect": -9.7e-05,
+      "sd_between_circuits": 0.001499,
+      "share_positive": 0.322,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": -0.000349,
+       "detectable": 0.007078,
+       "power": 0.0522,
+       "circuits_needed": 4934,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": -0.000349,
+       "detectable": 0.006802,
+       "power": 0.0524,
+       "circuits_needed": 4555,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": -0.000349,
+       "detectable": 0.005078,
+       "power": 0.0543,
+       "circuits_needed": 2540,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000349,
+       "detectable": 0.005819,
+       "power": 0.0532,
+       "circuits_needed": 14510,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000349,
+       "detectable": 0.008393,
+       "power": 0.0516,
+       "circuits_needed": 14510,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000349,
+       "detectable": 0.005819,
+       "power": 0.0532,
+       "circuits_needed": 14510,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000174,
+       "detectable": 0.005819,
+       "power": 0.0508,
+       "circuits_needed": 58037,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000349,
+       "detectable": 0.021355,
+       "power": 0.0502,
+       "circuits_needed": null,
+       "qpu_seconds_estimate": 135.0
+      }
+     },
+     "linear": {
+      "median_effect": -0.000334,
+      "sd_between_circuits": 0.008051,
+      "share_positive": 0.2881,
+      "first_plan": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 4000,
+       "predicted": -0.002673,
+       "detectable": 0.022665,
+       "power": 0.0627,
+       "circuits_needed": 860,
+       "qpu_seconds_estimate": 105.0
+      },
+      "first_plan_four_times_the_shots": {
+       "circuits": 14,
+       "days": 3,
+       "shots": 16000,
+       "predicted": -0.002673,
+       "detectable": 0.019349,
+       "power": 0.0675,
+       "circuits_needed": 627,
+       "qpu_seconds_estimate": 420.0
+      },
+      "first_plan_six_days": {
+       "circuits": 14,
+       "days": 6,
+       "shots": 4000,
+       "predicted": -0.002673,
+       "detectable": 0.016677,
+       "power": 0.0736,
+       "circuits_needed": 466,
+       "qpu_seconds_estimate": 210.0
+      },
+      "final_plan": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.002673,
+       "detectable": 0.01829,
+       "power": 0.0694,
+       "circuits_needed": 2437,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_circuits": {
+       "circuits": 27,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.002673,
+       "detectable": 0.026382,
+       "power": 0.0593,
+       "circuits_needed": 2437,
+       "qpu_seconds_estimate": 67.5
+      },
+      "final_plan_no_shrinkage": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.002673,
+       "detectable": 0.01829,
+       "power": 0.0694,
+       "circuits_needed": 2437,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_half_the_prediction": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.001337,
+       "detectable": 0.01829,
+       "power": 0.0548,
+       "circuits_needed": 9747,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.002673,
+       "detectable": 0.02371,
+       "power": 0.0615,
+       "circuits_needed": 4095,
+       "qpu_seconds_estimate": 135.0
+      }
+     }
+    }
+   }
+  }
+ }
+}

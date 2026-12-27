@@ -1,6 +1,6 @@
 {
  "source": "reported by IBM, not measured here",
- "read_utc": "2026-12-27T13:03:11+00:00",
+ "read_utc": "2026-12-27T13:07:07+00:00",
  "quota": {
   "usage_consumed_seconds": 48,
   "usage_limit_seconds": 600,
@@ -13,7 +13,7 @@
    "processor": "Heron r2",
    "operational": true,
    "status": "active",
-   "jobs_waiting": 4,
+   "jobs_waiting": 0,
    "calibration": "2026-12-27T17:27:08+05:30",
    "two_qubit_gate": "cz",
    "couplers": 176,

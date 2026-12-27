@@ -43,7 +43,7 @@ def stubs(monkeypatch, tmp_path):
 
     monkeypatch.setattr(runtime, "QiskitRuntimeService", Service)
     monkeypatch.setattr(runtime, "SamplerV2", Sampler)
-    monkeypatch.setattr(run, "build_day", lambda backend, day, used_circuits: ([], [], [], 4000))
+    monkeypatch.setattr(run, "build_day", lambda backend, day, used: ([], [], [], 4000))
     monkeypatch.setattr(run, "DIR", str(tmp_path))
     return used
 
@@ -62,7 +62,7 @@ def git_says(monkeypatch, **answers):
 
 
 def test_a_live_backend_without_the_flag_sends_nothing(monkeypatch, stubs, tmp_path):
-    call(monkeypatch, "--day", "1", "--backend", "ibm_fez")
+    call(monkeypatch, "--day", "1", "--backend", run.DEVICE)
     assert stubs == ["service"] and not list(tmp_path.iterdir())
 
 
@@ -70,7 +70,7 @@ def test_a_live_backend_without_the_flag_sends_nothing(monkeypatch, stubs, tmp_p
 def test_the_flag_alone_is_not_enough(monkeypatch, stubs, missing):
     git_says(monkeypatch, **{missing: False})
     with pytest.raises(SystemExit, match="REFUSED"):
-        call(monkeypatch, "--day", "1", "--backend", "ibm_fez", FLAG)
+        call(monkeypatch, "--day", "1", "--backend", run.DEVICE, FLAG)
     assert stubs == []                                  # stopped before the account was used
 
 
@@ -80,14 +80,21 @@ def test_the_flag_needs_a_named_backend(monkeypatch, stubs):
     assert stubs == []
 
 
+def test_another_device_than_the_planned_one_is_refused(monkeypatch, stubs):
+    git_says(monkeypatch)
+    with pytest.raises(SystemExit, match="the plan is for"):
+        call(monkeypatch, "--day", "1", "--backend", "ibm_fez" if run.DEVICE != "ibm_fez" else "ibm_kingston", FLAG)
+    assert stubs == []
+
+
 def test_one_approval_sends_one_job_and_a_second_is_refused(monkeypatch, stubs, tmp_path):
     git_says(monkeypatch)
-    call(monkeypatch, "--day", "1", "--backend", "ibm_fez", FLAG)
+    call(monkeypatch, "--day", "1", "--backend", run.DEVICE, FLAG)
     assert stubs.count("SENT") == 1
     assert json.loads((tmp_path / "jobs.jsonl").read_text())["job_id"] == "stub-job"
     for day in ("1", "2"):                              # the same day number, then the same date
         with pytest.raises(SystemExit, match="one job per day"):
-            call(monkeypatch, "--day", day, "--backend", "ibm_fez", FLAG)
+            call(monkeypatch, "--day", day, "--backend", run.DEVICE, FLAG)
     assert stubs.count("SENT") == 1
 
 
@@ -154,17 +161,29 @@ def test_wrong_bit_order_and_wrong_circuit_are_caught():
 
 @pytest.mark.parametrize("low, high, expected", [
     (0.001, 0.03, "THE SCORED PLACEMENT HELPS"), (-0.03, -0.001, "THE SCORED PLACEMENT HURTS"), (-0.004, 0.006, "NULL"),
-    (-0.02, 0.02, "NULL"), (-0.004, 0.021, "INCONCLUSIVE"), (None, None, "INCONCLUSIVE")])
+    (-0.01, 0.01, "NULL"), (-0.004, 0.011, "INCONCLUSIVE"), (None, None, "INCONCLUSIVE")])
 def test_outcomes_are_the_pre_registered_ones(low, high, expected):
     assert analyse.outcome(low, high).startswith(expected)
 
 
-def test_the_wider_interval_is_quoted():
-    pairs = [dict(measured_difference=d, distinct_problem=g) for d, g in ((0.01, "a"), (0.02, "a"), (-0.01, "b"), (0.0, "c"))]
+def test_the_wider_interval_is_quoted_and_a_repeated_circuit_counts_once():
+    pairs = [dict(measured_difference=d, distinct_problem=g) for d, g in ((0.01, "a"), (0.03, "a"), (-0.01, "b"), (0.0, "c"))]
     r = analyse.family_interval(pairs)
-    assert r["mean"] == pytest.approx(0.005) and (r["pairs"], r["distinct_problems"]) == (4, 3)
+    assert r["mean"] == pytest.approx((0.02 - 0.01 + 0.0) / 3) and (r["pairs"], r["circuits"]) == (4, 3)
     widths = [i[1] - i[0] for i in (r["t_interval"], r["bootstrap_interval"])]
     assert r["high"] - r["low"] == pytest.approx(max(widths))
+
+
+def test_linear_fidelity_is_one_for_the_ideal_output_and_zero_for_noise():
+    ideal = {"00": 0.4, "01": 0.3, "10": 0.2, "11": 0.1}
+    exact, uniform = {k: int(4000 * p) for k, p in ideal.items()}, dict.fromkeys(ideal, 1000)
+    assert analyse.linear_fidelity(exact, ideal)[0] == pytest.approx(1) and analyse.linear_fidelity(uniform, ideal)[0] == pytest.approx(0)
+    half = {k: (exact[k] + uniform[k]) // 2 for k in ideal}
+    mean, se = analyse.linear_fidelity(half, ideal)
+    assert mean == pytest.approx(0.5)
+    rng = analyse.np.random.default_rng(1)
+    drawn = [analyse.linear_fidelity(dict(zip(half, map(int, rng.multinomial(4000, [v / 4000 for v in half.values()])))), ideal)[0] for _ in range(2000)]
+    assert se == pytest.approx(float(analyse.np.std(drawn)), rel=0.1)
 
 
 @pytest.mark.parametrize("counts", [{"000": 4000}, {"000": 3760, "001": 240}, {"101": 4000}, {}])
@@ -194,9 +213,9 @@ def test_no_planned_circuit_could_trip_the_guard():
     """The likeliest ideal outcome of every planned circuit is at most half the guard's share."""
     with open(run.PLAN, encoding="utf-8") as f:
         planned = [e["circuit"] for family in json.load(f)["candidates"].values() for e in family]
-    builders = {e["name"]: e["build"] for e in run.independent_set()}
-    assert len(planned) == 74 and len(set(planned)) == 74
-    assert max(max(analyse.ideal_distribution(builders[name]()).values()) for name in planned) <= run.COLLAPSED_SHARE / 2
+    build = run.builders()
+    assert len(planned) == 599 and len(set(planned)) == 599
+    assert max(max(analyse.ideal_distribution(build[name]()).values()) for name in planned) <= run.COLLAPSED_SHARE / 2
 
 
 def test_the_dry_run_sends_one_circuit_per_call():
@@ -212,10 +231,64 @@ def test_both_versions_differ_in_the_placement_only():
     hw, _ = run.usable_device(backend)
     with open(run.PLAN, encoding="utf-8") as f:
         entry = json.load(f)["candidates"]["qaoa"][3]
-    build = next(e["build"] for e in run.independent_set() if e["name"] == entry["circuit"])
-    pair, reason = run.build_pair(entry, build, hw, backend)
+    build = run.builders()[entry["circuit"]]
+    noise = run.noise_data(backend, hw)
+    pair, reason = run.build_pair(entry, build, hw, backend, 0.0, noise)
+    assert run.build_pair(entry, build, hw, backend, 1.0, noise) == (None, "predicted gain too small")
     assert reason == "" and [p["placement"] for p in pair] == ["scored", "greedy"]
     assert {p["method"] for p in pair} == {"A*-noise+comm"} and pair[0]["l2p_initial"] != pair[1]["l2p_initial"]
     ideal = analyse.ideal_distribution(build())
     for i, p in enumerate(pair):
         assert analyse.check_pub(i, p["native"], pair, ideal) == pytest.approx(1)
+    assert all(0 < p["predicted_linear"] < 1 and p["predicted_linear"] < p["predicted_hellinger"] < 1 for p in pair)
+
+
+def test_the_stored_prediction_is_perfect_without_noise():
+    """With no errors at all, the prediction must be the ideal output: this fixes the bit order of the whole chain."""
+    from types import SimpleNamespace
+    from candor.hardware import Hardware
+    import networkx as nx, numpy as np
+    graph = nx.path_graph(3)
+    nx.set_edge_attributes(graph, 0.0, "error")
+    routed = QuantumCircuit(3)
+    routed.ry(0.7, 2); routed.cx(2, 1); routed.ry(0.4, 1); routed.swap(1, 0)       # logical 0 starts on 2, logical 1 on 1 and ends on 0
+    logical = QuantumCircuit(2)
+    logical.ry(0.7, 0); logical.cx(0, 1); logical.ry(0.4, 1)
+    res = SimpleNamespace(l2p_init=[2, 1], l2p_final=[2, 0])
+    ideal = Statevector(logical).probabilities()
+    _, found = run.noisy_output(routed, res, Hardware("t", graph), (1e-9, 1.0, 1.0), [0.0] * 3)
+    assert np.allclose(found, ideal, atol=1e-6) and run.two_scores(found, ideal) == pytest.approx((1, 1), abs=1e-5)
+    assert run.two_scores(np.full(4, 0.25), ideal)[1] == pytest.approx(0)
+
+
+@pytest.mark.parametrize("low, high, expected", [(0.001, 0.007, "BELOW"), (0.02, 0.03, "ABOVE"), (0.004, 0.012, "CONSISTENT with the model, with"), (0.004, 0.009, "CONSISTENT with the model once")])
+def test_a_shortfall_is_read_against_the_fair_reference(low, high, expected):
+    """Raw prediction 0.010, of which 80% is expected to survive the choice of circuits."""
+    found = analyse.shortfall(low, high, 0.010, 0.8)
+    assert found["fair_reference"] == pytest.approx(0.008) and found["reading"].startswith(expected)
+
+
+def test_a_circuit_measured_on_another_day_is_not_measured_again(monkeypatch, tmp_path):
+    """Section 13: every measurement is a different circuit."""
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps(dict(circuits_per_job=dict(qaoa=2), minimum_predicted_gain=0.05, shots=4000, candidates=dict(qaoa=[dict(circuit=c) for c in "abcd"]))))
+    monkeypatch.setattr(run, "PLAN", str(plan))
+    monkeypatch.setattr(run, "usable_device", lambda backend: (None, []))
+    monkeypatch.setattr(run, "noise_data", lambda backend, hw: None)
+    monkeypatch.setattr(run, "builders", lambda: dict.fromkeys("abcd"))
+    monkeypatch.setattr(run, "build_pair", lambda entry, *rest: ([dict(circuit=entry["circuit"], placement=p) for p in ("scored", "greedy")], ""))
+    pubs, passed_over, _, _ = run.build_day(None, 2, used={"a", "c"})
+    assert {p["circuit"] for p in pubs} == {"b", "d"} and [s["circuit"] for s in passed_over] == ["a", "c"]
+
+
+def test_the_planned_graphs_are_new_and_all_different():
+    """No graph twice, and none that any earlier experiment used, whatever the vertices are called."""
+    import networkx as nx
+    from scripts.independent_set import known
+    with open(run.PLAN, encoding="utf-8") as f:
+        planned = json.load(f)["candidates"]["qaoa"]
+    graphs, _ = known()
+    for e in planned:
+        g = nx.Graph([tuple(map(int, pair.split("-"))) for pair in e["edges"].split()])
+        assert graphs.match(g) is None, e["circuit"]
+        graphs.add(g, ("list", e["circuit"]))
