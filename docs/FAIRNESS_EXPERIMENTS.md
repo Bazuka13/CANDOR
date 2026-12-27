@@ -326,6 +326,7 @@ Murali et al. [R7]. We only measure it here.
 - **What this does not show:** ESP uses the same error rates that the placement was scored with. Whether the gain exists on hardware is open.
 
 **The frozen placement stays as it is.** This was fixed before the run. Adopting the scored placement is the owner's decision.
+*Decided on 27 December 2026: the frozen placement is kept (`DECISIONS.md` D-82).*
 
 ## 16. β = 10 holds on the fresh set
 

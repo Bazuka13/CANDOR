@@ -19,7 +19,7 @@ These are the defaults of `candor.route()`. They are stored as `FROZEN_V0_2` in 
 | `weight` | 1.0 | Above 1 the search loses its guarantee |
 | `restrict_swaps` | `True` | Only SWAPs that touch a waiting gate are considered |
 | `max_nodes` | 20,000 | The only bound on the search. No time limit |
-| `placement`, `region` | `"greedy"`, `False` | Full 68-qubit device |
+| `placement`, `region` | `"greedy"`, `False` | The owner kept this placement on 27 December 2026 (section 5). Full 68-qubit device |
 
 **Seeds.** The 212 development circuits and their seeds are in `results/expanded_matrix/seed_list.csv`, routed on
 calibration seeds 0 and 1 of `heavy_hex(3, 3)`. The 212 fresh circuits are in `results/fresh_set/seed_list.csv`, routed on calibration seeds 2 and 3.
@@ -120,12 +120,12 @@ plain and under `-O`.
 [`FAIRNESS_EXPERIMENTS.md`](FAIRNESS_EXPERIMENTS.md), section 18. They were not run from the clean clone. The development set was routed again for the
 fairness checks and gave the same numbers as `python scripts/freeze_comparison.py`, on every row of the five published configurations.
 
-## 5. Open decisions for the owner, before tagging
+## 5. The owner's decisions before tagging
 
-1. **The placement.** A placement scored by expected fidelity raises predicted success by 0.1444 [+0.1268, +0.1610] and saves 0.46 SWAPs [−0.72, −0.21]
+1. **The placement: decided on 27 December 2026. The current one stays** (`DECISIONS.md` D-82). A placement scored by expected fidelity raises predicted success by 0.1444 [+0.1268, +0.1610] and saves 0.46 SWAPs [−0.72, −0.21]
    (`FAIRNESS_EXPERIMENTS.md`, section 15). It is not in this freeze. Adopting it would change every number in section 2 and the prepared hardware
    series, and would need another fresh test set. The idea is t|ket⟩'s and Murali et al.'s.
-2. **The date.** `docs/FUTURE_CHANGES.md` plans the freeze for 4 January 2027 under the name `v0.1-results`. This would
+2. **The date and name of the tag: open.** `docs/FUTURE_CHANGES.md` plans the freeze for 4 January 2027 under the name `v0.1-results`. This would
    be the first results tag, and it would use the name `v0.2-results`.
 
 β is no longer open. The rule decided it.

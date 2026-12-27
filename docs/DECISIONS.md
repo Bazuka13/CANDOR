@@ -1061,3 +1061,7 @@ hardware series, so it is the owner's decision.
 **D-81. v0.2 reproduces from a clean clone, and the README's run time was wrong (27 Dec 2026).** At `ae7945c` a fresh clone gave 84 of 84 rows with 0
 differing cells outside `runtime_s` and `mem_kb`, and 653 tests passed with 2 skipped for `pytket`, plain and under `-O`. The README said about 6.5
 minutes end to end. The measured time is 14.5 minutes, so it now says about 15. Nothing is tagged.
+
+**D-82. The owner keeps the current placement for the freeze (27 Dec 2026).** This answers the question left open in D-80. The configuration,
+the headline numbers and the prepared hardware series stay as they are. The scored placement stays in the documents as a measured
+simulation result, credited to t|ket⟩ and Murali et al. Only the date and the name of the tag are still open.
