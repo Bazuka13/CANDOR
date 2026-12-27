@@ -1,0 +1,10 @@
+set,family,pairs,placement_effect,esp_gain_placement,esp_gain_routing,ratio,ratio_low,ratio_high
+development,qaoa+random,414,F - G,0.094283,0.005987,15.7487,11.0305,24.4054
+development,qaoa+random,414,F - U,0.174339,0.005987,29.1209,20.5443,48.3345
+development,qaoa+random,414,T1 - T0,0.033515,0.005987,5.5982,2.9389,10.28
+development,qaoa,120,F - G,0.060627,0.004686,12.9388,,
+development,qaoa,120,F - U,0.212803,0.004686,45.4157,,
+development,qaoa,120,T1 - T0,0.037601,0.004686,8.0247,,
+development,random,294,F - G,0.10802,0.006518,16.5732,11.6342,27.1506
+development,random,294,F - U,0.158639,0.006518,24.3395,17.2669,39.1031
+development,random,294,T1 - T0,0.031847,0.006518,4.8862,2.2328,8.8885

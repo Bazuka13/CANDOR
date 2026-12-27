@@ -1,14 +1,17 @@
-"""Analyse the fairness experiments as docs/FAIRNESS_EXPERIMENTS.md sections 4 to 10 fix it.
+"""Analyse the fairness experiments as docs/FAIRNESS_EXPERIMENTS.md sections 4 to 10 and docs/INDEPENDENT_TEST_SET.md fix it.
 
-Reads results/fairness/<set>_{candor,sabre,tket,timing,equal_time}.csv. Writes to results/fairness/:
+Reads results/fairness/<set>_{candor,strict,sabre,tket,timing,equal_time}.csv. Writes to results/fairness/:
   <set>_comparisons.csv  every comparison: SWAPs, ESP and depth, by row class, family and width.
                          "SWAPs of A minus SWAPs of B": negative means that A adds fewer.
   <set>_effort.csv       the effort grid: mean SWAPs and routing time of every setting
   selection_bias.csv     fresh minus development, for the comparisons that carry the headline
+  independent_bias.csv   the same for the independent test set, on QAOA and random circuits only
+  <set>_ratio.csv        error data at placement against error data in the routing, as a ratio of ESP gains
   <set>_effort_curve.png SWAP difference against routing time (scripts/plot_fairness.py)
 
 Row classes are fixed by the frozen search (beta = 10, CANDOR's placement) on each set.
-Usage: python scripts/analyse_fairness.py development [fresh]
+"qaoa+random" are the families that can be held out. QFT and GHZ have no seed and are never pooled with them there.
+Usage: python scripts/analyse_fairness.py development [fresh | independent]
 """
 from __future__ import annotations
 
@@ -23,7 +26,8 @@ from scripts.run_fairness import KS, LOOKAHEADS, OUT, TRIALS, times_of  # noqa: 
 from scripts.week3_common import write_csv  # noqa: E402
 
 FROZEN, SABRE, TKET = ("candor", "G", "10.0", "k=100"), ("sabre", "G", "", "trials=5"), ("tket", "G", "", "lookahead=10")
-OLD = ("candor", "G", "10.0", "old fallback")
+OLD, STRICT = ("candor", "G", "10.0", "old fallback"), ("candor", "G", "10.0", "strict order")
+HELD_OUT = ("qaoa", "random")
 
 
 @lru_cache(maxsize=None)
@@ -31,6 +35,22 @@ def draws(n):
     """The cluster indices `bootstrap_ci` draws for n clusters, as one array."""
     rng = random.Random(BOOTSTRAP_SEED)
     return np.array([[rng.randrange(n) for _ in range(n)] for _ in range(BOOTSTRAP_RESAMPLES)])
+
+
+def ratio(top, bottom, group):
+    """Mean of `top` over mean of `bottom`, resampled together. The wider of the two 95% intervals, as in `interval`."""
+    a, b, ends = np.array([v for _, v in top]), np.array([v for _, v in bottom]), []
+    for cluster in ({k: k[0] for k, _ in top}, group):
+        names = {c: i for i, c in enumerate(sorted({cluster[k] for k, _ in top}))}
+        member = np.array([names[cluster[k]] for k, _ in top])
+        times = np.zeros((BOOTSTRAP_RESAMPLES, len(names)), int)
+        np.add.at(times, (np.arange(BOOTSTRAP_RESAMPLES)[:, None], draws(len(names))), 1)
+        below = times @ np.bincount(member, b)
+        if (below <= 0).any():                                # the lower effect reaches 0 in a resample: no finite interval
+            return float(a.mean() / b.mean()), None, None
+        found = np.sort(times @ np.bincount(member, a) / below)
+        ends.append((float(found[int(0.025 * len(found))]), float(found[int(0.975 * len(found))])))
+    return (float(a.mean() / b.mean()), *max(ends, key=lambda e: e[1] - e[0]))
 
 
 def estimates(diffs, cluster, stat):
@@ -68,7 +88,7 @@ def interval(diffs, group, stat="mean"):
 def load(which):
     """(router, placement, beta, setting) -> {(circuit, calibration): row}, plus the equal-time rows."""
     data = {}
-    for name in ("candor", "sabre", "tket", "equal_time"):
+    for name in ("candor", "strict", "sabre", "tket", "equal_time"):
         path = f"{OUT}/{which}_{name}.csv"
         if not os.path.exists(path):
             continue
@@ -98,6 +118,8 @@ def comparisons():
             ("two by two", "SABRE's placement - CANDOR's placement, SABRE routing", ("sabre", "S", "", "trials=5"), SABRE)]
     out += [("placement", f"{a} - {b}", c(a), c(b)) for a, b in (("F", "G"), ("F", "U"), ("U", "G"), ("T1", "T0"), ("T1", "G"), ("T0", "G"), ("F", "T1"))]
     out += [("beta", f"beta 10 - beta 0, {s}", c("G", s), c("G", s, "0.0")) for s in ("k=100", "old fallback")]
+    out += [("commutation", "commutation on - off", FROZEN, STRICT), ("commutation", "commutation off - SABRE", STRICT, SABRE),
+            ("commutation", "commutation off - t|ket>", STRICT, TKET)]
     out += [("beta", "beta 0 - SABRE", c("G", b="0.0"), SABRE), ("beta", "beta 0 - t|ket>", c("G", b="0.0"), TKET)]
     return out
 
@@ -108,8 +130,9 @@ def places(rows):
     for name, test in (("all", lambda k: True), ("finished", lambda k: not fell(k)), ("fallback", fell)):
         mine = sorted(k for k in rows if test(k))
         out[name, "ALL", "all", ""] = mine
-        for family in ("qaoa", "random", "qft"):
+        for family in ("qaoa", "random", "qft", "ghz"):
             out[name, family, "all", ""] = [k for k in mine if rows[k]["family"] == family]
+        out[name, "qaoa+random", "all", ""] = [k for k in mine if rows[k]["family"] in HELD_OUT]
         for family, width in sorted({(rows[k]["family"], int(rows[k]["n_qubits"])) for k in mine}):
             out[name, family, width, ""] = [k for k in mine if (rows[k]["family"], int(rows[k]["n_qubits"])) == (family, width)]
     calibrations = sorted({k[1] for k in rows})
@@ -118,7 +141,16 @@ def places(rows):
     unseen = lambda k: rows[k].get("group") in UNSEEN
     if any(map(unseen, rows)):
         out["all", "qaoa", "all", "graph not in the development set"] = sorted(k for k in rows if rows[k]["family"] == "qaoa" and unseen(k))
+    for label in dict.fromkeys(KINDS.values()):               # independent set: single kinds of graph and groups of kinds
+        for part in label:
+            out["all", "qaoa", "all", part] = sorted(k for k in rows if part in KINDS.get(k[0], ()))
     return {c: keys for c, keys in out.items() if keys}
+
+
+def graph_kinds():
+    """QAOA circuit of the independent set -> (kind of graph, group of kinds)."""
+    with open("results/independent_set/seed_list.csv", newline="", encoding="utf-8") as f:
+        return {r["circuit"]: (r["kind"], r["kinds"] + " graphs" if r["kinds"] != "random graph" else "random graphs") for r in csv.DictReader(f) if r["family"] == "qaoa"}
 
 
 def unseen_groups():
@@ -126,18 +158,21 @@ def unseen_groups():
         return {r["group"] for r in csv.DictReader(f) if r["family"] == "qaoa" and r["problem_in_development_set"] == "False"}
 
 
-UNSEEN = unseen_groups()
-METRICS = (("swaps", "lower", ("mean", "median")), ("esp", "higher", ("mean", "median")), ("depth", "lower", ("mean",)))
+UNSEEN, KINDS = unseen_groups(), graph_kinds()
+METRICS = (("swaps", "lower", ("mean", "median")), ("esp", "higher", ("mean", "median")), ("depth", "lower", ("mean",)), ("expanded", "lower", ("mean", "median")))
 
 
 def compare(data, a, b, keys, group):
     row = dict(pairs=len(keys))
     for metric, better, stats in METRICS:
+        if metric == "expanded" and (a, b) != (FROZEN, STRICT):       # states expanded: only between the two gate orders
+            continue
         d = [(k, float(data[a][k][metric]) - float(data[b][k][metric])) for k in keys]
         good = sum((v < 0) == (better == "lower") for _, v in d if v)
         row.update({f"{metric}_wins": good, f"{metric}_ties": sum(v == 0 for _, v in d), f"{metric}_losses": sum(v != 0 for _, v in d) - good})
         for stat in stats:
             row.update({f"{metric}_{stat}{end}": "" if v is None else round(v, 6) for end, v in zip(("", "_low", "_high"), interval(d, group, stat))})
+    row.update(swaps_total_a=sum(int(data[a][k]["swaps"]) for k in keys), swaps_total_b=sum(int(data[b][k]["swaps"]) for k in keys))
     row.update(finished_a=sum(data[a][k].get("fallback") == "False" for k in keys) if a[0] == "candor" else "",
                finished_b=sum(data[b][k].get("fallback") == "False" for k in keys) if b[0] == "candor" else "")
     return row
@@ -162,7 +197,7 @@ def differences(data, keys, group):
 def effort(which, data, group):
     """One row per router setting: SWAPs against SABRE at 5 trials, and the routing time per pair."""
     times, rows = times_of(which), []
-    keys = sorted(data[FROZEN])
+    keys = sorted(k for k in data[FROZEN] if which != "independent" or data[FROZEN][k]["family"] in HELD_OUT)
     for router, settings in (("candor", [f"k={k}" for k in KS]), ("sabre", [f"trials={t}" for t in TRIALS] + ["one budget"]), ("tket", [f"lookahead={v}" for v in LOOKAHEADS] + ["one budget"])):
         for s in settings:
             if s == "one budget":                             # as many trials, or lookahead values, as fill CANDOR's median time
@@ -211,18 +246,34 @@ def analyse(which):
     write_csv(f"{OUT}/{which}_comparisons.csv", [{**dict.fromkeys(max(out, key=len)), **r} for r in out])
     if os.path.exists(f"{OUT}/{which}_timing.csv"):
         write_csv(f"{OUT}/{which}_effort.csv", effort(which, data, group))
+    write_csv(f"{OUT}/{which}_ratio.csv", ratios(which, data, group))
     return data
 
 
-def bias(dev, fresh):
-    """Fresh minus development. Both sets are resampled, independently."""
-    out, sides = [], []
+def ratios(which, data, group):
+    """How many times larger the ESP gain from error data at the placement is than the gain from error data in the routing."""
+    esp = lambda p, b, keys: np.array([float(data["candor", p, b, "k=100"][k]["esp"]) for k in keys])
+    out = []
+    for family in ("qaoa+random", "qaoa", "random"):
+        keys = places(data[FROZEN])["all", family, "all", ""]
+        routing = esp("G", "10.0", keys) - esp("G", "0.0", keys)
+        for name, a, b in (("F - G", "F", "G"), ("F - U", "F", "U"), ("T1 - T0", "T1", "T0")):
+            d, row = esp(a, "10.0", keys) - esp(b, "10.0", keys), dict(set=which, family=family, pairs=len(keys), placement_effect=name)
+            row.update(esp_gain_placement=round(float(d.mean()), 6), esp_gain_routing=round(float(routing.mean()), 6))
+            found = ratio(list(zip(keys, d)), list(zip(keys, routing)), group)
+            out.append(dict(row, **{f"ratio{e}": "" if v is None else round(v, 4) for e, v in zip(("", "_low", "_high"), found)}))
+    return out
+
+
+def bias(dev, fresh, which="fresh"):
+    """Test set minus development. Both sets are resampled, independently."""
+    out, sides, total = [], [], "ALL" if which == "fresh" else "qaoa+random"
     for data in (dev, fresh):
         sides.append((data, places(data[FROZEN]), {k: r["group"] for k, r in data[FROZEN].items()}))
     for question, name, a, b in comparisons():
         if question not in ("headline", "old fallback", "beta") and "k=5 - SABRE trials=5" not in name:
             continue
-        for where in (("all", "ALL", "all", ""), ("all", "qaoa", "all", ""), ("all", "random", "all", ""), ("all", "random", 10, ""), ("finished", "ALL", "all", ""), ("fallback", "ALL", "all", "")):
+        for where in (("all", total, "all", ""), ("all", "qaoa", "all", ""), ("all", "random", "all", ""), ("all", "random", 10, ""), ("finished", total, "all", ""), ("fallback", total, "all", "")):
             row = dict(comparison=name, rows=where[0], family=where[1], n_qubits=where[2])
             for metric in ("swaps", "esp"):
                 points, spread = [], []
@@ -235,13 +286,28 @@ def bias(dev, fresh):
                     gap = rng.permutation(spread[1][i]) - rng.permutation(spread[0][i])
                     ends.append(tuple(np.percentile(gap, (2.5, 97.5))))
                 low, high = max(ends, key=lambda e: e[1] - e[0])
-                row.update({f"development_{metric}": round(points[0], 6), f"fresh_{metric}": round(points[1], 6), f"gap_{metric}": round(points[1] - points[0], 6),
+                row.update({f"development_{metric}": round(points[0], 6), f"{which}_{metric}": round(points[1], 6), f"gap_{metric}": round(points[1] - points[0], 6),
                             f"gap_{metric}_low": round(float(low), 6), f"gap_{metric}_high": round(float(high), 6)})
             out.append(row)
-    write_csv(f"{OUT}/selection_bias.csv", out)
+    write_csv(f"{OUT}/{'selection_bias' if which == 'fresh' else 'independent_bias'}.csv", out)
+
+
+def cubic_graphs(fresh, independent):
+    """The only graphs of the development kind that were not in development: 7 circuits of the first test set and 4 of this one."""
+    out, pooled = [], {}
+    for data, test in ((fresh, lambda r: r["group"] in UNSEEN), (independent, lambda r: "3-regular" in KINDS.get(r["circuit"], ()))):
+        pooled.update({k: (r, data[SABRE][k]) for k, r in data[FROZEN].items() if r["family"] == "qaoa" and test(r)})
+    for name, keys in (("both test sets", sorted(pooled)), ("independent test set", sorted(k for k in pooled if k in independent[FROZEN])), ("first test set", sorted(k for k in pooled if k in fresh[FROZEN]))):
+        d = [(k, float(pooled[k][0]["swaps"]) - float(pooled[k][1]["swaps"])) for k in keys]
+        group = {k: pooled[k][0]["group"] for k in keys}
+        out.append(dict(comparison="CANDOR - SABRE", graphs="3-regular, not in development", source=name, pairs=len(keys), distinct_graphs=len(set(group.values())),
+                        **{f"swaps_mean{e}": round(v, 6) for e, v in zip(("", "_low", "_high"), interval(d, group))}))
+    write_csv(f"{OUT}/unseen_cubic_graphs.csv", out)
 
 
 if __name__ == "__main__":
     tables = [analyse(which) for which in (sys.argv[1:] or ["development"])]
     if len(tables) == 2:
-        bias(*tables)
+        bias(*tables, which=sys.argv[2])
+    if sys.argv[2:] == ["independent"]:
+        cubic_graphs(load("fresh"), tables[1])

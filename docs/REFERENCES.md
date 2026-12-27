@@ -574,7 +574,7 @@ works that had no confirmed record, [R9], [R14], [R23], [R25], [R26], [R27], [R3
 now have one, found by title or author search.
 
 **Before submission:** the NUMBERS UNVERIFIED entries whose claims the README or report repeats are
-[R1], [R3], [R4], [R12], [R30], [R31], [R35], [R36] [R37] and [R47]. [R6] left this list on 25 December 2026,
+[R1], [R3], [R4], [R12], [R30], [R31], [R35], [R36], [R37] and [R47]. [R6] left this list on 25 December 2026,
 when the owner read it in full.
 
 ## 8. Rule for adding an entry
