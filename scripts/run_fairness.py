@@ -5,9 +5,9 @@
   equal-time  SABRE and t|ket> with as much effort as fits in CANDOR's time. Needs the three passes.
   check-k     compares the k values read from one search with separate runs, every tenth circuit.
 
-Writes results/fairness/<set>_<router>.csv, <set>_timing.csv, <set>_equal_time.csv. The fresh set is
-routed once: `routes --set fresh` stops if its results exist or if the development results are not
-committed. Needs pytket. Usage: python scripts/run_fairness.py routes --set development --arms beta
+Writes results/fairness/<set>_<router>.csv, <set>_timing.csv, <set>_equal_time.csv. A test set (fresh, or
+independent: docs/INDEPENDENT_TEST_SET.md) is routed once: `routes` stops if its results exist or if the
+development results are not committed. Needs pytket. Usage: python scripts/run_fairness.py routes --set development --arms beta
 """
 from __future__ import annotations
 
@@ -29,12 +29,14 @@ from candor.problem import evaluate  # noqa: E402
 from candor.qiskit_bench import qiskit_sabre_decay_route, qiskit_sabre_own_layout_route, sabre_reverse_traversal_layout  # noqa: E402
 from candor.tket_bench import tket_route  # noqa: E402
 from candor.verify import check_physical_circuit, check_routing, check_unitary_tracked, circuit_operator  # noqa: E402
-from scripts import expanded_set as development, fresh_set as fresh  # noqa: E402
+from scripts import expanded_set as development, fresh_set as fresh, independent_set as independent  # noqa: E402
 from scripts.week3_common import device, n_2q_gates, write_csv  # noqa: E402
 
 OUT = "results/fairness"
 SETS = {"development": (development.expanded_set, development.committed_rows, development.check_against_committed, (0, 1)),
-        "fresh": (fresh.fresh_set, fresh.committed_rows, fresh.check_against_committed, fresh.CALIBRATION_SEEDS)}
+        "fresh": (fresh.fresh_set, fresh.committed_rows, fresh.check_against_committed, fresh.CALIBRATION_SEEDS),
+        "independent": (independent.independent_set, independent.committed_rows, independent.check_against_committed, independent.CALIBRATION_SEEDS)}
+TEST_SETS = {"fresh": ("docs/FAIRNESS_EXPERIMENTS.md", fresh.SEED_LIST), "independent": ("docs/INDEPENDENT_TEST_SET.md", independent.SEED_LIST)}      # plan, seed list
 KS, TRIALS, LOOKAHEADS = (1, 5, 20, 100), (1, 5, 20, 100), (1, 5, 10, 20, 100)
 PORTFOLIO = [10] + [v for v in range(1, 101) if v != 10]            # t|ket>'s order in section 6
 FROZEN = {k: v for k, v in FROZEN_V0_2.items() if k not in ("beta", "placement", "handover")}
@@ -183,12 +185,12 @@ def committed(path):
 
 def routes(which, arms, workers):
     SETS[which][2]()                                          # the circuits still match their seed list
-    if which == "fresh":
-        if any(os.path.exists(f"{OUT}/fresh_{r}.csv") for r in ("candor", "sabre", "tket")):
-            raise SystemExit("REFUSED: the fresh test set has already been used (section 3)")
-        for needed in ("docs/FAIRNESS_EXPERIMENTS.md", "candor/pipeline.py", *(f"{OUT}/development_{r}.csv" for r in ("candor", "sabre", "tket", "timing", "equal_time"))):
+    if which in TEST_SETS:
+        if any(os.path.exists(f"{OUT}/{which}_{r}.csv") for r in ("candor", "sabre", "tket")):
+            raise SystemExit(f"REFUSED: the {which} test set has already been used")
+        for needed in (*TEST_SETS[which], "candor", *(f"{OUT}/development_{r}.csv" for r in ("candor", "sabre", "tket", "timing", "equal_time"))):
             if not committed(needed):
-                raise SystemExit(f"REFUSED: {needed} is not committed. The fresh set comes last (section 10)")
+                raise SystemExit(f"REFUSED: {needed} is not committed. A test set comes last")
         arms = list(ARMS)
     os.makedirs(OUT, exist_ok=True)
     wanted = [a for arm in arms for a in ARMS[arm]]
