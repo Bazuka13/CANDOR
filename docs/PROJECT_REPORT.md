@@ -869,7 +869,7 @@ noiseless ideal distribution.
 | 2 | `dcj6uue3bgfs73dols90` | 2026-12-19 11:50:16 | 12:02:24 – 12:02:42 | **338 of 352 two-qubit values changed** |
 | 3 | `dckkn6hkg2os73emh2v0` | 2026-12-21 15:53:58 | 15:54:03 – 15:54:21 | identical, 0 of 352 changed |
 
-Each job cost 15 QPU-seconds. Every executed circuit passed three checks against IBM's own record of
+Each job cost 15 QPU-seconds. That number was copied by hand from IBM's job record into `docs/HARDWARE_LOG.md`, and no result file holds it. Every executed circuit passed three checks against IBM's own record of
 what ran: router identity, bit-order mapping, and a noiseless replay reproducing the ideal
 distribution at fidelity 1.0. On every run the two routers used **identical physical qubits and
 couplers** as each other; they differ only in how many two-qubit gates they place and in what order.
