@@ -1064,4 +1064,5 @@ minutes end to end. The measured time is 14.5 minutes, so it now says about 15. 
 
 **D-82. The owner keeps the current placement for the freeze (27 Dec 2026).** This answers the question left open in D-80. The configuration,
 the headline numbers and the prepared hardware series stay as they are. The scored placement stays in the documents as a measured
-simulation result, credited to t|ket⟩ and Murali et al. Only the date and the name of the tag are still open.
+simulation result, credited to t|ket⟩ and Murali et al. The tag itself is still open: `v0.2-results`, planned
+for 4 January 2027 in `docs/FUTURE_CHANGES.md`, set by the owner.

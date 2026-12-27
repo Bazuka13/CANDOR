@@ -125,8 +125,8 @@ fairness checks and gave the same numbers as `python scripts/freeze_comparison.p
 1. **The placement: decided on 27 December 2026. The current one stays** (`DECISIONS.md` D-82). A placement scored by expected fidelity raises predicted success by 0.1444 [+0.1268, +0.1610] and saves 0.46 SWAPs [−0.72, −0.21]
    (`FAIRNESS_EXPERIMENTS.md`, section 15). It is not in this freeze. Adopting it would change every number in section 2 and the prepared hardware
    series, and would need another fresh test set. The idea is t|ket⟩'s and Murali et al.'s.
-2. **The date and name of the tag: open.** `docs/FUTURE_CHANGES.md` plans the freeze for 4 January 2027 under the name `v0.1-results`. This would
-   be the first results tag, and it would use the name `v0.2-results`.
+2. **Setting the tag: open.** The plan is `v0.2-results` on 4 January 2027 (`FUTURE_CHANGES.md`, update of 26 December 2026). It would be the first
+   results tag. The owner sets it.
 
 β is no longer open. The rule decided it.
 
