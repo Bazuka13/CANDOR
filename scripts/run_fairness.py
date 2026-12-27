@@ -3,6 +3,7 @@
   routes      CANDOR (every k from one search), SABRE and t|ket> on one set. Every route is checked.
   timing      one pass of routing times: one process, one thread, every pair. Nothing else running.
   equal-time  SABRE and t|ket> with as much effort as fits in CANDOR's time. Needs the three passes.
+  strict      CANDOR with commutation off (gates in program order), everything else as frozen. Needs `routes`.
   check-k     compares the k values read from one search with separate runs, every tenth circuit.
 
 Writes results/fairness/<set>_<router>.csv, <set>_timing.csv, <set>_equal_time.csv. A test set (fresh, or
@@ -96,11 +97,11 @@ class Candidates:
 library_completion = astar.complete_greedily
 
 
-def candor_search(circuit, hw, layout, beta, old_rule=True):
+def candor_search(circuit, hw, layout, beta, old_rule=True, method=None):
     taken = Candidates(old_rule)
     astar.complete_greedily = taken
     try:
-        res, info = route(circuit, hw, method=METHOD[beta], beta=10.0, initial_layout=layout, handover="best-finish", verify=False, **FROZEN)
+        res, info = route(circuit, hw, method=method or METHOD[beta], beta=10.0, initial_layout=layout, handover="best-finish", verify=False, **FROZEN)
     finally:
         astar.complete_greedily = library_completion
     return res, info, taken
@@ -120,9 +121,9 @@ def check(circuit, routed, hw, res, label, expected):
     return dict(physical_check="passed", unitary_check=status.label)
 
 
-def candor_rows(circuit, hw, layout, beta, expected, grid):
+def candor_rows(circuit, hw, layout, beta, expected, grid, method=None):
     """One row per k and one for the old fallback, or, without `grid`, the frozen k = 100 only."""
-    res, info, taken = candor_search(circuit, hw, layout, beta, old_rule=grid)
+    res, info, taken = candor_search(circuit, hw, layout, beta, old_rule=grid, method=method)
     problem, checked, out = info["problem"], {}, []
     settings = [f"k={k}" for k in (KS if grid else KS[-1:])] + ["old fallback"] * grid
     ends = {s: (taken.old if s == "old fallback" else taken.best[int(s[2:])][1]) if res.fallback else None for s in settings}
@@ -225,6 +226,29 @@ def routes(which, arms, workers):
         print(f"{path}: {len(old) + len(new)} rows, {len(new)} new, all checked")
     os.remove(partial)
     print(f"done after {time.perf_counter() - t0:.0f} s")
+
+
+def strict_job(which, index, cal, layout):
+    entry, hw = circuits(which)[index], device(cal)
+    circuit = prepare_circuit(entry["build"]())
+    row, = candor_rows(circuit, hw, layout, 10.0, reference(which, index), grid=False, method="A*-noise")
+    return dict(describe(which, index, cal, entry, circuit), router="candor", placement="G", beta=10.0, **dict(row, setting="strict order"), layout=",".join(map(str, layout)))
+
+
+def strict(which, workers):
+    """Commutation off. The placement counts interactions and ignores their order, so it is the frozen one; read from the frozen rows."""
+    SETS[which][2]()
+    path = f"{OUT}/{which}_strict.csv"
+    if os.path.exists(path):
+        raise SystemExit(f"REFUSED: {path} exists")
+    with open(f"{OUT}/{which}_candor.csv", newline="", encoding="utf-8") as f:
+        layouts = {(r["circuit"], int(r["calibration"])): tuple(map(int, r["layout"].split(","))) for r in csv.DictReader(f)
+                   if (r["placement"], r["beta"], r["setting"]) == ("G", "10.0", "k=100")}
+    todo = [(which, i, cal, layouts[e["name"], cal]) for cal in SETS[which][3] for i, e in enumerate(circuits(which))]
+    with ProcessPoolExecutor(workers) as pool:
+        rows = list(pool.map(strict_job, *zip(*todo), chunksize=4))
+    write_csv(path, rows)
+    print(f"{path}: {len(rows)} rows, all checked")
 
 
 def timing(which):
@@ -352,10 +376,10 @@ def check_k():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", choices=("routes", "timing", "equal-time", "check-k"))
+    ap.add_argument("part", choices=("routes", "strict", "timing", "equal-time", "check-k"))
     ap.add_argument("--set", choices=tuple(SETS), default="development")
     ap.add_argument("--arms", nargs="+", choices=tuple(ARMS), default=list(ARMS))
     ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
-    {"routes": lambda: routes(args.set, args.arms, args.workers), "timing": lambda: timing(args.set),
+    {"routes": lambda: routes(args.set, args.arms, args.workers), "strict": lambda: strict(args.set, args.workers), "timing": lambda: timing(args.set),
      "equal-time": lambda: equal_time(args.set, args.workers), "check-k": check_k}[args.part]()

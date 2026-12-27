@@ -93,3 +93,26 @@ is reported whatever it is. No other test set will be generated.
 - The search finishes less often than in development, because dense graphs give it more to do.
 - Random circuits stay level, and 10-qubit random circuits stay a loss.
 - From SABRE's placement there is no detectable difference, and with own placements CANDOR stays behind.
+
+## 7. Added on 27 December 2026: what commutation-awareness contributes
+
+**Written after the run of section 4 had started, before any of its results was read, and before commutation was switched off on this set.**
+
+**What exists already.** Week 3 switched commutation off on the small benchmark set (report, section 3.4): 53 pairs where both searches finished, 8.4% and
+9.4% fewer SWAPs on average. It did not cover searches that do not finish, depth or predicted success, and it used development circuits.
+
+**What is compared.** The frozen configuration with the commutation-relaxed gate order (`A*-noise+comm`), minus the same configuration with strict
+program order (`A*-noise`). The placement counts interactions and ignores their order, so both start from the same qubits. All other settings are
+equal. Run on this set and, with the same code, on the development set.
+
+**What is reported,** for QAOA, random and both, and for pairs where the frozen search finished or did not: SWAPs, depth and ESP with 95% intervals and
+win/tie/loss, the number of finished searches, and the states expanded. Also CANDOR *without* commutation against SABRE, which shows how much of the
+lead over SABRE is commutation. QFT and GHZ are shown separately, as in section 2.
+
+**How it is read.** Commutation contributes if the interval of the SWAP difference over the 420 held-out pairs is below 0. If it contains 0, the contribution is
+not measurable, the report says that the description "commutation-aware" should be adjusted, and the owner decides. The name does not change.
+
+**Known limit.** The rules look at one gate at a time (report, section 4.4). An RZZ interaction is recognised when it is written as one gate, as in these QAOA circuits.
+The same interaction written as CX, RZ, CX is not recognised as a block. The result holds for the first form only.
+
+**What we expect.** A clear gain on QAOA, whose two-qubit gates all commute. A small gain or none on random circuits.

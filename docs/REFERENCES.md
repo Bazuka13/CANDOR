@@ -513,6 +513,15 @@ calibration timestamps.
 > heavy-hex paper.** Claims about why IBM uses heavy-hex should cite IBM's own published material and
 > [R43], not a secondary paper.
 
+**[R47] Alahamade, W. O.** *Feasibility-Correct Orchestration of Hybrid Quantum-Classical Workloads Under
+Quality Constraints: What Capacity-Based Placement Misses, and What Transpilation Cost Structure Implies
+for Cross-Backend Reuse.* IEEE Access 14, 182884–182896 (2026).
+[DOI 10.1109/ACCESS.2026.3753429](https://doi.org/10.1109/ACCESS.2026.3753429).
+**Status: NUMBERS UNVERIFIED** [api 2026-12-27]. Flags: FULL TEXT NOT OBTAINED. The abstract (OpenAlex) says that
+density-matrix simulation of 1,056 small routed instances finds the register-wide ESP optimistic in 58% of them, and the
+per-qubit form never optimistic under Pauli noise. The figures "57.7%" and "up to 0.21", and the two formulas used in
+`docs/ESP_VALIDATION.md`, come from the owner and are not in the abstract.
+
 ---
 
 ## 6. Deleted entries
@@ -550,14 +559,14 @@ tracing the name in [R45], which turned out to be unrelated. Not cited elsewhere
 | Primary status | Entries |
 |---|---|
 | VERIFIED | 35 |
-| NUMBERS UNVERIFIED | 11 |
+| NUMBERS UNVERIFIED | 12 |
 | IDENTIFIERS UNCONFIRMED | 0 |
-| **Total** | **46** |
+| **Total** | **47** |
 
 `tests/test_references.py` checks that every entry has exactly one primary status and that this table
 matches. The 24 December table summed to 75 across 46 entries, because it counted several labels per
 entry. NOT OBTAINED describes what was read rather than whether the record is right, so it is now a flag;
-36 entries carry it.
+37 entries carry it.
 
 **Identifier audit, 25 December 2026.** All 37 identifiers in the 24 December version (22 arXiv, 15 DOI)
 were looked up again. Each resolved to the work it is printed with, so **none was downgraded**. The 13
@@ -565,7 +574,7 @@ works that had no confirmed record, [R9], [R14], [R23], [R25], [R26], [R27], [R3
 now have one, found by title or author search.
 
 **Before submission:** the NUMBERS UNVERIFIED entries whose claims the README or report repeats are
-[R1], [R3], [R4], [R12], [R30], [R31], [R35], [R36] and [R37]. [R6] left this list on 25 December 2026,
+[R1], [R3], [R4], [R12], [R30], [R31], [R35], [R36] [R37] and [R47]. [R6] left this list on 25 December 2026,
 when the owner read it in full.
 
 ## 8. Rule for adding an entry
