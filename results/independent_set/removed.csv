@@ -1,0 +1,1365 @@
+candidate,family,kind,n_qubits,seed,reason,used_in,same_as
+qaoa_10_3-regular_s6000,qaoa,3-regular,10,6000,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6001,qaoa,3-regular,10,6001,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6002,qaoa,3-regular,10,6002,same graph,development,qaoa_10
+qaoa_10_3-regular_s6003,qaoa,3-regular,10,6003,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6004,qaoa,3-regular,10,6004,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6005,qaoa,3-regular,10,6005,not connected,,
+qaoa_10_3-regular_s6006,qaoa,3-regular,10,6006,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6007,qaoa,3-regular,10,6007,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6008,qaoa,3-regular,10,6008,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6009,qaoa,3-regular,10,6009,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6010,qaoa,3-regular,10,6010,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6011,qaoa,3-regular,10,6011,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6012,qaoa,3-regular,10,6012,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6013,qaoa,3-regular,10,6013,same graph,development,qaoa_10
+qaoa_10_3-regular_s6014,qaoa,3-regular,10,6014,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6015,qaoa,3-regular,10,6015,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6016,qaoa,3-regular,10,6016,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6017,qaoa,3-regular,10,6017,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6018,qaoa,3-regular,10,6018,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6019,qaoa,3-regular,10,6019,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6020,qaoa,3-regular,10,6020,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6021,qaoa,3-regular,10,6021,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6022,qaoa,3-regular,10,6022,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6023,qaoa,3-regular,10,6023,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6024,qaoa,3-regular,10,6024,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6025,qaoa,3-regular,10,6025,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6026,qaoa,3-regular,10,6026,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6027,qaoa,3-regular,10,6027,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6028,qaoa,3-regular,10,6028,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6029,qaoa,3-regular,10,6029,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6030,qaoa,3-regular,10,6030,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6031,qaoa,3-regular,10,6031,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6032,qaoa,3-regular,10,6032,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6033,qaoa,3-regular,10,6033,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6034,qaoa,3-regular,10,6034,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6035,qaoa,3-regular,10,6035,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6036,qaoa,3-regular,10,6036,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6037,qaoa,3-regular,10,6037,same graph,development,qaoa_10
+qaoa_10_3-regular_s6038,qaoa,3-regular,10,6038,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6039,qaoa,3-regular,10,6039,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6040,qaoa,3-regular,10,6040,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6041,qaoa,3-regular,10,6041,same graph,development,qaoa_10
+qaoa_10_3-regular_s6042,qaoa,3-regular,10,6042,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6043,qaoa,3-regular,10,6043,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6044,qaoa,3-regular,10,6044,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6045,qaoa,3-regular,10,6045,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6046,qaoa,3-regular,10,6046,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6047,qaoa,3-regular,10,6047,same graph,development,qaoa_10
+qaoa_10_3-regular_s6048,qaoa,3-regular,10,6048,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6049,qaoa,3-regular,10,6049,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6050,qaoa,3-regular,10,6050,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6051,qaoa,3-regular,10,6051,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6052,qaoa,3-regular,10,6052,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6053,qaoa,3-regular,10,6053,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6054,qaoa,3-regular,10,6054,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6055,qaoa,3-regular,10,6055,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6056,qaoa,3-regular,10,6056,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6057,qaoa,3-regular,10,6057,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6058,qaoa,3-regular,10,6058,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6059,qaoa,3-regular,10,6059,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6060,qaoa,3-regular,10,6060,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6061,qaoa,3-regular,10,6061,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6062,qaoa,3-regular,10,6062,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6064,qaoa,3-regular,10,6064,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6065,qaoa,3-regular,10,6065,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6066,qaoa,3-regular,10,6066,not connected,,
+qaoa_10_3-regular_s6067,qaoa,3-regular,10,6067,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6068,qaoa,3-regular,10,6068,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6069,qaoa,3-regular,10,6069,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6070,qaoa,3-regular,10,6070,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6071,qaoa,3-regular,10,6071,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6072,qaoa,3-regular,10,6072,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6073,qaoa,3-regular,10,6073,same graph,development,qaoa_10
+qaoa_10_3-regular_s6074,qaoa,3-regular,10,6074,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6075,qaoa,3-regular,10,6075,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6076,qaoa,3-regular,10,6076,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6077,qaoa,3-regular,10,6077,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6078,qaoa,3-regular,10,6078,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6079,qaoa,3-regular,10,6079,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6080,qaoa,3-regular,10,6080,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6081,qaoa,3-regular,10,6081,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6082,qaoa,3-regular,10,6082,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6083,qaoa,3-regular,10,6083,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6084,qaoa,3-regular,10,6084,same graph,development,qaoa_10
+qaoa_10_3-regular_s6085,qaoa,3-regular,10,6085,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6086,qaoa,3-regular,10,6086,same graph,development,qaoa_10
+qaoa_10_3-regular_s6087,qaoa,3-regular,10,6087,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6088,qaoa,3-regular,10,6088,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6089,qaoa,3-regular,10,6089,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6090,qaoa,3-regular,10,6090,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6091,qaoa,3-regular,10,6091,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6092,qaoa,3-regular,10,6092,same graph,development,qaoa_10
+qaoa_10_3-regular_s6093,qaoa,3-regular,10,6093,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6094,qaoa,3-regular,10,6094,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6095,qaoa,3-regular,10,6095,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6096,qaoa,3-regular,10,6096,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6097,qaoa,3-regular,10,6097,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6098,qaoa,3-regular,10,6098,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6099,qaoa,3-regular,10,6099,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6100,qaoa,3-regular,10,6100,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6101,qaoa,3-regular,10,6101,same graph,development,qaoa_10
+qaoa_10_3-regular_s6102,qaoa,3-regular,10,6102,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6103,qaoa,3-regular,10,6103,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6104,qaoa,3-regular,10,6104,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6105,qaoa,3-regular,10,6105,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6106,qaoa,3-regular,10,6106,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6107,qaoa,3-regular,10,6107,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6108,qaoa,3-regular,10,6108,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6109,qaoa,3-regular,10,6109,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6110,qaoa,3-regular,10,6110,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6111,qaoa,3-regular,10,6111,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6112,qaoa,3-regular,10,6112,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6114,qaoa,3-regular,10,6114,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6115,qaoa,3-regular,10,6115,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6116,qaoa,3-regular,10,6116,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6117,qaoa,3-regular,10,6117,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6118,qaoa,3-regular,10,6118,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6119,qaoa,3-regular,10,6119,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6120,qaoa,3-regular,10,6120,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6121,qaoa,3-regular,10,6121,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6122,qaoa,3-regular,10,6122,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6123,qaoa,3-regular,10,6123,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6124,qaoa,3-regular,10,6124,not connected,,
+qaoa_10_3-regular_s6125,qaoa,3-regular,10,6125,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6126,qaoa,3-regular,10,6126,same graph,development,qaoa_10
+qaoa_10_3-regular_s6127,qaoa,3-regular,10,6127,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6128,qaoa,3-regular,10,6128,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6129,qaoa,3-regular,10,6129,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6131,qaoa,3-regular,10,6131,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6132,qaoa,3-regular,10,6132,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6133,qaoa,3-regular,10,6133,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6134,qaoa,3-regular,10,6134,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6135,qaoa,3-regular,10,6135,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6136,qaoa,3-regular,10,6136,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6137,qaoa,3-regular,10,6137,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6138,qaoa,3-regular,10,6138,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6139,qaoa,3-regular,10,6139,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6140,qaoa,3-regular,10,6140,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6141,qaoa,3-regular,10,6141,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6142,qaoa,3-regular,10,6142,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6143,qaoa,3-regular,10,6143,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6144,qaoa,3-regular,10,6144,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6145,qaoa,3-regular,10,6145,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6146,qaoa,3-regular,10,6146,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6147,qaoa,3-regular,10,6147,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6148,qaoa,3-regular,10,6148,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6149,qaoa,3-regular,10,6149,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6150,qaoa,3-regular,10,6150,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6151,qaoa,3-regular,10,6151,same graph,development,qaoa_10
+qaoa_10_3-regular_s6152,qaoa,3-regular,10,6152,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6153,qaoa,3-regular,10,6153,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6154,qaoa,3-regular,10,6154,same graph,development,qaoa_10
+qaoa_10_3-regular_s6155,qaoa,3-regular,10,6155,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6156,qaoa,3-regular,10,6156,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6157,qaoa,3-regular,10,6157,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6158,qaoa,3-regular,10,6158,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6159,qaoa,3-regular,10,6159,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6160,qaoa,3-regular,10,6160,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6161,qaoa,3-regular,10,6161,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6162,qaoa,3-regular,10,6162,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6163,qaoa,3-regular,10,6163,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6164,qaoa,3-regular,10,6164,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6165,qaoa,3-regular,10,6165,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6166,qaoa,3-regular,10,6166,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6167,qaoa,3-regular,10,6167,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6168,qaoa,3-regular,10,6168,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6169,qaoa,3-regular,10,6169,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6170,qaoa,3-regular,10,6170,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6171,qaoa,3-regular,10,6171,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6172,qaoa,3-regular,10,6172,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6173,qaoa,3-regular,10,6173,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6174,qaoa,3-regular,10,6174,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6175,qaoa,3-regular,10,6175,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6176,qaoa,3-regular,10,6176,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6177,qaoa,3-regular,10,6177,same graph,development,qaoa_10
+qaoa_10_3-regular_s6178,qaoa,3-regular,10,6178,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6179,qaoa,3-regular,10,6179,same graph,development,qaoa_10
+qaoa_10_3-regular_s6180,qaoa,3-regular,10,6180,not connected,,
+qaoa_10_3-regular_s6181,qaoa,3-regular,10,6181,same graph,development,qaoa_10
+qaoa_10_3-regular_s6182,qaoa,3-regular,10,6182,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6183,qaoa,3-regular,10,6183,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6184,qaoa,3-regular,10,6184,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6185,qaoa,3-regular,10,6185,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6186,qaoa,3-regular,10,6186,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6187,qaoa,3-regular,10,6187,same graph,development,qaoa_10
+qaoa_10_3-regular_s6188,qaoa,3-regular,10,6188,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6189,qaoa,3-regular,10,6189,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6190,qaoa,3-regular,10,6190,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6191,qaoa,3-regular,10,6191,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6192,qaoa,3-regular,10,6192,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6193,qaoa,3-regular,10,6193,not connected,,
+qaoa_10_3-regular_s6194,qaoa,3-regular,10,6194,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6195,qaoa,3-regular,10,6195,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6196,qaoa,3-regular,10,6196,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6197,qaoa,3-regular,10,6197,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6198,qaoa,3-regular,10,6198,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6199,qaoa,3-regular,10,6199,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6200,qaoa,3-regular,10,6200,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6201,qaoa,3-regular,10,6201,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6202,qaoa,3-regular,10,6202,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6203,qaoa,3-regular,10,6203,same graph,development,qaoa_10
+qaoa_10_3-regular_s6204,qaoa,3-regular,10,6204,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6205,qaoa,3-regular,10,6205,same graph,development,qaoa_10
+qaoa_10_3-regular_s6206,qaoa,3-regular,10,6206,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6207,qaoa,3-regular,10,6207,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6208,qaoa,3-regular,10,6208,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6209,qaoa,3-regular,10,6209,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6210,qaoa,3-regular,10,6210,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6211,qaoa,3-regular,10,6211,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6212,qaoa,3-regular,10,6212,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6213,qaoa,3-regular,10,6213,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6214,qaoa,3-regular,10,6214,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6215,qaoa,3-regular,10,6215,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6216,qaoa,3-regular,10,6216,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6217,qaoa,3-regular,10,6217,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6218,qaoa,3-regular,10,6218,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6219,qaoa,3-regular,10,6219,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6220,qaoa,3-regular,10,6220,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6221,qaoa,3-regular,10,6221,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6222,qaoa,3-regular,10,6222,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6223,qaoa,3-regular,10,6223,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6224,qaoa,3-regular,10,6224,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6225,qaoa,3-regular,10,6225,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6226,qaoa,3-regular,10,6226,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6227,qaoa,3-regular,10,6227,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6228,qaoa,3-regular,10,6228,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6229,qaoa,3-regular,10,6229,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6230,qaoa,3-regular,10,6230,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6231,qaoa,3-regular,10,6231,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6232,qaoa,3-regular,10,6232,same graph,development,qaoa_10
+qaoa_10_3-regular_s6233,qaoa,3-regular,10,6233,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6234,qaoa,3-regular,10,6234,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6235,qaoa,3-regular,10,6235,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6236,qaoa,3-regular,10,6236,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6237,qaoa,3-regular,10,6237,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6238,qaoa,3-regular,10,6238,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6239,qaoa,3-regular,10,6239,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6240,qaoa,3-regular,10,6240,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6241,qaoa,3-regular,10,6241,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6242,qaoa,3-regular,10,6242,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6243,qaoa,3-regular,10,6243,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6244,qaoa,3-regular,10,6244,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6245,qaoa,3-regular,10,6245,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6246,qaoa,3-regular,10,6246,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6247,qaoa,3-regular,10,6247,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6248,qaoa,3-regular,10,6248,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6249,qaoa,3-regular,10,6249,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6250,qaoa,3-regular,10,6250,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6251,qaoa,3-regular,10,6251,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6252,qaoa,3-regular,10,6252,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6253,qaoa,3-regular,10,6253,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6254,qaoa,3-regular,10,6254,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6255,qaoa,3-regular,10,6255,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6256,qaoa,3-regular,10,6256,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6257,qaoa,3-regular,10,6257,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6258,qaoa,3-regular,10,6258,same graph,development,qaoa_10
+qaoa_10_3-regular_s6259,qaoa,3-regular,10,6259,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6260,qaoa,3-regular,10,6260,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6261,qaoa,3-regular,10,6261,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6262,qaoa,3-regular,10,6262,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6263,qaoa,3-regular,10,6263,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6264,qaoa,3-regular,10,6264,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6265,qaoa,3-regular,10,6265,not connected,,
+qaoa_10_3-regular_s6266,qaoa,3-regular,10,6266,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6267,qaoa,3-regular,10,6267,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6268,qaoa,3-regular,10,6268,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6269,qaoa,3-regular,10,6269,not connected,,
+qaoa_10_3-regular_s6270,qaoa,3-regular,10,6270,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6271,qaoa,3-regular,10,6271,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6272,qaoa,3-regular,10,6272,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6273,qaoa,3-regular,10,6273,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6274,qaoa,3-regular,10,6274,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6275,qaoa,3-regular,10,6275,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6276,qaoa,3-regular,10,6276,same graph,development,qaoa_10
+qaoa_10_3-regular_s6277,qaoa,3-regular,10,6277,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6278,qaoa,3-regular,10,6278,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6279,qaoa,3-regular,10,6279,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6280,qaoa,3-regular,10,6280,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6281,qaoa,3-regular,10,6281,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6282,qaoa,3-regular,10,6282,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6283,qaoa,3-regular,10,6283,same graph,development,qaoa_10
+qaoa_10_3-regular_s6284,qaoa,3-regular,10,6284,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6285,qaoa,3-regular,10,6285,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6286,qaoa,3-regular,10,6286,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6287,qaoa,3-regular,10,6287,same graph,development,qaoa_10
+qaoa_10_3-regular_s6288,qaoa,3-regular,10,6288,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6289,qaoa,3-regular,10,6289,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6290,qaoa,3-regular,10,6290,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6291,qaoa,3-regular,10,6291,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6292,qaoa,3-regular,10,6292,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6293,qaoa,3-regular,10,6293,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6294,qaoa,3-regular,10,6294,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6295,qaoa,3-regular,10,6295,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6296,qaoa,3-regular,10,6296,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6297,qaoa,3-regular,10,6297,same graph,development,qaoa_10
+qaoa_10_3-regular_s6298,qaoa,3-regular,10,6298,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6299,qaoa,3-regular,10,6299,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6300,qaoa,3-regular,10,6300,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6301,qaoa,3-regular,10,6301,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6302,qaoa,3-regular,10,6302,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6303,qaoa,3-regular,10,6303,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6304,qaoa,3-regular,10,6304,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6305,qaoa,3-regular,10,6305,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6306,qaoa,3-regular,10,6306,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6307,qaoa,3-regular,10,6307,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6308,qaoa,3-regular,10,6308,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6309,qaoa,3-regular,10,6309,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6310,qaoa,3-regular,10,6310,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6311,qaoa,3-regular,10,6311,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6312,qaoa,3-regular,10,6312,same graph,development,qaoa_10
+qaoa_10_3-regular_s6313,qaoa,3-regular,10,6313,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6314,qaoa,3-regular,10,6314,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6315,qaoa,3-regular,10,6315,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6316,qaoa,3-regular,10,6316,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6317,qaoa,3-regular,10,6317,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6318,qaoa,3-regular,10,6318,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6319,qaoa,3-regular,10,6319,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6320,qaoa,3-regular,10,6320,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6321,qaoa,3-regular,10,6321,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6322,qaoa,3-regular,10,6322,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6323,qaoa,3-regular,10,6323,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6324,qaoa,3-regular,10,6324,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6325,qaoa,3-regular,10,6325,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6326,qaoa,3-regular,10,6326,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6327,qaoa,3-regular,10,6327,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6328,qaoa,3-regular,10,6328,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6329,qaoa,3-regular,10,6329,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6330,qaoa,3-regular,10,6330,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6331,qaoa,3-regular,10,6331,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6332,qaoa,3-regular,10,6332,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6333,qaoa,3-regular,10,6333,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6334,qaoa,3-regular,10,6334,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6335,qaoa,3-regular,10,6335,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6336,qaoa,3-regular,10,6336,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6337,qaoa,3-regular,10,6337,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6338,qaoa,3-regular,10,6338,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6339,qaoa,3-regular,10,6339,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6340,qaoa,3-regular,10,6340,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6341,qaoa,3-regular,10,6341,same graph,development,qaoa_10
+qaoa_10_3-regular_s6342,qaoa,3-regular,10,6342,not connected,,
+qaoa_10_3-regular_s6343,qaoa,3-regular,10,6343,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6344,qaoa,3-regular,10,6344,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6345,qaoa,3-regular,10,6345,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6346,qaoa,3-regular,10,6346,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6347,qaoa,3-regular,10,6347,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6348,qaoa,3-regular,10,6348,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6349,qaoa,3-regular,10,6349,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6350,qaoa,3-regular,10,6350,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6351,qaoa,3-regular,10,6351,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6352,qaoa,3-regular,10,6352,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6353,qaoa,3-regular,10,6353,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6354,qaoa,3-regular,10,6354,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6355,qaoa,3-regular,10,6355,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6356,qaoa,3-regular,10,6356,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6357,qaoa,3-regular,10,6357,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6358,qaoa,3-regular,10,6358,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6359,qaoa,3-regular,10,6359,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6360,qaoa,3-regular,10,6360,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6361,qaoa,3-regular,10,6361,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6362,qaoa,3-regular,10,6362,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6363,qaoa,3-regular,10,6363,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6364,qaoa,3-regular,10,6364,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6365,qaoa,3-regular,10,6365,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6366,qaoa,3-regular,10,6366,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6367,qaoa,3-regular,10,6367,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6368,qaoa,3-regular,10,6368,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6369,qaoa,3-regular,10,6369,same graph,development,qaoa_10
+qaoa_10_3-regular_s6370,qaoa,3-regular,10,6370,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6371,qaoa,3-regular,10,6371,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6372,qaoa,3-regular,10,6372,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6373,qaoa,3-regular,10,6373,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6374,qaoa,3-regular,10,6374,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6375,qaoa,3-regular,10,6375,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6376,qaoa,3-regular,10,6376,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6377,qaoa,3-regular,10,6377,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6378,qaoa,3-regular,10,6378,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6379,qaoa,3-regular,10,6379,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6380,qaoa,3-regular,10,6380,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6381,qaoa,3-regular,10,6381,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6382,qaoa,3-regular,10,6382,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6383,qaoa,3-regular,10,6383,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6384,qaoa,3-regular,10,6384,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6385,qaoa,3-regular,10,6385,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6386,qaoa,3-regular,10,6386,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6387,qaoa,3-regular,10,6387,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6388,qaoa,3-regular,10,6388,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6389,qaoa,3-regular,10,6389,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6390,qaoa,3-regular,10,6390,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6391,qaoa,3-regular,10,6391,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6392,qaoa,3-regular,10,6392,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6393,qaoa,3-regular,10,6393,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6394,qaoa,3-regular,10,6394,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6395,qaoa,3-regular,10,6395,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6396,qaoa,3-regular,10,6396,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6397,qaoa,3-regular,10,6397,not connected,,
+qaoa_10_3-regular_s6398,qaoa,3-regular,10,6398,same graph,development,qaoa_10
+qaoa_10_3-regular_s6399,qaoa,3-regular,10,6399,same graph,development,qaoa_10
+qaoa_10_3-regular_s6400,qaoa,3-regular,10,6400,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6401,qaoa,3-regular,10,6401,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6402,qaoa,3-regular,10,6402,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6403,qaoa,3-regular,10,6403,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6404,qaoa,3-regular,10,6404,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6405,qaoa,3-regular,10,6405,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6406,qaoa,3-regular,10,6406,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6407,qaoa,3-regular,10,6407,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6408,qaoa,3-regular,10,6408,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6409,qaoa,3-regular,10,6409,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6410,qaoa,3-regular,10,6410,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6411,qaoa,3-regular,10,6411,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6412,qaoa,3-regular,10,6412,same graph,development,qaoa_10
+qaoa_10_3-regular_s6413,qaoa,3-regular,10,6413,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6414,qaoa,3-regular,10,6414,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6415,qaoa,3-regular,10,6415,same graph,development,qaoa_10
+qaoa_10_3-regular_s6416,qaoa,3-regular,10,6416,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6417,qaoa,3-regular,10,6417,not connected,,
+qaoa_10_3-regular_s6418,qaoa,3-regular,10,6418,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6419,qaoa,3-regular,10,6419,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6420,qaoa,3-regular,10,6420,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6421,qaoa,3-regular,10,6421,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6422,qaoa,3-regular,10,6422,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6423,qaoa,3-regular,10,6423,same graph,development,qaoa_10
+qaoa_10_3-regular_s6424,qaoa,3-regular,10,6424,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6425,qaoa,3-regular,10,6425,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6426,qaoa,3-regular,10,6426,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6427,qaoa,3-regular,10,6427,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6428,qaoa,3-regular,10,6428,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6429,qaoa,3-regular,10,6429,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6430,qaoa,3-regular,10,6430,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6431,qaoa,3-regular,10,6431,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6432,qaoa,3-regular,10,6432,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6433,qaoa,3-regular,10,6433,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6434,qaoa,3-regular,10,6434,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6435,qaoa,3-regular,10,6435,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6436,qaoa,3-regular,10,6436,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6437,qaoa,3-regular,10,6437,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6438,qaoa,3-regular,10,6438,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6439,qaoa,3-regular,10,6439,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6440,qaoa,3-regular,10,6440,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6441,qaoa,3-regular,10,6441,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6442,qaoa,3-regular,10,6442,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6443,qaoa,3-regular,10,6443,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6444,qaoa,3-regular,10,6444,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6445,qaoa,3-regular,10,6445,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6446,qaoa,3-regular,10,6446,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6447,qaoa,3-regular,10,6447,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6448,qaoa,3-regular,10,6448,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6449,qaoa,3-regular,10,6449,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6450,qaoa,3-regular,10,6450,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6451,qaoa,3-regular,10,6451,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6452,qaoa,3-regular,10,6452,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6453,qaoa,3-regular,10,6453,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6454,qaoa,3-regular,10,6454,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6455,qaoa,3-regular,10,6455,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6456,qaoa,3-regular,10,6456,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6457,qaoa,3-regular,10,6457,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6458,qaoa,3-regular,10,6458,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6459,qaoa,3-regular,10,6459,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6460,qaoa,3-regular,10,6460,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6461,qaoa,3-regular,10,6461,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6462,qaoa,3-regular,10,6462,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6463,qaoa,3-regular,10,6463,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6464,qaoa,3-regular,10,6464,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6465,qaoa,3-regular,10,6465,same graph,development,qaoa_10
+qaoa_10_3-regular_s6466,qaoa,3-regular,10,6466,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6467,qaoa,3-regular,10,6467,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6468,qaoa,3-regular,10,6468,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6469,qaoa,3-regular,10,6469,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6470,qaoa,3-regular,10,6470,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6471,qaoa,3-regular,10,6471,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6472,qaoa,3-regular,10,6472,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6473,qaoa,3-regular,10,6473,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6474,qaoa,3-regular,10,6474,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6475,qaoa,3-regular,10,6475,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6476,qaoa,3-regular,10,6476,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6477,qaoa,3-regular,10,6477,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6478,qaoa,3-regular,10,6478,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6479,qaoa,3-regular,10,6479,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6480,qaoa,3-regular,10,6480,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6481,qaoa,3-regular,10,6481,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6482,qaoa,3-regular,10,6482,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6483,qaoa,3-regular,10,6483,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6484,qaoa,3-regular,10,6484,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6485,qaoa,3-regular,10,6485,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6486,qaoa,3-regular,10,6486,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6487,qaoa,3-regular,10,6487,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6488,qaoa,3-regular,10,6488,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6489,qaoa,3-regular,10,6489,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6490,qaoa,3-regular,10,6490,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6491,qaoa,3-regular,10,6491,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6492,qaoa,3-regular,10,6492,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6493,qaoa,3-regular,10,6493,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6494,qaoa,3-regular,10,6494,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6495,qaoa,3-regular,10,6495,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6496,qaoa,3-regular,10,6496,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6497,qaoa,3-regular,10,6497,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6498,qaoa,3-regular,10,6498,same graph,development,qaoa_10
+qaoa_10_3-regular_s6499,qaoa,3-regular,10,6499,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6500,qaoa,3-regular,10,6500,same graph,development,qaoa_10
+qaoa_10_3-regular_s6501,qaoa,3-regular,10,6501,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6502,qaoa,3-regular,10,6502,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6503,qaoa,3-regular,10,6503,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6504,qaoa,3-regular,10,6504,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6505,qaoa,3-regular,10,6505,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6506,qaoa,3-regular,10,6506,same graph,development,qaoa_10
+qaoa_10_3-regular_s6507,qaoa,3-regular,10,6507,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6508,qaoa,3-regular,10,6508,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6509,qaoa,3-regular,10,6509,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6510,qaoa,3-regular,10,6510,same graph,development,qaoa_10
+qaoa_10_3-regular_s6511,qaoa,3-regular,10,6511,same graph,development,qaoa_10
+qaoa_10_3-regular_s6512,qaoa,3-regular,10,6512,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6513,qaoa,3-regular,10,6513,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6514,qaoa,3-regular,10,6514,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6515,qaoa,3-regular,10,6515,same graph,development,qaoa_10
+qaoa_10_3-regular_s6516,qaoa,3-regular,10,6516,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6517,qaoa,3-regular,10,6517,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6518,qaoa,3-regular,10,6518,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6519,qaoa,3-regular,10,6519,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6520,qaoa,3-regular,10,6520,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6521,qaoa,3-regular,10,6521,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6522,qaoa,3-regular,10,6522,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6523,qaoa,3-regular,10,6523,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6524,qaoa,3-regular,10,6524,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6525,qaoa,3-regular,10,6525,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6526,qaoa,3-regular,10,6526,same graph,development,qaoa_10
+qaoa_10_3-regular_s6527,qaoa,3-regular,10,6527,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6528,qaoa,3-regular,10,6528,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6529,qaoa,3-regular,10,6529,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6530,qaoa,3-regular,10,6530,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6531,qaoa,3-regular,10,6531,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6532,qaoa,3-regular,10,6532,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6533,qaoa,3-regular,10,6533,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6534,qaoa,3-regular,10,6534,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6535,qaoa,3-regular,10,6535,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6536,qaoa,3-regular,10,6536,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6537,qaoa,3-regular,10,6537,same graph,development,qaoa_10
+qaoa_10_3-regular_s6538,qaoa,3-regular,10,6538,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6539,qaoa,3-regular,10,6539,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6540,qaoa,3-regular,10,6540,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6541,qaoa,3-regular,10,6541,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6542,qaoa,3-regular,10,6542,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6543,qaoa,3-regular,10,6543,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6544,qaoa,3-regular,10,6544,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6545,qaoa,3-regular,10,6545,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6546,qaoa,3-regular,10,6546,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6547,qaoa,3-regular,10,6547,same graph,development,qaoa_10
+qaoa_10_3-regular_s6548,qaoa,3-regular,10,6548,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6549,qaoa,3-regular,10,6549,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6550,qaoa,3-regular,10,6550,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6551,qaoa,3-regular,10,6551,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6552,qaoa,3-regular,10,6552,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6553,qaoa,3-regular,10,6553,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6554,qaoa,3-regular,10,6554,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6555,qaoa,3-regular,10,6555,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6556,qaoa,3-regular,10,6556,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6557,qaoa,3-regular,10,6557,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6558,qaoa,3-regular,10,6558,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6559,qaoa,3-regular,10,6559,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6560,qaoa,3-regular,10,6560,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6561,qaoa,3-regular,10,6561,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6562,qaoa,3-regular,10,6562,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6563,qaoa,3-regular,10,6563,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6564,qaoa,3-regular,10,6564,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6565,qaoa,3-regular,10,6565,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6566,qaoa,3-regular,10,6566,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6567,qaoa,3-regular,10,6567,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6568,qaoa,3-regular,10,6568,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6569,qaoa,3-regular,10,6569,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6570,qaoa,3-regular,10,6570,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6571,qaoa,3-regular,10,6571,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6572,qaoa,3-regular,10,6572,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6573,qaoa,3-regular,10,6573,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6574,qaoa,3-regular,10,6574,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6575,qaoa,3-regular,10,6575,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6576,qaoa,3-regular,10,6576,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6577,qaoa,3-regular,10,6577,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6578,qaoa,3-regular,10,6578,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6579,qaoa,3-regular,10,6579,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6580,qaoa,3-regular,10,6580,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6581,qaoa,3-regular,10,6581,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6582,qaoa,3-regular,10,6582,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6583,qaoa,3-regular,10,6583,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6584,qaoa,3-regular,10,6584,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6585,qaoa,3-regular,10,6585,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6586,qaoa,3-regular,10,6586,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6587,qaoa,3-regular,10,6587,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6588,qaoa,3-regular,10,6588,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6589,qaoa,3-regular,10,6589,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6590,qaoa,3-regular,10,6590,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6591,qaoa,3-regular,10,6591,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6592,qaoa,3-regular,10,6592,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6593,qaoa,3-regular,10,6593,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6594,qaoa,3-regular,10,6594,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6595,qaoa,3-regular,10,6595,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6596,qaoa,3-regular,10,6596,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6597,qaoa,3-regular,10,6597,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6598,qaoa,3-regular,10,6598,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6599,qaoa,3-regular,10,6599,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6600,qaoa,3-regular,10,6600,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6601,qaoa,3-regular,10,6601,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6602,qaoa,3-regular,10,6602,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6603,qaoa,3-regular,10,6603,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6604,qaoa,3-regular,10,6604,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6605,qaoa,3-regular,10,6605,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6606,qaoa,3-regular,10,6606,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6607,qaoa,3-regular,10,6607,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6608,qaoa,3-regular,10,6608,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6609,qaoa,3-regular,10,6609,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6610,qaoa,3-regular,10,6610,same graph,development,qaoa_10
+qaoa_10_3-regular_s6611,qaoa,3-regular,10,6611,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6612,qaoa,3-regular,10,6612,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6613,qaoa,3-regular,10,6613,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6614,qaoa,3-regular,10,6614,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6615,qaoa,3-regular,10,6615,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6616,qaoa,3-regular,10,6616,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6617,qaoa,3-regular,10,6617,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6618,qaoa,3-regular,10,6618,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6619,qaoa,3-regular,10,6619,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6620,qaoa,3-regular,10,6620,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6621,qaoa,3-regular,10,6621,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6622,qaoa,3-regular,10,6622,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6623,qaoa,3-regular,10,6623,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6624,qaoa,3-regular,10,6624,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6625,qaoa,3-regular,10,6625,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6626,qaoa,3-regular,10,6626,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6627,qaoa,3-regular,10,6627,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6628,qaoa,3-regular,10,6628,same graph,development,qaoa_10
+qaoa_10_3-regular_s6629,qaoa,3-regular,10,6629,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6630,qaoa,3-regular,10,6630,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6631,qaoa,3-regular,10,6631,same graph,development,qaoa_10
+qaoa_10_3-regular_s6632,qaoa,3-regular,10,6632,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6633,qaoa,3-regular,10,6633,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6634,qaoa,3-regular,10,6634,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6635,qaoa,3-regular,10,6635,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6636,qaoa,3-regular,10,6636,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6637,qaoa,3-regular,10,6637,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6638,qaoa,3-regular,10,6638,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6639,qaoa,3-regular,10,6639,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6640,qaoa,3-regular,10,6640,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6641,qaoa,3-regular,10,6641,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6642,qaoa,3-regular,10,6642,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6643,qaoa,3-regular,10,6643,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6644,qaoa,3-regular,10,6644,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6645,qaoa,3-regular,10,6645,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6646,qaoa,3-regular,10,6646,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6647,qaoa,3-regular,10,6647,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6648,qaoa,3-regular,10,6648,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6649,qaoa,3-regular,10,6649,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6650,qaoa,3-regular,10,6650,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6651,qaoa,3-regular,10,6651,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6652,qaoa,3-regular,10,6652,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6653,qaoa,3-regular,10,6653,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6654,qaoa,3-regular,10,6654,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6655,qaoa,3-regular,10,6655,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6656,qaoa,3-regular,10,6656,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6657,qaoa,3-regular,10,6657,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6658,qaoa,3-regular,10,6658,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6659,qaoa,3-regular,10,6659,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6660,qaoa,3-regular,10,6660,same graph,development,qaoa_10
+qaoa_10_3-regular_s6661,qaoa,3-regular,10,6661,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6662,qaoa,3-regular,10,6662,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6663,qaoa,3-regular,10,6663,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6664,qaoa,3-regular,10,6664,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6665,qaoa,3-regular,10,6665,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6666,qaoa,3-regular,10,6666,same graph,development,qaoa_10
+qaoa_10_3-regular_s6667,qaoa,3-regular,10,6667,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6668,qaoa,3-regular,10,6668,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6669,qaoa,3-regular,10,6669,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6670,qaoa,3-regular,10,6670,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6671,qaoa,3-regular,10,6671,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6672,qaoa,3-regular,10,6672,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6673,qaoa,3-regular,10,6673,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6674,qaoa,3-regular,10,6674,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6675,qaoa,3-regular,10,6675,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6676,qaoa,3-regular,10,6676,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6677,qaoa,3-regular,10,6677,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6678,qaoa,3-regular,10,6678,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6679,qaoa,3-regular,10,6679,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6680,qaoa,3-regular,10,6680,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6681,qaoa,3-regular,10,6681,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6682,qaoa,3-regular,10,6682,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6683,qaoa,3-regular,10,6683,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6684,qaoa,3-regular,10,6684,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6685,qaoa,3-regular,10,6685,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6686,qaoa,3-regular,10,6686,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6687,qaoa,3-regular,10,6687,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6688,qaoa,3-regular,10,6688,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6689,qaoa,3-regular,10,6689,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6690,qaoa,3-regular,10,6690,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6691,qaoa,3-regular,10,6691,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6692,qaoa,3-regular,10,6692,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6693,qaoa,3-regular,10,6693,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6694,qaoa,3-regular,10,6694,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6695,qaoa,3-regular,10,6695,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6696,qaoa,3-regular,10,6696,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6697,qaoa,3-regular,10,6697,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6698,qaoa,3-regular,10,6698,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6699,qaoa,3-regular,10,6699,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6700,qaoa,3-regular,10,6700,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6701,qaoa,3-regular,10,6701,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6702,qaoa,3-regular,10,6702,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6703,qaoa,3-regular,10,6703,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6704,qaoa,3-regular,10,6704,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6705,qaoa,3-regular,10,6705,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6706,qaoa,3-regular,10,6706,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6707,qaoa,3-regular,10,6707,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6708,qaoa,3-regular,10,6708,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6709,qaoa,3-regular,10,6709,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6710,qaoa,3-regular,10,6710,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6711,qaoa,3-regular,10,6711,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6712,qaoa,3-regular,10,6712,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6713,qaoa,3-regular,10,6713,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6714,qaoa,3-regular,10,6714,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6715,qaoa,3-regular,10,6715,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6716,qaoa,3-regular,10,6716,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6717,qaoa,3-regular,10,6717,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6718,qaoa,3-regular,10,6718,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6719,qaoa,3-regular,10,6719,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6720,qaoa,3-regular,10,6720,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6721,qaoa,3-regular,10,6721,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6722,qaoa,3-regular,10,6722,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6723,qaoa,3-regular,10,6723,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6724,qaoa,3-regular,10,6724,same graph,development,qaoa_10
+qaoa_10_3-regular_s6725,qaoa,3-regular,10,6725,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6726,qaoa,3-regular,10,6726,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6727,qaoa,3-regular,10,6727,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6728,qaoa,3-regular,10,6728,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6729,qaoa,3-regular,10,6729,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6730,qaoa,3-regular,10,6730,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6731,qaoa,3-regular,10,6731,same graph,development,qaoa_10
+qaoa_10_3-regular_s6732,qaoa,3-regular,10,6732,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6733,qaoa,3-regular,10,6733,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6734,qaoa,3-regular,10,6734,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6735,qaoa,3-regular,10,6735,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6736,qaoa,3-regular,10,6736,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6737,qaoa,3-regular,10,6737,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6738,qaoa,3-regular,10,6738,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6739,qaoa,3-regular,10,6739,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6740,qaoa,3-regular,10,6740,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6741,qaoa,3-regular,10,6741,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6742,qaoa,3-regular,10,6742,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6743,qaoa,3-regular,10,6743,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6744,qaoa,3-regular,10,6744,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6745,qaoa,3-regular,10,6745,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6746,qaoa,3-regular,10,6746,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6747,qaoa,3-regular,10,6747,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6748,qaoa,3-regular,10,6748,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6749,qaoa,3-regular,10,6749,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6750,qaoa,3-regular,10,6750,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6751,qaoa,3-regular,10,6751,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6752,qaoa,3-regular,10,6752,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6753,qaoa,3-regular,10,6753,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6754,qaoa,3-regular,10,6754,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6755,qaoa,3-regular,10,6755,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6756,qaoa,3-regular,10,6756,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6757,qaoa,3-regular,10,6757,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6758,qaoa,3-regular,10,6758,same graph,development,qaoa_10
+qaoa_10_3-regular_s6759,qaoa,3-regular,10,6759,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6760,qaoa,3-regular,10,6760,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6761,qaoa,3-regular,10,6761,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6762,qaoa,3-regular,10,6762,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6763,qaoa,3-regular,10,6763,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6764,qaoa,3-regular,10,6764,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6765,qaoa,3-regular,10,6765,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6766,qaoa,3-regular,10,6766,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6767,qaoa,3-regular,10,6767,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6768,qaoa,3-regular,10,6768,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6769,qaoa,3-regular,10,6769,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6770,qaoa,3-regular,10,6770,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6771,qaoa,3-regular,10,6771,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6772,qaoa,3-regular,10,6772,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6773,qaoa,3-regular,10,6773,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6774,qaoa,3-regular,10,6774,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6775,qaoa,3-regular,10,6775,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6776,qaoa,3-regular,10,6776,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6777,qaoa,3-regular,10,6777,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6778,qaoa,3-regular,10,6778,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6779,qaoa,3-regular,10,6779,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6780,qaoa,3-regular,10,6780,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6781,qaoa,3-regular,10,6781,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6782,qaoa,3-regular,10,6782,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6783,qaoa,3-regular,10,6783,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6784,qaoa,3-regular,10,6784,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6785,qaoa,3-regular,10,6785,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6786,qaoa,3-regular,10,6786,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6787,qaoa,3-regular,10,6787,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6788,qaoa,3-regular,10,6788,same graph,development,qaoa_10
+qaoa_10_3-regular_s6789,qaoa,3-regular,10,6789,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6790,qaoa,3-regular,10,6790,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6791,qaoa,3-regular,10,6791,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6792,qaoa,3-regular,10,6792,same graph,development,qaoa_10
+qaoa_10_3-regular_s6793,qaoa,3-regular,10,6793,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6794,qaoa,3-regular,10,6794,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6795,qaoa,3-regular,10,6795,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6796,qaoa,3-regular,10,6796,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6797,qaoa,3-regular,10,6797,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6798,qaoa,3-regular,10,6798,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6799,qaoa,3-regular,10,6799,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6800,qaoa,3-regular,10,6800,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6801,qaoa,3-regular,10,6801,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6802,qaoa,3-regular,10,6802,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6803,qaoa,3-regular,10,6803,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6804,qaoa,3-regular,10,6804,same graph,development,qaoa_10
+qaoa_10_3-regular_s6805,qaoa,3-regular,10,6805,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6806,qaoa,3-regular,10,6806,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6807,qaoa,3-regular,10,6807,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6808,qaoa,3-regular,10,6808,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6809,qaoa,3-regular,10,6809,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6810,qaoa,3-regular,10,6810,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6811,qaoa,3-regular,10,6811,same graph,development,qaoa_10
+qaoa_10_3-regular_s6812,qaoa,3-regular,10,6812,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6813,qaoa,3-regular,10,6813,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6814,qaoa,3-regular,10,6814,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6815,qaoa,3-regular,10,6815,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6816,qaoa,3-regular,10,6816,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6817,qaoa,3-regular,10,6817,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6818,qaoa,3-regular,10,6818,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6819,qaoa,3-regular,10,6819,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6820,qaoa,3-regular,10,6820,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6821,qaoa,3-regular,10,6821,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6822,qaoa,3-regular,10,6822,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6823,qaoa,3-regular,10,6823,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6824,qaoa,3-regular,10,6824,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6825,qaoa,3-regular,10,6825,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6826,qaoa,3-regular,10,6826,same graph,development,qaoa_10
+qaoa_10_3-regular_s6827,qaoa,3-regular,10,6827,same graph,development,qaoa_10
+qaoa_10_3-regular_s6828,qaoa,3-regular,10,6828,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6829,qaoa,3-regular,10,6829,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6830,qaoa,3-regular,10,6830,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6831,qaoa,3-regular,10,6831,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6832,qaoa,3-regular,10,6832,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6833,qaoa,3-regular,10,6833,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6834,qaoa,3-regular,10,6834,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6835,qaoa,3-regular,10,6835,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6836,qaoa,3-regular,10,6836,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6837,qaoa,3-regular,10,6837,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6838,qaoa,3-regular,10,6838,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6839,qaoa,3-regular,10,6839,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6840,qaoa,3-regular,10,6840,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6841,qaoa,3-regular,10,6841,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6842,qaoa,3-regular,10,6842,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6843,qaoa,3-regular,10,6843,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6844,qaoa,3-regular,10,6844,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6845,qaoa,3-regular,10,6845,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6846,qaoa,3-regular,10,6846,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6847,qaoa,3-regular,10,6847,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6848,qaoa,3-regular,10,6848,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6849,qaoa,3-regular,10,6849,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6850,qaoa,3-regular,10,6850,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6851,qaoa,3-regular,10,6851,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6852,qaoa,3-regular,10,6852,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6853,qaoa,3-regular,10,6853,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6854,qaoa,3-regular,10,6854,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6855,qaoa,3-regular,10,6855,same graph,development,qaoa_10
+qaoa_10_3-regular_s6856,qaoa,3-regular,10,6856,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6857,qaoa,3-regular,10,6857,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6858,qaoa,3-regular,10,6858,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6859,qaoa,3-regular,10,6859,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6860,qaoa,3-regular,10,6860,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6861,qaoa,3-regular,10,6861,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6862,qaoa,3-regular,10,6862,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6863,qaoa,3-regular,10,6863,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6864,qaoa,3-regular,10,6864,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6865,qaoa,3-regular,10,6865,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6866,qaoa,3-regular,10,6866,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s6867,qaoa,3-regular,10,6867,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6868,qaoa,3-regular,10,6868,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6869,qaoa,3-regular,10,6869,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6870,qaoa,3-regular,10,6870,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s6871,qaoa,3-regular,10,6871,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6872,qaoa,3-regular,10,6872,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6873,qaoa,3-regular,10,6873,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6874,qaoa,3-regular,10,6874,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6875,qaoa,3-regular,10,6875,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6876,qaoa,3-regular,10,6876,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6877,qaoa,3-regular,10,6877,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6878,qaoa,3-regular,10,6878,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6879,qaoa,3-regular,10,6879,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6880,qaoa,3-regular,10,6880,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6881,qaoa,3-regular,10,6881,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6882,qaoa,3-regular,10,6882,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6883,qaoa,3-regular,10,6883,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6884,qaoa,3-regular,10,6884,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6885,qaoa,3-regular,10,6885,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6886,qaoa,3-regular,10,6886,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6887,qaoa,3-regular,10,6887,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6888,qaoa,3-regular,10,6888,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6889,qaoa,3-regular,10,6889,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6890,qaoa,3-regular,10,6890,same graph,development,qaoa_10
+qaoa_10_3-regular_s6891,qaoa,3-regular,10,6891,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6892,qaoa,3-regular,10,6892,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s6893,qaoa,3-regular,10,6893,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6894,qaoa,3-regular,10,6894,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6895,qaoa,3-regular,10,6895,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6896,qaoa,3-regular,10,6896,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6897,qaoa,3-regular,10,6897,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6898,qaoa,3-regular,10,6898,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6899,qaoa,3-regular,10,6899,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6900,qaoa,3-regular,10,6900,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6901,qaoa,3-regular,10,6901,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6902,qaoa,3-regular,10,6902,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6903,qaoa,3-regular,10,6903,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6904,qaoa,3-regular,10,6904,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6905,qaoa,3-regular,10,6905,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6906,qaoa,3-regular,10,6906,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6907,qaoa,3-regular,10,6907,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6908,qaoa,3-regular,10,6908,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6909,qaoa,3-regular,10,6909,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6910,qaoa,3-regular,10,6910,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6911,qaoa,3-regular,10,6911,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6912,qaoa,3-regular,10,6912,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6913,qaoa,3-regular,10,6913,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6914,qaoa,3-regular,10,6914,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6915,qaoa,3-regular,10,6915,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6916,qaoa,3-regular,10,6916,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6917,qaoa,3-regular,10,6917,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6918,qaoa,3-regular,10,6918,same graph,development,qaoa_10
+qaoa_10_3-regular_s6919,qaoa,3-regular,10,6919,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6920,qaoa,3-regular,10,6920,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6921,qaoa,3-regular,10,6921,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6922,qaoa,3-regular,10,6922,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6923,qaoa,3-regular,10,6923,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6924,qaoa,3-regular,10,6924,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6925,qaoa,3-regular,10,6925,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6926,qaoa,3-regular,10,6926,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6927,qaoa,3-regular,10,6927,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6928,qaoa,3-regular,10,6928,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6929,qaoa,3-regular,10,6929,same graph,development,qaoa_10
+qaoa_10_3-regular_s6930,qaoa,3-regular,10,6930,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6931,qaoa,3-regular,10,6931,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6932,qaoa,3-regular,10,6932,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6933,qaoa,3-regular,10,6933,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6934,qaoa,3-regular,10,6934,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6935,qaoa,3-regular,10,6935,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6936,qaoa,3-regular,10,6936,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6937,qaoa,3-regular,10,6937,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6938,qaoa,3-regular,10,6938,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6939,qaoa,3-regular,10,6939,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6940,qaoa,3-regular,10,6940,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6941,qaoa,3-regular,10,6941,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6942,qaoa,3-regular,10,6942,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s6943,qaoa,3-regular,10,6943,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6944,qaoa,3-regular,10,6944,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6945,qaoa,3-regular,10,6945,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6946,qaoa,3-regular,10,6946,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6947,qaoa,3-regular,10,6947,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6948,qaoa,3-regular,10,6948,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6949,qaoa,3-regular,10,6949,same graph,development,qaoa_10
+qaoa_10_3-regular_s6950,qaoa,3-regular,10,6950,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6951,qaoa,3-regular,10,6951,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6952,qaoa,3-regular,10,6952,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6953,qaoa,3-regular,10,6953,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6954,qaoa,3-regular,10,6954,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6955,qaoa,3-regular,10,6955,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6956,qaoa,3-regular,10,6956,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6957,qaoa,3-regular,10,6957,same graph,development,qaoa_10
+qaoa_10_3-regular_s6958,qaoa,3-regular,10,6958,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6959,qaoa,3-regular,10,6959,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6960,qaoa,3-regular,10,6960,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6961,qaoa,3-regular,10,6961,same graph,development,qaoa_10
+qaoa_10_3-regular_s6962,qaoa,3-regular,10,6962,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6963,qaoa,3-regular,10,6963,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6964,qaoa,3-regular,10,6964,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s6965,qaoa,3-regular,10,6965,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s6966,qaoa,3-regular,10,6966,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6967,qaoa,3-regular,10,6967,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6968,qaoa,3-regular,10,6968,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6969,qaoa,3-regular,10,6969,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6970,qaoa,3-regular,10,6970,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6971,qaoa,3-regular,10,6971,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6972,qaoa,3-regular,10,6972,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s6973,qaoa,3-regular,10,6973,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6974,qaoa,3-regular,10,6974,same graph,development,qaoa_10
+qaoa_10_3-regular_s6975,qaoa,3-regular,10,6975,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6976,qaoa,3-regular,10,6976,same graph,development,qaoa_10
+qaoa_10_3-regular_s6977,qaoa,3-regular,10,6977,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6978,qaoa,3-regular,10,6978,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s6979,qaoa,3-regular,10,6979,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6980,qaoa,3-regular,10,6980,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6981,qaoa,3-regular,10,6981,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6982,qaoa,3-regular,10,6982,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6983,qaoa,3-regular,10,6983,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6984,qaoa,3-regular,10,6984,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s6985,qaoa,3-regular,10,6985,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s6986,qaoa,3-regular,10,6986,same graph,development,qaoa_10
+qaoa_10_3-regular_s6987,qaoa,3-regular,10,6987,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6988,qaoa,3-regular,10,6988,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s6989,qaoa,3-regular,10,6989,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6990,qaoa,3-regular,10,6990,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6991,qaoa,3-regular,10,6991,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s6992,qaoa,3-regular,10,6992,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s6993,qaoa,3-regular,10,6993,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s6994,qaoa,3-regular,10,6994,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s6995,qaoa,3-regular,10,6995,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6996,qaoa,3-regular,10,6996,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6997,qaoa,3-regular,10,6997,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s6998,qaoa,3-regular,10,6998,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s6999,qaoa,3-regular,10,6999,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7000,qaoa,3-regular,10,7000,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7001,qaoa,3-regular,10,7001,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7002,qaoa,3-regular,10,7002,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7003,qaoa,3-regular,10,7003,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7004,qaoa,3-regular,10,7004,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7005,qaoa,3-regular,10,7005,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7006,qaoa,3-regular,10,7006,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7007,qaoa,3-regular,10,7007,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7008,qaoa,3-regular,10,7008,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s7009,qaoa,3-regular,10,7009,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7010,qaoa,3-regular,10,7010,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7011,qaoa,3-regular,10,7011,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7012,qaoa,3-regular,10,7012,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s7013,qaoa,3-regular,10,7013,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7014,qaoa,3-regular,10,7014,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7015,qaoa,3-regular,10,7015,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7016,qaoa,3-regular,10,7016,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7017,qaoa,3-regular,10,7017,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7018,qaoa,3-regular,10,7018,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7019,qaoa,3-regular,10,7019,same graph,development,qaoa_10
+qaoa_10_3-regular_s7020,qaoa,3-regular,10,7020,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7021,qaoa,3-regular,10,7021,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7022,qaoa,3-regular,10,7022,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s7023,qaoa,3-regular,10,7023,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7024,qaoa,3-regular,10,7024,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7025,qaoa,3-regular,10,7025,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7026,qaoa,3-regular,10,7026,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7027,qaoa,3-regular,10,7027,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7028,qaoa,3-regular,10,7028,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7029,qaoa,3-regular,10,7029,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7030,qaoa,3-regular,10,7030,same graph,development,qaoa_10
+qaoa_10_3-regular_s7031,qaoa,3-regular,10,7031,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7032,qaoa,3-regular,10,7032,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7033,qaoa,3-regular,10,7033,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7034,qaoa,3-regular,10,7034,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7035,qaoa,3-regular,10,7035,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7036,qaoa,3-regular,10,7036,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7037,qaoa,3-regular,10,7037,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7038,qaoa,3-regular,10,7038,not connected,,
+qaoa_10_3-regular_s7039,qaoa,3-regular,10,7039,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s7040,qaoa,3-regular,10,7040,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7041,qaoa,3-regular,10,7041,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7042,qaoa,3-regular,10,7042,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7043,qaoa,3-regular,10,7043,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7044,qaoa,3-regular,10,7044,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7045,qaoa,3-regular,10,7045,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7046,qaoa,3-regular,10,7046,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7047,qaoa,3-regular,10,7047,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7048,qaoa,3-regular,10,7048,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7049,qaoa,3-regular,10,7049,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7050,qaoa,3-regular,10,7050,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7051,qaoa,3-regular,10,7051,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s7052,qaoa,3-regular,10,7052,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7053,qaoa,3-regular,10,7053,same graph,development,qaoa_10
+qaoa_10_3-regular_s7054,qaoa,3-regular,10,7054,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7055,qaoa,3-regular,10,7055,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7056,qaoa,3-regular,10,7056,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7057,qaoa,3-regular,10,7057,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7058,qaoa,3-regular,10,7058,same graph,development,qaoa_10
+qaoa_10_3-regular_s7059,qaoa,3-regular,10,7059,not connected,,
+qaoa_10_3-regular_s7060,qaoa,3-regular,10,7060,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7061,qaoa,3-regular,10,7061,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7062,qaoa,3-regular,10,7062,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7063,qaoa,3-regular,10,7063,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7064,qaoa,3-regular,10,7064,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7065,qaoa,3-regular,10,7065,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7066,qaoa,3-regular,10,7066,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7067,qaoa,3-regular,10,7067,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7068,qaoa,3-regular,10,7068,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7069,qaoa,3-regular,10,7069,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7070,qaoa,3-regular,10,7070,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7071,qaoa,3-regular,10,7071,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7072,qaoa,3-regular,10,7072,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7073,qaoa,3-regular,10,7073,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7074,qaoa,3-regular,10,7074,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7075,qaoa,3-regular,10,7075,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7076,qaoa,3-regular,10,7076,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7077,qaoa,3-regular,10,7077,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7078,qaoa,3-regular,10,7078,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7079,qaoa,3-regular,10,7079,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7080,qaoa,3-regular,10,7080,same graph,development,qaoa_10
+qaoa_10_3-regular_s7081,qaoa,3-regular,10,7081,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7082,qaoa,3-regular,10,7082,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7083,qaoa,3-regular,10,7083,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7084,qaoa,3-regular,10,7084,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7085,qaoa,3-regular,10,7085,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7086,qaoa,3-regular,10,7086,same graph,this set,qaoa_10_3-regular_s6130
+qaoa_10_3-regular_s7087,qaoa,3-regular,10,7087,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7088,qaoa,3-regular,10,7088,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7089,qaoa,3-regular,10,7089,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7090,qaoa,3-regular,10,7090,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7091,qaoa,3-regular,10,7091,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7092,qaoa,3-regular,10,7092,same graph,development,qaoa_10
+qaoa_10_3-regular_s7093,qaoa,3-regular,10,7093,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7094,qaoa,3-regular,10,7094,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7095,qaoa,3-regular,10,7095,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7096,qaoa,3-regular,10,7096,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7097,qaoa,3-regular,10,7097,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7098,qaoa,3-regular,10,7098,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s7099,qaoa,3-regular,10,7099,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7100,qaoa,3-regular,10,7100,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7101,qaoa,3-regular,10,7101,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s7102,qaoa,3-regular,10,7102,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7103,qaoa,3-regular,10,7103,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7104,qaoa,3-regular,10,7104,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7105,qaoa,3-regular,10,7105,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7106,qaoa,3-regular,10,7106,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s7107,qaoa,3-regular,10,7107,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7108,qaoa,3-regular,10,7108,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7109,qaoa,3-regular,10,7109,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7110,qaoa,3-regular,10,7110,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7111,qaoa,3-regular,10,7111,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7112,qaoa,3-regular,10,7112,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7113,qaoa,3-regular,10,7113,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7114,qaoa,3-regular,10,7114,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7115,qaoa,3-regular,10,7115,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7116,qaoa,3-regular,10,7116,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7117,qaoa,3-regular,10,7117,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7118,qaoa,3-regular,10,7118,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7119,qaoa,3-regular,10,7119,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s7120,qaoa,3-regular,10,7120,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7121,qaoa,3-regular,10,7121,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7122,qaoa,3-regular,10,7122,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7123,qaoa,3-regular,10,7123,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7124,qaoa,3-regular,10,7124,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7125,qaoa,3-regular,10,7125,same graph,development,qaoa_10
+qaoa_10_3-regular_s7126,qaoa,3-regular,10,7126,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7127,qaoa,3-regular,10,7127,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7128,qaoa,3-regular,10,7128,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7129,qaoa,3-regular,10,7129,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7130,qaoa,3-regular,10,7130,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7131,qaoa,3-regular,10,7131,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7132,qaoa,3-regular,10,7132,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7133,qaoa,3-regular,10,7133,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7134,qaoa,3-regular,10,7134,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7135,qaoa,3-regular,10,7135,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7136,qaoa,3-regular,10,7136,same graph,development,qaoa_10
+qaoa_10_3-regular_s7137,qaoa,3-regular,10,7137,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7138,qaoa,3-regular,10,7138,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7139,qaoa,3-regular,10,7139,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7140,qaoa,3-regular,10,7140,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7141,qaoa,3-regular,10,7141,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s7142,qaoa,3-regular,10,7142,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7143,qaoa,3-regular,10,7143,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7144,qaoa,3-regular,10,7144,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7145,qaoa,3-regular,10,7145,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7146,qaoa,3-regular,10,7146,same graph,development,qaoa_10
+qaoa_10_3-regular_s7147,qaoa,3-regular,10,7147,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s7148,qaoa,3-regular,10,7148,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7149,qaoa,3-regular,10,7149,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7150,qaoa,3-regular,10,7150,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7151,qaoa,3-regular,10,7151,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7152,qaoa,3-regular,10,7152,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s7153,qaoa,3-regular,10,7153,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7154,qaoa,3-regular,10,7154,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7155,qaoa,3-regular,10,7155,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7156,qaoa,3-regular,10,7156,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7157,qaoa,3-regular,10,7157,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7158,qaoa,3-regular,10,7158,same graph,development,qaoa_10
+qaoa_10_3-regular_s7159,qaoa,3-regular,10,7159,same graph,development,qaoa_10
+qaoa_10_3-regular_s7160,qaoa,3-regular,10,7160,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7161,qaoa,3-regular,10,7161,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7162,qaoa,3-regular,10,7162,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7163,qaoa,3-regular,10,7163,same graph,development,qaoa_10
+qaoa_10_3-regular_s7164,qaoa,3-regular,10,7164,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7165,qaoa,3-regular,10,7165,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7166,qaoa,3-regular,10,7166,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7167,qaoa,3-regular,10,7167,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7168,qaoa,3-regular,10,7168,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7169,qaoa,3-regular,10,7169,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7170,qaoa,3-regular,10,7170,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7171,qaoa,3-regular,10,7171,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7172,qaoa,3-regular,10,7172,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7173,qaoa,3-regular,10,7173,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7174,qaoa,3-regular,10,7174,same graph,development,qaoa_10
+qaoa_10_3-regular_s7175,qaoa,3-regular,10,7175,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7176,qaoa,3-regular,10,7176,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7177,qaoa,3-regular,10,7177,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7178,qaoa,3-regular,10,7178,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7179,qaoa,3-regular,10,7179,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7180,qaoa,3-regular,10,7180,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7181,qaoa,3-regular,10,7181,same graph,development,qaoa_10
+qaoa_10_3-regular_s7182,qaoa,3-regular,10,7182,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7183,qaoa,3-regular,10,7183,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s7184,qaoa,3-regular,10,7184,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7185,qaoa,3-regular,10,7185,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7186,qaoa,3-regular,10,7186,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7187,qaoa,3-regular,10,7187,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7188,qaoa,3-regular,10,7188,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7189,qaoa,3-regular,10,7189,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7190,qaoa,3-regular,10,7190,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s7191,qaoa,3-regular,10,7191,same graph,development,qaoa_10
+qaoa_10_3-regular_s7192,qaoa,3-regular,10,7192,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s7193,qaoa,3-regular,10,7193,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7194,qaoa,3-regular,10,7194,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7195,qaoa,3-regular,10,7195,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7196,qaoa,3-regular,10,7196,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7197,qaoa,3-regular,10,7197,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s7198,qaoa,3-regular,10,7198,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7199,qaoa,3-regular,10,7199,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7200,qaoa,3-regular,10,7200,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s7201,qaoa,3-regular,10,7201,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7202,qaoa,3-regular,10,7202,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7203,qaoa,3-regular,10,7203,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7204,qaoa,3-regular,10,7204,same graph,development,qaoa_10
+qaoa_10_3-regular_s7205,qaoa,3-regular,10,7205,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7206,qaoa,3-regular,10,7206,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7207,qaoa,3-regular,10,7207,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7208,qaoa,3-regular,10,7208,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7209,qaoa,3-regular,10,7209,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7210,qaoa,3-regular,10,7210,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7211,qaoa,3-regular,10,7211,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7212,qaoa,3-regular,10,7212,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7213,qaoa,3-regular,10,7213,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7214,qaoa,3-regular,10,7214,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7215,qaoa,3-regular,10,7215,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7216,qaoa,3-regular,10,7216,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7217,qaoa,3-regular,10,7217,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7218,qaoa,3-regular,10,7218,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7219,qaoa,3-regular,10,7219,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7220,qaoa,3-regular,10,7220,same graph,development,qaoa_10
+qaoa_10_3-regular_s7221,qaoa,3-regular,10,7221,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7222,qaoa,3-regular,10,7222,same graph,development,qaoa_10
+qaoa_10_3-regular_s7223,qaoa,3-regular,10,7223,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7224,qaoa,3-regular,10,7224,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7225,qaoa,3-regular,10,7225,same graph,development,qaoa_10_s216
+qaoa_10_3-regular_s7226,qaoa,3-regular,10,7226,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7227,qaoa,3-regular,10,7227,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s7228,qaoa,3-regular,10,7228,same graph,first test set,qaoa_10_s402
+qaoa_10_3-regular_s7229,qaoa,3-regular,10,7229,same graph,development,qaoa_10
+qaoa_10_3-regular_s7230,qaoa,3-regular,10,7230,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7231,qaoa,3-regular,10,7231,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7232,qaoa,3-regular,10,7232,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7233,qaoa,3-regular,10,7233,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7234,qaoa,3-regular,10,7234,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7235,qaoa,3-regular,10,7235,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7236,qaoa,3-regular,10,7236,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7237,qaoa,3-regular,10,7237,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7238,qaoa,3-regular,10,7238,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7239,qaoa,3-regular,10,7239,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7240,qaoa,3-regular,10,7240,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7241,qaoa,3-regular,10,7241,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s7242,qaoa,3-regular,10,7242,same graph,development,qaoa_10
+qaoa_10_3-regular_s7243,qaoa,3-regular,10,7243,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7244,qaoa,3-regular,10,7244,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7245,qaoa,3-regular,10,7245,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7246,qaoa,3-regular,10,7246,same graph,development,qaoa_10
+qaoa_10_3-regular_s7247,qaoa,3-regular,10,7247,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7248,qaoa,3-regular,10,7248,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7249,qaoa,3-regular,10,7249,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7250,qaoa,3-regular,10,7250,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7251,qaoa,3-regular,10,7251,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s7252,qaoa,3-regular,10,7252,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7253,qaoa,3-regular,10,7253,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7254,qaoa,3-regular,10,7254,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7255,qaoa,3-regular,10,7255,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7256,qaoa,3-regular,10,7256,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7257,qaoa,3-regular,10,7257,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7258,qaoa,3-regular,10,7258,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7259,qaoa,3-regular,10,7259,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7260,qaoa,3-regular,10,7260,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7261,qaoa,3-regular,10,7261,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7262,qaoa,3-regular,10,7262,same graph,development,qaoa_10
+qaoa_10_3-regular_s7263,qaoa,3-regular,10,7263,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7264,qaoa,3-regular,10,7264,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7265,qaoa,3-regular,10,7265,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7266,qaoa,3-regular,10,7266,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7267,qaoa,3-regular,10,7267,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7268,qaoa,3-regular,10,7268,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7269,qaoa,3-regular,10,7269,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7270,qaoa,3-regular,10,7270,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7271,qaoa,3-regular,10,7271,same graph,first test set,qaoa_10_s420
+qaoa_10_3-regular_s7272,qaoa,3-regular,10,7272,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7273,qaoa,3-regular,10,7273,same graph,first test set,qaoa_10_s410
+qaoa_10_3-regular_s7274,qaoa,3-regular,10,7274,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7275,qaoa,3-regular,10,7275,same graph,development,qaoa_10
+qaoa_10_3-regular_s7276,qaoa,3-regular,10,7276,same graph,development,qaoa_10
+qaoa_10_3-regular_s7277,qaoa,3-regular,10,7277,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7278,qaoa,3-regular,10,7278,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7279,qaoa,3-regular,10,7279,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7280,qaoa,3-regular,10,7280,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7281,qaoa,3-regular,10,7281,same graph,development,qaoa_10_s218
+qaoa_10_3-regular_s7282,qaoa,3-regular,10,7282,same graph,development,qaoa_10_s208
+qaoa_10_3-regular_s7283,qaoa,3-regular,10,7283,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7284,qaoa,3-regular,10,7284,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7285,qaoa,3-regular,10,7285,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7286,qaoa,3-regular,10,7286,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7287,qaoa,3-regular,10,7287,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7288,qaoa,3-regular,10,7288,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7289,qaoa,3-regular,10,7289,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7290,qaoa,3-regular,10,7290,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7291,qaoa,3-regular,10,7291,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7292,qaoa,3-regular,10,7292,same graph,development,qaoa_10_s203
+qaoa_10_3-regular_s7293,qaoa,3-regular,10,7293,same graph,development,qaoa_10
+qaoa_10_3-regular_s7294,qaoa,3-regular,10,7294,same graph,development,qaoa_10_s213
+qaoa_10_3-regular_s7295,qaoa,3-regular,10,7295,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7296,qaoa,3-regular,10,7296,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7297,qaoa,3-regular,10,7297,same graph,this set,qaoa_10_3-regular_s6063
+qaoa_10_3-regular_s7298,qaoa,3-regular,10,7298,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7299,qaoa,3-regular,10,7299,same graph,first test set,qaoa_10_s427
+qaoa_10_3-regular_s7300,qaoa,3-regular,10,7300,same graph,development,qaoa_10_s201
+qaoa_10_3-regular_s7301,qaoa,3-regular,10,7301,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7302,qaoa,3-regular,10,7302,same graph,development,qaoa_10_s215
+qaoa_10_3-regular_s7303,qaoa,3-regular,10,7303,same graph,development,qaoa_10_s202
+qaoa_10_3-regular_s7304,qaoa,3-regular,10,7304,same graph,development,qaoa_10_s210
+qaoa_10_3-regular_s7305,qaoa,3-regular,10,7305,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7306,qaoa,3-regular,10,7306,same graph,development,qaoa_10_s200
+qaoa_10_3-regular_s7307,qaoa,3-regular,10,7307,same graph,this set,qaoa_10_3-regular_s6113
+qaoa_10_3-regular_s7308,qaoa,3-regular,10,7308,same graph,first test set,qaoa_10_s420
+qaoa_7_4-regular_s6001,qaoa,4-regular,7,6001,same graph,this set,qaoa_7_4-regular_s6000
+qaoa_7_4-regular_s6002,qaoa,4-regular,7,6002,same graph,this set,qaoa_7_4-regular_s6000
+qaoa_7_4-regular_s6003,qaoa,4-regular,7,6003,same graph,this set,qaoa_7_4-regular_s6000
+qaoa_7_4-regular_s6004,qaoa,4-regular,7,6004,same graph,this set,qaoa_7_4-regular_s6000
+qaoa_10_4-regular_s6003,qaoa,4-regular,10,6003,same graph,this set,qaoa_10_4-regular_s6000
+qaoa_8_5-regular_s6001,qaoa,5-regular,8,6001,same graph,this set,qaoa_8_5-regular_s6000
+qaoa_8_5-regular_s6002,qaoa,5-regular,8,6002,same graph,this set,qaoa_8_5-regular_s6000
+qaoa_8_5-regular_s6003,qaoa,5-regular,8,6003,same graph,this set,qaoa_8_5-regular_s6000
+qaoa_8_5-regular_s6004,qaoa,5-regular,8,6004,same graph,this set,qaoa_8_5-regular_s6000
+qaoa_8_5-regular_s6005,qaoa,5-regular,8,6005,same graph,this set,qaoa_8_5-regular_s6000
+qaoa_8_5-regular_s6006,qaoa,5-regular,8,6006,same graph,this set,qaoa_8_5-regular_s6000
+qaoa_8_5-regular_s6007,qaoa,5-regular,8,6007,same graph,this set,qaoa_8_5-regular_s6000
+qaoa_7_random-p0.25_s6000,qaoa,random p=0.25,7,6000,not connected,,
+qaoa_7_random-p0.25_s6001,qaoa,random p=0.25,7,6001,not connected,,
+qaoa_7_random-p0.25_s6002,qaoa,random p=0.25,7,6002,not connected,,
+qaoa_7_random-p0.25_s6003,qaoa,random p=0.25,7,6003,not connected,,
+qaoa_7_random-p0.25_s6004,qaoa,random p=0.25,7,6004,not connected,,
+qaoa_7_random-p0.25_s6005,qaoa,random p=0.25,7,6005,not connected,,
+qaoa_7_random-p0.25_s6007,qaoa,random p=0.25,7,6007,not connected,,
+qaoa_7_random-p0.25_s6008,qaoa,random p=0.25,7,6008,not connected,,
+qaoa_7_random-p0.25_s6009,qaoa,random p=0.25,7,6009,not connected,,
+qaoa_7_random-p0.25_s6010,qaoa,random p=0.25,7,6010,not connected,,
+qaoa_7_random-p0.25_s6011,qaoa,random p=0.25,7,6011,not connected,,
+qaoa_7_random-p0.25_s6012,qaoa,random p=0.25,7,6012,not connected,,
+qaoa_7_random-p0.25_s6013,qaoa,random p=0.25,7,6013,same graph,this set,qaoa_7_random-p0.25_s6006
+qaoa_7_random-p0.25_s6014,qaoa,random p=0.25,7,6014,not connected,,
+qaoa_7_random-p0.25_s6015,qaoa,random p=0.25,7,6015,not connected,,
+qaoa_7_random-p0.25_s6016,qaoa,random p=0.25,7,6016,not connected,,
+qaoa_7_random-p0.25_s6017,qaoa,random p=0.25,7,6017,not connected,,
+qaoa_7_random-p0.25_s6018,qaoa,random p=0.25,7,6018,not connected,,
+qaoa_8_random-p0.25_s6001,qaoa,random p=0.25,8,6001,not connected,,
+qaoa_8_random-p0.25_s6002,qaoa,random p=0.25,8,6002,not connected,,
+qaoa_8_random-p0.25_s6003,qaoa,random p=0.25,8,6003,not connected,,
+qaoa_8_random-p0.25_s6004,qaoa,random p=0.25,8,6004,not connected,,
+qaoa_8_random-p0.25_s6005,qaoa,random p=0.25,8,6005,not connected,,
+qaoa_8_random-p0.25_s6006,qaoa,random p=0.25,8,6006,not connected,,
+qaoa_8_random-p0.25_s6007,qaoa,random p=0.25,8,6007,not connected,,
+qaoa_8_random-p0.25_s6008,qaoa,random p=0.25,8,6008,not connected,,
+qaoa_9_random-p0.25_s6000,qaoa,random p=0.25,9,6000,not connected,,
+qaoa_9_random-p0.25_s6001,qaoa,random p=0.25,9,6001,not connected,,
+qaoa_9_random-p0.25_s6003,qaoa,random p=0.25,9,6003,not connected,,
+qaoa_9_random-p0.25_s6004,qaoa,random p=0.25,9,6004,not connected,,
+qaoa_10_random-p0.25_s6001,qaoa,random p=0.25,10,6001,not connected,,
+qaoa_10_random-p0.25_s6002,qaoa,random p=0.25,10,6002,not connected,,
+qaoa_10_random-p0.25_s6004,qaoa,random p=0.25,10,6004,not connected,,
+rand_6_s5006,random,random,6,5006,same two-qubit gates in the same order,development,rand_6_s1020
+rand_6_s5007,random,random,6,5007,no two-qubit gate,development,rand_7_s1001
+rand_6_s5010,random,random,6,5010,same two-qubit gates in the same order,development,rand_8_s2220
+rand_6_s5019,random,random,6,5019,same two-qubit gates in the same order,development,rand_8_s2213
+rand_6_s5024,random,random,6,5024,no two-qubit gate,development,rand_7_s1001
+rand_6_s5030,random,random,6,5030,no two-qubit gate,development,rand_7_s1001
+rand_7_s5105,random,random,7,5105,same two-qubit gates in the same order,first test set,rand_6_s3014
+rand_7_s5106,random,random,7,5106,same two-qubit gates in the same order,development,rand_8_s2213
+rand_7_s5119,random,random,7,5119,same two-qubit gates in the same order,development,rand_8_s2213
+rand_9_s5313,random,random,9,5313,same two-qubit gates in the same order,development,rand_8_s2213
+rand_9_s5328,random,random,9,5328,no two-qubit gate,development,rand_7_s1001
+rand_9_s5329,random,random,9,5329,same two-qubit gates in the same order,development,rand_8_s2220
+rand_10_s5428,random,random,10,5428,same two-qubit gates in the same order,development,rand_8_s2213

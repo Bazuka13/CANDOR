@@ -1,0 +1,12 @@
+test_set,compared_with,family,circuits,comparisons,duplicates,duplicates_without_two_qubit_gates
+first test set,development,qaoa,60,3600,53,0
+first test set,development,random,150,22800,7,2
+first test set,development,qft,2,304,2,0
+independent test set,development,qaoa,60,3600,0,0
+independent test set,development,random,150,22800,0,0
+independent test set,development,qft,3,456,0,0
+independent test set,development,ghz,2,304,0,0
+independent test set,everything used before,qaoa,60,8280,0,0
+independent test set,everything used before,random,150,49350,0,0
+independent test set,everything used before,qft,3,987,0,0
+independent test set,everything used before,ghz,2,658,0,0
