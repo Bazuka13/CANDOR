@@ -294,7 +294,7 @@ machine measurements and change on every run: **`runtime_s`** (wall-clock timing
 **`mem_kb`** (peak memory). In `results/run-manifest.txt`, `generated_utc`, `git_commit` and
 `git_describe` change too. Every other column is deterministic: a clean-clone rerun on
 19 December 2026 reproduced all 70 rows with zero differing cells outside `runtime_s` and
-`mem_kb`, and one on 26 December 2026 did the same for all 84 current rows. The file has had 84 rows since two SABRE configurations were added (`docs/DECISIONS.md` D-51). On
+`mem_kb`, and clean-clone reruns on 26 and 27 December 2026 did the same for all 84 current rows. The file has had 84 rows since two SABRE configurations were added (`docs/DECISIONS.md` D-51). On
 26 December 2026 the improved fallback changed the four A\* rows of QAOA-10, which are fallback rows, and no other row
 (D-72). Compare those columns, not the raw diff.
 
@@ -844,11 +844,11 @@ Individual stages:
 ./reproduce.sh figures    # verify the figures match the current CSV
 ```
 
-**Runtime: about 6.5 minutes end to end** on a current laptop (environment ~10 s, tests
-~90 s, results ~5.5 min, figures a few seconds). The results stage dominates because it
-runs 84 routing problems, Aer noisy simulation for most of them, and a **second routing
-pass for memory** (see below). `CANDOR_PROFILE=timing ./reproduce.sh` skips the second
-pass and takes roughly two minutes off.
+**Runtime: about 15 minutes end to end** on the laptop used here. A clean clone took 14.5 minutes
+on 26 December 2026. On 27 December the environment took 341 s, and the tests (346 s) and the results
+(406 s) ran at the same time, 12.7 minutes in all. The environment time is mostly package installation. The results
+stage runs 84 routing problems, Aer noisy simulation for most of them, and a **second routing
+pass for memory** (see below), which `CANDOR_PROFILE=timing ./reproduce.sh` skips.
 
 **What should and should not reproduce.** Every result column reproduces exactly. This
 was checked rather than assumed: `reproduce.sh` was run three times in succession and all

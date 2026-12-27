@@ -1057,3 +1057,7 @@ predicted success is higher there (+0.1348), because its placement sees error ra
 placement, and all of that comes from the error data. This supports the claim that error data matters more at placement than in the routing. The idea is
 t|ket⟩'s and Murali et al.'s. The frozen placement does not change, as fixed before the run. Adopting it would change the headline and the prepared
 hardware series, so it is the owner's decision.
+
+**D-81. v0.2 reproduces from a clean clone, and the README's run time was wrong (27 Dec 2026).** At `ae7945c` a fresh clone gave 84 of 84 rows with 0
+differing cells outside `runtime_s` and `mem_kb`, and 653 tests passed with 2 skipped for `pytket`, plain and under `-O`. The README said about 6.5
+minutes end to end. The measured time is 14.5 minutes, so it now says about 15. Nothing is tagged.

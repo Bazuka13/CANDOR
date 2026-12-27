@@ -16,7 +16,7 @@ Two passes: before the fairness results were written into the documents, and aft
 
 | Document | Lines with a number | Rebuilt from a file | Before the fairness results |
 |---|---:|---:|---:|
-| `README.md` | 235 | 81 | 69 of 220 |
+| `README.md` | 236 | 81 | 69 of 220 |
 | `docs/PROJECT_REPORT.md` | 477 | 208 | 175 of 428 |
 
 **255 statements were rebuilt and all of them match** after the corrections below (210 in the first pass). The fairness tables are generated and not
@@ -51,6 +51,8 @@ Corrected in the second pass, because the new results contradict the text:
 | README, larger comparison | CANDOR "searches for seconds" | A median of 0.52 s, 244 times SABRE's |
 | Report 14 | "No result here shows [the noise term] doing independent work" | It costs SWAPs and raises predicted success, in the model |
 | Report 10.6 and 12 | The effect of error rates on the placement "not tested" | Tested in simulation, not on hardware |
+| README, reproduction | `reproduce.sh` takes "about 6.5 minutes", two fewer without the memory pass | About 15 minutes (14.5 measured, `docs/FREEZE_v0.2.md` section 4). The saving was never recorded and is removed |
+| `DISCLOSURE.md`, `AI_USE_AUDIT.md` | 616 tests | 663 tests |
 
 ## Not in a result file
 

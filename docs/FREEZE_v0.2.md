@@ -103,16 +103,18 @@ scripts pass `BEFORE_V0_2` explicitly, so they still reproduce.
 
 ## 4. Reproduction
 
-Checked on 26 December 2026 with a fresh clone from GitHub at `b014897`, installed from `requirements.lock.txt`:
+Checked on 27 December 2026 with a fresh clone from GitHub at `ae7945c`, installed from `requirements.lock.txt`. Later commits change documents only:
 
 | Check | Result |
 |---|---|
 | Environment | 76 of 76 packages match the lock file |
-| Tests | 607 passed and 1 skipped, plain and under `python -O`. The skip is the t\|ket⟩ test file (9 tests), because `pytket` is not in the lock file |
+| Tests | 653 passed and 2 skipped, plain and under `python -O`. The skips are the t\|ket⟩ test file (9 tests) and one placement test, because `pytket` is not in the lock file |
 | `results/results.csv` | 84 of 84 rows, **0 differing cells** outside `runtime_s` and `mem_kb` |
 | `results/run-manifest.txt` | Same settings, versions and row count. Only the time, the commit fields and the list of uncommitted files differ |
 
-`reproduce.sh` took 14.5 minutes. In the working environment, which has `pytket`, all 616 tests pass, plain and under `-O`.
+It took 12.7 minutes: 341 s for the environment, then the tests (346 s) and the results (406 s) at the same time. One stage after the other, a clean clone at
+`b014897` took 14.5 minutes on 26 December 2026, with the same result: 0 differing cells. In the working environment, which has `pytket`, all 663 tests pass,
+plain and under `-O`.
 
 **`reproduce.sh` does not cover section 2.** The comparisons need `pytket` (`requirements-dev.txt`) and several hours. The commands are in
 [`FAIRNESS_EXPERIMENTS.md`](FAIRNESS_EXPERIMENTS.md), section 18. They were not run from the clean clone. The development set was routed again for the
