@@ -323,7 +323,7 @@ def fairness():
     import fairness_tables as t
     F, D, path = "fresh", "development", "results/fairness/fresh_comparisons.csv"
     everywhere = (README, REPORT)
-    for table in (t.summary(), t.headline()):
+    for table in (t.summary(F), t.headline(F, F)):
         for line in table:
             if "[" in line and "CI" not in line:
                 say(everywhere, line, path)

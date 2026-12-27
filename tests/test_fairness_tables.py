@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import fairness_tables as t
 
+HEADLINE = next(iter(t.current()))                            # the independent test set as soon as it has results
 INTERVAL = re.compile(r"\[[+\N{MINUS SIGN}]?\d+\.\d+, [+\N{MINUS SIGN}]?\d+\.\d+\]")
 
 
@@ -18,22 +19,24 @@ def read(path):
 
 def intervals():
     """Every interval of the result files, written with two and with four decimals."""
-    tables = [r for which in t.SETS for r in t.rows(f"{which}_comparisons") + t.rows(f"{which}_effort")] + t.rows("selection_bias")
+    tables = [r for which in ("development", *t.current()) for r in t.rows(f"{which}_comparisons") + t.rows(f"{which}_effort")] + t.rows("selection_bias")
+    tables += t.rows("independent_bias") + t.rows("unseen_cubic_graphs") if HEADLINE == "independent" else []
     for r in tables:
         for low in (k for k in r if k.endswith("_low") and r[k]):
             for places in (2, 4):
                 yield f"[{t.signed(r[low], places)}, {t.signed(r[low[:-3] + 'high'], places)}]".replace("+0.0000", "0.0000")
 
 
-def test_generated_file_is_current():
-    if read(t.OUT) != t.text():
-        raise AssertionError(f"{t.OUT} is out of date: run python scripts/fairness_tables.py")
+@pytest.mark.parametrize("test, path", t.current().items())
+def test_generated_file_is_current(test, path):
+    if read(path) != t.text(test):
+        raise AssertionError(f"{path} is out of date: run python scripts/fairness_tables.py")
 
 
-@pytest.mark.parametrize("document", ("README.md", "docs/PROJECT_REPORT.md", "docs/FREEZE_v0.2.md", "docs/FAIRNESS_EXPERIMENTS.md"))
-def test_the_limits_stand_next_to_the_headline(document):
+@pytest.mark.parametrize("document, test", (("README.md", HEADLINE), ("docs/PROJECT_REPORT.md", HEADLINE), ("docs/FREEZE_v0.2.md", HEADLINE), ("docs/FAIRNESS_EXPERIMENTS.md", "fresh")))
+def test_the_limits_stand_next_to_the_headline(document, test):
     body = read(document).replace("**All pairs**", "All pairs")
-    missing = [line for line in (*t.summary(), *(() if "EXPERIMENTS" in document else t.headline())) if line not in body]
+    missing = [line for line in (*t.summary(test), *(() if "EXPERIMENTS" in document else t.headline(test, test))) if line not in body]
     if missing:
         raise AssertionError(f"{document} lacks {missing}")
 

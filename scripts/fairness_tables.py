@@ -259,6 +259,11 @@ def text(test):
     return "\n".join(lines) + "\n"
 
 
+def current():
+    """The table files whose test set has results."""
+    return {test: path for test, path in FILES.items() if os.path.exists(f"{ROOT}/results/fairness/{test}_comparisons.csv")}
+
+
 def ratios(test="independent"):
     yield "| Gain at the placement | Independent | Development |"
     yield "|---|---:|---:|"
@@ -267,7 +272,7 @@ def ratios(test="independent"):
 
 
 if __name__ == "__main__":
-    for test, path in FILES.items():
+    for test, path in current().items():
         with open(f"{ROOT}/{path}", "w", encoding="utf-8", newline="\n") as f:
             f.write(text(test))
         print(path)
