@@ -368,7 +368,7 @@ def fairness():
     say(REPORT, f"it saves CANDOR {m(ours)} SWAPs and SABRE {m(theirs)}", path)
     say(REPORT, f"SABRE's placement is worth {m(theirs)} SWAPs to SABRE and {m(ours)} to CANDOR. It ignores error rates and lowers CANDOR's predicted success by {m(ours, 'esp_mean', 4)}", path)
     gone = t.get(F, t.INTERACTION[0][1])
-    say(REPORT, f"most of our routing advantage, by {m(gone)} {span(gone)}", path)
+    say(REPORT, f"our average routing advantage, which shrinks by {m(gone)} {span(gone)}", path)
     shared = "CANDOR - SABRE, both from SABRE's placement"
     say(REPORT, f"CANDOR still wins on QAOA ({t.value(t.get(F, shared, t.QAOA))}) and loses on random circuits ({t.value(t.get(F, shared, t.RANDOM))})", path)
     say(REPORT, f"From SABRE's placement it is gone ({t.value(t.get(F, shared))})", path)
@@ -533,7 +533,7 @@ def remaining():
     say(REPORT, f"The published values were {spaced[0]}, {spaced[1]} and {spaced[2]}", CORRECTED)
     path = "results/fallback_experiment/summary.csv"
     before = next(r for r in rows(path) if r["configuration"] == "hop_lowest-h")
-    say(REPORT, f"Before that change CANDOR averaged {float(before['all_vs_sabre']):.2f} more SWAPs than SABRE", path)
+    say(REPORT, f"Before the fallback was improved on 26 December 2026, CANDOR averaged {float(before['all_vs_sabre']):.2f} more SWAPs than SABRE on the development set", path)
     path = "results/week3/structure_benchmark_correlation.corrected.csv"
     r = {r["analysis"].split()[1].rstrip(":"): (float(r["commuting_fraction_min"]), float(r["commuting_fraction_max"])) for r in rows(path)[2:]}
     say(REPORT, f"qaoa {r['qaoa'][0]}, qft {r['qft'][0]:.4f}–{r['qft'][1]:.4f}, random {r['random'][0]}–{r['random'][1]:.4f}", path)

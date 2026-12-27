@@ -14,7 +14,7 @@ These are the defaults of `candor.route()`. They are stored as `FROZEN_V0_2` in 
 | Method | `A*-noise+comm` | Noise-weighted SWAP cost, commutation-relaxed order |
 | Heuristic (`heuristic`) | `"hop"`: largest (distance − 1) over the gates that are ready | The tighter bounds are valid but bring nothing on top of the new fallback |
 | Fallback selection (`handover`) | `"best-finish"`: complete the 100 open states with the most two-qubit gates done, keep the cheapest route | Best of five pre-registered rules ([`FALLBACK_EXPERIMENT.md`](FALLBACK_EXPERIMENT.md)) |
-| k for that rule (`BEST_FINISH_K`) | 100 | Fixed before the run, no other value tried |
+| k for that rule (`BEST_FINISH_K`) | 100 | Fixed before the fallback experiment. The effort grid later measured 1, 5 and 20 as well, and nothing was chosen from it |
 | `beta` | 10 | Chosen by a rule written before the run: +0.0060 [+0.0038, +0.0085] in ESP on the development set. The fresh set agrees (+0.0203 [+0.0142, +0.0264]). It costs 0.28 SWAPs there |
 | `weight` | 1.0 | Above 1 the search loses its guarantee |
 | `restrict_swaps` | `True` | Only SWAPs that touch a waiting gate are considered |
@@ -60,7 +60,7 @@ Predicted success probability (ESP, a model value), all fresh pairs, same placem
 
 **What each number means:**
 
-1. **Selection bias: −0.02 SWAPs [−1.18, +1.18].** The fallback rule, k and β were chosen on the development set. The fresh set shows the same lead. A bias
+1. **Selection bias: −0.02 SWAPs [−1.18, +1.18].** The fallback rule and β were chosen on the development set, and k was fixed before it. The fresh set shows the same lead. A bias
    of about 1 SWAP cannot be excluded. The fresh set has new seeds and calibrations, but 53 of its 60 QAOA graphs repeat a structure and the two QFT
    circuits repeat.
 2. **Compute budget.** The lead needs the search of up to 20,000 states and at least 20 completed routes. CANDOR takes a median of 0.52 s per circuit and SABRE at

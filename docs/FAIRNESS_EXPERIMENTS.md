@@ -281,7 +281,7 @@ rest: −6.07 [−8.58, −4.00]. The four QFT pairs are the same circuits on ne
 The picture by family is also the same. QAOA carries the lead over SABRE (−5.41 [−6.62, −4.56]), random circuits show no
 detectable difference, and random circuits with 10 qubits lose by 2.18 [+0.90, +3.67].
 
-## 14. Placement: SABRE's is better in SWAPs, and most of our routing advantage goes with it
+## 14. Placement: SABRE's is better in SWAPs, and from it our average routing advantage is gone
 
 **Both explanations of section 7 are true.**
 

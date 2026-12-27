@@ -358,8 +358,8 @@ guarantee. That happens on 177 of the 420 pairs.
 
 - **From the same placement CANDOR adds fewer SWAPs than both routers.** Against SABRE the gain comes from QAOA. On random
   circuits no difference is detectable, and at 10 qubits CANDOR loses to SABRE.
-- **When each router chooses its own placement, SABRE wins on SWAPs,** by 2.30 on average. SABRE's placement is better for both routers, and most
-  of CANDOR's routing advantage disappears when it starts from there. CANDOR's predicted success is still 0.135 higher
+- **When each router chooses its own placement, SABRE wins on SWAPs,** by 2.30 on average. SABRE's placement is better for both routers. When both start
+  from it, CANDOR's average advantage is gone, although it still wins on QAOA. CANDOR's predicted success is still 0.135 higher
   [+0.1093, +0.1597], because its placement looks at error rates and SABRE's does not.
 - **CANDOR is far slower.** It needs a median of 0.52 s per circuit and SABRE 2.1 ms, a factor of 244. SABRE does not catch up when it gets the
   same time for more trials from the same placement. With 5 candidates each, CANDOR's lead is no longer resolved.

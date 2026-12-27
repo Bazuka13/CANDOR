@@ -52,8 +52,8 @@ the fairness condition earlier versions of this work got wrong.
   because its placement looks at error rates.
 - **The lead is expensive.** CANDOR needs 244 times SABRE's median routing time. It stays ahead when SABRE gets the same time (−1.03 [−1.80, −0.15]).
   With 5 candidates each the lead is not resolved (−0.68 [−1.55, +0.34]).
-- **What drove the earlier overall loss (section 7.9).** Before that change CANDOR averaged 3.67 more SWAPs than
-  SABRE. The whole loss sat on the rows where the search did not finish, mostly in the greedy completion
+- **What drove the earlier overall loss (section 7.9).** Before the fallback was improved on 26 December 2026, CANDOR averaged 3.67 more SWAPs than
+  SABRE on the development set. The whole loss sat on the rows where the search did not finish, mostly in the greedy completion
   (`results/fallback_analysis/excess_by_class.csv`).
 - **Error rates matter more for the placement than for the routing.** In a scored placement they add 0.1634 to the predicted success
   [+0.1498, +0.1768], and in the routing cost 0.0203 [+0.0142, +0.0264], at the price of 0.28 SWAPs. The idea of the scored placement is t|ket⟩'s and Murali et al.'s
@@ -844,7 +844,7 @@ is detectable, but one of about 1 SWAP cannot be excluded.
 - **Effort.** CANDOR's time goes into the search, so its routing time is the same with 1 or 100 completed routes: a median of 0.52 s against SABRE's 2.1 ms,
   a factor of 244. SABRE gains 0.27 SWAPs from 5 to 100 trials and almost nothing from the 119,000 trials that fill CANDOR's time. So CANDOR stays
   ahead at equal time, and at 5 candidates each its lead is not resolved. t|ket⟩ has only a lookahead setting, and CANDOR is ahead of it at every effort.
-- **Placement.** SABRE's placement is better for both routers: it saves CANDOR 2.09 SWAPs and SABRE 3.63. It also takes away most of our routing advantage, by
+- **Placement.** SABRE's placement is better for both routers: it saves CANDOR 2.09 SWAPs and SABRE 3.63. It also takes away our average routing advantage, which shrinks by
   1.54 [+0.96, +2.11]. From SABRE's placement CANDOR still wins on QAOA (−1.26 [−1.70, −0.64]) and loses on random circuits (+0.80 [+0.37, +1.26]).
   This confirms the earlier decomposition in one point: the placement is the largest part of the gap to default SABRE. It does not confirm its shares.
 - **Predicted success points the other way.** Each from its own placement, CANDOR's is 0.1348 higher [+0.1093, +0.1597]. SABRE does not look at error rates.
