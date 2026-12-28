@@ -1423,7 +1423,7 @@ is a lead on circuits with many commuting gates; everywhere else it does not hol
   Qiskit 2.6.1, qiskit-aer 0.18.2, qiskit-ibm-runtime 0.51.0.
 - **`reproduce.sh`** runs four stages from a clean clone: environment check against the lock file, the
   test suite twice (normally and under `python -O`), results regeneration, and figures.
-- **Test count: 663**, passing both normally and under `-O` (27 December 2026).
+- **Test count: 724**, passing both normally and under `-O` (28 December 2026).
 - **Bit-exact regeneration.** From a clean clone, `results/results.csv` regenerates with **0 differing
   cells outside `runtime_s` and `mem_kb`**, and 107 of 107 numeric claims checked against the
   regenerated CSV matched. `tests/test_readme_numbers.py` now checks the README's main result tables against the files.

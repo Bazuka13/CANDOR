@@ -44,7 +44,8 @@ def here(cell, test):
 def get(which, comparison, cell=ALL, test="fresh"):
     cell = here(cell, test)
     found = [r for r in rows(f"{which}_comparisons") if r["comparison"] == comparison and (r["rows"], r["family"], r["n_qubits"], r["note"]) == cell]
-    assert len(found) == 1, (which, comparison, cell, len(found))
+    if len(found) != 1:                                       # not an assert: commutation() relies on it, also under -O
+        raise LookupError((which, comparison, cell, len(found)))
     return found[0]
 
 
@@ -110,7 +111,7 @@ def commutation(test="independent"):
         for name, cell in (*CLASSES[:5], ("QFT, not held out", ("all", "qft", "all", "")), ("GHZ, not held out", ("all", "ghz", "all", ""))):
             try:
                 r = get(which, "commutation on - off", cell, test)
-            except AssertionError:
+            except LookupError:
                 continue                                      # development has no GHZ circuit
             expanded = value(r, "expanded_median", 0) if r["expanded_median_low"] else signed(r["expanded_median"], 0)
             swaps, depth, esp = (value(r, m) if r[m + "_low"] else signed(r[m], 4 if "esp" in m else 2) for m in ("swaps_mean", "depth_mean", "esp_mean"))
