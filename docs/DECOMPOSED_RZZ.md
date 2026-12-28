@@ -53,3 +53,89 @@ It is not a new idea: Shi et al. (ASPLOS 2019) detect commuting CNOT-Rz-CNOT blo
 - SABRE and t|ket⟩ change little, because they follow program order in both versions.
 - With commutation off, CANDOR stays behind SABRE as before.
 - Random circuits change little.
+
+---
+
+# Results (added 28 December 2026, after the run)
+
+430 circuit and calibration pairs, 4,300 routes, all checked against the original circuit. The 162 pairs without an RZZ reproduce the routes on record. The raw file was committed before it was read. Data: `results/decomposed_rzz/`. The tables come from `scripts/central_tables.py`.
+
+## 6. Verdict: the lead collapses
+
+**On QAOA the lead over SABRE falls from −6.87 [−8.18, −5.60] to −0.89 [−1.54, −0.17] SWAPs.** By the rule of section 4 it collapses, because less than half is left:
+
+| Lead on QAOA | Share kept |
+|---|---:|
+| CANDOR - SABRE | 13% [2%, 24%] |
+| CANDOR - t\|ket⟩ | 30% [22%, 40%] |
+
+- **CANDOR's advantage over SABRE depends on RZZ being given to it as one gate.** A compiler pipeline that has already written RZZ as CX, RZ, CX removes most of it. This is a material limit of the method as frozen.
+- A small lead remains from CANDOR's own placement: its interval does not reach 0. **It holds from that placement only** (section 6.2).
+- Over QAOA and random circuits together, the lead of −1.66 [−2.33, −1.00] becomes +0.05 [−0.34, +0.46]: no detectable difference.
+
+### 6.1 All comparisons from CANDOR's placement
+
+Added SWAPs per circuit, mean [95% CI]. Negative favours CANDOR.
+
+| CANDOR's commutation | Against | Circuits | RZZ as one gate | RZZ as CX, RZ, CX |
+|---|---|---|---:|---:|
+| **On** (frozen) | SABRE | QAOA and random | −1.66 [−2.33, −1.00] | +0.05 [−0.34, +0.46] |
+| **On** (frozen) | SABRE | QAOA | −6.87 [−8.18, −5.60] | −0.89 [−1.54, −0.17] |
+| **On** (frozen) | SABRE | Random | +0.43 [+0.03, +0.86] | +0.43 [+0.01, +0.89] |
+| **On** (frozen) | SABRE | Random with RZZ | +0.98 [+0.21, +1.81] | +0.99 [+0.19, +1.89] |
+| **On** (frozen) | t\|ket⟩ | QAOA and random | −3.11 [−3.91, −2.38] | −1.62 [−1.99, −1.27] |
+| **On** (frozen) | t\|ket⟩ | QAOA | −8.64 [−10.34, −6.99] | −2.63 [−3.41, −1.93] |
+| **On** (frozen) | t\|ket⟩ | Random | −0.90 [−1.33, −0.48] | −1.22 [−1.58, −0.86] |
+| **On** (frozen) | t\|ket⟩ | Random with RZZ | −0.77 [−1.57, +0.01] | −1.41 [−2.03, −0.77] |
+| Off | SABRE | QAOA and random | +1.15 [+0.72, +1.63] | +1.12 [+0.66, +1.62] |
+| Off | SABRE | QAOA | +1.75 [+0.72, +2.88] | +1.83 [+0.76, +3.04] |
+| Off | SABRE | Random | +0.91 [+0.49, +1.39] | +0.84 [+0.39, +1.33] |
+| Off | SABRE | Random with RZZ | +1.59 [+0.75, +2.47] | +1.44 [+0.59, +2.37] |
+| Off | t\|ket⟩ | QAOA and random | −0.30 [−0.70, +0.12] | −0.55 [−0.94, −0.14] |
+| Off | t\|ket⟩ | QAOA | −0.03 [−0.93, +0.98] | +0.09 [−0.88, +1.18] |
+| Off | t\|ket⟩ | Random | −0.41 [−0.81, +0.01] | −0.81 [−1.16, −0.46] |
+| Off | t\|ket⟩ | Random with RZZ | −0.16 [−0.92, +0.64] | −0.97 [−1.57, −0.33] |
+
+### 6.2 By starting placement, against SABRE
+
+| Starting placement | Circuits | RZZ as one gate | RZZ as CX, RZ, CX |
+|---|---|---:|---:|
+| Both from CANDOR's | QAOA | −6.87 [−8.18, −5.60] | −0.89 [−1.54, −0.17] |
+| Both from CANDOR's | Random | +0.43 [+0.03, +0.86] | +0.43 [+0.01, +0.89] |
+| Both from SABRE's | QAOA | −2.06 [−2.82, −1.40] | +1.00 [+0.38, +1.69] |
+| Both from SABRE's | Random | +0.86 [+0.44, +1.35] | +0.87 [+0.45, +1.37] |
+| Each from its own | QAOA | −3.19 [−4.20, −2.29] | +2.79 [+1.76, +3.92] |
+| Each from its own | Random | +3.63 [+2.89, +4.46] | +3.90 [+3.10, +4.74] |
+
+**With RZZ decomposed, SABRE adds fewer SWAPs on QAOA from its own placement, and when each router places for itself.** With RZZ as one gate CANDOR led in all three rows.
+
+### 6.3 Where the loss comes from
+
+The same circuits and the same placement, the second version minus the first, added SWAPs:
+
+| Router | QAOA | Random |
+|---|---:|---:|
+| **CANDOR, frozen** | +6.02 [+4.44, +7.79] | +0.03 [−0.05, +0.13] |
+| CANDOR, commutation off | +0.12 [−0.06, +0.38] | −0.01 [−0.02, +0.00] |
+| SABRE | +0.04 [+0.00, +0.12] | +0.00 [+0.00, +0.00] |
+| t\|ket⟩ | +0.01 [+0.00, +0.03] | −0.01 [−0.12, +0.11] |
+
+- **Only CANDOR with commutation loses.** The other three routers hardly notice how RZZ is written. So the change is in what the commutation rules can see, not in the circuits getting harder.
+- **What is left is the control side.** After decomposition two CX gates with the same control still commute. Commutation still saves 2.73 SWAPs on QAOA against 8.62 before. That is little more than what CANDOR needs to catch up with SABRE.
+- By graph type the QAOA lead is −2.25 [−3.17, −1.20] on regular graphs, −0.12 [−1.20, +1.08] on random graphs and −0.50 [−1.15, +0.10] on structured ones. Only the first excludes 0.
+- **Random circuits:** no change against SABRE. Their placement does change (section 3), which affects all routers alike.
+
+### 6.4 Against the expectation of section 5
+
+The expectation was right in every point. One result was not foreseen: the sign flips from SABRE's placement.
+
+## 7. Block detection, plan (committed before the second run)
+
+The rule asks for it, since the lead collapsed. `merge_zz_blocks` in `candor/circuit.py` replaces CX(a, b), diagonal gates on b, CX(a, b) by one RZZ before the search. The routed circuit contains the block as CX, RZ, CX again.
+
+- **Attribution.** This is block-level commutation detection. Shi et al. [R48] detect commuting CNOT-Rz-CNOT blocks before scheduling and mapping, and Itoko et al. [R2, R3] use commutation rules and gate transformation in the mapping. It is not presented as new.
+- **It is off by default** (`route(..., merge_blocks=True)` turns it on). The frozen configuration and all results made with it stay as they are.
+- **What is known without routing:** on all 60 QAOA circuits it gives back exactly the dependency graph of the one-gate version (`tests/test_merge_blocks.py`). The gates may be listed in another order, which can change how ties are broken. So the lead should return to about −6.87, and it would be a mistake in the code if it did not.
+- **The run:** all 430 pairs, CANDOR with detection, from CANDOR's and SABRE's placement for the decomposed circuit. SABRE and t|ket⟩ are the rows of section 6.
+- **It works** if the QAOA lead over SABRE excludes 0 and at least half of the original lead is kept. Random circuits are reported as well.
+- **The limit stays:** only this one form is found.

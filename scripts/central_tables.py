@@ -155,6 +155,50 @@ def power_designs(device, metric="hellinger", **which):
                f"{format(d['circuits_needed'], ',') if d['circuits_needed'] else 'more than 100,000'} | {d['qpu_seconds_estimate']:.0f} |")
 
 
+DECOMPOSED = "results/decomposed_rzz"
+
+
+def decomposed_cell(version, placement, comparison, circuits="QAOA", metric="swaps"):
+    r = pick(f"{DECOMPOSED}/comparisons.csv", version=version, placement=placement, comparison=comparison, rows=circuits)
+    return value(r, f"{metric}_mean", 4 if metric == "esp" else 2)
+
+
+FAMILIES = ("QAOA and random", "QAOA", "Random", "Random with RZZ")
+
+
+def decomposed_main(families=FAMILIES):
+    """Both versions, commutation on and off, against both baselines, from CANDOR's placement."""
+    yield "| CANDOR's commutation | Against | Circuits | RZZ as one gate | RZZ as CX, RZ, CX |"
+    yield "|---|---|---|---:|---:|"
+    for label, name in (("**On** (frozen)", "CANDOR"), ("Off", "commutation off")):
+        for other, shown in (("SABRE", "SABRE"), ("t|ket>", "t\\|ket⟩")):
+            for c in families:
+                yield f"| {label} | {shown} | {c} | {decomposed_cell('one gate', 'G', f'{name} - {other}', c)} | {decomposed_cell('cx rz cx', 'D', f'{name} - {other}', c)} |"
+
+
+def decomposed_layouts(name="CANDOR", first=True):
+    yield "| Starting placement | Circuits | RZZ as one gate | RZZ as CX, RZ, CX |" if first else "| Starting placement | Circuits | RZZ as CX, RZ, CX, blocks found |"
+    yield "|---|---|---:|---:|" if first else "|---|---|---:|"
+    for label, one, two in (("Both from CANDOR's", "G", "D"), ("Both from SABRE's", "S", "S"), ("Each from its own", "own", "own")):
+        for c in ("QAOA", "Random"):
+            yield f"| {label} | {c} | " + (f"{decomposed_cell('one gate', one, 'CANDOR - SABRE', c)} | " if first else "") + f"{decomposed_cell('cx rz cx', two, f'{name} - SABRE', c)} |"
+
+
+def decomposed_cost():
+    yield "| Router | QAOA | Random |"
+    yield "|---|---:|---:|"
+    for name, shown in (("commutation on", "**CANDOR, frozen**"), ("commutation off", "CANDOR, commutation off"), ("SABRE", "SABRE"), ("t|ket>", "t\\|ket⟩")):
+        yield f"| {shown} | {decomposed_cell('cx rz cx - one gate', 'O', name)} | {decomposed_cell('cx rz cx - one gate', 'O', name, 'Random')} |"
+
+
+def decomposed_share(names=("CANDOR",)):
+    yield "| Lead on QAOA | Share kept |"
+    yield "|---|---:|"
+    for r in rows(f"{DECOMPOSED}/share_kept.csv"):
+        if r["comparison"].split(" - ")[0] in names:
+            yield f"| {r['comparison'].replace('t|ket>', 't\\|ket⟩')} | {100 * float(r['share_kept']):.0f}% [{100 * float(r['share_kept_low']):.0f}%, {100 * float(r['share_kept_high']):.0f}%] |"
+
+
 def power_pairing(device="ibm_fez", metric="hellinger", **which):
     """The planned design with both placements in one job, and as if they ran in different jobs."""
     effect, sd = power_effect(device, **which)[metric], power_file()["job_to_job_sd"][metric]

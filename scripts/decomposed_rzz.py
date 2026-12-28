@@ -1,10 +1,11 @@
 """CANDOR, SABRE and t|ket> on circuits whose RZZ gates are written as CX, RZ, CX (docs/DECOMPOSED_RZZ.md, committed before the first run).
 
   routes    routes the decomposed set. Writes results/decomposed_rzz/routes.csv, once.
+  merged    routes it again with CANDOR and block detection (section 8). Writes routes_merged.csv, once.
   analyse   writes results/decomposed_rzz/comparisons.csv and share_kept.csv
 
 Same code, checks and statistics as scripts/run_fairness.py and scripts/analyse_fairness.py. Needs pytket.
-Usage: python scripts/decomposed_rzz.py routes [--workers 6]; python scripts/decomposed_rzz.py analyse
+Usage: python scripts/decomposed_rzz.py routes [--workers 6]; python scripts/decomposed_rzz.py merged; python scripts/decomposed_rzz.py analyse
 """
 from __future__ import annotations
 
@@ -13,15 +14,15 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from scripts import decomposed_set as decomposed, independent_set as independent, run_fairness as fair  # noqa: E402
-from candor.circuit import prepare_circuit  # noqa: E402
+from candor.circuit import merge_zz_blocks, prepare_circuit  # noqa: E402
 from scripts.week3_common import device, write_csv  # noqa: E402
 
 DIR, PLAN = decomposed.DIR, "docs/DECOMPOSED_RZZ.md"
-ROUTES, COMPARISONS, SHARE = (f"{DIR}/{n}.csv" for n in ("routes", "comparisons", "share_kept"))
+ROUTES, MERGED, COMPARISONS, SHARE = (f"{DIR}/{n}.csv" for n in ("routes", "routes_merged", "comparisons", "share_kept"))
 fair.SETS["decomposed"] = (decomposed.decomposed_set, decomposed.committed_rows, decomposed.check_against_committed, decomposed.CALIBRATION_SEEDS)
 
 # D: greedy placement from the decomposed circuit. O: greedy placement from the version with RZZ as one gate. S: SABRE's own.
-ON, OFF, SABRE, TKET = "commutation on", "commutation off", "SABRE", "t|ket>"
+ON, OFF, SABRE, TKET, BLOCKS = "commutation on", "commutation off", "SABRE", "t|ket>", "blocks found"
 ROUTERS = {"D": (ON, OFF, SABRE, TKET), "O": (ON, OFF, SABRE, TKET), "S": (ON, SABRE)}
 
 
@@ -48,9 +49,21 @@ def job(index, cal):
     return out
 
 
-def routes(workers):
-    if os.path.exists(ROUTES):
-        raise SystemExit(f"REFUSED: {ROUTES} exists")
+def merged_job(index, cal):
+    """CANDOR with block detection on one decomposed circuit, from the two placements that the other routers had."""
+    entry, hw = decomposed.decomposed_set()[index], device(cal)
+    circuit, expected = prepare_circuit(entry["build"]()), fair.reference("decomposed", index)
+    described, out = dict(fair.describe("decomposed", index, cal, entry, circuit), blocks=circuit.count_ops().get("cx", 0) - merge_zz_blocks(circuit).count_ops().get("cx", 0) >> 1), []
+    for placement, kind in (("D", "G"), ("S", "S")):
+        layout = fair.place(kind, circuit, hw)
+        row, = fair.candor_rows(circuit, hw, layout, 10.0, expected, grid=False, method="A*-noise+comm", merge_blocks=True)
+        out.append(dict(described, router=BLOCKS, placement=placement, **row, layout=",".join(map(str, layout))))
+    return out
+
+
+def routes(workers, job=job, target=ROUTES):
+    if os.path.exists(target):
+        raise SystemExit(f"REFUSED: {target} exists")
     for needed in (PLAN, decomposed.CIRCUITS, decomposed.SEED_LIST, "candor"):
         if not fair.committed(needed):
             raise SystemExit(f"REFUSED: {needed} is not committed")
@@ -61,8 +74,8 @@ def routes(workers):
             rows += part
             if n % 50 == 0:
                 print(f"  {n}/{len(todo)} after {time.perf_counter() - t0:.0f} s", flush=True)
-    write_csv(ROUTES, rows)
-    print(f"{ROUTES}: {len(rows)} rows, all checked, after {time.perf_counter() - t0:.0f} s")
+    write_csv(target, rows)
+    print(f"{target}: {len(rows)} rows, all checked, after {time.perf_counter() - t0:.0f} s")
 
 
 def read(path):
@@ -74,7 +87,7 @@ def tables():
     """(version, placement, router) -> {(circuit, calibration): row}. Version 'one gate' is what is on record in results/fairness."""
     out = {}
     keep = lambda r: r["trivial"] != "True"
-    for r in filter(keep, read(ROUTES)):
+    for r in filter(keep, read(ROUTES) + (read(MERGED) if os.path.exists(MERGED) else [])):
         out.setdefault(("cx rz cx", r["placement"], r["router"]), {})[r["circuit"], int(r["calibration"])] = r
     recorded = {("candor", "G", "k=100"): ("G", ON), ("candor", "S", "k=100"): ("S", ON), ("candor", "G", "strict order"): ("G", OFF),
                 ("sabre", "G", "trials=5"): ("G", SABRE), ("sabre", "S", "trials=5"): ("S", SABRE), ("tket", "G", "lookahead=10"): ("G", TKET)}
@@ -105,6 +118,9 @@ def analyse():
                 if new(p, router)[k][column] != old(before, router)[k][column]:
                     raise SystemExit(f"{k}, {router}: {column} differs from the record although the circuit has no RZZ")
     print(f"{len(same)} pairs without an RZZ reproduce the routes on record")
+    with_blocks = ("cx rz cx", "D", BLOCKS) in data
+    if with_blocks and any(new(p, BLOCKS)[k]["layout"] != new(p, ON)[k]["layout"] for p in "DS" for k in keys):
+        raise SystemExit("the runs with and without block detection started from different placements")
     held = [k for k in keys if seeds[k[0]]["family"] in ("qaoa", "random")]
     rows_of = {"QAOA": [k for k in keys if seeds[k[0]]["family"] == "qaoa"], "Random": [k for k in keys if seeds[k[0]]["family"] == "random"],
                "Random with RZZ": [k for k in keys if seeds[k[0]]["family"] == "random" and seeds[k[0]]["rzz_gates"] != "0"], "QAOA and random": held}
@@ -120,6 +136,10 @@ def analyse():
         pairs.append((version, "own", "CANDOR - SABRE", get(places[0], ON), get("S", SABRE)))
     for router in (ON, OFF, SABRE, TKET):                      # what the second version costs each router, from one placement
         pairs.append(("cx rz cx - one gate", "O", router, new("O", router), old("G", router)))
+    if with_blocks:
+        pairs += [("cx rz cx", "D", f"blocks found - {other}", new("D", BLOCKS), new("D", other)) for other in (SABRE, TKET, ON)]
+        pairs += [("cx rz cx", "S", "blocks found - SABRE", new("S", BLOCKS), new("S", SABRE)), ("cx rz cx", "own", "blocks found - SABRE", new("D", BLOCKS), new("S", SABRE)),
+                  ("cx rz cx - one gate", "D", "blocks found", new("D", BLOCKS), old("G", ON))]      # the placement differs on random circuits
     out = []
     for version, p, name, a, b in pairs:
         for label, mine in rows_of.items():
@@ -133,9 +153,9 @@ def analyse():
             out.append(row)
     write_csv(COMPARISONS, out)
     share = []
-    for name, router in (("CANDOR - SABRE", SABRE), ("CANDOR - t|ket>", TKET)):
-        lead = lambda get, p: [(k, float(get(p, router)[k]["swaps"]) - float(get(p, ON)[k]["swaps"])) for k in rows_of["QAOA"]]
-        value, low, high = ratio(lead(new, "D"), lead(old, "G"), group)
+    for name, router, mine in [("CANDOR - SABRE", SABRE, ON), ("CANDOR - t|ket>", TKET, ON)] + [("blocks found - SABRE", SABRE, BLOCKS), ("blocks found - t|ket>", TKET, BLOCKS)] * with_blocks:
+        lead = lambda get, p, ours: [(k, float(get(p, router)[k]["swaps"]) - float(get(p, ours)[k]["swaps"])) for k in rows_of["QAOA"]]
+        value, low, high = ratio(lead(new, "D", mine), lead(old, "G", ON), group)
         share.append(dict(comparison=name, rows="QAOA", pairs=len(rows_of["QAOA"]), share_kept=round(value, 6), share_kept_low="" if low is None else round(low, 6), share_kept_high="" if high is None else round(high, 6)))
     write_csv(SHARE, share)
     for r in out:
@@ -146,7 +166,10 @@ def analyse():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("routes", "analyse"))
+    ap.add_argument("what", choices=("routes", "merged", "analyse"))
     ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
-    routes(args.workers) if args.what == "routes" else analyse()
+    if args.what == "analyse":
+        analyse()
+    else:
+        routes(args.workers, *((merged_job, MERGED) if args.what == "merged" else ()))
