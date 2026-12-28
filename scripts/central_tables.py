@@ -207,6 +207,45 @@ def decomposed_found():
         yield f"| {shown} | " + " | ".join(decomposed_cell("cx rz cx", "D", f"blocks found - {other}", c) for c in ("QAOA", "Random", "Random with RZZ", "QAOA and random")) + " |"
 
 
+BLOCK_DEFAULT = "results/block_default/comparisons.csv"
+
+
+def blocks_central():
+    """The central table of the paper: how RZZ is written, and what the router recognises."""
+    yield "| Circuits | Detection | QAOA, against SABRE | Random | QAOA and random | QAOA, against t\\|ket⟩ |"
+    yield "|---|---|---:|---:|---:|---:|"
+    for text, found, version, start, name in (("RZZ as one gate", "Gate-level", "one gate", "G", "CANDOR"), ("RZZ as CX, RZ, CX", "Gate-level", "cx rz cx", "D", "CANDOR"), ("RZZ as CX, RZ, CX", "**Blocks** (default)", "cx rz cx", "D", "blocks found")):
+        cells = [decomposed_cell(version, start, f"{name} - SABRE", c) for c in ("QAOA", "Random", "QAOA and random")] + [decomposed_cell(version, start, f"{name} - t|ket>")]
+        yield f"| {text} | {found} | " + " | ".join(cells) + " |"
+
+
+def block_cell(comparison, placement, circuits):
+    return value(pick(BLOCK_DEFAULT, comparison=comparison, placement=placement, rows=circuits), "swaps_mean", 2)
+
+
+def blocks_equal_time():
+    yield "| CANDOR against | QAOA | Random | QAOA and random |"
+    yield "|---|---:|---:|---:|"
+    for other, shown in (("SABRE", "SABRE"), ("t|ket>", "t\\|ket⟩")):
+        yield f"| {shown}, same time per pair | " + " | ".join(block_cell(f"RZZ as CX, RZ, CX: CANDOR - {other}, same time per pair", "CANDOR's", c) for c in ("QAOA", "Random", "QAOA and random")) + " |"
+
+
+def blocks_one_gate():
+    """The default router on circuits with RZZ as one gate."""
+    yield "| RZZ as one gate, block detection on | QAOA | Random | Random, 10 qubits | QAOA and random |"
+    yield "|---|---:|---:|---:|---:|"
+    for start, label in (("CANDOR's", "Both from CANDOR's placement, against SABRE"), ("SABRE's", "Both from SABRE's"), ("own", "Each from its own")):
+        yield f"| {label} | " + " | ".join(block_cell("RZZ as one gate: CANDOR - SABRE", start, c) for c in ("QAOA", "Random", "Random, 10 qubits", "QAOA and random")) + " |"
+    yield "| Both from CANDOR's, against t\\|ket⟩ | " + " | ".join(block_cell("RZZ as one gate: CANDOR - t|ket>", "CANDOR's", c) for c in ("QAOA", "Random", "Random, 10 qubits", "QAOA and random")) + " |"
+
+
+def blocks_slice():
+    yield "| 20 new QAOA graphs, 40 pairs, CANDOR minus SABRE | RZZ as one gate | RZZ as CX, RZ, CX |"
+    yield "|---|---:|---:|"
+    for router, shown in (("CANDOR, blocks", "Block detection (default)"), ("CANDOR, gate-level", "Gate-level detection")):
+        yield f"| {shown} | " + " | ".join(block_cell(f"fresh slice, {v}: {router} - SABRE", "CANDOR's", "QAOA, 20 new graphs") for v in ("one gate", "cx rz cx")) + " |"
+
+
 def power_pairing(device="ibm_fez", metric="hellinger", **which):
     """The planned design with both placements in one job, and as if they ran in different jobs."""
     effect, sd = power_effect(device, **which)[metric], power_file()["job_to_job_sd"][metric]
@@ -264,7 +303,7 @@ def daily_latest():
 
 SECTIONS = {"docs/ESP_VALIDATION.md": [esp_predictors, esp_comparisons, lambda: esp_comparisons("Heron"), lambda: esp_comparisons(family="qaoa")],
             "docs/REAL_CALIBRATION.md": [real_gains, lambda: real_gains("qaoa"), lambda: real_gains("random"), real_ratios, real_layouts, shares, coupler_errors, daily_gains, daily_latest],
-            "docs/DECOMPOSED_RZZ.md": [decomposed_share, decomposed_main, decomposed_layouts, decomposed_cost, lambda: decomposed_share(("blocks found",)), decomposed_found, lambda: decomposed_layouts("blocks found", first=False)],
+            "docs/DECOMPOSED_RZZ.md": [decomposed_share, decomposed_main, decomposed_layouts, decomposed_cost, lambda: decomposed_share(("blocks found",)), decomposed_found, lambda: decomposed_layouts("blocks found", first=False), blocks_central, blocks_equal_time, blocks_one_gate, blocks_slice],
             "docs/PROJECT_REPORT.md": [decomposed_layouts],
             "docs/HARDWARE_PREREG_V3.md": [lambda: power_designs("ibm_fez"), lambda: power_widths("ibm_fez"), power_shrinkage, power_pairing]}
 

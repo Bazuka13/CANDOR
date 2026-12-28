@@ -1,0 +1,3 @@
+rows,router,pairs,share_kept,share_kept_low,share_kept_high,pairs_with_the_same_swaps_as_one_gate
+"QAOA, 20 new graphs","CANDOR, blocks",40,1.002439,1.0,1.007212,39
+"QAOA, 20 new graphs","CANDOR, gate-level",40,0.078049,-0.022444,0.180905,4

@@ -1,0 +1,75 @@
+{
+ "source": "SIMULATION with stored calibrations; scatter between jobs from HARDWARE counts",
+ "runs": 20000,
+ "share_kept_by_day": {
+  "2026-12-20": 1.0412,
+  "2026-12-22": 0.8117,
+  "2026-12-23": 0.6607,
+  "2026-12-24": 0.9018,
+  "2026-12-26": 0.5201
+ },
+ "qualifying_of_59_by_day": {
+  "2026-12-20": 10,
+  "2026-12-21": 15,
+  "2026-12-22": 15,
+  "2026-12-23": 6,
+  "2026-12-24": 9,
+  "2026-12-25": 4,
+  "2026-12-26": 4,
+  "2026-12-27": 10
+ },
+ "candidates": 599,
+ "qualifying_today": 101,
+ "expected_among_all_candidates": {
+  "2026-12-20": 102,
+  "2026-12-21": 152,
+  "2026-12-22": 152,
+  "2026-12-23": 61,
+  "2026-12-24": 91,
+  "2026-12-25": 41,
+  "2026-12-26": 41,
+  "2026-12-27": 102
+ },
+ "designs": {
+  "one sitting, normal scatter": {
+   "power": 0.9195,
+   "mean": 0.00876,
+   "sd_of_the_mean": 0.003096,
+   "middle_95": [
+    0.002973,
+    0.014895
+   ],
+   "below_half_of_the_prediction": 0.1574
+  },
+  "three days, normal scatter": {
+   "power": 0.95,
+   "mean": 0.008748,
+   "sd_of_the_mean": 0.002586,
+   "middle_95": [
+    0.003794,
+    0.013892
+   ],
+   "below_half_of_the_prediction": 0.109
+  },
+  "one sitting, scatter as on day 3": {
+   "power": 0.212,
+   "mean": 0.008721,
+   "sd_of_the_mean": 0.007891,
+   "middle_95": [
+    -0.006737,
+    0.024188
+   ],
+   "below_half_of_the_prediction": 0.3454
+  },
+  "three days, scatter as on day 3": {
+   "power": 0.2116,
+   "mean": 0.008827,
+   "sd_of_the_mean": 0.007685,
+   "middle_95": [
+    -0.006183,
+    0.023862
+   ],
+   "below_half_of_the_prediction": 0.3385
+  }
+ }
+}
