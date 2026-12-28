@@ -347,3 +347,37 @@ It was allowed as a second arm only if the power is there. It is not: see the la
   days, in these places", and not "does it help on any day". Three days are three places at most. This is why the mean of each day is reported as well.
 - A gain would confirm that placing by expected fidelity works here. The idea is not ours.
 
+
+## 20. Dry run, and what the owner must approve (added 28 December 2026)
+
+Sections 10 to 19 are unchanged since `3eabb3e`, which was committed before this dry run. **Nothing has been sent to IBM.** Everything here is **simulation**.
+
+**Dry run.** Three days on a simulator of `ibm_fez` (`FakeFez`, stored calibration of 26 February 2025), 18 circuits a day in both placements, 4,000 shots, one circuit per simulator call. Output: `results/hardware_v3/dry_run/`.
+
+| Check | Result |
+|---|---|
+| Circuits found by the rule | 18 on each day, **54 different ones** |
+| Passed over in the three walks | 167 for a small predicted gain, 61 because both placements were the same, 54 because they were measured on another day |
+| Executed circuits identified; bit order and noiseless output | 108 of 108 |
+| Circuits with more than half of the shots on one outcome (the script would stop) | none |
+| Analysis files | `pubs.csv`, `pairs.csv`, `summary.json` |
+
+| Scored minus greedy placement, 54 pairs | Value |
+|---|---:|
+| Hellinger fidelity, primary | +0.0118 [+0.0093, +0.0142] |
+| By day | +0.0111, +0.0100, +0.0142 |
+| Predicted, raw | +0.0128 |
+| Predicted, fair reference (83%) | +0.0107 |
+| Linear score, secondary | +0.0699 [+0.0546, +0.0852] |
+
+- **This is not evidence for the placement.** The simulator uses the same calibration that chose the circuits, so it has to confirm the prediction. The run shows that the preparation, the checks and the analysis work.
+- **All three simulated days use one calibration.** Real days will differ, and so will the number of circuits that qualify.
+
+**What the owner must approve, in this order**
+
+1. The freeze tag `v0.2-results` ([`FREEZE_v0.2.md`](FREEZE_v0.2.md), section 6). The script refuses to send without it.
+2. A look at the day's plan on the live calibration. This reads the calibration and sends nothing:
+   `python scripts/hw3_run.py --day 1 --backend ibm_fez`
+3. **Each job separately, one per day:**
+   `python scripts/hw3_run.py --day 1 --backend ibm_fez --owner-approves-submission`
+4. After it has run: `python scripts/hw3_run.py --fetch JOB_ID`, and the real QPU-seconds before day 2. After the last day: `python scripts/hw3_analyse.py`

@@ -1,0 +1,1789 @@
+{
+ "source": "SIMULATION",
+ "jobs": [
+  "dryrun-day1",
+  "dryrun-day2",
+  "dryrun-day3"
+ ],
+ "backend": "fake_fez",
+ "router": {
+  "beta": 10.0,
+  "weight": 1.0,
+  "max_nodes": 20000,
+  "restrict_swaps": true,
+  "region": false,
+  "placement": "greedy",
+  "heuristic": "hop",
+  "handover": "best-finish"
+ },
+ "comparison": "scored minus greedy placement, Hellinger fidelity",
+ "outcome_qaoa": "THE SCORED PLACEMENT HELPS: the interval is entirely above 0",
+ "families": {
+  "qaoa": {
+   "pairs": 54,
+   "circuits": 54,
+   "mean": 0.011777648148148148,
+   "low": 0.009305298987640457,
+   "high": 0.014249997308655839,
+   "interval": "t over circuits",
+   "t_interval": [
+    0.009305298987640457,
+    0.014249997308655839
+   ],
+   "bootstrap_interval": [
+    0.009464173148148148,
+    0.014195217129629624
+   ],
+   "by_day": {
+    "1": {
+     "circuits": 18,
+     "mean": 0.011121166666666668
+    },
+    "2": {
+     "circuits": 18,
+     "mean": 0.009969166666666666
+    },
+    "3": {
+     "circuits": 18,
+     "mean": 0.014242611111111109
+    }
+   },
+   "linear_fidelity": {
+    "pairs": 54,
+    "circuits": 54,
+    "mean": 0.06987696296296296,
+    "low": 0.05459288592416641,
+    "high": 0.08516104000175952,
+    "interval": "t over circuits",
+    "t_interval": [
+     0.05459288592416641,
+     0.08516104000175952
+    ],
+    "bootstrap_interval": [
+     0.05571273888888889,
+     0.08527320138888889
+    ],
+    "against_the_model": {
+     "raw_prediction": 0.058757277777777776,
+     "share_kept": 0.8327,
+     "fair_reference": 0.04892718520555556,
+     "reading": "ABOVE THE FAIR REFERENCE: the gain is larger than the model predicts"
+    }
+   },
+   "wins": 50,
+   "losses": 4,
+   "mean_swap_difference": -0.7222222222222222,
+   "mean_predicted_difference": 0.09541670370370368,
+   "same_sign": 50,
+   "mean_measured_minus_predicted": {
+    "scored": 0.1504225185185185,
+    "greedy": 0.23406164814814817
+   },
+   "against_the_model": {
+    "raw_prediction": 0.012828018518518518,
+    "share_kept": 0.8327,
+    "fair_reference": 0.01068189102037037,
+    "reading": "CONSISTENT with the model, with and without the allowance for the choice of circuits"
+   }
+  }
+ },
+ "passed_over": [
+  {
+   "day": 1,
+   "circuit": "qaoa_7_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_5-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_7_random-p0.25_s6006",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_7_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_7_random-p0.75_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_cycle_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_ladder_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_7_barbell_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_3-regular_s6113",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_7_4-regular_s6005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_5-regular_s6008",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_7_random-p0.25_s6019",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_7_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_7_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_9_cycle_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_ladder_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_3-regular_s6130",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_5-regular_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_random-p0.25_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_cycle_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_3-regular_s7309",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_4-regular_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_random-p0.25_s6009",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_barbell_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_4-regular_s6002",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_9_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_9_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_9_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_9_random-p0.25_s6006",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_9_random-p0.5_s6002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_9_4-regular_s6002",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_random-p0.25_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_random-p0.25_s6003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_4-regular_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_random-p0.25_s6005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_random-p0.75_s6002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_4-regular_s6002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_4-regular_s6004",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_random-p0.25_s7003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_9_random-p0.25_s7000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_10_random-p0.25_s7000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_8_random-p0.5_s7000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 1,
+   "circuit": "qaoa_9_random-p0.5_s7000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_3-regular_s6063",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_7_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_5-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_7_random-p0.25_s6006",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_7_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_7_random-p0.75_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_cycle_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_ladder_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_7_barbell_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_3x3-grid_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_3-regular_s6113",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_7_4-regular_s6005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_5-regular_s6008",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_7_random-p0.25_s6019",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_7_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_7_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_cycle_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_ladder_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_3-regular_s6130",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_5-regular_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.25_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.75_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_cycle_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_barbell_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_3-regular_s7309",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_4-regular_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_5-regular_s6001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.25_s6009",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_barbell_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_4-regular_s6002",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.25_s6002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.75_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.25_s6005",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_4-regular_s6001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.25_s6006",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.5_s6002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.75_s6002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_4-regular_s6002",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.25_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.75_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.25_s6003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_4-regular_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.25_s6005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.5_s6002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.75_s6002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_4-regular_s6002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_4-regular_s6004",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.25_s7003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.25_s7000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.25_s7000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.5_s7000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.5_s7000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.5_s7000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.75_s7000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.75_s7000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.75_s7000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.25_s7013",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.25_s7003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.5_s7001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.5_s7001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.25_s7014",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.25_s7007",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.25_s7004",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.5_s7002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.5_s7002",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.25_s7016",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.25_s7013",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.25_s7007",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.5_s7003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.5_s7003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.25_s7020",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.25_s7014",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_10_random-p0.25_s7009",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.5_s7004",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.5_s7004",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.75_s7004",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.75_s7004",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.25_s7025",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.25_s7015",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_8_random-p0.5_s7005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 2,
+   "circuit": "qaoa_9_random-p0.5_s7005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_3-regular_s6063",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_7_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_5-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_7_random-p0.25_s6006",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_7_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_7_random-p0.75_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_cycle_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_ladder_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_7_barbell_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_3x3-grid_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_3-regular_s6113",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_7_4-regular_s6005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_5-regular_s6008",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_7_random-p0.25_s6019",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_7_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_7_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_cycle_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_ladder_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_3-regular_s6130",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_5-regular_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_cycle_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_barbell_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_3-regular_s7309",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_4-regular_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_5-regular_s6001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s6009",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_barbell_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_4-regular_s6002",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s6002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s6005",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_4-regular_s6001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s6006",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s6002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s6002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_4-regular_s6002",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s6000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.75_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_4-regular_s6000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s6003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.75_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_4-regular_s6001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s6005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s6002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.75_s6002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_4-regular_s6002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_4-regular_s6004",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s7000",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s7000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s7000",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s7000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s7000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.75_s7000",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7013",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s7003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7003",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s7001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s7001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s7001",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s7001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.75_s7001",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7014",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s7007",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7004",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s7002",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s7002",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s7002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s7002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.75_s7002",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7016",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s7013",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7007",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s7003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s7003",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s7003",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7003",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s7003",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.75_s7003",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7020",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s7014",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7009",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s7004",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s7004",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s7004",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7004",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s7004",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.75_s7004",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7025",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s7015",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7010",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s7005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s7005",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s7005",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7005",
+   "family": "qaoa",
+   "reason": "measured on another day"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7027",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s7016",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7013",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s7006",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s7006",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s7007",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7006",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s7006",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7037",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7014",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s7007",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.5_s7008",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7007",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7039",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7015",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.5_s7008",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s7008",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7008",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.75_s7008",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7040",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s7027",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7018",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.5_s7009",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.75_s7011",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.75_s7009",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_8_random-p0.25_s7042",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_9_random-p0.25_s7029",
+   "family": "qaoa",
+   "reason": "both placements are the same"
+  },
+  {
+   "day": 3,
+   "circuit": "qaoa_10_random-p0.25_s7025",
+   "family": "qaoa",
+   "reason": "predicted gain too small"
+  }
+ ],
+ "passed_over_by_reason": {
+  "qaoa: predicted gain too small": 167,
+  "qaoa: both placements are the same": 61,
+  "qaoa: measured on another day": 54
+ }
+}
