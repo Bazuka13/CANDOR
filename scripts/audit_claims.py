@@ -352,7 +352,9 @@ def fairness():
     say(README, f"SABRE wins on SWAPs, by {m(own)} on average", path)
     say(REPORT, f"On the independent test set SABRE is ahead by {m(own)} SWAPs {span(own)}", path)
     say(README, f"CANDOR adds {m(off)} more SWAPs than SABRE from the same placement {span(off)}", path)
-    say(REPORT, f"Without it CANDOR adds {m(off)} more SWAPs than SABRE {span(off)}, on QAOA as well ({t.value(g('commutation off - SABRE', t.QAOA))})", path)
+    qaoa_off = g("commutation off - SABRE", t.QAOA)
+    say(REPORT, f"Without it CANDOR is behind SABRE by {m(off)} {span(off)}, on QAOA by {m(qaoa_off)} {span(qaoa_off)}", path)
+    say(README, f"Without it CANDOR is behind Qiskit's SABRE, by {m(off)} SWAPs {span(off)} and by {m(qaoa_off)} on QAOA {span(qaoa_off)}", path)
     done, fallback = g("CANDOR - SABRE", ("finished", "ALL", "all", "")), g("CANDOR - SABRE", ("fallback", "ALL", "all", ""))
     say(REPORT, f"{done['swaps_wins']} wins, {done['swaps_ties']} ties and {done['swaps_losses']} losses against SABRE", path)
     say(README, f"That happens on {fallback['pairs']} of the {a['pairs']} pairs", path)
@@ -370,6 +372,26 @@ def fairness():
     say(REPORT, f"At the same time per circuit the difference is {t.value(time)}, and with 5 candidates each {t.value(k5)}", path)
     old = [r["problem_in_development_set"] == "True" for r in rows("results/fresh_set/seed_list.csv") if r["family"] == "qaoa"]
     say(README, f"{sum(old)} of its {len(old)} QAOA graphs repeated development graphs", "results/fresh_set/seed_list.csv")
+
+
+def written_form():
+    """RZZ as one gate against CX, RZ, CX, with and without block detection (docs/DECOMPOSED_RZZ.md)."""
+    import central_tables as c
+    both, path, d = (README, REPORT), f"{c.DECOMPOSED}/comparisons.csv", c.decomposed_cell
+    def share(name):
+        r = c.pick(f"{c.DECOMPOSED}/share_kept.csv", comparison=name)
+        return "{:.0f}% [{:.0f}%, {:.0f}%]".format(*(100 * float(r[f"share_kept{end}"]) for end in ("", "_low", "_high")))
+    before, after = d("one gate", "G", "CANDOR - SABRE"), d("cx rz cx", "D", "CANDOR - SABRE")
+    from_sabre, own, found = d("cx rz cx", "S", "CANDOR - SABRE"), d("cx rz cx", "own", "CANDOR - SABRE"), d("cx rz cx", "D", "blocks found - SABRE")
+    say(both, f"Written as CX, RZ, CX, the QAOA lead falls from {before} to {after}: {share('CANDOR - SABRE')} of it is left. From SABRE's placement CANDOR is then behind on QAOA ({from_sabre}), and with own placements as well ({own})", path)
+    say(both, f"brings the lead back ({found}, {share('blocks found - SABRE')} of it)", path)
+    say(README, f"QAOA {after}, {from_sabre} and {own}", path)
+    say(REPORT, f"{found} on QAOA against SABRE and {d('cx rz cx', 'D', 'blocks found - SABRE', 'QAOA and random')} over all pairs", path)
+    say(REPORT, f"the QAOA lead goes from {d('one gate', 'G', 'CANDOR - t|ket>')} to {d('cx rz cx', 'D', 'CANDOR - t|ket>')}", path)
+    r = c.pick(f"{c.ESP}/predictors.csv", times="Eagle", noise="full", family="all", predictor="our ESP")
+    column = next(k for k in r if "optimistic" in k and "share" in k)
+    value = float(r[column]) * (100 if float(r[column]) <= 1 else 1)
+    say(both, f"ESP is too optimistic in {value:.0f}% of the cases", f"{c.ESP}/predictors.csv")
 
 
 def first_test_set():
@@ -609,7 +631,7 @@ def coupler_ranges():
     assert len(kyoto.edges) == 144 and kyoto.n == hw.n == 127
 
 
-CHECKS = (headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
+CHECKS = (headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
 
 
 def uncovered(path):

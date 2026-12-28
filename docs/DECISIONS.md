@@ -1098,3 +1098,16 @@ The claim is conditional: where the model predicts a clear gain. Nothing was sub
 
 **D-90. The dry run of the new hardware series passed (28 Dec 2026).** Simulation: 54 different circuits in three days, 108 of 108 executed circuits identified, all checks passed. The gain of +0.0118 [+0.0093, +0.0142] in Hellinger fidelity only confirms that the scripts work, because the simulator uses the
 calibration that chose the circuits. Nothing was submitted. The table generator relied on an `assert` that `python -O` removes; it now raises an error in both modes. Record: `docs/HARDWARE_PREREG_V3.md`, section 20.
+
+**D-91. The routing lead depends on RZZ being one gate, and every document says so (28 Dec 2026).** With each RZZ of the independent test set written as CX, RZ, CX, the QAOA lead over SABRE falls from −6.87 [−8.18, −5.60] to −0.89 [−1.54, −0.17] SWAPs. By the rule committed before the run this is a collapse.
+From SABRE's placement CANDOR is then behind on QAOA (+1.00 [+0.38, +1.69]). Record: `docs/DECOMPOSED_RZZ.md`.
+
+**D-92. Detection of CX, RZ, CX blocks is added as an option, off by default (28 Dec 2026).** It brings the QAOA lead on the decomposed circuits back to −6.88 [−8.21, −5.59]. The idea is Shi et al.'s [R48] and Itoko et al.'s [R2, R3]. The frozen configuration and its results do not change. Adopting it is the owner's decision.
+
+**D-93. The hardware design of 54 circuits is adopted and pairs in one job are enforced (28 Dec 2026).** Power 96% against 71% for 14 circuits on three days. The worst case stays at 22%: it was already calculated for pairs in one job. If pairs were split it would be 10%, and the normal case 53% instead of 96%.
+How a gain below the prediction is read is fixed in advance. Nothing was submitted. Record: `docs/HARDWARE_PREREG_V3.md`, section 21.
+
+**D-94. The central claim has two parts (28 Dec 2026).** Decided by the owner. In the routing, commuting gates pay and error rates do not. In the placement, error rates pay. This replaces the wording of D-83. Three points of the task text were adjusted to the data:
+1. Removing commutation *costs* 2.81 SWAPs per circuit [−3.66, −2.06] and 8.62 on QAOA [−10.89, −6.65]. The values 1.15 and 1.75 are how far CANDOR is then *behind SABRE*.
+2. The lead on QAOA from all three placements holds for RZZ as one gate only (D-91).
+3. No document claimed that the ratio of the two gains grows on real calibrations. They now say explicitly that the two ratios cannot be told apart.

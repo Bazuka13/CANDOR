@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-725%20passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-819%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -17,8 +17,26 @@
 
 ## 🏁 Main result
 
-**Error rates help when they choose the starting placement. In the routing itself they bring almost nothing.** The same 210 circuits, the same router, and
-the error rates IBM reported for two devices, `ibm_fez` and `ibm_kingston`:
+**In the routing, commuting gates pay and error rates do not. In the placement, error rates pay.** All of this is simulation.
+
+**1. Routing.** Letting commuting gates run in any order saves 2.81 SWAPs per circuit [−3.66, −2.06], and 8.62 on QAOA [−10.89, −6.65]. Without it CANDOR is *behind* Qiskit's SABRE, by 1.15 SWAPs [+0.72, +1.63] and by 1.75 on QAOA [+0.72, +2.88].
+Error rates in the routing cost add +0.0005 [−0.0011, +0.0019] in simulated fidelity, which cannot be told from zero.
+
+**2. Placement.** Choosing the starting qubits by error rates raises the simulated fidelity by +0.0351 [+0.0288, +0.0424].
+
+**On new circuits the QAOA lead over SABRE is −6.87 [−8.18, −5.60] SWAPs,** from the same placement. None of the 60 graphs of this independent test set occurs in the development set, where the lead was −5.11: a gap of −1.76 [−3.19, −0.24]. The new graphs are denser. In relative terms
+the saving is 42.1% here and 36.3% there.
+
+**The limits that belong to these numbers:**
+
+- **It depends on how the circuit is written.** The lead above needs every RZZ interaction as one gate. Written as CX, RZ, CX, the QAOA lead falls from −6.87 [−8.18, −5.60] to −0.89 [−1.54, −0.17]: 13% [2%, 24%] of it is left. From SABRE's placement CANDOR is then behind on QAOA (+1.00 [+0.38, +1.69]), and with own placements as well (+2.79 [+1.76, +3.92]).
+- **An option that recognises the CX, RZ, CX block brings the lead back** (−6.88 [−8.21, −5.59], 100% [99%, 102%] of it). The idea is Shi et al.'s (ASPLOS 2019) and Itoko et al.'s (2019, 2020). It is off by default and not part of the frozen configuration. Other ways of writing the interaction are still missed.
+- **Random circuits lose:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement (synthetic calibrations; level on the two real ones).
+- **44% of the searches hit the budget** (185 of 420). Those routes have no optimality guarantee.
+- **Routing takes 243 times SABRE's median time.**
+- **ESP is too optimistic in 94% of the cases,** though it ranks circuits well (rank correlation 0.94).
+
+**The placement and routing gains side by side.** The same 210 circuits, the same router, and the error rates IBM reported for two devices, `ibm_fez` and `ibm_kingston`:
 
 | Where error rates are used (420 pairs, real calibrations, simulation) | Predicted success (ESP) | Simulated fidelity |
 |---|---:|---:|
@@ -26,7 +44,7 @@ the error rates IBM reported for two devices, `ibm_fez` and `ibm_kingston`:
 | **In the routing cost:** β = 10 against β = 0 | +0.0015 [+0.0006, +0.0025] | +0.0005 [−0.0011, +0.0019] |
 
 - **The routing gain cannot be told from zero** once decoherence is simulated. The predicted success (ESP) shows a small gain, but ESP overstates exactly this comparison
-  ([check](docs/ESP_VALIDATION.md)). In simulated fidelity the placement gain is at least 18 times larger. In ESP it is 23.7 [14.2, 62.7] times larger.
+  ([check](docs/ESP_VALIDATION.md)). In simulated fidelity the placement gain is at least 18 times larger. In ESP it is 23.7 [14.2, 62.7] times larger, and 13.8 [9.9, 21.3] times on synthetic calibrations. The two ratios cannot be told apart.
 - **The size of the placement gain depends on the device and on the day.** The two calibrations above are stored snapshots. On the eight daily calibrations from 20 to 27 December 2026, the gain in ESP on 59 QAOA circuits was +0.0095 to +0.1080 on `ibm_fez` and only +0.0020 to +0.0071 on `ibm_kingston`
   ([table](docs/REAL_CALIBRATION.md)).
 - **The idea of placing by error rates is not ours.** It comes from t|ket⟩ (Sivarajah et al., 2020) and Murali et al. (ASPLOS 2019). What this project adds is a measurement of both uses of the same
@@ -35,7 +53,7 @@ the error rates IBM reported for two devices, `ibm_fez` and `ibm_kingston`:
 - **On synthetic calibrations the numbers are larger:** +0.1050 [+0.0854, +0.1252] for the placement and +0.0076 [+0.0049, +0.0104] for the routing, in ESP. That device has a median coupler error of
   about 1.0%. The real ones have 0.38% and 0.18%.
 
-**The starting placement also decides the comparison with Qiskit's SABRE.** Negative favours CANDOR:
+**The comparison with SABRE, by starting placement and family.** RZZ is one gate here. Negative favours CANDOR:
 
 | Added SWAPs, CANDOR minus SABRE (420 pairs, real calibrations, simulation) | All | QAOA | Random |
 |---|---:|---:|---:|
@@ -43,9 +61,8 @@ the error rates IBM reported for two devices, `ibm_fez` and `ibm_kingston`:
 | Both from SABRE's placement | −0.11 [−0.54, +0.29] | −2.14 [−2.96, −1.47] | +0.70 [+0.33, +1.14] |
 | Each from its own placement | +1.07 [+0.36, +1.76] | −3.71 [−4.75, −2.80] | +2.98 [+2.37, +3.64] |
 
-- Over all circuits CANDOR is ahead from its own placement, level from SABRE's, and behind when each router places for itself.
-- **"Level" hides two opposite results.** CANDOR adds fewer SWAPs on QAOA circuits from every placement. On random circuits it does not.
-- The lead on QAOA comes from using commuting gates. Without that, CANDOR is behind SABRE ([details](docs/INDEPENDENT_TEST_SET.md)).
+- **CANDOR leads on QAOA from all three placements.** On random circuits it does not, and they are what makes the overall result level or a loss. The same on synthetic calibrations: QAOA −6.87, −2.06 and −3.19.
+- **With RZZ written as CX, RZ, CX this no longer holds** (synthetic calibrations): QAOA −0.89 [−1.54, −0.17], +1.00 [+0.38, +1.69] and +2.79 [+1.76, +3.92] ([details](docs/DECOMPOSED_RZZ.md)).
 
 All of this is simulation. The full tables are in [`docs/REAL_CALIBRATION.md`](docs/REAL_CALIBRATION.md). The comparison with SABRE and t|ket⟩ under every condition is
 [further down](#larger-comparison-212-circuits-sabre-and-tket).
@@ -108,7 +125,7 @@ When an abstract quantum algorithm specifies an entangling operation between two
 2. **Calibration Blindness:** Couplers on real quantum processors have non-uniform error rates (below $0.5\%$ to above $5\%$ on the Brisbane snapshot). Distance-only routers frequently route through defective "hot" couplers, destroying coherence.
 3. **Rigid Dependency Constraints:** Standard compilers treat circuits as strict sequential sequences, ignoring that quantum gates often commute algebraically ($[A, B] = 0$) and can be executed out-of-order whenever intermediate qubits become adjacent.
 
-**CANDOR** combines three mechanisms against these three limitations: **calibration-aware cost modeling**, **algebraic commutation relaxation**, and **admissible A\* heuristic search**. None of the three is new; the next section says whose work each comes from. What this project contributes is a measurement of where each of them helps, under a protocol where the comparison is fair and every number traces to a committed file. The result is [at the top](#-main-result): error rates belong in the placement, and commutation carries the lead on QAOA.
+**CANDOR** combines three mechanisms against these three limitations: **calibration-aware cost modeling**, **algebraic commutation relaxation**, and **admissible A\* heuristic search**. None of the three is new; the next section says whose work each comes from. What this project contributes is a measurement of where each of them helps, under a protocol where the comparison is fair and every number traces to a committed file. The result is [at the top](#-main-result): error rates belong in the placement, and commutation carries the lead on QAOA, as long as RZZ reaches the router as one gate.
 
 ---
 
@@ -412,7 +429,8 @@ guarantee. **That happens on 185 of the 420 pairs.**
 - **When each router chooses its own placement, SABRE wins on SWAPs,** by 1.68 on average. CANDOR still leads on QAOA. Its predicted success is 0.0711 higher
   [+0.0448, +0.0971], because its placement looks at error rates and SABRE's does not.
 - **Commutation is the whole lead.** With commuting gates kept in program order, CANDOR adds 1.15 *more* SWAPs than SABRE from the same placement [+0.72, +1.63], on QAOA too (+1.75 [+0.72, +2.88]).
-  The rules recognise an RZZ interaction written as one gate. The same interaction written as CX, RZ, CX is not recognised.
+- **The lead needs RZZ as one gate.** With every RZZ written as CX, RZ, CX it is −0.89 [−1.54, −0.17] on QAOA and +0.05 [−0.34, +0.46] over all pairs, so 13% [2%, 24%] of the QAOA lead is left. With the optional block detection it is −6.88 [−8.21, −5.59] again
+  ([experiment](docs/DECOMPOSED_RZZ.md)).
 - **CANDOR is far slower.** It needs a median of 0.43 s per circuit and SABRE 1.8 ms, a factor of 243. At equal time per circuit the difference is −1.26 [−1.92, −0.61], and with 5 candidates each it is −0.90 [−1.62, −0.18].
   CANDOR is Python and SABRE is compiled. How much of the factor that explains was not measured.
 - **The choice of configuration did not inflate the QAOA result.** The lead is −6.87 here and −5.11 on the development set, a gap of −1.76 [−3.19, −0.24]. It is larger here because the graphs are denser: the saving is
@@ -611,6 +629,8 @@ $$H_C = \sum_{(i,j) \in E} J_{ij} Z_i Z_j \implies [R_{ZZ}^{(i,j)}(\gamma), R_{Z
 
 Because all $R_{ZZ}$ gates commute with one another, **any pair of qubits that become physically adjacent through intermediate SWAP motion can execute their interaction immediately**, with zero need to wait for other unrelated couplers to finish!
 
+This holds only while the circuit still contains $R_{ZZ}$ gates. Written as CX, RZ, CX the interaction is not recognised, unless `route(..., merge_blocks=True)` is used ([measured](docs/DECOMPOSED_RZZ.md)).
+
 By relaxing dependency barriers upfront during state-space expansion rather than as a post-hoc peep-hole pass, CANDOR packs independent entangling gates into tighter physical time slices.
 
 #### What is actually measured
@@ -765,7 +785,7 @@ candor/
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
-├── tests/                              # 725 tests
+├── tests/                              # 819 tests
 │   ├── test_ablation_matrix.py         # The 2x2 over (noise-aware, commutation-aware) (fix item 14)
 │   ├── test_astar_determinism.py       # A* is bounded by states, not the clock (K-29)
 │   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)

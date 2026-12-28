@@ -19,6 +19,7 @@ These are the defaults of `candor.route()`. They are stored as `FROZEN_V0_2` in 
 | `weight` | 1.0 | Above 1 the search loses its guarantee |
 | `restrict_swaps` | `True` | Only SWAPs that touch a waiting gate are considered |
 | `max_nodes` | 20,000 | The only bound on the search. No time limit |
+| `merge_blocks` | `False` | Detection of CX, RZ, CX blocks, added on 28 December 2026 as an option. The routes of the frozen configuration do not change |
 | `placement`, `region` | `"greedy"`, `False` | The owner kept this placement on 27 December 2026 (section 5). Full 68-qubit device |
 
 **Seeds.** The 212 development circuits and their seeds are in `results/expanded_matrix/seed_list.csv`, routed on
@@ -34,7 +35,22 @@ the lock file.
 **Quote these together or not at all.** The configuration was fixed on the development set and then run once on the independent test set ([`INDEPENDENT_TEST_SET.md`](INDEPENDENT_TEST_SET.md)).
 The first test set (26 December, −1.33 SWAPs) is no longer the headline, because 53 of its 60 QAOA graphs repeat development graphs.
 
-**2.1 The central claim: error rates belong in the placement.** Real calibrations of `ibm_fez` and `ibm_kingston`:
+**2.1 The central claim, in two parts.** In the **routing**, commuting gates pay and error rates do not. In the **placement**, error rates pay.
+
+- **Routing:** commutation saves 2.81 SWAPs per circuit [−3.66, −2.06]. Without it CANDOR is behind SABRE by 1.15 [+0.72, +1.63], on QAOA by 1.75 [+0.72, +2.88]. β = 10 brings +0.0005 [−0.0011, +0.0019] in simulated fidelity.
+- **Placement:** +0.0351 [+0.0288, +0.0424] in simulated fidelity.
+- **Independent test set:** the QAOA lead over SABRE is −6.87 [−8.18, −5.60], against −5.11 in development.
+
+**Limits, to be quoted with it:**
+
+- **It depends on how the circuit is written.** The lead above needs every RZZ interaction as one gate. Written as CX, RZ, CX, the QAOA lead falls from −6.87 [−8.18, −5.60] to −0.89 [−1.54, −0.17]: 13% [2%, 24%] of it is left. From SABRE's placement CANDOR is then behind on QAOA (+1.00 [+0.38, +1.69]), and with own placements as well (+2.79 [+1.76, +3.92]).
+- **An option that recognises the CX, RZ, CX block brings the lead back** (−6.88 [−8.21, −5.59], 100% [99%, 102%] of it). The idea is Shi et al.'s [R48] and Itoko et al.'s [R2, R3]. It is off by default and not part of the frozen configuration. Other ways of writing the interaction are still missed.
+- **Random circuits lose:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement (synthetic calibrations; level on the two real ones).
+- **44% of the searches hit the budget** (185 of 420). Those routes have no optimality guarantee.
+- **Routing takes 243 times SABRE's median time.**
+- **ESP is too optimistic in 94% of the cases,** though it ranks circuits well (rank correlation 0.94).
+
+Error rates on the calibrations of `ibm_fez` and `ibm_kingston`:
 
 | Where error rates are used (420 pairs, real calibrations, simulation) | Predicted success (ESP) | Simulated fidelity |
 |---|---:|---:|
@@ -44,7 +60,7 @@ The first test set (26 December, −1.33 SWAPs) is no longer the headline, becau
 - **The ratio** is 23.7 [14.2, 62.7] in ESP. In simulated fidelity there is no number, because the routing gain may be zero; the placement gain is at least 18 times larger.
 - **The size of the placement gain depends on the device and on the day.** The two calibrations above are stored snapshots. On the eight daily calibrations from 20 to 27 December 2026, the gain in ESP on 59 QAOA circuits was +0.0095 to +0.1080 on `ibm_fez` and only +0.0020 to +0.0071 on `ibm_kingston`.
 - **The frozen router uses the greedy placement,** so it does not contain the first gain. The idea is t|ket⟩'s [R28] and Murali et al.'s [R7].
-- On synthetic calibrations ESP gives +0.1050 [+0.0854, +0.1252] and +0.0076 [+0.0049, +0.0104], a ratio of 13.8 [9.9, 21.3]. Those couplers are several times worse ([`REAL_CALIBRATION.md`](REAL_CALIBRATION.md), section 9).
+- On synthetic calibrations ESP gives +0.1050 [+0.0854, +0.1252] and +0.0076 [+0.0049, +0.0104], a ratio of 13.8 [9.9, 21.3]. The two ratios cannot be told apart, because the intervals overlap. Those couplers are several times worse ([`REAL_CALIBRATION.md`](REAL_CALIBRATION.md), section 9).
 - How far ESP can be trusted: [`ESP_VALIDATION.md`](ESP_VALIDATION.md). It is too optimistic, it ranks well, and it does not support the β gain.
 
 **2.2 CANDOR against SABRE, every condition.** Added SWAPs per circuit, CANDOR minus SABRE, mean [95% CI]. Negative favours CANDOR. **Synthetic calibrations.**
@@ -88,7 +104,7 @@ The same on real calibrations:
 | Both from SABRE's placement | −0.11 [−0.54, +0.29] | −2.14 [−2.96, −1.47] | +0.70 [+0.33, +1.14] |
 | Each from its own placement | +1.07 [+0.36, +1.76] | −3.71 [−4.75, −2.80] | +2.98 [+2.37, +3.64] |
 
-From SABRE's placement the average hides a lead on QAOA and a loss on random circuits.
+**CANDOR leads on QAOA from all three placements. Random circuits drive the overall loss.** With RZZ written as CX, RZ, CX the QAOA values on synthetic calibrations are −0.89 [−1.54, −0.17], +1.00 [+0.38, +1.69] and +2.79 [+1.76, +3.92] ([`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md)).
 
 **2.4 Both routers,** all from CANDOR's placement, independent test set, synthetic calibrations:
 

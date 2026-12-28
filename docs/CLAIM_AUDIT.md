@@ -71,3 +71,15 @@ Corrected in the second pass, because the new results contradict the text:
 | README, report, freeze: β = 10 | Raises predicted success | In simulated fidelity on real calibrations the gain cannot be told from zero ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)) |
 | README, report | Random circuits: no detectable difference to SABRE | A small loss on the independent test set |
 | `DISCLOSURE.md`, `AI_USE_AUDIT.md`, README, report | 663 tests | 725 tests, counted on 28 December 2026 |
+
+## Fourth pass, 28 December 2026
+
+| Where | Was | Is |
+|---|---|---|
+| README, report, freeze: central claim | Placement against routing | Two parts: commutation pays in the routing, error rates pay in the placement |
+| README, report, freeze: the QAOA lead | "RZZ written as CX, RZ, CX is not recognised", without a size | Measured: −6.87 falls to −0.89 SWAPs ([`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md)) |
+| README, report, freeze: ratio of the two gains | Real and synthetic values side by side, no comparison | They cannot be told apart, because the intervals overlap |
+| README, report, freeze: limits | Spread over the text | Listed directly under the claim: written form of RZZ, random circuits, searches that hit the budget, routing time, optimism of ESP |
+| `DISCLOSURE.md`, `AI_USE_AUDIT.md`, README, report | 725 tests | 819 tests |
+
+**Searched and not found:** a statement that CANDOR's advantage appears only from the weaker layout, or that the ratio of the gains grows from synthetic to real calibrations. Both were already rejected in D-85 and D-87. The audit now rebuilds 324 statements, and all match.
