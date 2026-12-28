@@ -70,4 +70,4 @@ Corrected in the second pass, because the new results contradict the text:
 | README, report, freeze: ESP gains of the placement and of β | Synthetic calibrations, not always stated | Real calibrations first, synthetic ones labelled ([`REAL_CALIBRATION.md`](REAL_CALIBRATION.md)) |
 | README, report, freeze: β = 10 | Raises predicted success | In simulated fidelity on real calibrations the gain cannot be told from zero ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)) |
 | README, report | Random circuits: no detectable difference to SABRE | A small loss on the independent test set |
-| `DISCLOSURE.md`, `AI_USE_AUDIT.md`, README, report | 663 tests | 724 tests, counted on 28 December 2026 |
+| `DISCLOSURE.md`, `AI_USE_AUDIT.md`, README, report | 663 tests | 725 tests, counted on 28 December 2026 |

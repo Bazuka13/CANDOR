@@ -1,5 +1,5 @@
 """The fairness tables, and what the documents quote from them, equal the committed result files."""
-import os, re, sys
+import json, os, re, sys
 
 import pytest
 
@@ -27,6 +27,9 @@ def intervals():
         for low in (k for k in r if k.endswith("_low") and r[k]):
             for places in (2, 4):
                 yield f"[{t.signed(r[low], places)}, {t.signed(r[low[:-3] + 'high'], places)}]".replace("+0.0000", "0.0000")
+    dry = json.loads(read("results/hardware_v3/dry_run/summary.json"))["families"]["qaoa"]
+    for r in (dry, dry["linear_fidelity"]):
+        yield f"[{t.signed(r['low'], 4)}, {t.signed(r['high'], 4)}]"
     for r in central.rows("results/real_calibration/ratio.csv") + (t.rows("independent_ratio") if HEADLINE == "independent" else []):
         if r["ratio_low"] and r["ratio_high"] not in ("", "inf"):
             yield f"[{float(r['ratio_low']):.1f}, {float(r['ratio_high']):.1f}]"

@@ -2,7 +2,7 @@
 (docs/HARDWARE_PREREG_V3.md). No account and no network."""
 from __future__ import annotations
 
-import ast, json, os, sys
+import ast, csv, json, os, sys
 
 import pytest
 from qiskit import QuantumCircuit
@@ -292,3 +292,25 @@ def test_the_planned_graphs_are_new_and_all_different():
         g = nx.Graph([tuple(map(int, pair.split("-"))) for pair in e["edges"].split()])
         assert graphs.match(g) is None, e["circuit"]
         graphs.add(g, ("list", e["circuit"]))
+
+
+def test_section_20_quotes_the_dry_run_as_it_is_on_file():
+    folder = os.path.join(ROOT, "results", "hardware_v3", "dry_run")
+    with open(os.path.join(folder, "summary.json"), encoding="utf-8") as fh:
+        summary = json.load(fh)
+    with open(os.path.join(ROOT, "docs", "HARDWARE_PREREG_V3.md"), encoding="utf-8") as fh:
+        section = fh.read().split("## 20. ")[1]
+    if summary["source"] != "SIMULATION" or len({p["circuit"] for p in summary_pairs(folder)}) != 54:
+        raise AssertionError("the dry run is not 54 different simulated circuits")
+    result = summary["families"]["qaoa"]
+    signed = lambda x: f"{x:+.4f}".replace("-", "\u2212")
+    wanted = [f"{signed(r['mean'])} [{signed(r['low'])}, {signed(r['high'])}]" for r in (result, result["linear_fidelity"])]
+    wanted += [", ".join(signed(result["by_day"][d]["mean"]) for d in "123")]
+    wanted += [f"{n} " for n in summary["passed_over_by_reason"].values()]
+    if [w for w in wanted if w not in section]:
+        raise AssertionError([w for w in wanted if w not in section])
+
+
+def summary_pairs(folder):
+    with open(os.path.join(folder, "pairs.csv"), encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))

@@ -151,7 +151,7 @@ Checked on 28 December 2026 with a fresh clone from GitHub at `f4998d2`, install
 | `results/run-manifest.txt` | Same settings, versions and row count. Only the time, the commit fields and the list of uncommitted files differ |
 
 It took 9.6 minutes: 265 s for the environment, then the tests (298 s) and the results (299 s) at the same time. One stage after the other, a clean clone at
-`b014897` took 14.5 minutes on 26 December 2026, with the same result: 0 differing cells. In the working environment, which has `pytket`, all 724 tests pass,
+`b014897` took 14.5 minutes on 26 December 2026, with the same result: 0 differing cells. In the working environment, which has `pytket`, all 725 tests pass,
 plain and under `-O`.
 
 **`reproduce.sh` does not cover section 2.** The comparisons need `pytket` (`requirements-dev.txt`) and several hours. The commands are in
