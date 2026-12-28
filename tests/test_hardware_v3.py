@@ -307,6 +307,13 @@ def test_section_20_quotes_the_dry_run_as_it_is_on_file():
     wanted = [f"{signed(r['mean'])} [{signed(r['low'])}, {signed(r['high'])}]" for r in (result, result["linear_fidelity"])]
     wanted += [", ".join(signed(result["by_day"][d]["mean"]) for d in "123")]
     wanted += [f"{n} " for n in summary["passed_over_by_reason"].values()]
+    kept = result["against_the_model"]["signal_kept"]
+    wanted += [f"scored {kept['scored']:.3f}, greedy {kept['greedy']:.3f}, ratio {kept['ratio']:.3f} [{kept['ratio_low']:.3f}, {kept['ratio_high']:.3f}]"]
+    with open(os.path.join(folder, "signal_check.csv"), encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    total = lambda column: sum(float(r[column]) for r in rows)
+    wanted += [f"{total('simulated_counts') / total('predicted_with_decoherence'):.3f} times the prediction",
+               f"{total('simulated_counts') / total('predicted_gates_and_readout_only'):.3f} times a prediction without decoherence"]
     if [w for w in wanted if w not in section]:
         raise AssertionError([w for w in wanted if w not in section])
 

@@ -17,6 +17,7 @@
   "handover": "best-finish"
  },
  "comparison": "scored minus greedy placement, Hellinger fidelity",
+ "pairing": "both placements of every circuit next to each other in one job, checked",
  "outcome_qaoa": "THE SCORED PLACEMENT HELPS: the interval is entirely above 0",
  "families": {
   "qaoa": {
@@ -83,7 +84,15 @@
     "raw_prediction": 0.012828018518518518,
     "share_kept": 0.8327,
     "fair_reference": 0.01068189102037037,
-    "reading": "CONSISTENT with the model, with and without the allowance for the choice of circuits"
+    "reading": "CONSISTENT with the model, with and without the allowance for the choice of circuits",
+    "signal_kept": {
+     "scored": 1.1498910203586232,
+     "greedy": 1.1454527160095889,
+     "ratio": 1.0038747163344255,
+     "ratio_low": 0.9881856150702437,
+     "ratio_high": 1.0201154129134784
+    },
+    "explanation": "NO SHORTFALL: the interval reaches the raw prediction"
    }
   }
  },

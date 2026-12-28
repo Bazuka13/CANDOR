@@ -451,3 +451,22 @@ Three explanations are possible, and each leaves a different trace:
 - `explain` and `signal_kept` in `scripts/hw3_analyse.py` apply this rule. The outcome of section 16 does not depend on it.
 - **Limits.** Rows 3 to 5 can hold at the same time in truth; the rule names the simplest one that is enough. Row 5 cannot tell crosstalk from calibration errors that are too low.
 - After the last job the coupler errors of the following days are read once, with `python scripts/hw3_devices.py --after`. The analysis then scores the executed routes again. This is reported next to row 3 and does not change the answer.
+
+### 21.6 The dry run, repeated under the final design
+
+**Simulation. Nothing was sent to IBM.** The three days ran again on 28 December 2026 with the check on pairs in place. The simulated counts and the executed circuits are the same as in section 20, to the last shot, so its table still holds. New are the check on pairs and the reading of section 21.5.
+
+| Check | Result |
+|---|---|
+| Pairs whose two placements are in the same job, next to each other | **54 of 54** (18 a day) |
+| Pairs split between jobs | **0** |
+| Different circuits | 54 |
+| Greedy placement first in its pair | 12, 9 and 7 of 18 |
+| Reading by section 21.5 | Row 2, no shortfall: +0.0118 [+0.0093, +0.0142] reaches the raw prediction of +0.0128 |
+| Share of the predicted signal kept | scored 1.150, greedy 1.145, ratio 1.004 [0.988, 1.020] |
+
+- **Both shares are above 1 because the simulator is too kind.** The prediction counts the decoherence of qubits that wait. The simulator adds noise to gates only. On the nine circuits with 8 qubits the counts are 1.132 times the prediction, and 0.963 times a prediction without decoherence
+  (`scripts/hw3_signal_check.py`, `results/hardware_v3/dry_run/signal_check.csv`). A real device has this decoherence, so the rule keeps 1 as its reference.
+- **The ratio of the shares is 1 within its interval,** as it should be when the model treats both placements alike. Row 4 depends on this ratio only.
+
+**The work stops here.** The next step is the owner's: the tag, the plan on the live calibration, then one approval per job (section 20).
