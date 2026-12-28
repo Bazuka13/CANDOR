@@ -41,7 +41,7 @@ from typing import Any, Dict, Optional, Tuple
 
 from qiskit import QuantumCircuit
 
-from .circuit import DependencyDAG, prepare_circuit
+from .circuit import ZZ_BLOCK, DependencyDAG, merge_zz_blocks, prepare_circuit
 from .hardware import Hardware
 from .problem import RoutingProblem, evaluate, RouteResult
 from .placement import trivial_placement, greedy_placement
@@ -176,6 +176,7 @@ def route(
     initial_layout: Optional[Tuple[int, ...]] = None,
     heuristic: str = "hop",
     handover: str = "best-finish",
+    merge_blocks: bool = False,
 ) -> Tuple[RouteResult, Dict[str, Any]]:
     """Compile and route an input quantum circuit onto target hardware coupling constraints.
 
@@ -219,6 +220,10 @@ def route(
         handover: Which open state greedy completion starts from when the A* budget runs
             out: one of `astar.HANDOVER_POLICIES`. No effect on a finished search. The default
             completes the 100 most advanced open states and keeps the cheapest route.
+        merge_blocks: Treat a CX, RZ, CX block as one commuting interaction
+            (`circuit.merge_zz_blocks`). Off by default and not part of the frozen
+            configuration. Only for the A* methods; the routed circuit contains each
+            block as CX, RZ, CX (docs/DECOMPOSED_RZZ.md).
         match_qiskit_layout: Hand Qiskit the same initial placement CANDOR was
             given, so the two routers are compared on identical layouts. True by
             default; setting it False reintroduces the layout confound recorded
@@ -243,6 +248,10 @@ def route(
             f"Choose from: {list(METHODS) + list(TKET_METHODS)}"
         )
     prepared = prepare_circuit(circ)
+    if merge_blocks:
+        if algo != "astar":
+            raise ValueError(f"merge_blocks is only defined for the A* methods, not for '{method}'")
+        prepared = merge_zz_blocks(prepared)
 
     # Extract lowest-noise connected sub-region if processor is larger than circuit
     target_qubits = prepared.num_qubits + region_slack
@@ -492,7 +501,13 @@ def build_routed_circuit(res: RouteResult, info: Dict[str, Any]) -> QuantumCircu
             qc.swap(op[1], op[2])
         elif op[1] >= 0 and op[1] < len(dag.gates):
             g = dag.gates[op[1]]
-            qc.append(g.op, list(op[2]))
+            if g.op.label == ZZ_BLOCK:                  # merged for the search only, so not one gate in the output
+                a, b = op[2]
+                qc.cx(a, b)
+                qc.rz(g.op.params[0], b)
+                qc.cx(a, b)
+            else:
+                qc.append(g.op, list(op[2]))
         elif len(op[2]) == 2:
             qc.cx(op[2][0], op[2][1])
         elif len(op[2]) == 1:

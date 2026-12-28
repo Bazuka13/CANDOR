@@ -97,11 +97,11 @@ class Candidates:
 library_completion = astar.complete_greedily
 
 
-def candor_search(circuit, hw, layout, beta, old_rule=True, method=None):
+def candor_search(circuit, hw, layout, beta, old_rule=True, method=None, merge_blocks=False):
     taken = Candidates(old_rule)
     astar.complete_greedily = taken
     try:
-        res, info = route(circuit, hw, method=method or METHOD[beta], beta=10.0, initial_layout=layout, handover="best-finish", verify=False, **FROZEN)
+        res, info = route(circuit, hw, method=method or METHOD[beta], beta=10.0, initial_layout=layout, handover="best-finish", verify=False, merge_blocks=merge_blocks, **FROZEN)
     finally:
         astar.complete_greedily = library_completion
     return res, info, taken
@@ -121,9 +121,9 @@ def check(circuit, routed, hw, res, label, expected):
     return dict(physical_check="passed", unitary_check=status.label)
 
 
-def candor_rows(circuit, hw, layout, beta, expected, grid, method=None):
+def candor_rows(circuit, hw, layout, beta, expected, grid, method=None, merge_blocks=False):
     """One row per k and one for the old fallback, or, without `grid`, the frozen k = 100 only."""
-    res, info, taken = candor_search(circuit, hw, layout, beta, old_rule=grid, method=method)
+    res, info, taken = candor_search(circuit, hw, layout, beta, old_rule=grid, method=method, merge_blocks=merge_blocks)
     problem, checked, out = info["problem"], {}, []
     settings = [f"k={k}" for k in (KS if grid else KS[-1:])] + ["old fallback"] * grid
     ends = {s: (taken.old if s == "old fallback" else taken.best[int(s[2:])][1]) if res.fallback else None for s in settings}
@@ -135,7 +135,7 @@ def candor_rows(circuit, hw, layout, beta, expected, grid, method=None):
             check_routing(problem, one.l2p_init, ops)
             routed = build_routed_circuit(one, info)
             checked[tuple(ops)] = dict(swaps=one.swaps, esp=round(one.esp, 10), noise_cost=round(one.swap_cost, 6), **depth_metrics(routed),
-                                       **check(info["circ"], routed, info["hw"], one, "CANDOR", expected))
+                                       **check(circuit if merge_blocks else info["circ"], routed, info["hw"], one, "CANDOR", expected))
         out.append(dict(setting=setting, fallback=bool(res.fallback), expanded=res.nodes_expanded, **checked[tuple(ops)]))
     return out
 

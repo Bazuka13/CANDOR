@@ -30,7 +30,7 @@ __version__ = "1.0.0"
 __author__ = "Samarth"
 
 from .hardware import Hardware, heavy_hex, grid, line, load_backend, from_backend
-from .circuit import DependencyDAG, prepare_circuit, load_qasm
+from .circuit import DependencyDAG, prepare_circuit, load_qasm, merge_zz_blocks
 from .pipeline import (
     route,
     build_routed_circuit,

@@ -522,6 +522,12 @@ density-matrix simulation of 1,056 small routed instances finds the register-wid
 per-qubit form never optimistic under Pauli noise. The figures "57.7%" and "up to 0.21", and the two formulas used in
 `docs/ESP_VALIDATION.md`, come from the owner and are not in the abstract.
 
+**[R48] Shi, Y., Leung, N., Gokhale, P., Rossi, Z., Schuster, D. I., Hoffmann, H., & Chong, F. T.** *Optimized Compilation of
+Aggregated Instructions for Realistic Quantum Computers.* ASPLOS 2019.
+[DOI 10.1145/3297858.3304018](https://doi.org/10.1145/3297858.3304018), [arXiv:1902.01474](https://arxiv.org/abs/1902.01474).
+**Status: VERIFIED** [arXiv page and HTML, 2026-12-28]. Detects commuting CNOT-Rz-CNOT blocks and uses them to reorder the gate
+dependence graph. The block detection in `candor/circuit.py` (`merge_zz_blocks`, off by default) follows this idea and is not new.
+
 ---
 
 ## 6. Deleted entries
@@ -558,10 +564,10 @@ tracing the name in [R45], which turned out to be unrelated. Not cited elsewhere
 
 | Primary status | Entries |
 |---|---|
-| VERIFIED | 35 |
+| VERIFIED | 36 |
 | NUMBERS UNVERIFIED | 12 |
 | IDENTIFIERS UNCONFIRMED | 0 |
-| **Total** | **47** |
+| **Total** | **48** |
 
 `tests/test_references.py` checks that every entry has exactly one primary status and that this table
 matches. The 24 December table summed to 75 across 46 entries, because it counted several labels per

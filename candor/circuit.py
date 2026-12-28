@@ -21,9 +21,11 @@ Commutation Rules Implemented:
 
 from __future__ import annotations
 from dataclasses import dataclass
+from math import pi
 from typing import Dict, List, Optional, Set, Tuple
 
 from qiskit import QuantumCircuit, transpile
+from qiskit.circuit.library import RZZGate
 
 # Gate classification by computational action basis
 _Z1 = {"z", "s", "sdg", "t", "tdg", "rz", "p", "u1", "id", "i"}
@@ -113,6 +115,72 @@ def prepare_circuit(circ: QuantumCircuit) -> QuantumCircuit:
     """
     c = circ.remove_final_measurements(inplace=False)
     return transpile(c, basis_gates=BASIS, optimization_level=0)
+
+
+# Label of an RZZ that merge_zz_blocks() made out of a block. The output contains it as CX, RZ, CX.
+ZZ_BLOCK = "zz_block"
+
+_PHASE_ANGLE = {"z": pi, "s": pi / 2, "sdg": -pi / 2, "t": pi / 4, "tdg": -pi / 4, "id": 0.0}
+
+
+def _merge_once(circ: QuantumCircuit) -> Tuple[QuantumCircuit, int]:
+    """One pass of merge_zz_blocks(): the new circuit and the number of blocks found."""
+    gates = [(i.operation, tuple(circ.find_bit(q).index for q in i.qubits)) for i in circ.data]
+    opened: Dict[int, List] = {}                 # target qubit -> [control qubit, indices of the gates so far, angle, phase]
+    dropped: Set[int] = set()
+    merged: Dict[int, Tuple[float, int, int]] = {}
+    phase = float(circ.global_phase)
+    for k, (op, qs) in enumerate(gates):
+        name = op.name
+        if name == "cx":
+            block = opened.get(qs[1])
+            if block and block[0] == qs[0] and len(block[1]) > 1:      # CX, diagonal gates, the same CX
+                dropped.update(block[1])
+                merged[k] = (block[2], *qs)
+                phase += block[3]
+                del opened[qs[1]]
+                continue
+        elif len(qs) == 1 and qs[0] in opened and (name in ("rz", "p", "u1") or name in _PHASE_ANGLE):
+            angle = float(op.params[0]) if name in ("rz", "p", "u1") else _PHASE_ANGLE[name]
+            block = opened[qs[0]]
+            block[1].append(k)
+            block[2] += angle
+            block[3] += 0.0 if name == "rz" else angle / 2          # P(t) is RZ(t) up to a phase
+            continue
+        roles = gate_roles(name, len(qs)) if name not in ("barrier", "measure", "delay") else ("o",) * len(qs)
+        for q, role in zip(qs, roles):
+            opened.pop(q, None)                                    # anything else on the target ends the block
+            if role != "z":                                        # and so does a gate on the control that is not diagonal there
+                for target in [t for t, block in opened.items() if block[0] == q]:
+                    del opened[target]
+        if name == "cx":
+            opened[qs[1]] = [qs[0], [k], 0.0, 0.0]
+    out = circ.copy_empty_like()
+    for k, inst in enumerate(circ.data):
+        if k in merged:
+            angle, a, b = merged[k]
+            out.append(RZZGate(angle, label=ZZ_BLOCK), [a, b])
+        elif k not in dropped:
+            out.append(inst)
+    out.global_phase = phase
+    return out, len(merged)
+
+
+def merge_zz_blocks(circ: QuantumCircuit) -> QuantumCircuit:
+    """Replace every block CX(a, b), diagonal gates on b, CX(a, b) by one RZZ(a, b) with the same operator.
+
+    The rules of `gate_roles` look at one gate at a time. They see that two RZZ gates commute, and miss it when the same
+    interaction is written as CX, RZ, CX. Gates on the control between the two CX may stay if they are diagonal there. Passes are
+    repeated until nothing changes, because a block inside another one hides the outer one.
+
+    Not a new idea: Shi et al. (ASPLOS 2019, docs/REFERENCES.md [R48]) detect commuting CNOT-Rz-CNOT blocks before
+    scheduling and mapping, and Itoko et al. [R2, R3] use commutation rules and gate transformation in the mapping.
+    Only this one form is found. The same interaction written with H and CZ, for example, is not.
+    """
+    found = 1
+    while found:
+        circ, found = _merge_once(circ)
+    return circ
 
 
 class DependencyDAG:
