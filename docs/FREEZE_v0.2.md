@@ -157,18 +157,17 @@ scripts pass `BEFORE_V0_2` explicitly, so they still reproduce.
 
 ## 4. Reproduction
 
-Checked on 28 December 2026 with a fresh clone from GitHub at `f4998d2`, installed from `requirements.lock.txt`. Later commits add documents and the dry run of the hardware series only:
+Checked on 28 December 2026 with a fresh clone from GitHub at `69f9811`, installed from `requirements.lock.txt`. Later commits change documents only:
 
 | Check | Result |
 |---|---|
 | Environment | 76 of 76 packages match the lock file |
-| Tests | 714 passed and 2 skipped, plain and under `python -O`. The skips are the t\|ket⟩ test file (9 tests) and one placement test, because `pytket` is not in the lock file |
+| Tests | 809 passed and 2 skipped, plain and under `python -O`. The skips are the t\|ket⟩ test file (9 tests) and one placement test, because `pytket` is not in the lock file |
 | `results/results.csv` | 84 of 84 rows, **0 differing cells** outside `runtime_s` and `mem_kb` |
 | `results/run-manifest.txt` | Same settings, versions and row count. Only the time, the commit fields and the list of uncommitted files differ |
 
-It took 9.6 minutes: 265 s for the environment, then the tests (298 s) and the results (299 s) at the same time. One stage after the other, a clean clone at
-`b014897` took 14.5 minutes on 26 December 2026, with the same result: 0 differing cells. In the working environment, which has `pytket`, all 725 tests pass,
-plain and under `-O`.
+It took 12.8 minutes: 323 s for the environment, then the tests (370 s, both modes) and the results (429 s) at the same time. An earlier clone at `f4998d2` on the same day gave the same result: 0 differing cells. In the working environment, which has `pytket`, all 819 tests pass,
+plain and under `-O`. One of them, `test_tracing_measurably_inflates_runtime`, compares two run times and can fail when other jobs share the processor. It failed once that way, with four test runs side by side, and passed in every run since.
 
 **`reproduce.sh` does not cover section 2.** The comparisons need `pytket` (`requirements-dev.txt`) and several hours. The commands are in
 [`FAIRNESS_EXPERIMENTS.md`](FAIRNESS_EXPERIMENTS.md), section 18. They were not run from the clean clone. The development set was routed again for the
