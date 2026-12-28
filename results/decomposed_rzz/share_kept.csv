@@ -1,3 +1,5 @@
 comparison,rows,pairs,share_kept,share_kept_low,share_kept_high
 CANDOR - SABRE,QAOA,120,0.129854,0.022851,0.241791
 CANDOR - t|ket>,QAOA,120,0.304725,0.221489,0.395881
+blocks found - SABRE,QAOA,120,1.002427,0.986577,1.020384
+blocks found - t|ket>,QAOA,120,0.998071,0.987478,1.006542

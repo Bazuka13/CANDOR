@@ -139,3 +139,44 @@ The rule asks for it, since the lead collapsed. `merge_zz_blocks` in `candor/cir
 - **The run:** all 430 pairs, CANDOR with detection, from CANDOR's and SABRE's placement for the decomposed circuit. SABRE and t|ket⟩ are the rows of section 6.
 - **It works** if the QAOA lead over SABRE excludes 0 and at least half of the original lead is kept. Random circuits are reported as well.
 - **The limit stays:** only this one form is found.
+
+---
+
+## 8. Block detection, results (added 28 December 2026, after the second run)
+
+860 routes, all checked against the original circuit, committed before they were read. **It works by the rule of section 7:** on QAOA circuits with decomposed RZZ the lead over SABRE is −6.88 [−8.21, −5.59] SWAPs again.
+
+| Lead on QAOA | Share kept |
+|---|---:|
+| blocks found - SABRE | 100% [99%, 102%] |
+| blocks found - t\|ket⟩ | 100% [99%, 101%] |
+
+From CANDOR's placement, added SWAPs:
+
+| CANDOR with detection, against | QAOA | Random | Random with RZZ | QAOA and random |
+|---|---:|---:|---:|---:|
+| SABRE | −6.88 [−8.21, −5.59] | +0.00 [−0.35, +0.38] | +0.19 [−0.46, +0.93] | −1.96 [−2.61, −1.35] |
+| t\|ket⟩ | −8.62 [−10.34, −6.97] | −1.65 [−2.06, −1.26] | −2.22 [−2.86, −1.55] | −3.64 [−4.38, −2.96] |
+| CANDOR without detection | −5.99 [−7.76, −4.42] | −0.43 [−0.68, −0.22] | −0.80 [−1.27, −0.40] | −2.02 [−2.64, −1.45] |
+
+Against SABRE, by starting placement:
+
+| Starting placement | Circuits | RZZ as CX, RZ, CX, blocks found |
+|---|---|---:|
+| Both from CANDOR's | QAOA | −6.88 [−8.21, −5.59] |
+| Both from CANDOR's | Random | +0.00 [−0.35, +0.38] |
+| Both from SABRE's | QAOA | −2.09 [−2.88, −1.42] |
+| Both from SABRE's | Random | +0.70 [+0.34, +1.12] |
+| Each from its own | QAOA | −3.20 [−4.21, −2.33] |
+| Each from its own | Random | +3.47 [+2.78, +4.20] |
+
+- **On QAOA the routes are as good as with RZZ as one gate.** All 66 pairs on which the search finishes have the same number of SWAPs as before, and 115 of all 120. The other five are fallback rows, where the order of the gates decides ties.
+- **Random circuits gain a little too,** because many of them contain a CX, RZ, CX block by chance (268 of 300 pairs). From the same placement they are now level with SABRE and no longer a small loss. The set had been used before and this was not the question, so it is an observation and not a claim.
+- **With own placements SABRE is still ahead over all circuits:** +1.56 [+0.83, +2.27].
+
+## 9. What follows
+
+1. **The frozen router needs RZZ as one gate.** Every document that quotes the QAOA lead says so.
+2. **The limit is in the detection, not in the search.** Block detection removes it for the form CX, RZ, CX. The idea is prior art [R48, R2, R3].
+3. **Not covered:** the same interaction written with H and CZ or with a native gate set, and larger commuting blocks. None of this was measured.
+4. **The option stays off.** Turning it on by default would change the frozen configuration. That is the owner's decision.

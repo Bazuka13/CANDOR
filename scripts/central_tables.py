@@ -199,6 +199,14 @@ def decomposed_share(names=("CANDOR",)):
             yield f"| {r['comparison'].replace('t|ket>', 't\\|ket⟩')} | {100 * float(r['share_kept']):.0f}% [{100 * float(r['share_kept_low']):.0f}%, {100 * float(r['share_kept_high']):.0f}%] |"
 
 
+def decomposed_found():
+    """With block detection, from CANDOR's placement, on the decomposed circuits."""
+    yield "| CANDOR with detection, against | QAOA | Random | Random with RZZ | QAOA and random |"
+    yield "|---|---:|---:|---:|---:|"
+    for other, shown in (("SABRE", "SABRE"), ("t|ket>", "t\\|ket⟩"), ("commutation on", "CANDOR without detection")):
+        yield f"| {shown} | " + " | ".join(decomposed_cell("cx rz cx", "D", f"blocks found - {other}", c) for c in ("QAOA", "Random", "Random with RZZ", "QAOA and random")) + " |"
+
+
 def power_pairing(device="ibm_fez", metric="hellinger", **which):
     """The planned design with both placements in one job, and as if they ran in different jobs."""
     effect, sd = power_effect(device, **which)[metric], power_file()["job_to_job_sd"][metric]
@@ -256,6 +264,8 @@ def daily_latest():
 
 SECTIONS = {"docs/ESP_VALIDATION.md": [esp_predictors, esp_comparisons, lambda: esp_comparisons("Heron"), lambda: esp_comparisons(family="qaoa")],
             "docs/REAL_CALIBRATION.md": [real_gains, lambda: real_gains("qaoa"), lambda: real_gains("random"), real_ratios, real_layouts, shares, coupler_errors, daily_gains, daily_latest],
+            "docs/DECOMPOSED_RZZ.md": [decomposed_share, decomposed_main, decomposed_layouts, decomposed_cost, lambda: decomposed_share(("blocks found",)), decomposed_found, lambda: decomposed_layouts("blocks found", first=False)],
+            "docs/PROJECT_REPORT.md": [decomposed_layouts],
             "docs/HARDWARE_PREREG_V3.md": [lambda: power_designs("ibm_fez"), lambda: power_widths("ibm_fez"), power_shrinkage, power_pairing]}
 
 

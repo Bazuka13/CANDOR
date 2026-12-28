@@ -302,3 +302,4 @@ These two families have no seed. The rows describe single circuits. On QFT-9 and
 - One generator per family, up to 10 qubits, one QAOA layer, one device layout.
 - The gap mixes the effect of choosing with the effect of other kinds of graph (section 5). Only the cubic graphs separate the two, and there are 10 of them.
 - The set has now been used. Another choice of configuration would need another set.
+- **Added on 28 December 2026: the QAOA circuits of this set hold every RZZ as one gate.** With RZZ written as CX, RZ, CX the lead over SABRE falls from −6.87 to −0.89 SWAPs ([`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md)).
