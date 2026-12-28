@@ -122,7 +122,9 @@ def day_to_day():
             a, b = (rows[circuit, r] for r in ("A*-noise+comm", "Qiskit-Sabre"))
             (la, sa), (lb, sb) = (linear_fidelity(counts[int(r["pub"])], ideal) for r in (a, b))
             out.append(dict(source="HARDWARE", job_id=name, day=day, circuit=circuit, hellinger=round(float(a["hellinger_fidelity"]) - float(b["hellinger_fidelity"]), 6),
-                            hellinger_se=round(math.hypot(float(a["shot_noise_se"]), float(b["shot_noise_se"])), 6), linear=round(la - lb, 6), linear_se=round(math.hypot(sa, sb), 6)))
+                            hellinger_se=round(math.hypot(float(a["shot_noise_se"]), float(b["shot_noise_se"])), 6), linear=round(la - lb, 6), linear_se=round(math.hypot(sa, sb), 6),
+                            **{f"{metric}_{arm}{end}": round(float(v), 6) for arm, r, l, s in (("candor", a, la, sa), ("sabre", b, lb, sb))
+                               for metric, end, v in (("hellinger", "", r["hellinger_fidelity"]), ("hellinger", "_se", r["shot_noise_se"]), ("linear", "", l), ("linear", "_se", s))}))
     return out
 
 
@@ -131,6 +133,11 @@ def between_jobs(days, metric, leave_out=()):
     by = {(r["circuit"], r["day"]): r for r in days if r["circuit"] not in leave_out}
     steps = [(by[c, d], by[c, d + 1]) for c, d in by if (c, d + 1) in by]
     return max(0.0, float(np.mean([((b[metric] - a[metric]) ** 2 - a[metric + "_se"] ** 2 - b[metric + "_se"] ** 2) / 2 for a, b in steps])))
+
+
+def between_jobs_if_split(days, metric, leave_out=()):
+    """The same variance if the two versions of a circuit had run in different jobs: nothing the jobs share cancels, so the two versions add up."""
+    return sum(between_jobs(days, f"{metric}_{arm}", leave_out) for arm in ("candor", "sabre"))
 
 
 def power(mean, one, circuits):
@@ -256,7 +263,8 @@ def main():
     days = day_to_day()
     write_csv(f"{DIR}/power_day_to_day.csv", days)
     out = dict(source="SIMULATION with stored calibrations; the scatter between jobs comes from HARDWARE counts of ibm_fez", test="two-sided 5% t-test over circuits, 80% power", minimum_predicted_gain=MIN_GAIN,
-               job_to_job_sd={m: dict(used=round(math.sqrt(between_jobs(days, m, (COLLAPSED,))), 6), with_the_collapsed_circuit=round(math.sqrt(between_jobs(days, m)), 6)) for m in METRICS}, devices={})
+               job_to_job_sd={m: dict(used=round(math.sqrt(between_jobs(days, m, (COLLAPSED,))), 6), with_the_collapsed_circuit=round(math.sqrt(between_jobs(days, m)), 6), if_pairs_were_split=round(math.sqrt(between_jobs_if_split(days, m, (COLLAPSED,))), 6),
+                                          if_pairs_were_split_with_the_collapsed_circuit=round(math.sqrt(between_jobs_if_split(days, m)), 6)) for m in METRICS}, devices={})
     new = 3 * PER_JOB["qaoa"]                                    # different circuits in three jobs
     for name in sorted(stored()[1]):
         by = {(r["circuit"], r["arm"]): r for r in rows if r["device"] == name and r["day"] == last[name]}
@@ -279,7 +287,9 @@ def main():
                     row[m] = dict(median_effect=round(float(np.median(effects)), 6), sd_between_circuits=round(float(np.std(effects, ddof=1)), 6), share_positive=round(float(np.mean([e > 0 for e in effects])), 4),
                                   first_plan=design(effects, shot, normal, 14, 3, SHOTS, share), first_plan_four_times_the_shots=design(effects, shot, normal, 14, 3, 4 * SHOTS, share), first_plan_six_days=design(effects, shot, normal, 14, 6, SHOTS, share),
                                   final_plan=design(effects, shot, normal, new, 1, SHOTS, share), final_plan_half_the_circuits=design(effects, shot, normal, new // 2, 1, SHOTS, share), final_plan_no_shrinkage=design(effects, shot, normal, new, 1, SHOTS, 1.0),
-                                  final_plan_half_the_prediction=design(effects, shot, normal, new, 1, SHOTS, 0.5), final_plan_jobs_vary_as_on_day_3=design(effects, shot, bad, new, 1, SHOTS, share))
+                                  final_plan_half_the_prediction=design(effects, shot, normal, new, 1, SHOTS, 0.5), final_plan_jobs_vary_as_on_day_3=design(effects, shot, bad, new, 1, SHOTS, share),
+                                  final_plan_if_pairs_were_split=design(effects, shot, between_jobs_if_split(days, m, (COLLAPSED,)), new, 1, SHOTS, share),
+                                  final_plan_if_pairs_were_split_jobs_vary_as_on_day_3=design(effects, shot, between_jobs_if_split(days, m), new, 1, SHOTS, share))
             found[f"{label} | {rule}"] = row
         out["devices"][name] = dict(calibration=stored()[1][name][last[name]]["calibration"], candidates=len(everything), widths=widths, shrinkage=lost, effects=found)
     with open(f"{DIR}/power.json", "w", encoding="utf-8", newline="\n") as f:

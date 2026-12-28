@@ -8,14 +8,17 @@ without an account.
 CREDENTIALS: only `QiskitRuntimeService()` with no arguments (tests/test_ibm_job_script.py). Of the usage record only the fields in QUOTA_FIELDS
 are read. The library's own messages are switched off, because they can name the instance.
 
-Usage: python scripts/hw3_devices.py
+With --after it writes only the history, to results/hardware_v3/calibration_after.json, once the last job has run: section 21 of the plan scores the executed
+routes again with the next calibration. The two files above are inputs of the power calculation and stay as they are.
+
+Usage: python scripts/hw3_devices.py [--after]
 """
 from __future__ import annotations
 
 import datetime, json, logging, sys, warnings
 from statistics import median
 
-OUT, HISTORY, DAYS = "results/hardware_v3/devices.json", "results/hardware_v3/calibration_history.json", 8
+OUT, HISTORY, AFTER, DAYS = "results/hardware_v3/devices.json", "results/hardware_v3/calibration_history.json", "results/hardware_v3/calibration_after.json", 8
 QUOTA_FIELDS = ("usage_consumed_seconds", "usage_limit_seconds", "usage_remaining_seconds", "usage_limit_reached")
 
 
@@ -61,6 +64,10 @@ def main():
     except Exception as problem:                                # its text could name the instance
         sys.exit(f"the account could not be read: {type(problem).__name__}")
     quota = {k: raw[k] for k in QUOTA_FIELDS if k in raw}
+    if "--after" in sys.argv:
+        with open(AFTER, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(dict(source="reported by IBM, not measured here", read_utc=now.isoformat(timespec="seconds"), devices=history), f, separators=(",", ":")); f.write("\n")
+        return print(AFTER, {n: [d["calibration"] for d in days] for n, days in history.items()})
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(dict(source="reported by IBM, not measured here", read_utc=now.isoformat(timespec="seconds"), quota=quota, devices=found), f, indent=1); f.write("\n")
     with open(HISTORY, "w", encoding="utf-8", newline="\n") as f:

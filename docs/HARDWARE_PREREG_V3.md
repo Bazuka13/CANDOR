@@ -381,3 +381,73 @@ Sections 10 to 19 are unchanged since `3eabb3e`, which was committed before this
 3. **Each job separately, one per day:**
    `python scripts/hw3_run.py --day 1 --backend ibm_fez --owner-approves-submission`
 4. After it has run: `python scripts/hw3_run.py --fetch JOB_ID`, and the real QPU-seconds before day 2. After the last day: `python scripts/hw3_analyse.py`
+
+---
+
+## 21. Pairs, worst case, and how a small gain is read (added 28 December 2026, before anything was submitted)
+
+Sections 10 to 20 are unchanged. This section adds to them. Where it is more specific, it is the rule.
+
+### 21.1 The design is adopted
+
+**54 different circuits, each measured once in both placements, in three jobs of 18 pairs on `ibm_fez`.** Power 96% for about 135 of the 552 QPU-seconds left. The first design, 14 circuits on three days, has 71% and is dropped (section 11).
+
+**`ibm_kingston` stays out, on evidence:** on its calibration of 27 December 2026 **none of the 599 candidate circuits** reached the predicted gain of 0.05, and on the days from 20 December at most 1 of the 59 test-set circuits did (section 12, `power_circuits.csv`, `power_daily.csv`).
+
+### 21.2 Both placements of a circuit run in one job, next to each other
+
+The plan had this already (section 17). It is now enforced. `require_pairs` in `scripts/hw3_run.py` stops the script before anything is sent if a pair is split, repeated or incomplete, and the analysis applies the same check to the job that ran. Which placement comes first is random.
+
+### 21.3 What the pairs gain, and the worst case
+
+| Scatter between jobs | Both placements in one job (**the plan**): scatter of one difference | Power | In different jobs: scatter | Power |
+|---|---:|---:|---:|---:|
+| As on the three hardware days, without the circuit that collapsed | 0.0141 | **96%** | 0.0309 | 53% |
+| With that circuit (worst case) | 0.0548 | **22%** | 0.1003 | 10% |
+
+- **The worst case stays at 22%.** That number already assumed pairs in one job: it comes from the three earlier days, on which both versions of a circuit ran in the same job. So making sure of the pairs protects the 96%. It does not raise the 22%.
+- **What pairing prevents:** split pairs would have 53% power in the normal case and 10% in the worst one.
+- **What pairing cannot cancel:** the two placements use different qubits. Drift that hits the whole device acts on both. A fault on one coupler acts on one of them. The worst case is of this kind: on day 3 `rand_7_s1006` fell by 0.43 for CANDOR and by 0.18 for SABRE, in one job.
+
+**Variation inside a job is a separate risk, and pairing does not remove it.**
+
+- It was never measured on its own: no circuit ran twice in one job. The scatter of 0.0141 contains it, so it is at most that large on those days. In those jobs the two versions of a circuit stood up to 8 places apart. Here they are neighbours, which leaves less time for drift between them.
+- It is therefore part of the 96% already, and not an extra loss on top.
+- **One fault can hit a whole arm.** The greedy placement puts most circuits of a day on the same few qubits (section 19). If one of their couplers degrades, all 18 greedy versions of that day suffer together, and the interval over circuits does not show it. The mean of each day is reported for this reason.
+
+### 21.4 Two numbers that seem to disagree
+
+| Number | What it is about |
+|---|---|
+| **About 83% of the predicted gain should survive** (section 14) | A *difference* between two placements. It shrinks because circuits are chosen on a day when their prediction is high |
+| **ESP is optimistic in 94% of the cases, with a rank correlation of 0.94** ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)) | The *level* of one route. ESP leaves out decoherence, so it promises too much for almost every route, by 0.160 on average |
+
+They fit together. The optimism is nearly the same for both placements and mostly cancels in the difference: on real calibrations the placement gains +0.0359 in ESP and +0.0351 in simulated fidelity ([`REAL_CALIBRATION.md`](REAL_CALIBRATION.md)). The prediction this run is
+compared with is not ESP either. It is the Hellinger fidelity from a density-matrix simulation that includes decoherence and readout errors. ESP only chooses the circuits. What can still be optimistic is that simulation: it knows nothing of crosstalk or of errors that the calibration misses.
+
+### 21.5 How a gain below the prediction is read
+
+Three explanations are possible, and each leaves a different trace:
+
+| Explanation | Trace |
+|---|---|
+| The placement effect is not real | The interval of the gain reaches 0 |
+| Regression to the mean, from choosing circuits by a high prediction | The gain falls short by no more than the fair reference allows (83%). The same routes, scored with the next calibration, lose a similar share |
+| The model is optimistic | Both placements keep less than the predicted signal, and **the same share** of it. If the scored placement keeps a smaller share, the model overrates that placement in particular |
+
+*Share of the signal* is the measured linear score divided by the predicted one, summed over all circuits of one placement. The ratio of the two shares gets a 95% bootstrap interval over circuits.
+
+**The rule. The rows are checked in this order, and the first that applies is the answer:**
+
+| # | Result | Reading |
+|---:|---|---|
+| 1 | The interval of the gain contains 0 or lies below it | **The effect is not shown to be real.** Neither optimism nor the choice of circuits may be used to explain this away |
+| 2 | It reaches the raw prediction | No shortfall |
+| 3 | It reaches the fair reference | Regression to the mean is enough |
+| 4 | It lies below the fair reference, and the ratio of the shares lies below 1 | The effect is real but smaller. The model overrates the scored placement |
+| 5 | It lies below the fair reference, the ratio does not lie below 1, and both shares are below 1 | The effect is real but smaller. The model is optimistic for both placements |
+| 6 | Anything else | Not explained, and reported as such |
+
+- `explain` and `signal_kept` in `scripts/hw3_analyse.py` apply this rule. The outcome of section 16 does not depend on it.
+- **Limits.** Rows 3 to 5 can hold at the same time in truth; the rule names the simplest one that is enough. Row 5 cannot tell crosstalk from calibration errors that are too low.
+- After the last job the coupler errors of the following days are read once, with `python scripts/hw3_devices.py --after`. The analysis then scores the executed routes again. This is reported next to row 3 and does not change the answer.

@@ -92,3 +92,12 @@ def test_the_shrinkage_skips_days_without_a_new_calibration(monkeypatch):
     assert found["chosen by the rule"]["share_kept"] == pytest.approx(0.5) and found["chosen by the rule"]["pairs"] == 2
     assert (found["calibration_changes_used"], found["calibration_changes_without_any_new_coupler_error"]) == (1, 1)
     assert p.shrinkage(rows, "d", 0.2)["chosen by the rule"] == {"pairs": 0}
+
+
+def test_a_split_pair_scatters_more_than_a_pair_in_one_job():
+    """The scatter between the three hardware days, with both versions in one job as it was, and as if they had run in different ones."""
+    days = p.day_to_day()
+    for metric in p.METRICS:
+        for leave_out in ((), (p.COLLAPSED,)):
+            if not p.between_jobs(days, metric, leave_out) < p.between_jobs_if_split(days, metric, leave_out):
+                raise AssertionError((metric, leave_out))

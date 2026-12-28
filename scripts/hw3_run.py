@@ -168,6 +168,18 @@ def build_day(backend, day, used=()):
     return [p for pair in pairs for p in pair], passed_over, [list(e) for e in dead], plan["shots"]
 
 
+def require_pairs(pubs):
+    """Both placements of a circuit stand next to each other in this one job (section 21). Raised, not asserted, so that `python -O` keeps it.
+
+    Whatever changes between jobs then acts on both. A split pair would compare two calibrations as well as two placements.
+    """
+    couples = list(zip(pubs[::2], pubs[1::2]))
+    broken = [(a["circuit"], b["circuit"]) for a, b in couples if a["circuit"] != b["circuit"] or {a["placement"], b["placement"]} != set(PLACEMENTS)]
+    if len(pubs) % 2 or broken or len({a["circuit"] for a, _ in couples}) != len(couples):
+        raise SystemExit(f"REFUSED: a pair is split or repeated in this job: {broken or [p['circuit'] for p in pubs]}")
+    return len(couples)
+
+
 def records(directory):
     path = f"{directory}/jobs.jsonl"
     if not os.path.exists(path):
@@ -268,11 +280,13 @@ def main():
 
     used = {p["circuit"] for r in records(directory) if r["day"] != args.day for p in r["pubs"]}
     pubs, passed_over, dead, shots = build_day(backend, args.day, used)
+    in_pairs = require_pairs(pubs)                              # before anything is sent
     calibration = _calibration_timestamp(backend)
     print(f"backend {backend.name}, calibration {calibration}, day {args.day}, {len(pubs)} pubs x {shots} shots, couplers left out: {dead}")
     for i, p in enumerate(pubs):
         print(f"  pub {i:2d} {p['circuit']:28s} {p['placement']:6s} swaps {p['swaps']:2d}  search finished {str(p['search_finished']):5s}  predicted ESP {p['predicted_esp']:.4f}  Hellinger {p['predicted_hellinger']:.4f}  "
               f"depth {p['native_depth']:3d}  cz {p['native_ops'].get('cz', 0):3d}  worst coupler {p['worst_coupler_error']:.4f}")
+    print(f"  {in_pairs} pairs, both placements of each next to each other in this job")
     print("  passed over:", dict(Counter(s["reason"] for s in passed_over)))
 
     if not simulated and not send:

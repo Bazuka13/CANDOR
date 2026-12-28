@@ -5,11 +5,15 @@
  "job_to_job_sd": {
   "hellinger": {
    "used": 0.014102,
-   "with_the_collapsed_circuit": 0.054757
+   "with_the_collapsed_circuit": 0.054757,
+   "if_pairs_were_split": 0.030906,
+   "if_pairs_were_split_with_the_collapsed_circuit": 0.100306
   },
   "linear": {
    "used": 0.036116,
-   "with_the_collapsed_circuit": 0.053045
+   "with_the_collapsed_circuit": 0.053045,
+   "if_pairs_were_split": 0.061316,
+   "if_pairs_were_split_with_the_collapsed_circuit": 0.114223
   }
  },
  "devices": {
@@ -180,6 +184,26 @@
        "power": 0.0686,
        "circuits_needed": 2549,
        "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.003074,
+       "detectable": 0.01243,
+       "power": 0.1066,
+       "circuits_needed": 852,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.003074,
+       "detectable": 0.039086,
+       "power": 0.0556,
+       "circuits_needed": 8417,
+       "qpu_seconds_estimate": 135.0
       }
      },
      "linear": {
@@ -264,6 +288,26 @@
        "detectable": 0.02632,
        "power": 0.3882,
        "circuits_needed": 148,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.015739,
+       "detectable": 0.028903,
+       "power": 0.3323,
+       "circuits_needed": 178,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.015739,
+       "detectable": 0.047285,
+       "power": 0.1541,
+       "circuits_needed": 470,
        "qpu_seconds_estimate": 135.0
       }
      }
@@ -357,6 +401,26 @@
        "power": 0.2239,
        "circuits_needed": 285,
        "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009278,
+       "detectable": 0.012749,
+       "power": 0.5315,
+       "circuits_needed": 101,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009278,
+       "detectable": 0.039189,
+       "power": 0.1017,
+       "circuits_needed": 929,
+       "qpu_seconds_estimate": 135.0
       }
      },
      "linear": {
@@ -441,6 +505,26 @@
        "detectable": 0.027221,
        "power": 0.9972,
        "circuits_needed": 21,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.045963,
+       "detectable": 0.029726,
+       "power": 0.9911,
+       "circuits_needed": 24,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.045963,
+       "detectable": 0.047793,
+       "power": 0.7686,
+       "circuits_needed": 59,
        "qpu_seconds_estimate": 135.0
       }
      }
@@ -534,6 +618,26 @@
        "power": 0.0502,
        "circuits_needed": null,
        "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000347,
+       "detectable": 0.012196,
+       "power": 0.0507,
+       "circuits_needed": 64184,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000347,
+       "detectable": 0.039012,
+       "power": 0.0501,
+       "circuits_needed": null,
+       "qpu_seconds_estimate": 135.0
       }
      },
      "linear": {
@@ -618,6 +722,26 @@
        "detectable": 0.023656,
        "power": 0.0519,
        "circuits_needed": 24983,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.00108,
+       "detectable": 0.0265,
+       "power": 0.0515,
+       "circuits_needed": 31351,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.00108,
+       "detectable": 0.045856,
+       "power": 0.0505,
+       "circuits_needed": 93875,
        "qpu_seconds_estimate": 135.0
       }
      }
@@ -791,6 +915,26 @@
        "power": 0.0547,
        "circuits_needed": 9888,
        "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.001552,
+       "detectable": 0.012226,
+       "power": 0.0646,
+       "circuits_needed": 3230,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.001552,
+       "detectable": 0.039022,
+       "power": 0.0514,
+       "circuits_needed": 32902,
+       "qpu_seconds_estimate": 135.0
       }
      },
      "linear": {
@@ -875,6 +1019,26 @@
        "detectable": 0.024761,
        "power": 0.1973,
        "circuits_needed": 335,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009762,
+       "detectable": 0.027491,
+       "power": 0.1688,
+       "circuits_needed": 413,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": 0.009762,
+       "detectable": 0.046435,
+       "power": 0.0906,
+       "circuits_needed": 1178,
        "qpu_seconds_estimate": 135.0
       }
      }
@@ -973,6 +1137,26 @@
        "power": 0.0502,
        "circuits_needed": null,
        "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000349,
+       "detectable": 0.012162,
+       "power": 0.0507,
+       "circuits_needed": 63384,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.000349,
+       "detectable": 0.039002,
+       "power": 0.0501,
+       "circuits_needed": null,
+       "qpu_seconds_estimate": 135.0
       }
      },
      "linear": {
@@ -1057,6 +1241,26 @@
        "detectable": 0.02371,
        "power": 0.0615,
        "circuits_needed": 4095,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.002673,
+       "detectable": 0.026548,
+       "power": 0.0592,
+       "circuits_needed": 5134,
+       "qpu_seconds_estimate": 135.0
+      },
+      "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3": {
+       "circuits": 54,
+       "days": 1,
+       "shots": 4000,
+       "predicted": -0.002673,
+       "detectable": 0.045884,
+       "power": 0.0531,
+       "circuits_needed": 15334,
        "qpu_seconds_estimate": 135.0
       }
      }

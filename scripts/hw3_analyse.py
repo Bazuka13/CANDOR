@@ -28,11 +28,11 @@ from scipy import stats  # noqa: E402
 
 from analyse_ibm_job import CheckFailed, _boot_fidelities, _ceiling, _measured_map, _noiseless_distribution  # noqa: E402
 from hw3_circuits import builders, ideal_distribution, uniform_fidelity  # noqa: E402
-from hw3_run import DIR, identity, reject_collapsed  # noqa: E402
+from hw3_run import DIR, identity, reject_collapsed, require_pairs  # noqa: E402
 from scripts.week3_common import write_csv  # noqa: E402
 
 SHOT_SEED, GRAPH_SEED, RESAMPLES = 20261218, 20270101, 2000
-LIMIT, POWER = 0.01, "results/hardware_v3/power.json"
+LIMIT, POWER, AFTER = 0.01, "results/hardware_v3/power.json", "results/hardware_v3/calibration_after.json"
 FINGERPRINT = ("native_ops", "native_depth", "measured_qubits", "couplers")
 
 
@@ -113,6 +113,61 @@ def shortfall(low, high, raw, kept):
     return dict(found, reading=reading)
 
 
+def signal_kept(pairs):
+    """How much of the predicted signal each placement keeps, measured over predicted linear score, and the ratio of the two shares (section 21).
+
+    An error the model misses in the same way for both placements shrinks both shares alike, and the ratio stays 1. A ratio below 1 means that the model
+    overrates the scored placement in particular. The linear score is used because it is proportional to the signal; the Hellinger fidelity is not.
+    """
+    table = np.array([[p[c] for c in ("linear_scored", "predicted_linear_scored", "linear_greedy", "predicted_linear_greedy")] for p in pairs], float)
+    shares = lambda t: (t[..., 0].sum(-1) / t[..., 1].sum(-1), t[..., 2].sum(-1) / t[..., 3].sum(-1))
+    draws = np.random.default_rng(GRAPH_SEED).integers(0, len(table), (RESAMPLES, len(table)))
+    (scored, greedy), (many, others) = shares(table), shares(table[draws])
+    out = dict(scored=float(scored), greedy=float(greedy), ratio=float(scored / greedy))
+    if len(table) > 1:
+        out.update(zip(("ratio_low", "ratio_high"), map(float, np.percentile(many / others, (2.5, 97.5)))))
+    return out
+
+
+def explain(low, high, raw, fair, signal):
+    """Section 21: which of the three explanations a gain below the prediction gets. Read in this order; the first that applies is the answer."""
+    if low is None or "ratio_low" not in signal:
+        return "NO INTERVAL, NO READING"
+    if low <= 0:
+        return "THE EFFECT IS NOT SHOWN TO BE REAL: the interval reaches 0. No allowance for optimism or for the choice of circuits changes that" + (
+            ", and the gain is below the fair reference as well" if high < fair else "")
+    if high >= raw:
+        return "NO SHORTFALL: the interval reaches the raw prediction"
+    if high >= fair:
+        return "REGRESSION TO THE MEAN IS ENOUGH: the shortfall is no larger than the choice of circuits explains"
+    if signal["ratio_high"] < 1:
+        return "THE MODEL OVERRATES THE SCORED PLACEMENT: it keeps less of its predicted signal than the greedy one. The effect is real but smaller than predicted"
+    if signal["scored"] < 1 and signal["greedy"] < 1:
+        return "THE MODEL IS OPTIMISTIC FOR BOTH PLACEMENTS: both keep a similar share of the predicted signal, below 1. The effect is real but smaller than predicted"
+    return "NOT EXPLAINED: the shortfall is larger than the choice of circuits explains, and neither placement lost signal"
+
+
+def rescored(jobs, history):
+    """The predicted ESP gain of the executed routes with the calibration of the day, and with the next one that has new coupler errors.
+
+    The share that is left is the measured counterpart of `share_kept`. None if the history holds no later calibration for a job.
+    """
+    def esp(pub, errors):
+        return float(np.exp(sum(n * np.log1p(-min(errors.get(c, 0.999), 0.999)) for c, n in pub["couplers"].items())))
+    planned, later = [], []
+    for job in jobs:
+        days = history.get(job["backend"], [])
+        now = next((d for d in days if d["calibration"] == job["calibration_timestamp"]), None)
+        after = now and next((d for d in days[days.index(now) + 1:] if d["coupler_errors"] != now["coupler_errors"]), None)
+        if not after:
+            return None
+        for a, b in zip(job["pubs"][::2], job["pubs"][1::2]):
+            scored, greedy = (a, b) if a["placement"] == "scored" else (b, a)
+            planned.append(esp(scored, now["coupler_errors"]) - esp(greedy, now["coupler_errors"]))
+            later.append(esp(scored, after["coupler_errors"]) - esp(greedy, after["coupler_errors"]))
+    return dict(planned=float(np.mean(planned)), later=float(np.mean(later)), share_kept=float(np.sum(later) / np.sum(planned)))
+
+
 def analyse(directory):
     with open(f"{directory}/jobs.jsonl", encoding="utf-8") as f:
         jobs = sorted(map(json.loads, f), key=lambda r: r["day"])
@@ -131,6 +186,7 @@ def analyse(directory):
         if stored["source"] != source or not len(circuits) == len(stored["counts"]) == len(pubs):
             raise CheckFailed(f"{job['job_id']}: files do not belong together")
         reject_collapsed(stored["counts"], job["job_id"])
+        require_pairs(pubs)
         ideals = {p["circuit"]: ideal_distribution(build[p["circuit"]]()) for p in pubs}
         checks = [check_pub(i, c, pubs, ideals[pubs[i]["circuit"]]) for i, c in enumerate(circuits)]     # all, before any score
         scored = {}
@@ -155,6 +211,7 @@ def analyse(directory):
             pairs.append(dict(source=source, job_id=job["job_id"], day=job["day"], family=ours["family"], circuit=name, distinct_problem=ours["distinct_problem"],
                               n_qubits=ours["n_qubits"], swaps_scored=ours["swaps"], swaps_greedy=base["swaps"], measured_scored=round(f1, 6), measured_greedy=round(f0, 6),
                               measured_difference=round(d, 6), low=round(d - 1.96 * se, 6), high=round(d + 1.96 * se, 6), shot_noise_se=round(se, 6), linear_difference=round(l1 - l0, 6), linear_se=round(float(np.hypot(e1, e0)), 6),
+                              linear_scored=round(l1, 6), linear_greedy=round(l0, 6), predicted_linear_scored=ours["predicted_linear"], predicted_linear_greedy=base["predicted_linear"],
                               predicted_difference=round(predicted, 6), predicted_hellinger_difference=round(ours["predicted_hellinger"] - base["predicted_hellinger"], 6),
                               predicted_linear_difference=round(ours["predicted_linear"] - base["predicted_linear"], 6), same_sign=bool(d * predicted > 0)))
 
@@ -171,8 +228,13 @@ def analyse(directory):
         mine, kept = [p for p in pairs if p["family"] == "qaoa"], share_kept(jobs[0]["backend"])
         for part, column in ((families["qaoa"], "predicted_hellinger_difference"), (families["qaoa"]["linear_fidelity"], "predicted_linear_difference")):
             part["against_the_model"] = shortfall(part["low"], part["high"], family_interval(mine, column)["mean"], kept)
+        model, signal = families["qaoa"]["against_the_model"], signal_kept(mine)
+        model.update(signal_kept=signal, explanation=explain(families["qaoa"]["low"], families["qaoa"]["high"], model["raw_prediction"], model["fair_reference"], signal))
+        if os.path.exists(AFTER):
+            with open(AFTER, encoding="utf-8") as f:
+                model["same_routes_with_the_next_calibration"] = rescored(jobs, json.load(f)["devices"])
     passed_over = [dict(day=j["day"], **s) for j in jobs for s in j["passed_over"]]
-    summary = dict(source=source, jobs=[j["job_id"] for j in jobs], backend=jobs[0]["backend"], router=jobs[0]["router"], comparison="scored minus greedy placement, Hellinger fidelity",
+    summary = dict(source=source, jobs=[j["job_id"] for j in jobs], backend=jobs[0]["backend"], router=jobs[0]["router"], comparison="scored minus greedy placement, Hellinger fidelity", pairing="both placements of every circuit next to each other in one job, checked",
                    outcome_qaoa=outcome(families["qaoa"]["low"], families["qaoa"]["high"]) if "qaoa" in families else "INCONCLUSIVE: no QAOA pair",
                    families=families, passed_over=passed_over, passed_over_by_reason=dict(Counter(f"{s['family']}: {s['reason']}" for s in passed_over)))
     return rows, pairs, summary
@@ -200,6 +262,8 @@ def main():
         if "against_the_model" in f:
             m = f["against_the_model"]
             print(f"    model: raw prediction {m['raw_prediction']:+.4f}, fair reference {m['fair_reference']:+.4f} ({m['share_kept']:.0%} kept). {m['reading']}")
+            s = m["signal_kept"]
+            print(f"    share of the predicted signal kept: scored {s['scored']:.3f}, greedy {s['greedy']:.3f}, ratio {s['ratio']:.3f}. {m['explanation']}")
     print("  passed over:", summary["passed_over_by_reason"])
     for r in rows:                                          # a warning only: nothing is dropped
         if r["measured_fidelity"] < r["random_output_fidelity"]:

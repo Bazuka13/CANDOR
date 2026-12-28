@@ -314,3 +314,57 @@ def test_section_20_quotes_the_dry_run_as_it_is_on_file():
 def summary_pairs(folder):
     with open(os.path.join(folder, "pairs.csv"), encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
+
+
+def couple(name, first="greedy"):
+    return [dict(circuit=name, placement=p) for p in (first, "scored" if first == "greedy" else "greedy")]
+
+
+def test_pairs_must_stand_together_in_one_job():
+    if run.require_pairs(couple("a") + couple("b", "scored")) != 2:
+        raise AssertionError("two good pairs were not counted")
+    a, b = couple("a"), couple("b")
+    for wrong in ([a[0], b[0], a[1], b[1]], a[:1], a + b[:1], [a[0], a[0]], a + a, [b[0]] + a + [b[1]]):
+        with pytest.raises(SystemExit, match="REFUSED"):
+            run.require_pairs(wrong)
+
+
+@pytest.mark.parametrize("day", (1, 2, 3))
+def test_no_dry_run_job_splits_a_pair(day):
+    with open(os.path.join(ROOT, "results", "hardware_v3", "dry_run", "jobs.jsonl"), encoding="utf-8") as fh:
+        job = next(j for j in map(json.loads, fh) if j["day"] == day)
+    if run.require_pairs(job["pubs"]) != 18:
+        raise AssertionError(f"day {day} does not hold 18 pairs")
+
+
+RAW, FAIR = 0.0111, 0.0092
+SAME, WORSE = dict(scored=0.8, greedy=0.8, ratio=1.0, ratio_low=0.95, ratio_high=1.05), dict(scored=0.7, greedy=0.9, ratio=0.78, ratio_low=0.7, ratio_high=0.9)
+
+
+@pytest.mark.parametrize("low, high, signal, start", [
+    (-0.001, 0.02, SAME, "THE EFFECT IS NOT SHOWN TO BE REAL"), (-0.004, 0.004, WORSE, "THE EFFECT IS NOT SHOWN TO BE REAL"), (0.002, 0.012, SAME, "NO SHORTFALL"),
+    (0.002, 0.010, WORSE, "REGRESSION TO THE MEAN IS ENOUGH"), (0.001, 0.005, SAME, "THE MODEL IS OPTIMISTIC FOR BOTH"), (0.001, 0.005, WORSE, "THE MODEL OVERRATES THE SCORED"),
+    (0.001, 0.005, dict(SAME, scored=1.1, greedy=1.1), "NOT EXPLAINED"), (None, None, SAME, "NO INTERVAL")])
+def test_a_shortfall_gets_one_explanation(low, high, signal, start):
+    if not analyse.explain(low, high, RAW, FAIR, signal).startswith(start):
+        raise AssertionError(analyse.explain(low, high, RAW, FAIR, signal))
+
+
+def test_the_signal_shares_tell_a_common_loss_from_one_of_the_scored_placement():
+    predicted = [(0.5 + 0.01 * i, 0.4 + 0.012 * i) for i in range(20)]
+    pairs = lambda s, g: [dict(linear_scored=a * s, predicted_linear_scored=a, linear_greedy=b * g, predicted_linear_greedy=b) for a, b in predicted]
+    common, own = analyse.signal_kept(pairs(0.8, 0.8)), analyse.signal_kept(pairs(0.6, 0.8))
+    if abs(common["ratio"] - 1) > 1e-9 or not common["ratio_low"] <= 1 + 1e-9 or abs(own["ratio"] - 0.75) > 1e-9 or own["ratio_high"] >= 1:
+        raise AssertionError((common, own))
+
+
+def test_the_routes_are_scored_again_with_the_next_new_calibration():
+    pubs = [dict(circuit="a", placement="greedy", couplers={"0-1": 2}), dict(circuit="a", placement="scored", couplers={"1-2": 2})]
+    day = lambda t, bad, good: dict(calibration=t, coupler_errors={"0-1": bad, "1-2": good})
+    jobs = [dict(backend="ibm_fez", calibration_timestamp="t1", pubs=pubs)]
+    history = {"ibm_fez": [day("t0", 0.5, 0.5), day("t1", 0.1, 0.0), day("t2", 0.1, 0.0), day("t3", 0.05, 0.0)]}
+    found = analyse.rescored(jobs, history)
+    if abs(found["planned"] - (1 - 0.81)) > 1e-12 or abs(found["later"] - (1 - 0.9025)) > 1e-12:      # t2 has no new error and is skipped
+        raise AssertionError(found)
+    if analyse.rescored(jobs, {"ibm_fez": history["ibm_fez"][:3]}) is not None:
+        raise AssertionError("no later calibration, so there is nothing to report")

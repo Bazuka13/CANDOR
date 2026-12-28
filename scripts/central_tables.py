@@ -155,6 +155,16 @@ def power_designs(device, metric="hellinger", **which):
                f"{format(d['circuits_needed'], ',') if d['circuits_needed'] else 'more than 100,000'} | {d['qpu_seconds_estimate']:.0f} |")
 
 
+def power_pairing(device="ibm_fez", metric="hellinger", **which):
+    """The planned design with both placements in one job, and as if they ran in different jobs."""
+    effect, sd = power_effect(device, **which)[metric], power_file()["job_to_job_sd"][metric]
+    yield "| Scatter between jobs | Both placements in one job (**the plan**): scatter of one difference | Power | In different jobs: scatter | Power |"
+    yield "|---|---:|---:|---:|---:|"
+    for name, one, two, same, split in (("As on the three hardware days, without the circuit that collapsed", "used", "if_pairs_were_split", "final_plan", "final_plan_if_pairs_were_split"),
+                                        ("With that circuit (worst case)", "with_the_collapsed_circuit", "if_pairs_were_split_with_the_collapsed_circuit", "final_plan_jobs_vary_as_on_day_3", "final_plan_if_pairs_were_split_jobs_vary_as_on_day_3")):
+        yield f"| {name} | {sd[one]:.4f} | **{100 * effect[same]['power']:.0f}%** | {sd[two]:.4f} | {100 * effect[split]['power']:.0f}% |"
+
+
 def power_widths(device):
     yield "| Width | Circuits | Hellinger: shot noise of one score | Hellinger: smallest difference for one circuit | Linear: shot noise of one score | Linear: smallest difference for one circuit |"
     yield "|---:|---:|---:|---:|---:|---:|"
@@ -201,7 +211,8 @@ def daily_latest():
 
 
 SECTIONS = {"docs/ESP_VALIDATION.md": [esp_predictors, esp_comparisons, lambda: esp_comparisons("Heron"), lambda: esp_comparisons(family="qaoa")],
-            "docs/REAL_CALIBRATION.md": [real_gains, lambda: real_gains("qaoa"), lambda: real_gains("random"), real_ratios, real_layouts, shares, coupler_errors, daily_gains, daily_latest]}
+            "docs/REAL_CALIBRATION.md": [real_gains, lambda: real_gains("qaoa"), lambda: real_gains("random"), real_ratios, real_layouts, shares, coupler_errors, daily_gains, daily_latest],
+            "docs/HARDWARE_PREREG_V3.md": [lambda: power_designs("ibm_fez"), lambda: power_widths("ibm_fez"), power_shrinkage, power_pairing]}
 
 
 def main():
