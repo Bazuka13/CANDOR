@@ -1,0 +1,216 @@
+circuit,family,held_out,rzz_gates,kind,kinds,n_qubits,seed,group,n_2q,density,sha256_16
+qaoa_10_3-regular_s6063,qaoa,True,15,3-regular,regular,10,6063,qaoa_10_3-regular_s6063,30,0.3333,66f35e673bdfd8df
+qaoa_10_3-regular_s6113,qaoa,True,15,3-regular,regular,10,6113,qaoa_10_3-regular_s6113,30,0.3333,74554b13490c7ba8
+qaoa_10_3-regular_s6130,qaoa,True,15,3-regular,regular,10,6130,qaoa_10_3-regular_s6130,30,0.3333,9891b8dc43566ba4
+qaoa_10_3-regular_s7309,qaoa,True,15,3-regular,regular,10,7309,qaoa_10_3-regular_s7309,30,0.3333,1c51722084ecce6f
+qaoa_7_4-regular_s6000,qaoa,True,14,4-regular,regular,7,6000,qaoa_7_4-regular_s6000,28,0.6667,b36c6718c1e07520
+qaoa_7_4-regular_s6005,qaoa,True,14,4-regular,regular,7,6005,qaoa_7_4-regular_s6005,28,0.6667,a13bdb6615d098f9
+qaoa_8_4-regular_s6000,qaoa,True,16,4-regular,regular,8,6000,qaoa_8_4-regular_s6000,32,0.5714,c26b88f9d90d38d2
+qaoa_8_4-regular_s6001,qaoa,True,16,4-regular,regular,8,6001,qaoa_8_4-regular_s6001,32,0.5714,e87aa84bff7bf96b
+qaoa_8_4-regular_s6002,qaoa,True,16,4-regular,regular,8,6002,qaoa_8_4-regular_s6002,32,0.5714,b779e4b7798cd86e
+qaoa_9_4-regular_s6000,qaoa,True,18,4-regular,regular,9,6000,qaoa_9_4-regular_s6000,36,0.5,43215b659c32f027
+qaoa_9_4-regular_s6001,qaoa,True,18,4-regular,regular,9,6001,qaoa_9_4-regular_s6001,36,0.5,07d43529554635a3
+qaoa_9_4-regular_s6002,qaoa,True,18,4-regular,regular,9,6002,qaoa_9_4-regular_s6002,36,0.5,ed0e08ac99ad8cb4
+qaoa_10_4-regular_s6000,qaoa,True,20,4-regular,regular,10,6000,qaoa_10_4-regular_s6000,40,0.4444,31dbe8919d011564
+qaoa_10_4-regular_s6001,qaoa,True,20,4-regular,regular,10,6001,qaoa_10_4-regular_s6001,40,0.4444,4e8b715d0a677ca0
+qaoa_10_4-regular_s6002,qaoa,True,20,4-regular,regular,10,6002,qaoa_10_4-regular_s6002,40,0.4444,4c5321c0131fc42c
+qaoa_10_4-regular_s6004,qaoa,True,20,4-regular,regular,10,6004,qaoa_10_4-regular_s6004,40,0.4444,7f90b7884937052e
+qaoa_8_5-regular_s6000,qaoa,True,20,5-regular,regular,8,6000,qaoa_8_5-regular_s6000,40,0.7143,79071f308030cf6e
+qaoa_8_5-regular_s6008,qaoa,True,20,5-regular,regular,8,6008,qaoa_8_5-regular_s6008,40,0.7143,a85f7a42f973fa29
+qaoa_10_5-regular_s6000,qaoa,True,25,5-regular,regular,10,6000,qaoa_10_5-regular_s6000,50,0.5556,5d51e9c6a168cc72
+qaoa_10_5-regular_s6001,qaoa,True,25,5-regular,regular,10,6001,qaoa_10_5-regular_s6001,50,0.5556,5d7a1484301186ce
+qaoa_7_random-p0.25_s6006,qaoa,True,6,random p=0.25,random graph,7,6006,qaoa_7_random-p0.25_s6006,12,0.2857,1ac0f2c7ba89c5a2
+qaoa_7_random-p0.25_s6019,qaoa,True,10,random p=0.25,random graph,7,6019,qaoa_7_random-p0.25_s6019,20,0.4762,df8ba2ebe44dcf20
+qaoa_8_random-p0.25_s6000,qaoa,True,7,random p=0.25,random graph,8,6000,qaoa_8_random-p0.25_s6000,14,0.25,6af8f0489f7d4bbb
+qaoa_8_random-p0.25_s6009,qaoa,True,7,random p=0.25,random graph,8,6009,qaoa_8_random-p0.25_s6009,14,0.25,9a896d96484b9c0f
+qaoa_9_random-p0.25_s6002,qaoa,True,11,random p=0.25,random graph,9,6002,qaoa_9_random-p0.25_s6002,22,0.3056,7559c6aa6c781d1b
+qaoa_9_random-p0.25_s6005,qaoa,True,10,random p=0.25,random graph,9,6005,qaoa_9_random-p0.25_s6005,20,0.2778,646da9c626ae4d46
+qaoa_9_random-p0.25_s6006,qaoa,True,8,random p=0.25,random graph,9,6006,qaoa_9_random-p0.25_s6006,16,0.2222,1a2585b0677ff311
+qaoa_10_random-p0.25_s6000,qaoa,True,9,random p=0.25,random graph,10,6000,qaoa_10_random-p0.25_s6000,18,0.2,b7050ed109650046
+qaoa_10_random-p0.25_s6003,qaoa,True,11,random p=0.25,random graph,10,6003,qaoa_10_random-p0.25_s6003,22,0.2444,0a52ca8dab7b5d54
+qaoa_10_random-p0.25_s6005,qaoa,True,12,random p=0.25,random graph,10,6005,qaoa_10_random-p0.25_s6005,24,0.2667,7f2f00224e79e1c8
+qaoa_7_random-p0.5_s6000,qaoa,True,10,random p=0.5,random graph,7,6000,qaoa_7_random-p0.5_s6000,20,0.4762,4eee6436fc49e18e
+qaoa_7_random-p0.5_s6001,qaoa,True,8,random p=0.5,random graph,7,6001,qaoa_7_random-p0.5_s6001,16,0.381,eb26859f5c2638c8
+qaoa_8_random-p0.5_s6000,qaoa,True,15,random p=0.5,random graph,8,6000,qaoa_8_random-p0.5_s6000,30,0.5357,e4fc856dfe6ec294
+qaoa_8_random-p0.5_s6001,qaoa,True,10,random p=0.5,random graph,8,6001,qaoa_8_random-p0.5_s6001,20,0.3571,768804b1c438591a
+qaoa_9_random-p0.5_s6000,qaoa,True,18,random p=0.5,random graph,9,6000,qaoa_9_random-p0.5_s6000,36,0.5,113696d517292a40
+qaoa_9_random-p0.5_s6001,qaoa,True,14,random p=0.5,random graph,9,6001,qaoa_9_random-p0.5_s6001,28,0.3889,4efedae9d179efd3
+qaoa_9_random-p0.5_s6002,qaoa,True,17,random p=0.5,random graph,9,6002,qaoa_9_random-p0.5_s6002,34,0.4722,48f66252eb7bc0d4
+qaoa_10_random-p0.5_s6000,qaoa,True,22,random p=0.5,random graph,10,6000,qaoa_10_random-p0.5_s6000,44,0.4889,d846c8eabdd80c06
+qaoa_10_random-p0.5_s6001,qaoa,True,19,random p=0.5,random graph,10,6001,qaoa_10_random-p0.5_s6001,38,0.4222,b0a513ea03832c9a
+qaoa_10_random-p0.5_s6002,qaoa,True,20,random p=0.5,random graph,10,6002,qaoa_10_random-p0.5_s6002,40,0.4444,f7be53378ca0cc44
+qaoa_7_random-p0.75_s6000,qaoa,True,17,random p=0.75,random graph,7,6000,qaoa_7_random-p0.75_s6000,34,0.8095,82ccc7fa84e9ffec
+qaoa_7_random-p0.75_s6001,qaoa,True,14,random p=0.75,random graph,7,6001,qaoa_7_random-p0.75_s6001,28,0.6667,7593a6b1acea0b55
+qaoa_8_random-p0.75_s6000,qaoa,True,22,random p=0.75,random graph,8,6000,qaoa_8_random-p0.75_s6000,44,0.7857,ca1281df44f5368d
+qaoa_8_random-p0.75_s6001,qaoa,True,19,random p=0.75,random graph,8,6001,qaoa_8_random-p0.75_s6001,38,0.6786,daf42bc2a895cf57
+qaoa_9_random-p0.75_s6000,qaoa,True,28,random p=0.75,random graph,9,6000,qaoa_9_random-p0.75_s6000,56,0.7778,365995baba7fffec
+qaoa_9_random-p0.75_s6001,qaoa,True,25,random p=0.75,random graph,9,6001,qaoa_9_random-p0.75_s6001,50,0.6944,8fad3379e30237aa
+qaoa_9_random-p0.75_s6002,qaoa,True,26,random p=0.75,random graph,9,6002,qaoa_9_random-p0.75_s6002,52,0.7222,a6814fd7ed244c04
+qaoa_10_random-p0.75_s6000,qaoa,True,35,random p=0.75,random graph,10,6000,qaoa_10_random-p0.75_s6000,70,0.7778,579554b61007c94a
+qaoa_10_random-p0.75_s6001,qaoa,True,32,random p=0.75,random graph,10,6001,qaoa_10_random-p0.75_s6001,64,0.7111,92ac26b413eac620
+qaoa_10_random-p0.75_s6002,qaoa,True,32,random p=0.75,random graph,10,6002,qaoa_10_random-p0.75_s6002,64,0.7111,c1b4d5dc1a026994
+qaoa_8_cycle_s6000,qaoa,True,8,cycle,structured,8,6000,qaoa_8_cycle_s6000,16,0.2857,7d22bc998b94f149
+qaoa_9_cycle_s6000,qaoa,True,9,cycle,structured,9,6000,qaoa_9_cycle_s6000,18,0.25,df00ea23e8408421
+qaoa_10_cycle_s6000,qaoa,True,10,cycle,structured,10,6000,qaoa_10_cycle_s6000,20,0.2222,4082bb5b1e034f9d
+qaoa_8_ladder_s6000,qaoa,True,10,ladder,structured,8,6000,qaoa_8_ladder_s6000,20,0.3571,98cefdc264f44174
+qaoa_10_ladder_s6000,qaoa,True,13,ladder,structured,10,6000,qaoa_10_ladder_s6000,26,0.2889,96ec711c09ae58b7
+qaoa_7_barbell_s6000,qaoa,True,8,barbell,structured,7,6000,qaoa_7_barbell_s6000,16,0.381,ec2b318a9004f065
+qaoa_8_barbell_s6000,qaoa,True,13,barbell,structured,8,6000,qaoa_8_barbell_s6000,26,0.4643,db770735bb28f1f1
+qaoa_9_barbell_s6000,qaoa,True,14,barbell,structured,9,6000,qaoa_9_barbell_s6000,28,0.3889,5d78a685101599e3
+qaoa_10_barbell_s6000,qaoa,True,21,barbell,structured,10,6000,qaoa_10_barbell_s6000,42,0.4667,2a248872f82e8eb9
+qaoa_9_3x3-grid_s6000,qaoa,True,12,3x3 grid,structured,9,6000,qaoa_9_3x3-grid_s6000,24,0.3333,cde54e1a162620b3
+qft_8,qft,False,0,qft,no seed,8,,qft_8,56,,79eda91994461ee4
+qft_9,qft,False,0,qft,no seed,9,,qft_9,72,,8b44c29bf8b1af16
+qft_10,qft,False,0,qft,no seed,10,,qft_10,90,,63bae47fc88c9b95
+ghz_9,ghz,False,0,ghz,no seed,9,,ghz_9,8,,a6d9121d3ed0a76e
+ghz_10,ghz,False,0,ghz,no seed,10,,ghz_10,9,,c0506908ded7d723
+rand_6_s5000,random,True,2,random,random,6,5000,rand_6_s5000,26,,52ee16215c642088
+rand_6_s5001,random,True,0,random,random,6,5001,rand_6_s5001,25,,3d8ab95cac954c44
+rand_6_s5002,random,True,0,random,random,6,5002,rand_6_s5002,11,,dbf982bf31d96b77
+rand_6_s5003,random,True,0,random,random,6,5003,rand_6_s5003,11,,f31f9f5cbe841b15
+rand_6_s5004,random,True,1,random,random,6,5004,rand_6_s5004,26,,a04f6d4137f469c3
+rand_6_s5005,random,True,0,random,random,6,5005,rand_6_s5005,25,,47f53c3e36a9f575
+rand_6_s5008,random,True,1,random,random,6,5008,rand_6_s5008,8,,a9a20f5448446637
+rand_6_s5009,random,True,0,random,random,6,5009,rand_6_s5009,12,,82390fc908301618
+rand_6_s5011,random,True,4,random,random,6,5011,rand_6_s5011,23,,52420dc0a4c39991
+rand_6_s5012,random,True,0,random,random,6,5012,rand_6_s5012,15,,95271c284e5f2bda
+rand_6_s5013,random,True,0,random,random,6,5013,rand_6_s5013,22,,3820d3619b12f191
+rand_6_s5014,random,True,0,random,random,6,5014,rand_6_s5014,16,,29be8840d1d3ea01
+rand_6_s5015,random,True,0,random,random,6,5015,rand_6_s5015,9,,9976f3a843e1af4d
+rand_6_s5016,random,True,0,random,random,6,5016,rand_6_s5016,22,,4fdfa46fa8a2e8cb
+rand_6_s5017,random,True,1,random,random,6,5017,rand_6_s5017,26,,a9aef1a3ee85b2ca
+rand_6_s5018,random,True,1,random,random,6,5018,rand_6_s5018,23,,576957889cbb45e0
+rand_6_s5020,random,True,0,random,random,6,5020,rand_6_s5020,11,,4b28132d0f2373e2
+rand_6_s5021,random,True,0,random,random,6,5021,rand_6_s5021,13,,789af995dc6269d6
+rand_6_s5022,random,True,0,random,random,6,5022,rand_6_s5022,17,,b37c585629755b9c
+rand_6_s5023,random,True,0,random,random,6,5023,rand_6_s5023,17,,994231601b12c403
+rand_6_s5025,random,True,0,random,random,6,5025,rand_6_s5025,19,,a746c059e41900a3
+rand_6_s5026,random,True,0,random,random,6,5026,rand_6_s5026,3,,fbbb985c91a6b8e2
+rand_6_s5027,random,True,1,random,random,6,5027,rand_6_s5027,12,,d452ffdbb1e5c22f
+rand_6_s5028,random,True,0,random,random,6,5028,rand_6_s5028,16,,bb0ad034d38f320d
+rand_6_s5029,random,True,0,random,random,6,5029,rand_6_s5029,14,,751f3cf80a38778e
+rand_6_s5031,random,True,0,random,random,6,5031,rand_6_s5031,21,,1be8b4976dd0c0a1
+rand_6_s5032,random,True,0,random,random,6,5032,rand_6_s5032,18,,d74920663abc202f
+rand_6_s5033,random,True,1,random,random,6,5033,rand_6_s5033,18,,8d4b9b9559683730
+rand_6_s5034,random,True,0,random,random,6,5034,rand_6_s5034,10,,e4b9620c873ddab8
+rand_6_s5035,random,True,0,random,random,6,5035,rand_6_s5035,12,,f584020107f834c5
+rand_7_s5100,random,True,2,random,random,7,5100,rand_7_s5100,22,,89408e6a698d4d18
+rand_7_s5101,random,True,0,random,random,7,5101,rand_7_s5101,23,,26c4182a3aaff1a7
+rand_7_s5102,random,True,0,random,random,7,5102,rand_7_s5102,9,,44e289ba21ee9dfb
+rand_7_s5103,random,True,0,random,random,7,5103,rand_7_s5103,7,,52d6acc1c5f3bf83
+rand_7_s5104,random,True,0,random,random,7,5104,rand_7_s5104,9,,f428c9c474461341
+rand_7_s5107,random,True,1,random,random,7,5107,rand_7_s5107,18,,158a5c7b9fdaffe0
+rand_7_s5108,random,True,1,random,random,7,5108,rand_7_s5108,27,,d37f7894d04e6105
+rand_7_s5109,random,True,2,random,random,7,5109,rand_7_s5109,22,,8bba2fb3946ad896
+rand_7_s5110,random,True,0,random,random,7,5110,rand_7_s5110,21,,2769f1d0df0682ac
+rand_7_s5111,random,True,0,random,random,7,5111,rand_7_s5111,25,,d282ce293bcec06d
+rand_7_s5112,random,True,0,random,random,7,5112,rand_7_s5112,26,,e0db335932ca5ae0
+rand_7_s5113,random,True,0,random,random,7,5113,rand_7_s5113,12,,019dd8d66ed2b734
+rand_7_s5114,random,True,1,random,random,7,5114,rand_7_s5114,25,,8d862b58acb6e831
+rand_7_s5115,random,True,1,random,random,7,5115,rand_7_s5115,25,,bba8981e0b0b06f5
+rand_7_s5116,random,True,1,random,random,7,5116,rand_7_s5116,18,,f9f62acb6e4ca213
+rand_7_s5117,random,True,0,random,random,7,5117,rand_7_s5117,13,,432521817c382d08
+rand_7_s5118,random,True,1,random,random,7,5118,rand_7_s5118,20,,414fa42da4714e57
+rand_7_s5120,random,True,1,random,random,7,5120,rand_7_s5120,25,,7f3555e12687b00c
+rand_7_s5121,random,True,1,random,random,7,5121,rand_7_s5121,19,,90b215299d7cfb83
+rand_7_s5122,random,True,1,random,random,7,5122,rand_7_s5122,8,,d4b1de23bea623d9
+rand_7_s5123,random,True,0,random,random,7,5123,rand_7_s5123,17,,5494e3caa8f4343d
+rand_7_s5124,random,True,2,random,random,7,5124,rand_7_s5124,22,,5e6ec25af746b609
+rand_7_s5125,random,True,1,random,random,7,5125,rand_7_s5125,18,,0e332fe4e1ac984c
+rand_7_s5126,random,True,0,random,random,7,5126,rand_7_s5126,27,,d65ecb1691bca7d8
+rand_7_s5127,random,True,1,random,random,7,5127,rand_7_s5127,22,,23c90a8653700203
+rand_7_s5128,random,True,2,random,random,7,5128,rand_7_s5128,17,,e74ca223e7c8df9d
+rand_7_s5129,random,True,2,random,random,7,5129,rand_7_s5129,24,,e8ab86196417d379
+rand_7_s5130,random,True,0,random,random,7,5130,rand_7_s5130,29,,c3b4250f4bbe0d80
+rand_7_s5131,random,True,3,random,random,7,5131,rand_7_s5131,31,,bba8756eb13958ef
+rand_7_s5132,random,True,0,random,random,7,5132,rand_7_s5132,19,,bd61629cdf315a90
+rand_8_s5200,random,True,0,random,random,8,5200,rand_8_s5200,27,,3b6a825846149fd8
+rand_8_s5201,random,True,0,random,random,8,5201,rand_8_s5201,14,,581e6e6bd45f299a
+rand_8_s5202,random,True,1,random,random,8,5202,rand_8_s5202,20,,1c95c3a86f132347
+rand_8_s5203,random,True,0,random,random,8,5203,rand_8_s5203,23,,51035075ac4e90d4
+rand_8_s5204,random,True,0,random,random,8,5204,rand_8_s5204,5,,5e409d79a73e2590
+rand_8_s5205,random,True,1,random,random,8,5205,rand_8_s5205,17,,1e8ddf4c6562cfa4
+rand_8_s5206,random,True,0,random,random,8,5206,rand_8_s5206,8,,8134ef62e3f66b17
+rand_8_s5207,random,True,2,random,random,8,5207,rand_8_s5207,18,,e191fdacb1874fb9
+rand_8_s5208,random,True,0,random,random,8,5208,rand_8_s5208,26,,ad0024ed14ddd08a
+rand_8_s5209,random,True,0,random,random,8,5209,rand_8_s5209,7,,c6c8f2e00386d620
+rand_8_s5210,random,True,0,random,random,8,5210,rand_8_s5210,22,,fc9cb1ed5d37eb8d
+rand_8_s5211,random,True,1,random,random,8,5211,rand_8_s5211,32,,596813199bf3ab11
+rand_8_s5212,random,True,0,random,random,8,5212,rand_8_s5212,25,,08f10dfd9d3edf49
+rand_8_s5213,random,True,1,random,random,8,5213,rand_8_s5213,32,,660aa8ef417420ea
+rand_8_s5214,random,True,0,random,random,8,5214,rand_8_s5214,34,,4d7f837ad154cc68
+rand_8_s5215,random,True,0,random,random,8,5215,rand_8_s5215,23,,c76cc1f1a08f7ae9
+rand_8_s5216,random,True,1,random,random,8,5216,rand_8_s5216,35,,1c32012358936124
+rand_8_s5217,random,True,0,random,random,8,5217,rand_8_s5217,7,,9420d989dd4e2954
+rand_8_s5218,random,True,2,random,random,8,5218,rand_8_s5218,28,,7c83839210fbb366
+rand_8_s5219,random,True,0,random,random,8,5219,rand_8_s5219,21,,df5cde277ebd8876
+rand_8_s5220,random,True,0,random,random,8,5220,rand_8_s5220,11,,ece732469651170e
+rand_8_s5221,random,True,0,random,random,8,5221,rand_8_s5221,35,,cd1293ce149e7a2e
+rand_8_s5222,random,True,0,random,random,8,5222,rand_8_s5222,27,,26e37112f69f6247
+rand_8_s5223,random,True,1,random,random,8,5223,rand_8_s5223,11,,07bb801fcf9c34a9
+rand_8_s5224,random,True,2,random,random,8,5224,rand_8_s5224,27,,82239595bb1ea178
+rand_8_s5225,random,True,0,random,random,8,5225,rand_8_s5225,26,,6389fb211654ecd1
+rand_8_s5226,random,True,0,random,random,8,5226,rand_8_s5226,19,,131631078382eaa8
+rand_8_s5227,random,True,0,random,random,8,5227,rand_8_s5227,32,,677b4886b3c77baa
+rand_8_s5228,random,True,2,random,random,8,5228,rand_8_s5228,24,,0cc6b702020cedaf
+rand_8_s5229,random,True,1,random,random,8,5229,rand_8_s5229,26,,b17b9e2c6eaaf568
+rand_9_s5300,random,True,0,random,random,9,5300,rand_9_s5300,10,,8ffcf47b832db406
+rand_9_s5301,random,True,0,random,random,9,5301,rand_9_s5301,24,,917e134c18e8bcc2
+rand_9_s5302,random,True,0,random,random,9,5302,rand_9_s5302,38,,bfe38b6b195968a4
+rand_9_s5303,random,True,2,random,random,9,5303,rand_9_s5303,38,,5346a821b57c21c1
+rand_9_s5304,random,True,0,random,random,9,5304,rand_9_s5304,9,,5b406cbe4810f9cc
+rand_9_s5305,random,True,1,random,random,9,5305,rand_9_s5305,29,,8bf421614ff72033
+rand_9_s5306,random,True,1,random,random,9,5306,rand_9_s5306,31,,95cee5442f044cb8
+rand_9_s5307,random,True,1,random,random,9,5307,rand_9_s5307,25,,5ae7d18ab2eb80a7
+rand_9_s5308,random,True,2,random,random,9,5308,rand_9_s5308,35,,927a1faeda18a71c
+rand_9_s5309,random,True,1,random,random,9,5309,rand_9_s5309,33,,7523cfe6dde0d94b
+rand_9_s5310,random,True,0,random,random,9,5310,rand_9_s5310,37,,02f8c60323f20f9c
+rand_9_s5311,random,True,1,random,random,9,5311,rand_9_s5311,32,,e5f46594229a47fe
+rand_9_s5312,random,True,1,random,random,9,5312,rand_9_s5312,32,,80d9b7141bdfeab3
+rand_9_s5314,random,True,1,random,random,9,5314,rand_9_s5314,24,,89b1157ca2db1610
+rand_9_s5315,random,True,2,random,random,9,5315,rand_9_s5315,30,,e9b5e6cfe71c0e3e
+rand_9_s5316,random,True,0,random,random,9,5316,rand_9_s5316,10,,9c2e597bc70814b2
+rand_9_s5317,random,True,1,random,random,9,5317,rand_9_s5317,27,,efc54373274b41de
+rand_9_s5318,random,True,0,random,random,9,5318,rand_9_s5318,34,,96863b64a087a47c
+rand_9_s5319,random,True,1,random,random,9,5319,rand_9_s5319,11,,5a4a92b91744abde
+rand_9_s5320,random,True,1,random,random,9,5320,rand_9_s5320,7,,053d8110e8dba48f
+rand_9_s5321,random,True,0,random,random,9,5321,rand_9_s5321,5,,3df0fe60b319a1c4
+rand_9_s5322,random,True,0,random,random,9,5322,rand_9_s5322,29,,d0feaed6c9954fa8
+rand_9_s5323,random,True,1,random,random,9,5323,rand_9_s5323,14,,2043d8cf31628e15
+rand_9_s5324,random,True,2,random,random,9,5324,rand_9_s5324,38,,fdca909969fc19d2
+rand_9_s5325,random,True,0,random,random,9,5325,rand_9_s5325,35,,45ff70c18fe9f5ea
+rand_9_s5326,random,True,1,random,random,9,5326,rand_9_s5326,31,,8a234fd0ca8169c9
+rand_9_s5327,random,True,2,random,random,9,5327,rand_9_s5327,36,,320e34e9adca5f54
+rand_9_s5330,random,True,0,random,random,9,5330,rand_9_s5330,28,,d8df9441b57e3bac
+rand_9_s5331,random,True,1,random,random,9,5331,rand_9_s5331,15,,fafb6853361715b7
+rand_9_s5332,random,True,5,random,random,9,5332,rand_9_s5332,25,,7efb2f7875bc72c4
+rand_10_s5400,random,True,2,random,random,10,5400,rand_10_s5400,30,,ed2d30fd37d7e838
+rand_10_s5401,random,True,1,random,random,10,5401,rand_10_s5401,16,,d60b8900068a22bb
+rand_10_s5402,random,True,0,random,random,10,5402,rand_10_s5402,18,,79a122de247b5cb8
+rand_10_s5403,random,True,0,random,random,10,5403,rand_10_s5403,27,,57934b0040fb3dd1
+rand_10_s5404,random,True,0,random,random,10,5404,rand_10_s5404,24,,01ab73a5fef2f3a5
+rand_10_s5405,random,True,1,random,random,10,5405,rand_10_s5405,43,,9f1248a1cc969f15
+rand_10_s5406,random,True,3,random,random,10,5406,rand_10_s5406,42,,94a273947fc78b57
+rand_10_s5407,random,True,0,random,random,10,5407,rand_10_s5407,7,,53a0cc4e5ab740ed
+rand_10_s5408,random,True,3,random,random,10,5408,rand_10_s5408,34,,74811b2df9bd7a59
+rand_10_s5409,random,True,4,random,random,10,5409,rand_10_s5409,42,,0f79ed715d21c9f8
+rand_10_s5410,random,True,1,random,random,10,5410,rand_10_s5410,15,,997a6a1f938c969f
+rand_10_s5411,random,True,1,random,random,10,5411,rand_10_s5411,42,,bbec01dfa3702410
+rand_10_s5412,random,True,0,random,random,10,5412,rand_10_s5412,32,,4af21fb39bcf4295
+rand_10_s5413,random,True,1,random,random,10,5413,rand_10_s5413,18,,534b04151e8d9b32
+rand_10_s5414,random,True,0,random,random,10,5414,rand_10_s5414,30,,0559cd18577ebcc4
+rand_10_s5415,random,True,0,random,random,10,5415,rand_10_s5415,23,,65bfd0f9a87d327e
+rand_10_s5416,random,True,5,random,random,10,5416,rand_10_s5416,36,,842dabb95d2a882a
+rand_10_s5417,random,True,0,random,random,10,5417,rand_10_s5417,28,,5bfab900fc154e4c
+rand_10_s5418,random,True,2,random,random,10,5418,rand_10_s5418,29,,07a5339e8dcd3ca1
+rand_10_s5419,random,True,1,random,random,10,5419,rand_10_s5419,38,,81bd8387b6d16edc
+rand_10_s5420,random,True,1,random,random,10,5420,rand_10_s5420,25,,f6b84fff7b905839
+rand_10_s5421,random,True,2,random,random,10,5421,rand_10_s5421,21,,399ab8ff7eb0210e
+rand_10_s5422,random,True,0,random,random,10,5422,rand_10_s5422,11,,3becafd7cae8f3a9
+rand_10_s5423,random,True,0,random,random,10,5423,rand_10_s5423,9,,6a374268d68792d3
+rand_10_s5424,random,True,1,random,random,10,5424,rand_10_s5424,39,,3b35a0886ab5a9ba
+rand_10_s5425,random,True,1,random,random,10,5425,rand_10_s5425,25,,0e1a79a47d69558e
+rand_10_s5426,random,True,1,random,random,10,5426,rand_10_s5426,33,,286a93b1184c86fa
+rand_10_s5427,random,True,1,random,random,10,5427,rand_10_s5427,39,,77fbed8bb2be4d8d
+rand_10_s5429,random,True,1,random,random,10,5429,rand_10_s5429,28,,befc49ec414b30ea
+rand_10_s5430,random,True,0,random,random,10,5430,rand_10_s5430,38,,c93eb7c752bd6a3f
