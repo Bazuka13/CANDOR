@@ -73,9 +73,25 @@ def spot(workers=6):
 
 # --- equal time ---------------------------------------------------------------------------------------------------------------------
 
+def full_speed():
+    """Windows may slow down a process without a window. This one asks for high priority and no throttling, for itself only."""
+    if os.name != "nt":
+        return
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.SetPriorityClass.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    kernel.SetProcessInformation.argtypes = (wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD)
+    me, state = kernel.GetCurrentProcess(), (wintypes.ULONG * 3)(1, 1, 0)      # version, "execution speed", off
+    if not (kernel.SetPriorityClass(me, 0x80) and kernel.SetProcessInformation(me, 4, state, ctypes.sizeof(state))):
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
 def equal_time(workers=6):
     """The rule 'same time per pair' of scripts/run_fairness.py. The allowance is what CANDOR took on this pair, just before, with the time to find the blocks."""
     refuse_unless_new(EQUAL)
+    full_speed()
     recorded = {(r["circuit"], int(r["calibration"])): r for r in rzz.read(rzz.MERGED) if r["placement"] == "D"}
     entries, out, jobs, t0 = decomposed.decomposed_set(), [], [], time.perf_counter()
     todo = [(i, cal) for cal in decomposed.CALIBRATION_SEEDS for i, e in enumerate(entries) if e["family"] in ("qaoa", "random")]
@@ -186,7 +202,7 @@ def summary(name, start, rows, a, b, keys, group):
     for metric, sign in (("swaps", -1), ("esp", 1), ("depth", -1)):
         d = [(k, float(a[k][metric]) - float(b[k][metric])) for k in keys]
         row.update({f"{metric}_wins": sum(v * sign > 0 for _, v in d), f"{metric}_ties": sum(v == 0 for _, v in d), f"{metric}_losses": sum(v * sign < 0 for _, v in d)})
-        row.update({f"{metric}_mean{end}": round(v, 6) for end, v in zip(("", "_low", "_high"), interval(d, group))})
+        row.update({f"{metric}_mean{end}": "" if v is None else round(v, 6) for end, v in zip(("", "_low", "_high"), interval(d, group))})
     return dict(row, swaps_total_a=sum(int(a[k]["swaps"]) for k in keys), swaps_total_b=sum(int(b[k]["swaps"]) for k in keys),
                 finished_a=sum(a[k].get("fallback") == "False" for k in keys) if a[keys[0]].get("fallback") else "")
 
@@ -242,7 +258,7 @@ def analyse():
                           pairs_with_the_same_swaps_as_one_gate=sum(fresh["cx rz cx", router][k]["swaps"] == fresh["one gate", GATE][k]["swaps"] for k in mine)))
     write_csv(SHARE, share)
     for r in out:
-        print(f"{r['comparison']:62s} {r['placement']:9s} {r['rows']:20s} {r['pairs']:4d}  {r['swaps_mean']:+.2f} [{r['swaps_mean_low']:+.2f}, {r['swaps_mean_high']:+.2f}]  {r['swaps_wins']}/{r['swaps_ties']}/{r['swaps_losses']}  ESP {r['esp_mean']:+.4f}  finished {r['finished_a']}")
+        print(f"{r['comparison']:62s} {r['placement']:9s} {r['rows']:20s} {r['pairs']:4d}  {r['swaps_mean']:+.2f} [{r['swaps_mean_low'] or 0:+.2f}, {r['swaps_mean_high'] or 0:+.2f}]  {r['swaps_wins']}/{r['swaps_ties']}/{r['swaps_losses']}  ESP {r['esp_mean']:+.4f}  finished {r['finished_a']}")
     print(*share, sep="\n")
 
 

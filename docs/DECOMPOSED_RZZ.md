@@ -210,3 +210,6 @@ A circuit without RZZ is the same circuit in both versions, so section 8 already
 **Not run again:** everything else. The results on development circuits, the commutation ablation, the ESP check, the real calibrations and the equal-time and equal-candidate results with RZZ as one gate were made with gate-level detection and are labelled so.
 
 **What we expect.** The spot check matches exactly. Random circuits gain a little, as in section 8. The slice recovers the lead, because on QAOA the detection gives back the same dependency graph.
+
+**The timing run is repeated (28 December 2026, 23:45, written before any comparison from it was read).** The machine slowed the first run down. On QAOA the search does the same work as with RZZ as one gate, so its time can be compared with the three quiet passes on record: the median pair took 1.44 times as long, one pair in twenty more than
+11 times. A slowdown that hits only CANDOR's search gives the other routers too much time. The repeat runs with high priority and nothing else is started beside it. **The repeat is the result.** The first run stays on file as `results/block_default/equal_time_first_run.csv` and is reported next to it.
