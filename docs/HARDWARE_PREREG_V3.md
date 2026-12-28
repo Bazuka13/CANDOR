@@ -407,11 +407,11 @@ The plan had this already (section 17). It is now enforced. `require_pairs` in `
 
 - **The worst case stays at 22%.** That number already assumed pairs in one job: it comes from the three earlier days, on which both versions of a circuit ran in the same job. So making sure of the pairs protects the 96%. It does not raise the 22%.
 - **What pairing prevents:** split pairs would have 53% power in the normal case and 10% in the worst one.
-- **What pairing cannot cancel:** the two placements use different qubits. Drift that hits the whole device acts on both. A fault on one coupler acts on one of them. The worst case is of this kind: on day 3 `rand_7_s1006` fell by 0.43 for CANDOR and by 0.18 for SABRE, in one job.
+- **What pairing cannot cancel:** the two placements use different qubits. Drift that hits the whole device acts on both. A fault on one coupler acts on one of them. In the worst case the two versions did not fall together: on day 3 `rand_7_s1006` lost 0.43 with CANDOR and 0.18 with SABRE, in one job. The cause was not established ([`CASE_RAND7_S1006.md`](CASE_RAND7_S1006.md)).
 
 **Variation inside a job is a separate risk, and pairing does not remove it.**
 
-- It was never measured on its own: no circuit ran twice in one job. The scatter of 0.0141 contains it, so it is at most that large on those days. In those jobs the two versions of a circuit stood up to 8 places apart. Here they are neighbours, which leaves less time for drift between them.
+- It was never measured on its own: no circuit ran twice in one job. The scatter of 0.0141 contains it, so it is at most that large on those days. In those jobs the two versions of a circuit stood up to 10 places apart. Here they are neighbours, which leaves less time for drift between them.
 - It is therefore part of the 96% already, and not an extra loss on top.
 - **One fault can hit a whole arm.** The greedy placement puts most circuits of a day on the same few qubits (section 19). If one of their couplers degrades, all 18 greedy versions of that day suffer together, and the interval over circuits does not show it. The mean of each day is reported for this reason.
 
