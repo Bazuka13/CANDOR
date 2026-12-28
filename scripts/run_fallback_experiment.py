@@ -31,7 +31,7 @@ from scripts.week3_common import BETA, CALIBRATION_SEEDS, MAX_NODES, device, wri
 
 OUT = "results/fallback_experiment"
 SEARCHES = ("hop", "remaining")
-SETTINGS = dict(method="A*-noise+comm", region=False, beta=BETA, weight=1.0, max_nodes=MAX_NODES)
+SETTINGS = dict(method="A*-noise+comm", region=False, beta=BETA, weight=1.0, max_nodes=MAX_NODES, merge_blocks=False)      # gate-level detection, as when it was run
 _complete_greedily = astar.complete_greedily
 
 

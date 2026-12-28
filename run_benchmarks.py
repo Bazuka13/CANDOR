@@ -117,6 +117,8 @@ def run_pass(
                     weight=args.weight,
                     max_nodes=args.max_nodes,
                     # time_limit deliberately not passed: it is inert (K-24, K-29).
+                    # results.csv is a record made with gate-level detection (docs/DECISIONS.md D-95).
+                    merge_blocks=False,
                     measure_memory=measure_memory,
                 )
                 row = build_row(cname, method_name, res, info)

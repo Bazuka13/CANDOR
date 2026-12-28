@@ -214,6 +214,7 @@ def candor_route(circ, hw: Hardware, *, commute: bool,
             time_limit=None,            # no clock bound; max_nodes is the only bound
             placement="greedy",
             initial_layout=initial_layout,
+            merge_blocks=False,         # gate-level detection, as when the results were made
             verify=True,
         )
     except Exception as exc:                                  # pragma: no cover

@@ -179,4 +179,34 @@ Against SABRE, by starting placement:
 1. **The frozen router needs RZZ as one gate.** Every document that quotes the QAOA lead says so.
 2. **The limit is in the detection, not in the search.** Block detection removes it for the form CX, RZ, CX. The idea is prior art [R48, R2, R3].
 3. **Not covered:** the same interaction written with H and CZ or with a native gate set, and larger commuting blocks. None of this was measured.
-4. **The option stays off.** Turning it on by default would change the frozen configuration. That is the owner's decision.
+4. **The option stays off.** Turning it on by default would change the frozen configuration. That is the owner's decision. *(The owner turned it on later the same day: section 10.)*
+
+---
+
+## 10. Block detection becomes the default: what is still missing (added 28 December 2026, committed before these runs)
+
+**Decided by the owner on 28 December 2026** ([`DECISIONS.md`](DECISIONS.md) D-95). `route()` now finds CX, RZ, CX blocks. `merge_blocks=False` gives the earlier behaviour, called *gate-level detection* from here on. All results before this section were made with it, unless they say "blocks found".
+
+**The order of events, stated plainly.** Block detection was written *after* the test of section 6 had shown the limit, and it was then measured on the same circuits that had shown it. So section 8 is not an independent test. The last part below is a small one.
+
+**What can be reused, and what cannot.** The change can only matter for a circuit that contains a block:
+
+| Circuits, with RZZ as one gate | With at least one block | Consequence |
+|---|---:|---|
+| QAOA | 0 of 60 | Every earlier QAOA result holds. The spot check tests this |
+| Random | 128 of 150 | They contain CX, RZ, CX by chance. **Earlier results on random circuits do not carry over by themselves** |
+| QFT | 3 of 3 | A controlled phase is written as this block. **Earlier results do not carry over** |
+| GHZ | 0 of 2 | Earlier results hold |
+
+A circuit without RZZ is the same circuit in both versions, so section 8 already holds its routes with block detection. That covers QFT, GHZ and 76 random circuits. Only the 74 random circuits with an RZZ are missing with RZZ as one gate.
+
+**What is run** (`scripts/block_default.py`):
+
+1. **Spot check.** The new default on the 120 QAOA pairs with RZZ as one gate. *It confirms the reuse* if every pair gives the route on record. If not, the work stops.
+2. **The 148 missing random pairs,** from CANDOR's and from SABRE's placement.
+3. **Equal time.** On the decomposed QAOA and random circuits SABRE and t|ket⟩ get, on each pair, the time CANDOR just took, with the time to find the blocks. The rule and the code are those of `FAIRNESS_EXPERIMENTS.md`, section 11, with one setting instead of the whole grid and one timing pass instead of three.
+4. **A fresh slice.** 20 QAOA circuits, 40 pairs, on graphs that are not isomorphic to any of the 738 graphs used or listed in the project so far (`results/block_default/slice_seed_list.csv`), on two new calibration samples. It is run once. *The recovery holds* if the lead over SABRE on the decomposed circuits excludes 0 and the lower end of the share kept is at least 90%.
+
+**Not run again:** everything else. The results on development circuits, the commutation ablation, the ESP check, the real calibrations and the equal-time and equal-candidate results with RZZ as one gate were made with gate-level detection and are labelled so.
+
+**What we expect.** The spot check matches exactly. Random circuits gain a little, as in section 8. The slice recovers the lead, because on QAOA the detection gives back the same dependency graph.

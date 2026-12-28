@@ -93,14 +93,18 @@ METHODS: Dict[str, Tuple[str, bool, bool]] = {
     "Qiskit-Sabre-L0-ownlayout": ("qiskit_sabre_l0_ownlayout", False, False),
 }
 
-# The two settings that every result committed before 26 December 2026 used. The scripts behind
+# The settings that every result committed before 26 December 2026 used. The scripts behind
 # those results pass them explicitly, so a new default cannot change what they reproduce.
-BEFORE_V0_2: Dict[str, str] = dict(heuristic="hop", handover="lowest-h")
+BEFORE_V0_2: Dict[str, Any] = dict(heuristic="hop", handover="lowest-h", merge_blocks=False)
 
 # The configuration of the paper (docs/FREEZE_v0.2.md). These are also the defaults of route().
 FROZEN_V0_2: Dict[str, Any] = dict(
     beta=10.0, weight=1.0, max_nodes=20_000, restrict_swaps=True, region=False, placement="greedy",
-    heuristic="hop", handover="best-finish")
+    heuristic="hop", handover="best-finish", merge_blocks=True)
+
+# The frozen configuration as it was until 28 December 2026 (docs/DECISIONS.md D-95): commutation is seen between
+# single gates only. Results measured with it say "gate-level detection", and their scripts pass this explicitly.
+GATE_LEVEL: Dict[str, bool] = dict(merge_blocks=False)
 
 # t|ket> baselines (docs/SABRE_COMPARISON_PLAN.md section 10). Kept out of METHODS because
 # they need pytket, which is not a pinned dependency: everything that iterates METHODS,
@@ -176,7 +180,7 @@ def route(
     initial_layout: Optional[Tuple[int, ...]] = None,
     heuristic: str = "hop",
     handover: str = "best-finish",
-    merge_blocks: bool = False,
+    merge_blocks: bool = True,
 ) -> Tuple[RouteResult, Dict[str, Any]]:
     """Compile and route an input quantum circuit onto target hardware coupling constraints.
 
@@ -221,9 +225,11 @@ def route(
             out: one of `astar.HANDOVER_POLICIES`. No effect on a finished search. The default
             completes the 100 most advanced open states and keeps the cheapest route.
         merge_blocks: Treat a CX, RZ, CX block as one commuting interaction
-            (`circuit.merge_zz_blocks`). Off by default and not part of the frozen
-            configuration. Only for the A* methods; the routed circuit contains each
-            block as CX, RZ, CX (docs/DECOMPOSED_RZZ.md).
+            (`circuit.merge_zz_blocks`). On by default since 28 December 2026
+            (docs/DECISIONS.md D-95). False gives gate-level detection only. Part of
+            the commutation rules, so it has no effect on methods without them. The
+            placement is the same with both settings, and the routed circuit contains
+            each block as CX, RZ, CX (docs/DECOMPOSED_RZZ.md).
         match_qiskit_layout: Hand Qiskit the same initial placement CANDOR was
             given, so the two routers are compared on identical layouts. True by
             default; setting it False reintroduces the layout confound recorded
@@ -235,7 +241,7 @@ def route(
             - 'hw': Active Hardware region used.
             - 'dag': Circuit DependencyDAG.
             - 'problem': Initialized RoutingProblem.
-            - 'circ': Prepared QuantumCircuit.
+            - 'circ': Prepared QuantumCircuit, before blocks are merged.
             - 'l2p0': Initial logical-to-physical placement tuple.
     """
     if method in TKET_METHODS:
@@ -248,10 +254,7 @@ def route(
             f"Choose from: {list(METHODS) + list(TKET_METHODS)}"
         )
     prepared = prepare_circuit(circ)
-    if merge_blocks:
-        if algo != "astar":
-            raise ValueError(f"merge_blocks is only defined for the A* methods, not for '{method}'")
-        prepared = merge_zz_blocks(prepared)
+    searched = merge_zz_blocks(prepared) if merge_blocks and comm and algo == "astar" else prepared
 
     # Extract lowest-noise connected sub-region if processor is larger than circuit
     target_qubits = prepared.num_qubits + region_slack
@@ -260,7 +263,7 @@ def route(
     else:
         sub = hw
 
-    dag = DependencyDAG(prepared, commutative=comm)
+    dag = DependencyDAG(searched, commutative=comm)
     active_beta = beta if noisy else 0.0
     active_gw = gate_weight if noisy else 0.0
     problem = RoutingProblem(sub, dag, beta=active_beta, gate_weight=active_gw, heuristic=heuristic)
@@ -283,7 +286,8 @@ def route(
         l2p0 = tuple(initial_layout)
     else:
         placement_fn = greedy_placement if placement == "greedy" else trivial_placement
-        l2p0 = placement_fn(dag, sub)
+        # Interactions are counted in the circuit as given, so block detection does not move the start.
+        l2p0 = placement_fn(dag if searched is prepared else DependencyDAG(prepared, commutative=comm), sub)
 
     if measure_memory:
         tracemalloc.start()

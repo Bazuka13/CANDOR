@@ -81,7 +81,7 @@ def sample(job):
     index, cal, heuristic = job
     entry = expanded_set()[index]
     res, info = route(entry["build"](), device(cal), method="A*-noise+comm", beta=BETA, max_nodes=MAX_NODES, verify=False,
-                      heuristic="hop")
+                      heuristic="hop", merge_blocks=False)
     out = dict(part="sample", instance=f"{entry['name']} cal{cal}", beta=BETA)
     if res.fallback:
         return dict(out, outcome="search did not finish")

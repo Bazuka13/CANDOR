@@ -40,7 +40,7 @@ SETS = {"development": (development.expanded_set, development.committed_rows, de
 TEST_SETS = {"fresh": ("docs/FAIRNESS_EXPERIMENTS.md", fresh.SEED_LIST), "independent": ("docs/INDEPENDENT_TEST_SET.md", independent.SEED_LIST)}      # plan, seed list
 KS, TRIALS, LOOKAHEADS = (1, 5, 20, 100), (1, 5, 20, 100), (1, 5, 10, 20, 100)
 PORTFOLIO = [10] + [v for v in range(1, 101) if v != 10]            # t|ket>'s order in section 6
-FROZEN = {k: v for k, v in FROZEN_V0_2.items() if k not in ("beta", "placement", "handover")}
+FROZEN = {k: v for k, v in FROZEN_V0_2.items() if k not in ("beta", "placement", "handover", "merge_blocks")}     # merge_blocks is passed on its own: these results are gate-level
 METHOD = {10.0: "A*-noise+comm", 0.0: "A*-hop+comm"}                # the second is beta = 0
 # arm -> (router, settings). Placements: G greedy, S SABRE's, F fidelity-scored, U the same without errors, T0/T1 t|ket>'s.
 ARMS = {
@@ -363,7 +363,7 @@ def check_k():
             continue
         for k in KS:
             astar.BEST_FINISH_K = k
-            alone, _ = route(circuit, hw, method=METHOD[10.0], beta=10.0, initial_layout=layout, handover="best-finish", verify=False, **FROZEN)
+            alone, _ = route(circuit, hw, method=METHOD[10.0], beta=10.0, initial_layout=layout, handover="best-finish", verify=False, merge_blocks=False, **FROZEN)
             assert alone.ops == info["problem"].trace_ops(taken.best[k][1]), (entry["name"], k)
             rows.append(dict(circuit=entry["name"], k=k, seconds_from_one_search=round(res.runtime - (taken.end - taken.at[k]), 4), seconds_on_its_own=round(alone.runtime, 4)))
         astar.BEST_FINISH_K = 100

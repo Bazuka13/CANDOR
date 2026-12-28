@@ -25,7 +25,7 @@ def main():
             seconds = {False: [], True: []}
             for repeat in range(REPEATS):
                 for traced in ((False, True), (True, False))[repeat % 2]:
-                    res, _ = route(make(), hw, method=method, measure_memory=traced)
+                    res, _ = route(make(), hw, method=method, measure_memory=traced, merge_blocks=False)
                     seconds[traced].append(res.runtime)
             plain, slow = median(seconds[False]), median(seconds[True])
             rows.append(dict(circuit=name, method=method, states_expanded=res.nodes_expanded, seconds_untraced=round(plain, 5), seconds_traced=round(slow, 5),
