@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Qiskit](https://img.shields.io/badge/Qiskit-2.6.1-6929C4?logo=ibm&logoColor=white)](https://qiskit.org)
 [![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Tests](https://img.shields.io/badge/Tests-819%20passing-10B981?logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-833%20passing-10B981?logo=pytest&logoColor=white)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Author-Samarth-8B5CF6)](https://github.com/Bazuka13)
 
@@ -27,14 +27,34 @@ Error rates in the routing cost add +0.0005 [−0.0011, +0.0019] in simulated fi
 **On new circuits the QAOA lead over SABRE is −6.87 [−8.18, −5.60] SWAPs,** from the same placement. None of the 60 graphs of this independent test set occurs in the development set, where the lead was −5.11: a gap of −1.76 [−3.19, −0.24]. The new graphs are denser. In relative terms
 the saving is 42.1% here and 36.3% there.
 
+**How the circuit is written no longer matters for this lead.** It holds when every RZZ is written as CX, RZ, CX, as compiled circuits often do: −6.88 [−8.21, −5.59]. That needs the default block detection. With gate-level detection only −0.89 [−1.54, −0.17] is left, 13% [2%, 24%] of the lead.
+
+Added SWAPs per circuit, CANDOR minus SABRE from CANDOR's placement, synthetic calibrations. Negative favours CANDOR:
+
+| Circuits | Detection | QAOA, against SABRE | Random | QAOA and random | QAOA, against t\|ket⟩ |
+|---|---|---:|---:|---:|---:|
+| RZZ as one gate | Gate-level | −6.87 [−8.18, −5.60] | +0.43 [+0.03, +0.86] | −1.66 [−2.33, −1.00] | −8.64 [−10.34, −6.99] |
+| RZZ as CX, RZ, CX | Gate-level | −0.89 [−1.54, −0.17] | +0.43 [+0.01, +0.89] | +0.05 [−0.34, +0.46] | −2.63 [−3.41, −1.93] |
+| RZZ as CX, RZ, CX | **Blocks** (default) | −6.88 [−8.21, −5.59] | +0.00 [−0.35, +0.38] | −1.96 [−2.61, −1.35] | −8.62 [−10.34, −6.97] |
+
+| Starting placement | Circuits | RZZ as CX, RZ, CX, blocks found |
+|---|---|---:|
+| Both from CANDOR's | QAOA | −6.88 [−8.21, −5.59] |
+| Both from CANDOR's | Random | +0.00 [−0.35, +0.38] |
+| Both from SABRE's | QAOA | −2.09 [−2.88, −1.42] |
+| Both from SABRE's | Random | +0.70 [+0.34, +1.12] |
+| Each from its own | QAOA | −3.20 [−4.21, −2.33] |
+| Each from its own | Random | +3.47 [+2.78, +4.20] |
+
 **The limits that belong to these numbers:**
 
-- **It depends on how the circuit is written.** The lead above needs every RZZ interaction as one gate. Written as CX, RZ, CX, the QAOA lead falls from −6.87 [−8.18, −5.60] to −0.89 [−1.54, −0.17]: 13% [2%, 24%] of it is left. From SABRE's placement CANDOR is then behind on QAOA (+1.00 [+0.38, +1.69]), and with own placements as well (+2.79 [+1.76, +3.92]).
-- **An option that recognises the CX, RZ, CX block brings the lead back** (−6.88 [−8.21, −5.59], 100% [99%, 102%] of it). The idea is Shi et al.'s (ASPLOS 2019) and Itoko et al.'s (2019, 2020). It is off by default and not part of the frozen configuration. Other ways of writing the interaction are still missed.
-- **Random circuits lose:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement (synthetic calibrations; level on the two real ones).
-- **44% of the searches hit the budget** (185 of 420). Those routes have no optimality guarantee.
-- **Routing takes 243 times SABRE's median time.**
+- **QFT is where CANDOR loses most.** With gate-level detection QFT-9 costs +4.50 and QFT-10 +15.00 SWAPs against SABRE. With the default block detection it is +0.50 and +9.50, and from SABRE's placement QFT-10 costs +45.50. QFT and GHZ have no random seed, so they cannot be held out independently.
+- **Random circuits are no win:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement with gate-level detection. With block detection no difference can be detected (+0.04 [−0.32, +0.45]), and with 10 qubits it is still a loss (+1.62 [+0.42, +2.93]).
+- **44% of the searches hit the budget** (185 of 420, and 183 of 420 with block detection). Those routes have no optimality guarantee.
+- **Routing takes 243 times SABRE's median time** (measured with gate-level detection).
 - **ESP is too optimistic in 94% of the cases,** though it ranks circuits well (rank correlation 0.94).
+- **The ratio of placement gain to routing gain** cannot be told apart between real and synthetic calibrations: 23.7 [14.2, 62.7] against 13.8 [9.9, 21.3] in ESP.
+- **Block detection was added after the decomposition test had shown the problem,** and first measured on the same circuits. On 20 new graphs it recovers the lead as well (−10.28 [−12.22, −8.30], and −0.80 [−1.73, +0.25] without it). The idea is Shi et al.'s (ASPLOS 2019) and Itoko et al.'s (2019, 2020), not ours. Other ways of writing the interaction are still missed.
 
 **The placement and routing gains side by side.** The same 210 circuits, the same router, and the error rates IBM reported for two devices, `ibm_fez` and `ibm_kingston`:
 
@@ -53,7 +73,7 @@ the saving is 42.1% here and 36.3% there.
 - **On synthetic calibrations the numbers are larger:** +0.1050 [+0.0854, +0.1252] for the placement and +0.0076 [+0.0049, +0.0104] for the routing, in ESP. That device has a median coupler error of
   about 1.0%. The real ones have 0.38% and 0.18%.
 
-**The comparison with SABRE, by starting placement and family.** RZZ is one gate here. Negative favours CANDOR:
+**The comparison with SABRE, by starting placement and family.** RZZ is one gate and detection is gate-level here. Negative favours CANDOR:
 
 | Added SWAPs, CANDOR minus SABRE (420 pairs, real calibrations, simulation) | All | QAOA | Random |
 |---|---:|---:|---:|
@@ -62,7 +82,7 @@ the saving is 42.1% here and 36.3% there.
 | Each from its own placement | +1.07 [+0.36, +1.76] | −3.71 [−4.75, −2.80] | +2.98 [+2.37, +3.64] |
 
 - **CANDOR leads on QAOA from all three placements.** On random circuits it does not, and they are what makes the overall result level or a loss. The same on synthetic calibrations: QAOA −6.87, −2.06 and −3.19.
-- **With RZZ written as CX, RZ, CX this no longer holds** (synthetic calibrations): QAOA −0.89 [−1.54, −0.17], +1.00 [+0.38, +1.69] and +2.79 [+1.76, +3.92] ([details](docs/DECOMPOSED_RZZ.md)).
+- **With RZZ written as CX, RZ, CX it still holds with block detection** (synthetic calibrations): −6.88, −2.09 and −3.20. With gate-level detection it does not: −0.89 [−1.54, −0.17], +1.00 [+0.38, +1.69] and +2.79 [+1.76, +3.92] ([details](docs/DECOMPOSED_RZZ.md)).
 
 All of this is simulation. The full tables are in [`docs/REAL_CALIBRATION.md`](docs/REAL_CALIBRATION.md). The comparison with SABRE and t|ket⟩ under every condition is
 [further down](#larger-comparison-212-circuits-sabre-and-tket).
@@ -429,13 +449,13 @@ guarantee. **That happens on 185 of the 420 pairs.**
 - **When each router chooses its own placement, SABRE wins on SWAPs,** by 1.68 on average. CANDOR still leads on QAOA. Its predicted success is 0.0711 higher
   [+0.0448, +0.0971], because its placement looks at error rates and SABRE's does not.
 - **Commutation is the whole lead.** With commuting gates kept in program order, CANDOR adds 1.15 *more* SWAPs than SABRE from the same placement [+0.72, +1.63], on QAOA too (+1.75 [+0.72, +2.88]).
-- **The lead needs RZZ as one gate.** With every RZZ written as CX, RZ, CX it is −0.89 [−1.54, −0.17] on QAOA and +0.05 [−0.34, +0.46] over all pairs, so 13% [2%, 24%] of the QAOA lead is left. With the optional block detection it is −6.88 [−8.21, −5.59] again
+- **With every RZZ written as CX, RZ, CX the lead needs block detection,** the default since 28 December 2026: −6.88 [−8.21, −5.59] on QAOA and −1.96 [−2.61, −1.35] over all pairs. With gate-level detection it is −0.89 [−1.54, −0.17] and +0.05 [−0.34, +0.46], so 13% [2%, 24%] of the QAOA lead is left
   ([experiment](docs/DECOMPOSED_RZZ.md)).
 - **CANDOR is far slower.** It needs a median of 0.43 s per circuit and SABRE 1.8 ms, a factor of 243. At equal time per circuit the difference is −1.26 [−1.92, −0.61], and with 5 candidates each it is −0.90 [−1.62, −0.18].
-  CANDOR is Python and SABRE is compiled. How much of the factor that explains was not measured.
+  With block detection on the decomposed circuits it is −1.62 [−2.26, −1.02] at equal time per pair, −6.28 [−7.44, −5.17] on QAOA. CANDOR is Python and SABRE is compiled. How much of the factor that explains was not measured.
 - **The choice of configuration did not inflate the QAOA result.** The lead is −6.87 here and −5.11 on the development set, a gap of −1.76 [−3.19, −0.24]. It is larger here because the graphs are denser: the saving is
   −42.1% here and −36.3% there. An earlier test set could not show this, because 53 of its 60 QAOA graphs repeated development graphs.
-- **QFT and GHZ are not in these numbers.** They have no random seed, so there is no independent test for them. On QFT-9 and QFT-10 CANDOR loses to both routers.
+- **QFT and GHZ are not in these numbers.** They have no random seed, so there is no independent test for them. On QFT-9 and QFT-10 CANDOR loses to both routers, by +4.50 and +15.00 SWAPs to SABRE, and with block detection by +0.50 and +9.50.
 
 ![Added SWAPs against routing time for the three routers](results/fairness/independent_effort_curve.png)
 
@@ -629,7 +649,7 @@ $$H_C = \sum_{(i,j) \in E} J_{ij} Z_i Z_j \implies [R_{ZZ}^{(i,j)}(\gamma), R_{Z
 
 Because all $R_{ZZ}$ gates commute with one another, **any pair of qubits that become physically adjacent through intermediate SWAP motion can execute their interaction immediately**, with zero need to wait for other unrelated couplers to finish!
 
-This holds only while the circuit still contains $R_{ZZ}$ gates. Written as CX, RZ, CX the interaction is not recognised, unless `route(..., merge_blocks=True)` is used ([measured](docs/DECOMPOSED_RZZ.md)).
+This holds only while the circuit still contains $R_{ZZ}$ gates. Written as CX, RZ, CX the interaction is recognised as one block. `route(..., merge_blocks=False)` turns that off ([measured](docs/DECOMPOSED_RZZ.md)). Other ways of writing it are missed.
 
 By relaxing dependency barriers upfront during state-space expansion rather than as a post-hoc peep-hole pass, CANDOR packs independent entangling gates into tighter physical time slices.
 
@@ -785,7 +805,7 @@ candor/
 │   ├── verify.py                       # Routing legality and unitary matrix equivalence verification
 │   └── visualizer.py                   # SVG coupler graph visualizer and replay sequencer
 │
-├── tests/                              # 819 tests
+├── tests/                              # 833 tests
 │   ├── test_ablation_matrix.py         # The 2x2 over (noise-aware, commutation-aware) (fix item 14)
 │   ├── test_astar_determinism.py       # A* is bounded by states, not the clock (K-29)
 │   ├── test_baseline_naming.py         # Method registry and baseline labelling (K-8)

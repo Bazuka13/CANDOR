@@ -211,5 +211,71 @@ A circuit without RZZ is the same circuit in both versions, so section 8 already
 
 **What we expect.** The spot check matches exactly. Random circuits gain a little, as in section 8. The slice recovers the lead, because on QAOA the detection gives back the same dependency graph.
 
-**The timing run is repeated (28 December 2026, 23:45, written before any comparison from it was read).** The machine slowed the first run down. On QAOA the search does the same work as with RZZ as one gate, so its time can be compared with the three quiet passes on record: the median pair took 1.44 times as long, one pair in twenty more than
+**The timing run is repeated (28 December 2026, 23:39, written before any comparison from it was read).** The machine slowed the first run down. On QAOA the search does the same work as with RZZ as one gate, so its time can be compared with the three quiet passes on record: the median pair took 1.44 times as long, one pair in twenty more than
 11 times. A slowdown that hits only CANDOR's search gives the other routers too much time. The repeat runs with high priority and nothing else is started beside it. **The repeat is the result.** The first run stays on file as `results/block_default/equal_time_first_run.csv` and is reported next to it.
+
+---
+
+## 11. Results with block detection as the default (28 December 2026)
+
+SIMULATION, synthetic calibrations. All 1,496 new routes passed `check_physical_circuit` and `check_unitary_transpiled`. Raw rows: `results/block_default/`, each file committed before it was evaluated. The files also hold the predicted success (ESP), which is too optimistic but ranks routes well ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)).
+
+### 11.1 Spot check: passed
+
+All 120 QAOA pairs with RZZ as one gate give the route on record: the same SWAPs, ESP, depth, placement and number of expanded states. The lead is therefore −6.87 [−8.18, −5.60] as before, and the earlier QAOA results hold for the new default.
+
+### 11.2 The central table
+
+Added SWAPs per circuit from CANDOR's placement. Negative favours CANDOR. The first three rows were on file before section 10:
+
+| Circuits | Detection | QAOA, against SABRE | Random | QAOA and random | QAOA, against t\|ket⟩ |
+|---|---|---:|---:|---:|---:|
+| RZZ as one gate | Gate-level | −6.87 [−8.18, −5.60] | +0.43 [+0.03, +0.86] | −1.66 [−2.33, −1.00] | −8.64 [−10.34, −6.99] |
+| RZZ as CX, RZ, CX | Gate-level | −0.89 [−1.54, −0.17] | +0.43 [+0.01, +0.89] | +0.05 [−0.34, +0.46] | −2.63 [−3.41, −1.93] |
+| RZZ as CX, RZ, CX | **Blocks** (default) | −6.88 [−8.21, −5.59] | +0.00 [−0.35, +0.38] | −1.96 [−2.61, −1.35] | −8.62 [−10.34, −6.97] |
+
+The other placements are the last table of section 8. From SABRE's placement and from own placements the QAOA lead holds as well (−2.09 [−2.88, −1.42] and −3.20 [−4.21, −2.33]). Random circuits lose in both.
+
+### 11.3 The default on circuits with RZZ as one gate
+
+| RZZ as one gate, block detection on | QAOA | Random | Random, 10 qubits | QAOA and random |
+|---|---:|---:|---:|---:|
+| Both from CANDOR's placement, against SABRE | −6.87 [−8.18, −5.60] | +0.04 [−0.32, +0.45] | +1.62 [+0.42, +2.93] | −1.93 [−2.58, −1.29] |
+| Both from SABRE's | −2.06 [−2.82, −1.40] | +0.70 [+0.34, +1.12] | +2.28 [+0.98, +3.78] | −0.09 [−0.48, +0.30] |
+| Each from its own | −3.19 [−4.20, −2.29] | +3.25 [+2.58, +4.02] | +5.98 [+3.52, +8.45] | +1.41 [+0.66, +2.12] |
+| Both from CANDOR's, against t\|ket⟩ | −8.64 [−10.34, −6.99] | −1.28 [−1.75, −0.84] | −0.87 [−2.12, +0.37] | −3.39 [−4.17, −2.67] |
+
+- **Random circuits improve** by 0.38 SWAPs [0.18, 0.62], because 128 of 150 contain a CX, RZ, CX block by chance. The loss of +0.43 to SABRE becomes +0.04 [−0.32, +0.45], which is no detectable difference. **With 10 qubits it stays a loss.**
+- **QFT-9 and QFT-10 improve and still lose:** from +4.50 to +0.50 and from +15.00 to +9.50. QFT-8 leads by 9.00. From SABRE's placement QFT-10 loses by 45.50. There are two pairs per size and no independent test, so these are examples and not averages.
+- **Searches that hit the budget:** 183 of 420, against 185 with gate-level detection. On the decomposed circuits 189 of 420.
+
+### 11.4 Equal time
+
+On the decomposed circuits SABRE and t|ket⟩ get, on each pair, the time CANDOR took. CANDOR's time includes finding the blocks:
+
+| CANDOR against | QAOA | Random | QAOA and random |
+|---|---:|---:|---:|
+| SABRE, same time per pair | −6.28 [−7.44, −5.17] | +0.24 [−0.14, +0.65] | −1.62 [−2.26, −1.02] |
+| t\|ket⟩, same time per pair | −8.32 [−10.01, −6.72] | −1.13 [−1.46, −0.80] | −3.19 [−3.90, −2.52] |
+
+- **The QAOA lead stays,** at 6.28 SWAPs instead of 6.88. Random circuits show no detectable difference to SABRE, and with 10 qubits a loss of 2.08 [0.77, 3.38].
+- **Time used:** SABRE took a median of 1.04 times its allowance and t|ket⟩ 0.84 times. t|ket⟩ has no setting that uses more time gradually.
+- **The repeat was not quieter.** The median QAOA pair took 1.55 times the earlier quiet time, against 1.44 in the first run. So high priority did not cure the slowdown, and its cause is not known.
+- **It does not matter for the result.** The allowance differs between the two runs on all 420 pairs, and SABRE got a different number of trials on 327. The SWAP count of every route is the same in both. SABRE has reached what it can reach in this time. On QAOA it got a median of 212,000 trials, about as many as in the earlier equal-time run (199,000).
+
+### 11.5 The fresh slice
+
+| 20 new QAOA graphs, 40 pairs, CANDOR minus SABRE | RZZ as one gate | RZZ as CX, RZ, CX |
+|---|---:|---:|
+| Block detection (default) | −10.25 [−12.18, −8.30] | −10.28 [−12.22, −8.30] |
+| Gate-level detection | −10.25 [−12.18, −8.30] | −0.80 [−1.73, +0.25] |
+
+- **The recovery holds** by the rule of section 10: the lead excludes 0, and 100% [100%, 101%] of it is kept. 39 of the 40 pairs need the same number of SWAPs as with RZZ as one gate.
+- **Gate-level detection keeps 8% [−2%, 18%]** on these graphs, so the limit is real on new circuits too.
+- The lead is larger than on the test set. These circuits have more RZZ gates, 20.3 on average against 16.2.
+- **What this does not show:** 20 QAOA graphs on two calibration samples of one synthetic device. Random circuits were not repeated.
+
+### 11.6 What it means
+
+1. The dependence on how the circuit is written (section 9) is gone for the CX, RZ, CX form. It remains for every other form.
+2. The order stays as disclosed in section 10: the test came first, block detection second. The slice is the only independent check.

@@ -34,6 +34,7 @@ the fairness condition earlier versions of this work got wrong.
 
 - **Routing: commutation.** It saves 2.81 SWAPs per circuit [−3.66, −2.06], 8.62 on QAOA [−10.89, −6.65]. Without it CANDOR is behind SABRE by 1.15 [+0.72, +1.63], on QAOA by 1.75 [+0.72, +2.88].
 - **On an independent test set the QAOA lead over SABRE is −6.87 [−8.18, −5.60] SWAPs,** against −5.11 in development, a gap of −1.76 [−3.19, −0.24]. The new graphs are denser: the saving is 42.1% there and 36.3% in development.
+- **How the circuit is written.** The lead holds when every RZZ is written as CX, RZ, CX, as compiled circuits often do: −6.88 [−8.21, −5.59]. That needs the default block detection. With gate-level detection only −0.89 [−1.54, −0.17] is left, 13% [2%, 24%] of the lead.
 
 - **Error rates: placement, not routing.** With the error rates IBM reported for `ibm_fez` and `ibm_kingston`, over 420 pairs, a placement scored by expected fidelity
   raises the simulated fidelity by +0.0351 [+0.0288, +0.0424]. The noise term in the routing cost gives +0.0005 [−0.0011, +0.0019], which cannot be told from zero. In predicted success (ESP) the two gains are +0.0359 [+0.0296, +0.0432]
@@ -43,12 +44,13 @@ the fairness condition earlier versions of this work got wrong.
 
 **The limits that belong to it:**
 
-- **It depends on how the circuit is written.** The lead above needs every RZZ interaction as one gate. Written as CX, RZ, CX, the QAOA lead falls from −6.87 [−8.18, −5.60] to −0.89 [−1.54, −0.17]: 13% [2%, 24%] of it is left. From SABRE's placement CANDOR is then behind on QAOA (+1.00 [+0.38, +1.69]), and with own placements as well (+2.79 [+1.76, +3.92]).
-- **An option that recognises the CX, RZ, CX block brings the lead back** (−6.88 [−8.21, −5.59], 100% [99%, 102%] of it). The idea is Shi et al.'s [R48] and Itoko et al.'s [R2, R3]. It is off by default and not part of the frozen configuration. Other ways of writing the interaction are still missed.
-- **Random circuits lose:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement (synthetic calibrations; level on the two real ones).
-- **44% of the searches hit the budget** (185 of 420). Those routes have no optimality guarantee.
-- **Routing takes 243 times SABRE's median time.**
+- **QFT is where CANDOR loses most.** With gate-level detection QFT-9 costs +4.50 and QFT-10 +15.00 SWAPs against SABRE. With the default block detection it is +0.50 and +9.50, and from SABRE's placement QFT-10 costs +45.50. QFT and GHZ have no random seed, so they cannot be held out independently.
+- **Random circuits are no win:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement with gate-level detection. With block detection no difference can be detected (+0.04 [−0.32, +0.45]), and with 10 qubits it is still a loss (+1.62 [+0.42, +2.93]).
+- **44% of the searches hit the budget** (185 of 420, and 183 of 420 with block detection). Those routes have no optimality guarantee.
+- **Routing takes 243 times SABRE's median time** (measured with gate-level detection).
 - **ESP is too optimistic in 94% of the cases,** though it ranks circuits well (rank correlation 0.94).
+- **The ratio of placement gain to routing gain** cannot be told apart between real and synthetic calibrations: 23.7 [14.2, 62.7] against 13.8 [9.9, 21.3] in ESP.
+- **Block detection was added after the decomposition test had shown the problem,** and first measured on the same circuits. On 20 new graphs it recovers the lead as well (−10.28 [−12.22, −8.30], and −0.80 [−1.73, +0.25] without it). The idea is Shi et al.'s [R48] and Itoko et al.'s [R2, R3], not ours. Other ways of writing the interaction are still missed.
 
 **The supporting results.**
 
@@ -983,9 +985,9 @@ as CX, RZ, CX (section 4.4).
 
 **All four agree on the order,** placement before routing. They do not agree on a size, because they measure different things: the first and third count SWAPs, the second and fourth are about noise. The 10% stands for SABRE's heuristic and not for routing in general.
 
-### 7.13 The lead depends on RZZ being one gate
+### 7.13 RZZ written as CX, RZ, CX
 
-SIMULATION, synthetic calibrations. Plan and decision rule were committed before the run: [`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md). All circuits of the independent test set, with each RZZ written as CX, RZ, CX. Added SWAPs, CANDOR minus SABRE:
+SIMULATION, synthetic calibrations. Plan and decision rule were committed before the run: [`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md). All circuits of the independent test set, with each RZZ written as CX, RZ, CX. **Gate-level detection,** the only one that existed at the time. Added SWAPs, CANDOR minus SABRE:
 
 | Starting placement | Circuits | RZZ as one gate | RZZ as CX, RZ, CX |
 |---|---|---:|---:|
@@ -999,7 +1001,31 @@ SIMULATION, synthetic calibrations. Plan and decision rule were committed before
 - **The QAOA lead collapses:** 13% [2%, 24%] of it is left from CANDOR's placement. From the other two placements SABRE is ahead.
 - **Only CANDOR with commutation is affected.** The second version costs it 6.02 [+4.44, +7.79] SWAPs on QAOA, and SABRE 0.04 [+0.00, +0.12]. What is left comes from CX gates that share a control.
 - **Against t|ket⟩** the QAOA lead goes from −8.64 [−10.34, −6.99] to −2.63 [−3.41, −1.93].
-- **Recognising the block brings the lead back:** −6.88 [−8.21, −5.59] on QAOA against SABRE and −1.96 [−2.61, −1.35] over all pairs. This follows Shi et al. [R48] and Itoko et al. [R2, R3] and is not new. It is an option, off by default, and not part of the frozen configuration. It finds this one form only.
+- **Recognising the block brings the lead back:** −6.88 [−8.21, −5.59] on QAOA against SABRE and −1.96 [−2.61, −1.35] over all pairs. This follows Shi et al. [R48] and Itoko et al. [R2, R3] and is not new. It finds this one form only.
+
+**Block detection is the default since 28 December 2026** (`DECISIONS.md` D-95). **The order matters and is disclosed:** it was written after the test above had shown the limit of gate-level detection, and first validated on the same test set. It was not planned. A slice of 20 new QAOA graphs, compared with 738 earlier ones, was then run once:
+the lead is −10.28 [−12.22, −8.30] on the decomposed circuits, 100% [100%, 101%] of the lead with RZZ as one gate. Gate-level detection keeps 8% [−2%, 18%].
+
+**The central table.** Added SWAPs per circuit, CANDOR minus SABRE or t|ket⟩ from CANDOR's placement, and below it the other placements:
+
+| Circuits | Detection | QAOA, against SABRE | Random | QAOA and random | QAOA, against t\|ket⟩ |
+|---|---|---:|---:|---:|---:|
+| RZZ as one gate | Gate-level | −6.87 [−8.18, −5.60] | +0.43 [+0.03, +0.86] | −1.66 [−2.33, −1.00] | −8.64 [−10.34, −6.99] |
+| RZZ as CX, RZ, CX | Gate-level | −0.89 [−1.54, −0.17] | +0.43 [+0.01, +0.89] | +0.05 [−0.34, +0.46] | −2.63 [−3.41, −1.93] |
+| RZZ as CX, RZ, CX | **Blocks** (default) | −6.88 [−8.21, −5.59] | +0.00 [−0.35, +0.38] | −1.96 [−2.61, −1.35] | −8.62 [−10.34, −6.97] |
+
+| Starting placement | Circuits | RZZ as CX, RZ, CX, blocks found |
+|---|---|---:|
+| Both from CANDOR's | QAOA | −6.88 [−8.21, −5.59] |
+| Both from CANDOR's | Random | +0.00 [−0.35, +0.38] |
+| Both from SABRE's | QAOA | −2.09 [−2.88, −1.42] |
+| Both from SABRE's | Random | +0.70 [+0.34, +1.12] |
+| Each from its own | QAOA | −3.20 [−4.21, −2.33] |
+| Each from its own | Random | +3.47 [+2.78, +4.20] |
+
+- **From SABRE's placement and from own placements the QAOA lead holds too.** Random circuits stay a loss in both.
+- **At equal time per pair** the lead over SABRE is −6.28 [−7.44, −5.17] on QAOA and −1.62 [−2.26, −1.02] over all pairs.
+- **With RZZ as one gate the default changes random and QFT circuits as well,** because 128 of the 150 random circuits and all QFT circuits contain a CX, RZ, CX block. Random circuits go from +0.43 [+0.03, +0.86] to +0.04 [−0.32, +0.45]. QAOA circuits contain none, and all 120 pairs give the same route as before.
 
 ---
 
@@ -1178,7 +1204,7 @@ Drawn from sections 7 to 9, and subject to section 11.
 
 ### 10.0 Commutation pays in the routing, error rates pay in the placement
 
-This is the central result (sections 7.12 and 7.13, simulation). **In the routing,** commutation carries the whole lead over SABRE: without it CANDOR is 1.15 SWAPs behind. The lead needs RZZ as one gate; written as CX, RZ, CX, 13% [2%, 24%] of the QAOA lead is left. **In the placement,** error rates pay. On real calibrations, error rates raise the simulated fidelity by +0.0351 [+0.0288, +0.0424] when they choose the placement, and by +0.0005 [−0.0011, +0.0019] in the routing cost. The placement also moves
+This is the central result (sections 7.12 and 7.13, simulation). **In the routing,** commutation carries the whole lead over SABRE: without it CANDOR is 1.15 SWAPs behind. With RZZ written as CX, RZ, CX the QAOA lead needs block detection, which is now the default; without it 13% [2%, 24%] is left. **In the placement,** error rates pay. On real calibrations, error rates raise the simulated fidelity by +0.0351 [+0.0288, +0.0424] when they choose the placement, and by +0.0005 [−0.0011, +0.0019] in the routing cost. The placement also moves
 the comparison with SABRE. Four lines of evidence agree on the order. The idea of placing by error rates is prior art [R7, R28]. The measured asymmetry, with intervals and under one protocol, is what this project adds.
 
 ### 10.1 The method works where its search completes, and the boundary is sharp
@@ -1280,7 +1306,7 @@ reading.
    runs. Consistency of the heuristic is supported by property tests, not proved.
 7. **The commutation rules are incomplete.** A sufficient condition only, where Itoko et al. give a
    set proved complete for two consecutive gates over $\{R_x, R_z, \text{CNOT}\}$. Commutation that
-   exists in the circuit and is not detected is simply lost. **The case that matters most is an RZZ interaction written as CX, RZ, CX.** It was measured: the QAOA lead falls from −6.87 [−8.18, −5.60] to −0.89 [−1.54, −0.17] (section 7.13). The optional block detection recovers that form and no other.
+   exists in the circuit and is not detected is simply lost. **The case that matters most is an RZZ interaction written as CX, RZ, CX.** It was measured: the QAOA lead falls from −6.87 [−8.18, −5.60] to −0.89 [−1.54, −0.17] (section 7.13). Block detection, now the default, recovers that form and no other.
 8. **Only one Qiskit router can be compared fairly.** LookaheadSwap runs at level 1 only and does not
    terminate under the fair protocol; `StochasticSwap` does not exist in Qiskit 2.x. The Qiskit
    comparison is SABRE alone. t|ket⟩ is the only other toolchain evaluated (section 7.8), in simulation only.
@@ -1453,7 +1479,7 @@ is a lead on circuits with many commuting gates that the router can recognise; e
   Qiskit 2.6.1, qiskit-aer 0.18.2, qiskit-ibm-runtime 0.51.0.
 - **`reproduce.sh`** runs four stages from a clean clone: environment check against the lock file, the
   test suite twice (normally and under `python -O`), results regeneration, and figures.
-- **Test count: 819**, passing both normally and under `-O` (28 December 2026).
+- **Test count: 833**, passing both normally and under `-O` (29 December 2026).
 - **Bit-exact regeneration.** From a clean clone, `results/results.csv` regenerates with **0 differing
   cells outside `runtime_s` and `mem_kb`**, and 107 of 107 numeric claims checked against the
   regenerated CSV matched. `tests/test_readme_numbers.py` now checks the README's main result tables against the files.

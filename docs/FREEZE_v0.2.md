@@ -1,6 +1,6 @@
 # Freeze v0.2: the configuration of the paper
 
-**Status: prepared on 26 December 2026, numbers updated on 27 December 2026, NOT TAGGED.** The tag is the owner's decision. Section 6 has the exact command.
+**Status: prepared on 26 December 2026, numbers updated on 28 December 2026, NOT TAGGED.** The tag is the owner's decision. Section 6 has the exact command.
 
 All numbers here are simulation. Section 2 says for each table whether the calibrations are real or synthetic.
 
@@ -19,7 +19,7 @@ These are the defaults of `candor.route()`. They are stored as `FROZEN_V0_2` in 
 | `weight` | 1.0 | Above 1 the search loses its guarantee |
 | `restrict_swaps` | `True` | Only SWAPs that touch a waiting gate are considered |
 | `max_nodes` | 20,000 | The only bound on the search. No time limit |
-| `merge_blocks` | `False` | Detection of CX, RZ, CX blocks, added on 28 December 2026 as an option. The routes of the frozen configuration do not change |
+| `merge_blocks` | **`True`** | A CX, RZ, CX block counts as one commuting gate. Decided by the owner on 28 December 2026 (`DECISIONS.md` D-95), after the test on decomposed circuits had shown that gate-level detection loses the lead there. `False` gives the earlier behaviour |
 | `placement`, `region` | `"greedy"`, `False` | The owner kept this placement on 27 December 2026 (section 5). Full 68-qubit device |
 
 **Seeds.** The 212 development circuits and their seeds are in `results/expanded_matrix/seed_list.csv`, routed on
@@ -39,16 +39,19 @@ The first test set (26 December, −1.33 SWAPs) is no longer the headline, becau
 
 - **Routing:** commutation saves 2.81 SWAPs per circuit [−3.66, −2.06]. Without it CANDOR is behind SABRE by 1.15 [+0.72, +1.63], on QAOA by 1.75 [+0.72, +2.88]. β = 10 brings +0.0005 [−0.0011, +0.0019] in simulated fidelity.
 - **Placement:** +0.0351 [+0.0288, +0.0424] in simulated fidelity.
-- **Independent test set:** the QAOA lead over SABRE is −6.87 [−8.18, −5.60], against −5.11 in development.
+- **Independent test set:** the QAOA lead over SABRE is −6.87 [−8.18, −5.60], against −5.11 in development. It holds when every RZZ is written as CX, RZ, CX, as compiled circuits often do: −6.88 [−8.21, −5.59]. That needs the default block detection. With gate-level detection only −0.89 [−1.54, −0.17] is left, 13% [2%, 24%] of the lead.
+
+**Which detection a number was measured with.** All tables from 2.2 on, the numbers for commutation and β, and the real calibrations were measured with **gate-level detection**. For QAOA and GHZ circuits with RZZ as one gate the frozen configuration gives the same routes, checked on all 120 QAOA pairs. For random and QFT circuits it does not. Their values in the frozen configuration are in section 2.5.
 
 **Limits, to be quoted with it:**
 
-- **It depends on how the circuit is written.** The lead above needs every RZZ interaction as one gate. Written as CX, RZ, CX, the QAOA lead falls from −6.87 [−8.18, −5.60] to −0.89 [−1.54, −0.17]: 13% [2%, 24%] of it is left. From SABRE's placement CANDOR is then behind on QAOA (+1.00 [+0.38, +1.69]), and with own placements as well (+2.79 [+1.76, +3.92]).
-- **An option that recognises the CX, RZ, CX block brings the lead back** (−6.88 [−8.21, −5.59], 100% [99%, 102%] of it). The idea is Shi et al.'s [R48] and Itoko et al.'s [R2, R3]. It is off by default and not part of the frozen configuration. Other ways of writing the interaction are still missed.
-- **Random circuits lose:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement (synthetic calibrations; level on the two real ones).
-- **44% of the searches hit the budget** (185 of 420). Those routes have no optimality guarantee.
-- **Routing takes 243 times SABRE's median time.**
+- **QFT is where CANDOR loses most.** With gate-level detection QFT-9 costs +4.50 and QFT-10 +15.00 SWAPs against SABRE. With the default block detection it is +0.50 and +9.50, and from SABRE's placement QFT-10 costs +45.50. QFT and GHZ have no random seed, so they cannot be held out independently.
+- **Random circuits are no win:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement with gate-level detection. With block detection no difference can be detected (+0.04 [−0.32, +0.45]), and with 10 qubits it is still a loss (+1.62 [+0.42, +2.93]).
+- **44% of the searches hit the budget** (185 of 420, and 183 of 420 with block detection). Those routes have no optimality guarantee.
+- **Routing takes 243 times SABRE's median time** (measured with gate-level detection).
 - **ESP is too optimistic in 94% of the cases,** though it ranks circuits well (rank correlation 0.94).
+- **The ratio of placement gain to routing gain** cannot be told apart between real and synthetic calibrations: 23.7 [14.2, 62.7] against 13.8 [9.9, 21.3] in ESP.
+- **Block detection was added after the decomposition test had shown the problem,** and first measured on the same circuits. On 20 new graphs it recovers the lead as well (−10.28 [−12.22, −8.30], and −0.80 [−1.73, +0.25] without it). The idea is Shi et al.'s [R48] and Itoko et al.'s [R2, R3], not ours. Other ways of writing the interaction are still missed.
 
 Error rates on the calibrations of `ibm_fez` and `ibm_kingston`:
 
@@ -104,7 +107,7 @@ The same on real calibrations:
 | Both from SABRE's placement | −0.11 [−0.54, +0.29] | −2.14 [−2.96, −1.47] | +0.70 [+0.33, +1.14] |
 | Each from its own placement | +1.07 [+0.36, +1.76] | −3.71 [−4.75, −2.80] | +2.98 [+2.37, +3.64] |
 
-**CANDOR leads on QAOA from all three placements. Random circuits drive the overall loss.** With RZZ written as CX, RZ, CX the QAOA values on synthetic calibrations are −0.89 [−1.54, −0.17], +1.00 [+0.38, +1.69] and +2.79 [+1.76, +3.92] ([`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md)).
+**CANDOR leads on QAOA from all three placements. Random circuits drive the overall loss.** With RZZ written as CX, RZ, CX: section 2.5.
 
 **2.4 Both routers,** all from CANDOR's placement, independent test set, synthetic calibrations:
 
@@ -140,7 +143,42 @@ Predicted success (ESP), all pairs, same placement: **+0.0344 [+0.0270, +0.0417]
 | Random | 294 | 91 / 147 / 56 | +0.26 [−0.16, +0.71] | 130 / 137 / 27 | −0.99 [−1.38, −0.63] |
 | Random, 10 qubits | 60 | 14 / 11 / 35 | +2.58 [+1.12, +4.17] | 31 / 15 / 14 | −0.50 [−1.57, +0.65] |
 
+**2.5 The frozen configuration, with block detection.** Independent test set, synthetic calibrations ([`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md), section 11). Added SWAPs, CANDOR minus the other router.
+
+| Circuits | Detection | QAOA, against SABRE | Random | QAOA and random | QAOA, against t\|ket⟩ |
+|---|---|---:|---:|---:|---:|
+| RZZ as one gate | Gate-level | −6.87 [−8.18, −5.60] | +0.43 [+0.03, +0.86] | −1.66 [−2.33, −1.00] | −8.64 [−10.34, −6.99] |
+| RZZ as CX, RZ, CX | Gate-level | −0.89 [−1.54, −0.17] | +0.43 [+0.01, +0.89] | +0.05 [−0.34, +0.46] | −2.63 [−3.41, −1.93] |
+| RZZ as CX, RZ, CX | **Blocks** (default) | −6.88 [−8.21, −5.59] | +0.00 [−0.35, +0.38] | −1.96 [−2.61, −1.35] | −8.62 [−10.34, −6.97] |
+
+| Starting placement | Circuits | RZZ as CX, RZ, CX, blocks found |
+|---|---|---:|
+| Both from CANDOR's | QAOA | −6.88 [−8.21, −5.59] |
+| Both from CANDOR's | Random | +0.00 [−0.35, +0.38] |
+| Both from SABRE's | QAOA | −2.09 [−2.88, −1.42] |
+| Both from SABRE's | Random | +0.70 [+0.34, +1.12] |
+| Each from its own | QAOA | −3.20 [−4.21, −2.33] |
+| Each from its own | Random | +3.47 [+2.78, +4.20] |
+
+| RZZ as one gate, block detection on | QAOA | Random | Random, 10 qubits | QAOA and random |
+|---|---:|---:|---:|---:|
+| Both from CANDOR's placement, against SABRE | −6.87 [−8.18, −5.60] | +0.04 [−0.32, +0.45] | +1.62 [+0.42, +2.93] | −1.93 [−2.58, −1.29] |
+| Both from SABRE's | −2.06 [−2.82, −1.40] | +0.70 [+0.34, +1.12] | +2.28 [+0.98, +3.78] | −0.09 [−0.48, +0.30] |
+| Each from its own | −3.19 [−4.20, −2.29] | +3.25 [+2.58, +4.02] | +5.98 [+3.52, +8.45] | +1.41 [+0.66, +2.12] |
+| Both from CANDOR's, against t\|ket⟩ | −8.64 [−10.34, −6.99] | −1.28 [−1.75, −0.84] | −0.87 [−2.12, +0.37] | −3.39 [−4.17, −2.67] |
+
+The same time for every router, circuits with RZZ written as CX, RZ, CX:
+
+| CANDOR against | QAOA | Random | QAOA and random |
+|---|---:|---:|---:|
+| SABRE, same time per pair | −6.28 [−7.44, −5.17] | +0.24 [−0.14, +0.65] | −1.62 [−2.26, −1.02] |
+| t\|ket⟩, same time per pair | −8.32 [−10.01, −6.72] | −1.13 [−1.46, −0.80] | −3.19 [−3.90, −2.52] |
+
+**Independent check:** 20 new QAOA graphs, run once. The lead is −10.28 [−12.22, −8.30] on the decomposed circuits, 100% [100%, 101%] of the lead with RZZ as one gate.
+
 ## 3. What was made with the earlier configuration
+
+**Gate-level detection:** every result made before 28 December 2026, including `results/results.csv`, `results/fairness/`, `results/freeze_v0.2/`, `results/real_calibration/` and `results/esp_validation/`. Their scripts pass `merge_blocks=False`, so they still reproduce. The rest of this section is about the fallback.
 
 These files were made before 26 December 2026 with `handover="lowest-h"`. They are records and were not re-run. Their
 scripts pass `BEFORE_V0_2` explicitly, so they still reproduce.
@@ -152,7 +190,7 @@ scripts pass `BEFORE_V0_2` explicitly, so they still reproduce.
 - `results/hardware/`: no measurement is affected. All six circuits ever sent to a device were finished searches. The
   planning file `plan_candidates.csv` has 19 rows with the older fallback, and none of them was sent.
 - `results/optimality_check/`, `results/restriction_gap.csv`: not affected, they hold no fallback row.
-- `results/results.csv` **was** regenerated in the frozen configuration. Four of its 84 rows changed, all of them
+- `results/results.csv` **was** regenerated on 26 December 2026 with the new fallback. Four of its 84 rows changed, all of them
   fallback rows of QAOA-10.
 
 ## 4. Reproduction
@@ -188,7 +226,7 @@ fairness checks and gave the same numbers as `python scripts/freeze_comparison.p
 **Not run.** To freeze, the owner runs this on the tip of `experiments`:
 
 ```
-git tag -a v0.2-results experiments -m "Frozen configuration v0.2: hop heuristic, best-finish hand-over (k=100), beta 10, 20000 states"
+git tag -a v0.2-results experiments -m "Frozen configuration v0.2: hop heuristic, best-finish hand-over (k=100), beta 10, 20000 states, block detection"
 ```
 
 and then publishes it with:

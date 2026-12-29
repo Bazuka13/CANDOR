@@ -29,6 +29,9 @@ def intervals():
                 yield f"[{t.signed(r[low], places)}, {t.signed(r[low[:-3] + 'high'], places)}]".replace("+0.0000", "0.0000")
     for r in central.rows("results/decomposed_rzz/comparisons.csv"):
         yield from (f"[{t.signed(r[f'{m}_mean_low'], places)}, {t.signed(r[f'{m}_mean_high'], places)}]" for m, places in (("swaps", 2), ("esp", 4)))
+    for r in central.rows("results/block_default/comparisons.csv"):
+        if r["swaps_mean_low"]:
+            yield from (f"[{t.signed(r[f'{m}_mean_low'], places)}, {t.signed(r[f'{m}_mean_high'], places)}]" for m, places in (("swaps", 2), ("esp", 4)))
     dry = json.loads(read("results/hardware_v3/dry_run/summary.json"))["families"]["qaoa"]
     for r in (dry, dry["linear_fidelity"]):
         yield f"[{t.signed(r['low'], 4)}, {t.signed(r['high'], 4)}]"
@@ -64,14 +67,14 @@ def test_every_quoted_interval_is_in_a_result_file(document, start, end):
         raise AssertionError(f"{document}: {len(quoted)} intervals, not in a result file: {wrong}")
 
 
-LIMITS = ("−0.89 [−1.54, −0.17]", "44% of the searches", "243 times", "+0.43 [+0.03, +0.86]", "94% of the cases", "−6.87 [−8.18, −5.60]", "cannot be told apart")
+LIMITS = ("−0.89 [−1.54, −0.17]", "44% of the searches", "243 times", "+0.43 [+0.03, +0.86]", "94% of the cases", "−6.87 [−8.18, −5.60]", "+4.50", "+15.00", "23.7 [14.2, 62.7]", "cannot be held out", "Block detection was added after", "cannot be told apart")
 
 
 @pytest.mark.parametrize("document", ("README.md", "docs/PROJECT_REPORT.md", "docs/FREEZE_v0.2.md"))
 def test_the_two_part_claim_carries_its_limits(document):
-    """The lead needs RZZ as one gate. This and the other limits stand within the same section as the claim."""
+    """Every limit the owner asked for stands within the same section as the claim."""
     body = read(document)
     start = body.index({"README.md": "## 🏁 Main result", "docs/PROJECT_REPORT.md": "**The central result (section", "docs/FREEZE_v0.2.md": "**2.1 The central claim"}[document])
-    missing = [text for text in LIMITS[:-1] if text not in body[start:start + 6000]] + [LIMITS[-1]] * (LIMITS[-1] not in body)
+    missing = [text for text in LIMITS[:-1] if text not in body[start:start + 9000]] + [LIMITS[-1]] * (LIMITS[-1] not in body)
     if missing:
         raise AssertionError(f"{document} lacks {missing}")

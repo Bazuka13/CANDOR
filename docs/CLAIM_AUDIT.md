@@ -83,3 +83,15 @@ Corrected in the second pass, because the new results contradict the text:
 | `DISCLOSURE.md`, `AI_USE_AUDIT.md`, README, report | 725 tests | 819 tests |
 
 **Searched and not found:** a statement that CANDOR's advantage appears only from the weaker layout, or that the ratio of the gains grows from synthetic to real calibrations. Both were already rejected in D-85 and D-87. The audit now rebuilds 324 statements, and all match.
+
+## Fifth pass, 29 December 2026
+
+| Where | Was | Is |
+|---|---|---|
+| README, report, freeze: block detection | An option, off by default | The default since 28 December 2026 (D-95), with the order of events stated next to it |
+| README, report, freeze: written form of RZZ | The lead depends on it | It holds for CX, RZ, CX with the default, and 13% is left with gate-level detection. Other forms are missed |
+| README, report, freeze: random circuits, QFT, searches that hit the budget | One value | Two values, with gate-level detection and with the default. The earlier ones do not hold for the default, because these circuits contain CX, RZ, CX blocks |
+| README, report, freeze: limits | No QFT | QFT-9 and QFT-10, the largest losses, stand first |
+| `REFERENCES.md` [R47] | Numbers unverified | Verified: the owner read the full text |
+
+The audit now rebuilds 366 statements, and all match.

@@ -18,6 +18,7 @@ sys.path.insert(0, ROOT)
 README, REPORT = "README.md", "docs/PROJECT_REPORT.md"
 MINUS = "\N{MINUS SIGN}"
 FAILED, PASSED = [], []
+CANDORS, SABRES = "CANDOR's", "SABRE's"
 CORRECTED = "results/sabre_swap_correction/corrections.csv"
 
 
@@ -383,10 +384,33 @@ def written_form():
         return "{:.0f}% [{:.0f}%, {:.0f}%]".format(*(100 * float(r[f"share_kept{end}"]) for end in ("", "_low", "_high")))
     before, after = d("one gate", "G", "CANDOR - SABRE"), d("cx rz cx", "D", "CANDOR - SABRE")
     from_sabre, own, found = d("cx rz cx", "S", "CANDOR - SABRE"), d("cx rz cx", "own", "CANDOR - SABRE"), d("cx rz cx", "D", "blocks found - SABRE")
-    say(both, f"Written as CX, RZ, CX, the QAOA lead falls from {before} to {after}: {share('CANDOR - SABRE')} of it is left. From SABRE's placement CANDOR is then behind on QAOA ({from_sabre}), and with own placements as well ({own})", path)
-    say(both, f"brings the lead back ({found}, {share('blocks found - SABRE')} of it)", path)
-    say(README, f"QAOA {after}, {from_sabre} and {own}", path)
-    say(REPORT, f"{found} on QAOA against SABRE and {d('cx rz cx', 'D', 'blocks found - SABRE', 'QAOA and random')} over all pairs", path)
+    say(both, f"{found}. That needs the default block detection. With gate-level detection only {after} is left, {share('CANDOR - SABRE')} of the lead", path)
+    say(README, f"{after}, {from_sabre} and {own}", path)
+    say(both, f"{found} on QAOA", path)
+    say(both, f"{d('cx rz cx', 'D', 'blocks found - SABRE', 'QAOA and random')} over all pairs", path)
+    for line in [*c.blocks_central(), *c.decomposed_layouts("blocks found", first=False)]:
+        say(both, line, path)
+    say(REPORT, f"without it {share('CANDOR - SABRE')} is left", path)
+    b, new = c.block_cell, c.BLOCK_DEFAULT
+    default = "RZZ as one gate: CANDOR - SABRE"
+    mean_of = lambda placement, circuits: s(c.pick(new, comparison=default, placement=placement, rows=circuits)["swaps_mean"])      # two pairs, so no interval
+    say(both, f"With the default block detection it is {mean_of(CANDORS, 'QFT-9')} and {mean_of(CANDORS, 'QFT-10')}, and from SABRE's placement QFT-10 costs {mean_of(SABRES, 'QFT-10')}", new)
+    import decomposed_rzz
+    gate = decomposed_rzz.tables()
+    total = lambda q, router: mean(int(r["swaps"]) for k, r in gate["one gate", "G", router].items() if k[0] == q)
+    lost = [s(total(q, decomposed_rzz.ON) - total(q, decomposed_rzz.SABRE)) for q in ("qft_9", "qft_10")]
+    say(both, f"With gate-level detection QFT-9 costs {lost[0]} and QFT-10 {lost[1]} SWAPs against SABRE", "results/fairness/independent_{candor,sabre}.csv")
+    say(both, f"no difference can be detected ({b(default, CANDORS, 'Random')}), and with 10 qubits it is still a loss ({b(default, CANDORS, 'Random, 10 qubits')})", new)
+    timed = lambda circuits: b("RZZ as CX, RZ, CX: CANDOR - SABRE, same time per pair", CANDORS, circuits)
+    say(README, f"it is {timed('QAOA and random')} at equal time per pair, {timed('QAOA')} on QAOA", new)
+    say(REPORT, f"{timed('QAOA')} on QAOA and {timed('QAOA and random')} over all pairs", new)
+    r = c.pick(new, comparison=default, placement=CANDORS, rows="QAOA and random")
+    say(both, f"{int(r['pairs']) - int(r['finished_a'])} of {r['pairs']} with block detection", new)
+    fresh = lambda router: b(f"fresh slice, cx rz cx: {router} - SABRE", CANDORS, "QAOA, 20 new graphs")
+    say(both, f"recovers the lead as well ({fresh('CANDOR, blocks')}, and {fresh('CANDOR, gate-level')} without it)", new)
+    kept = {r["router"]: "{:.0f}% [{}%, {:.0f}%]".format(100 * float(r["share_kept"]), f"{100 * float(r['share_kept_low']):.0f}".replace("-", MINUS), 100 * float(r["share_kept_high"])) for r in c.rows("results/block_default/share_kept.csv")}
+    say(REPORT, f"the lead is {fresh('CANDOR, blocks')} on the decomposed circuits, {kept['CANDOR, blocks']} of the lead with RZZ as one gate. Gate-level detection keeps {kept['CANDOR, gate-level']}", "results/block_default/share_kept.csv")
+    say(REPORT, f"to {b(default, CANDORS, 'Random')}. QAOA circuits contain none", new)
     say(REPORT, f"the QAOA lead goes from {d('one gate', 'G', 'CANDOR - t|ket>')} to {d('cx rz cx', 'D', 'CANDOR - t|ket>')}", path)
     r = c.pick(f"{c.ESP}/predictors.csv", times="Eagle", noise="full", family="all", predictor="our ESP")
     column = next(k for k in r if "optimistic" in k and "share" in k)

@@ -1118,3 +1118,10 @@ How a gain below the prediction is read is fixed in advance. Nothing was submitt
 - **Credit.** The idea is Shi et al.'s [R48] and Itoko et al.'s [R2, R3]. It is adopted, not new.
 - **What it changes.** Only circuits that contain such a block. QAOA circuits with RZZ as one gate contain none, so their results stay. Random circuits (128 of 150) and QFT circuits do contain blocks, so their earlier results are labelled "gate-level detection". The task assumed that no result with RZZ as one gate would change. That is true for QAOA and GHZ only.
 - **Records stay.** `run_benchmarks.py` and every script behind an earlier result pass `merge_blocks=False`, so `reproduce.sh` gives the same `results/results.csv` as before.
+
+**D-96. The three hardware jobs stay on three calibrations (29 Dec 2026).** The owner asked whether they should run in one sitting, because the final design no longer repeats circuits.
+- **Drift between jobs is not the cause of the 22% worst case.** That number is the scatter of the difference inside a pair, and both placements of a pair run in one job. It comes from one circuit whose two versions fell by different amounts within one job.
+- Simulated with the shares kept on five recorded days, three calibrations give 95% power and one sitting 92%. In the worst case both give 21%. One sitting also needs 54 qualifying circuits on one day, which 2 of 8 recorded days would not have had.
+- No outside constraint forces the jobs apart. The owner can still choose one sitting; the script's guard of one job per date would then have to be changed first (`docs/HARDWARE_PREREG_V3.md`, section 22).
+
+**D-97. The slowed-down timing run was repeated, and both runs are kept (29 Dec 2026).** The machine slowed CANDOR's search down in the first equal-time run on decomposed circuits. The decision to repeat it was committed before any comparison was read. The repeat was slowed down as well. Every SWAP count is the same in both runs (`docs/DECOMPOSED_RZZ.md`, section 11.4).
