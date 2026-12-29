@@ -185,8 +185,8 @@ idea.
 
 **[R11] Ferrari, D., & Amoretti, M.** *Noise-Adaptive Quantum Compilation Strategies Evaluated with
 Application-Motivated Benchmarks.* [arXiv:2108.11874](https://arxiv.org/abs/2108.11874), August 2021.
-**Status: VERIFIED** [api 2026-12-25]. Flags: FULL TEXT NOT OBTAINED. The
-abstract does not support any heavy-hex-specific claim, and none is made here.
+**Status: VERIFIED** [api 2026-12-25]. Flags: FULL TEXT NOT OBTAINED.
+**Corrected on 29 December 2026:** the abstract does say that the proposed strategy assumes a heavy-hexagon lattice. An earlier version of this entry said the opposite.
 
 **[R12] Tannu, S. S., & Qureshi, M. K.** *Not All Qubits Are Created Equal: A Case for
 Variability-Aware Policies for NISQ-Era Quantum Computers.* In ASPLOS '19, pp. 987–999, April 2019.
@@ -365,13 +365,11 @@ TQC proceedings DOI and pages were not looked up.
 
 **[R30] Sinha, A., Azad, U., & Singh, H.** *Qubit Routing using Graph Neural Network aided Monte
 Carlo Tree Search.* [arXiv:2104.01992](https://arxiv.org/abs/2104.01992), April 2021 (v2 March 2022);
-AAAI 2022. **Status: NUMBERS UNVERIFIED** [api 2026-12-25]. Flags: FULL TEXT NOT OBTAINED. **Unconfirmed claim:**
-the router's name, which the abstract does not give.
+AAAI 2022. **Status: VERIFIED** [text 2026-12-29: the passages that name the router]. Flags: FULL TEXT NOT OBTAINED. The paper says "our procedure (referred to as QRoute)".
 
 **The reason this project was renamed.** The owner records that these authors named their router
-**QRoute** and published code importable as `qroute`. The arXiv *title* does not contain the name, so
-this file does not assert it from a metadata record alone; the collision itself is reason enough, and
-is recorded as decision **D-42** in `docs/DECISIONS.md`.
+**QRoute** and published code importable as `qroute`. The first half was confirmed in the text of the paper on
+29 December 2026. The rename is decision **D-42** in `docs/DECISIONS.md`.
 
 **[R31] Xu, K., Wang, Y., & Li, D.** *TANGO: A Robust Qubit Mapping Algorithm via Two-Stage Search and
 Bidirectional Look.* [arXiv:2503.07331](https://arxiv.org/abs/2503.07331), **March 2025**.
@@ -565,8 +563,8 @@ tracing the name in [R45], which turned out to be unrelated. Not cited elsewhere
 
 | Primary status | Entries |
 |---|---|
-| VERIFIED | 37 |
-| NUMBERS UNVERIFIED | 11 |
+| VERIFIED | 38 |
+| NUMBERS UNVERIFIED | 10 |
 | IDENTIFIERS UNCONFIRMED | 0 |
 | **Total** | **48** |
 
@@ -581,8 +579,8 @@ works that had no confirmed record, [R9], [R14], [R23], [R25], [R26], [R27], [R3
 now have one, found by title or author search.
 
 **Before submission:** the NUMBERS UNVERIFIED entries whose claims the README or report repeats are
-[R1], [R3], [R4], [R12], [R30], [R31], [R35], [R36] and [R37]. [R6] left this list on 25 December 2026, and [R47] on 28 December 2026,
-when the owner had read them in full.
+[R1], [R3], [R4], [R12], [R31], [R35], [R36] and [R37]. [R6] left this list on 25 December 2026, and [R47] on 28 December 2026,
+when the owner had read them in full. [R30] left it on 29 December 2026: its open claim was the name of the router, which stands in the text.
 
 ## 8. Rule for adding an entry
 

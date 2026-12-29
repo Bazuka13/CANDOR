@@ -1,4 +1,4 @@
-"""Claim audit: rebuild the numeric statements of README.md and docs/PROJECT_REPORT.md from the result files.
+"""Claim audit: rebuild the numeric statements of README.md, docs/PROJECT_REPORT.md and docs/PAPER_DRAFT.md from the result files.
 
 Every statement below is written with values computed here from a committed file. The audit passes when that text, with
 those numbers, stands in the document (bold marks, code marks and line breaks are ignored). It also lists
@@ -15,7 +15,7 @@ from statistics import mean, median
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-README, REPORT = "README.md", "docs/PROJECT_REPORT.md"
+README, REPORT, DRAFT = "README.md", "docs/PROJECT_REPORT.md", "docs/PAPER_DRAFT.md"
 MINUS = "\N{MINUS SIGN}"
 FAILED, PASSED = [], []
 CANDORS, SABRES = "CANDOR's", "SABRE's"
@@ -51,7 +51,8 @@ def document(path):
     return text, lines
 
 
-COVERED = {README: set(), REPORT: set()}
+COVERED = {README: set(), REPORT: set(), DRAFT: set()}
+SPANS = []                                                    # the parts of the draft that were rebuilt
 
 
 def say(where, text, source):
@@ -62,6 +63,8 @@ def say(where, text, source):
         starts = [m.start() for m in re.finditer(re.escape(text), body)]
         for s in starts:
             COVERED[path].update(lines[s:s + len(text)])
+            if path == DRAFT:
+                SPANS.append((s, s + len(text)))
         (PASSED if starts else FAILED).append((path, text, source))
 
 
@@ -655,7 +658,115 @@ def coupler_ranges():
     assert len(kyoto.edges) == 144 and kyoto.n == hw.n == 127
 
 
-CHECKS = (headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
+def draft():
+    """Every number of the paper draft. A number that nothing here rebuilds is reported by `unsourced`."""
+    import central_tables as c, fairness_tables as t
+    from candor.pipeline import FROZEN_V0_2 as frozen_
+    from candor.astar import BEST_FINISH_K
+    F, path, new = "independent", "results/fairness/independent_comparisons.csv", c.BLOCK_DEFAULT
+    g = lambda comparison, cell=t.ALL: t.get(F, comparison, cell, F)
+    decomposed, real = f"{c.DECOMPOSED}/comparisons.csv", "results/real_calibration/comparisons.csv"
+    for source, table in ((decomposed, c.blocks_central()), (path, t.without_commutation()), (real, [x for x in c.real_gains() if "`ibm" not in x]), (decomposed, c.decomposed_layouts("blocks found", first=False)), (new, c.blocks_equal_time())):
+        for line in table:
+            if "[" in line:
+                say(DRAFT, line, source)
+    fewer = lambda r, name="swaps_mean": f"{abs(float(r[name])):.2f}"                        # a saving, written without its sign, so the ends change places
+    span = lambda r, name="swaps_mean": f"[{fewer(r, name + '_high')}, {fewer(r, name + '_low')}]"
+    percent = lambda r: "{:.0f}% [{}%, {:.0f}%]".format(100 * float(r["share_kept"]), f"{100 * float(r['share_kept_low']):.0f}".replace("-", MINUS), 100 * float(r["share_kept_high"]))
+
+    # abstract, sections 4.1 to 4.3
+    fidelity = {name: c.compared(label, "both devices") for name, label in (("place", "scored - greedy placement"), ("route", "beta 10 - beta 0"))}
+    say(DRAFT, f"raises simulated fidelity by {c.value(fidelity['place'], 'state_fidelity_mean')}. Error rates in the routing cost change it by {c.value(fidelity['route'], 'state_fidelity_mean')}", real)
+    alone, both = {k: g("commutation on - off", cell) for k, cell in (("all", t.ALL), ("QAOA", t.QAOA), ("random", t.RANDOM))}, c.pick(decomposed, version="cx rz cx", placement="D", comparison="blocks found - SABRE", rows="QAOA")
+    say(DRAFT, f"Taking it away costs {fewer(alone['all'])} SWAPs per circuit {span(alone['all'])}, and {fewer(alone['QAOA'])} on QAOA {span(alone['QAOA'])}", path)
+    say(DRAFT, f"Removing commutation costs {fewer(alone['all'])} SWAPs per circuit {span(alone['all'])} and {fewer(alone['QAOA'])} on QAOA {span(alone['QAOA'])}. On random circuits it costs {fewer(alone['random'])} {span(alone['random'])}", path)
+    say(DRAFT, f"CANDOR adds {fewer(both)} fewer SWAPs than Qiskit's SABRE on QAOA circuits {span(both)}", decomposed)
+    kept = percent(c.pick(f"{c.DECOMPOSED}/share_kept.csv", comparison="CANDOR - SABRE"))
+    say(DRAFT, f"{kept.split(' [')[0]} of the lead is left [{kept.split(' [')[1]}", f"{c.DECOMPOSED}/share_kept.csv")
+    say(DRAFT, f"gate-level detection keeps {kept.split(' [')[0]} of that lead [{kept.split(' [')[1]}", f"{c.DECOMPOSED}/share_kept.csv")
+    one = c.pick(decomposed, version="one gate", placement="G", comparison="CANDOR - SABRE", rows="QAOA")
+    say(DRAFT, f"CANDOR adds {fewer(one)} fewer SWAPs than SABRE on QAOA", decomposed)
+    ratio, simulated = (c.pick("results/real_calibration/ratio.csv", device="both devices", family="qaoa+random", measure=k) for k in ("esp", "state_fidelity"))
+    synthetic = next(r for r in t.rows("independent_ratio") if "F - G" in r.values() and "qaoa+random" in r.values())
+    wide = lambda r: f"{float(r['ratio']):.1f} [{float(r['ratio_low']):.1f}, {float(r['ratio_high']):.1f}]"
+    say(DRAFT, f"first to the last row is {wide(ratio)} in ESP", "results/real_calibration/ratio.csv")
+    say(DRAFT, f"at least {float(simulated['ratio_low']):.0f} times as large", "results/real_calibration/ratio.csv")
+    say(DRAFT, f"The ratio of {wide(ratio)} on the two device calibrations cannot be distinguished from the {wide(synthetic)} on synthetic ones", "results/real_calibration/ratio.csv, results/fairness/independent_ratio.csv")
+
+    # sections 4.4 to 4.6
+    cell = lambda placement: c.pick(decomposed, version="cx rz cx", placement=placement, comparison="blocks found - SABRE", rows="QAOA")
+    say(DRAFT, f"it shrinks from {fewer(both)} to {fewer(cell('S'))} SWAPs", decomposed)
+    timed = c.pick(new, comparison="RZZ as CX, RZ, CX: CANDOR - SABRE, same time per pair", placement=CANDORS, rows="QAOA")
+    say(DRAFT, f"The QAOA lead over SABRE is {fewer(timed)} SWAPs instead of {fewer(both)}", new)
+    effort = [(f"CANDOR completes up to {BEST_FINISH_K} routes, SABRE {n} trials{note}", name) for n, note, name in ((5, " (main comparison)", "CANDOR - SABRE"), (20, "", "CANDOR k=100 - SABRE trials=20"), (100, "", "CANDOR k=100 - SABRE trials=100"))] + [("Equal candidates: 5 and 5", "CANDOR k=5 - SABRE trials=5")]
+    for text, name in effort:
+        say(DRAFT, f"| {text} | " + " | ".join(t.value(g(name, k)) for k in (t.QAOA, t.RANDOM, t.ALL)) + " |", path)
+    say(DRAFT, f"it falls from {fewer(g('CANDOR - SABRE'))} to {fewer(g('CANDOR k=5 - SABRE trials=5'))} at equal candidates", path)
+    fresh = {r["router"]: percent(r) for r in c.rows("results/block_default/share_kept.csv")}
+    slice_ = lambda router: c.pick(new, comparison=f"fresh slice, cx rz cx: {router} - SABRE", placement=CANDORS, rows="QAOA, 20 new graphs")
+    for text, router in (("Block detection", "CANDOR, blocks"), ("Gate-level detection", "CANDOR, gate-level")):
+        say(DRAFT, f"| {text} | {c.value(slice_(router), 'swaps_mean', 2)} | {fresh[router]} |", new + ", results/block_default/share_kept.csv")
+    graphs = {r["circuit"] for r in rows("results/block_default/slice_seed_list.csv")}
+    for text in (f"drew {len(graphs)} new QAOA graphs", f"| {len(graphs)} new graphs, {slice_('CANDOR, blocks')['pairs']} pairs, decomposed", f"The {len(graphs)} new graphs of"):
+        say(DRAFT, text, "results/block_default/slice_seed_list.csv")
+
+    # section 5
+    default = lambda placement, circuits: c.pick(new, comparison="RZZ as one gate: CANDOR - SABRE", placement=placement, rows=circuits)
+    say(DRAFT, f"QFT-9 needs {fewer(default(CANDORS, 'QFT-9'))} and QFT-10 needs {fewer(default(CANDORS, 'QFT-10'))} more SWAPs than SABRE. From SABRE's placement QFT-10 loses by {fewer(default(SABRES, 'QFT-10'))}", new)
+    ten, own = c.pick(new, comparison="RZZ as CX, RZ, CX: CANDOR - SABRE", placement=CANDORS, rows="Random, 10 qubits"), c.pick(decomposed, version="cx rz cx", placement="own", comparison="blocks found - SABRE", rows="Random")
+    up = lambda r: f"[{fewer(r, 'swaps_mean_low')}, {fewer(r, 'swaps_mean_high')}]"
+    say(DRAFT, f"With 10 qubits CANDOR adds {fewer(ten)} more SWAPs {up(ten)} from its own placement, and over all sizes {fewer(own)} more {up(own)} when each router starts from its own", new)
+    r = default(CANDORS, "QAOA and random")
+    hit = int(r["pairs"]) - int(r["finished_a"])
+    say(DRAFT, f"On {hit} of the {r['pairs']} pairs ({100 * hit / int(r['pairs']):.0f}%) the search used up its budget", new)
+    r = c.pick(f"{c.ESP}/predictors.csv", times="Eagle", noise="full", family="all", predictor="our ESP")
+    say(DRAFT, f"in {100 * float(r['optimistic_share']):.0f}% of the cases, by {float(r['mean_signed_error']):.3f} on average. It ranks routes at a correlation of {float(r['spearman']):.2f}", f"{c.ESP}/predictors.csv")
+    daily = {d: [float(x["esp_mean"]) for x in rows("results/hardware_v3/power_daily.csv") if x["device"] == d and x["comparison"] == "scored - greedy placement"] for d in ("ibm_fez", "ibm_kingston")}
+    assert {len(v) for v in daily.values()} == {8}
+    ends = {d: (s(min(v), 4), s(max(v), 4)) for d, v in daily.items()}
+    say(DRAFT, "On eight daily calibrations it was between {} and {} in ESP on ibm_fez, and between {} and {} on ibm_kingston".format(*ends["ibm_fez"], *ends["ibm_kingston"]), "results/hardware_v3/power_daily.csv")
+    r = default(CANDORS, "QAOA")
+    same = c.pick(new, comparison="RZZ as one gate: blocks - gate-level", placement=CANDORS, rows="QAOA")
+    assert int(same["swaps_ties"]) == int(r["pairs"])
+    say(DRAFT, f"which we checked on all {r['pairs']} pairs", new)
+
+    # the set-up
+    seeds = rows("results/independent_set/seed_list.csv")
+    held = [x for x in seeds if x["family"] in ("qaoa", "random")]
+    count, sizes = Counter(x["family"] for x in held), sorted({int(x["n_qubits"]) for x in held})
+    pairs = default(CANDORS, "QAOA and random")["pairs"]
+    say(DRAFT, f"has {count['qaoa']} QAOA and {count['random']} random circuits with {sizes[0]} to {sizes[-1]} qubits, on two synthetic calibrations, which makes {pairs} pairs", "results/independent_set/seed_list.csv")
+    say(DRAFT, f"{len(held)} of them on the calibrations of two devices", "results/independent_set/seed_list.csv")
+    say(DRAFT, f"Circuits have at most {sizes[-1]} qubits", "results/independent_set/seed_list.csv")
+    say(DRAFT, f"β = {frozen_['beta']:.0f}. With β = 0 the router counts SWAPs", "candor.pipeline.FROZEN_V0_2")
+    say(DRAFT, f"at β = {frozen_['beta']:.0f} inside this router", "candor.pipeline.FROZEN_V0_2")
+    say(DRAFT, f"The budget is {frozen_['max_nodes']:,} expanded states", "candor.pipeline.FROZEN_V0_2")
+    say(DRAFT, f"takes the {BEST_FINISH_K} open states", "candor.astar.BEST_FINISH_K")
+    matched = [x for x in rows("results/optimality_check/matched_order.csv") if x["agree"]]
+    say(DRAFT, f"agreed with an exact solver on {sum(x['agree'] == 'True' for x in matched)} of {len(matched)} comparisons with {min(int(x['n_qubits']) for x in matched)} to {max(int(x['n_qubits']) for x in matched)} qubits", "results/optimality_check/matched_order.csv")
+    from analyse_fairness import BOOTSTRAP_RESAMPLES
+    say(DRAFT, f"with {BOOTSTRAP_RESAMPLES:,} resamples", "scripts/analyse_fairness.py")
+    from scripts.week3_common import device
+    say(DRAFT, f"a synthetic heavy-hex lattice with {device(4).n} qubits", "scripts/week3_common.py")
+
+
+NOT_A_RESULT = re.compile("|".join((
+    r"\[R\d+(?:, R\d+)*\]", r"\$[^$]*\$", r"\]\([^)]*\)", r"sections? \d+(?:\.\d+)?(?:(?: to |, | and )\d+(?:\.\d+)?)*", r"tag v0\.2-results", r"29 December 2026", r"QFT-\d+", r"#{2,3} \d(?:\.\d)?", r"each costs at least 1\b", r"T1 and T2", r"95%(?= (?:boot|inter))",      # references, formulas, names
+    r"β = (?:0|10)\b", r"5 trials, the setting of Qiskit's optimisation level 1", r"levels 2 and 3 use 20 trials", r"SABRE at 20 and 100 trials", r"ibm_\w+")))                                                             # settings: qiskit 2.6.1, preset_passmanagers/builtin_plugins.py
+
+
+def unsourced():
+    """The draft's sentences with a number, and the numbers in them that neither `draft` rebuilds nor NOT_A_RESULT explains."""
+    text, lines = document(DRAFT)
+    known = SPANS + [m.span() for m in NOT_A_RESULT.finditer(text)]
+    number_ = re.compile(r"(?<![\w.\-/#^{])[+\N{MINUS SIGN}]?\d+(?:,\d{3})*(?:\.\d+)?%?(?![\w])")
+    found = [(m, any(a <= m.start() and m.end() <= b for a, b in known)) for m in number_.finditer(text)]
+    ends = [m.end() for m in re.finditer(r"[.:?] (?=[^a-z])|\| (?=\|)", text)]
+    sentence = lambda i: sum(e <= i for e in ends)
+    return len({sentence(m.start()) for m, _ in found}), len(found), [(lines[m.start()], text[max(0, m.start() - 60):m.end() + 40]) for m, ok in found if not ok]
+
+
+CHECKS = (draft, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
 
 
 def uncovered(path):
@@ -683,6 +794,10 @@ def main():
             for i, done, line in lines:
                 if not done:
                     print(f"  {i}: {line[:200]}")
+    sentences, numbers, open_ = unsourced()
+    print(f"{DRAFT}: {numbers} numbers in {sentences} sentences or table rows checked, {len(open_)} UNSOURCED")
+    for line, text in open_:
+        print(f"  UNSOURCED, line {line}: ...{text}...")
     print(f"{len(PASSED)} statements match their source, {len(FAILED)} do not")
     return len(FAILED)
 

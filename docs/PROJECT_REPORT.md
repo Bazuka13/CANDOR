@@ -231,7 +231,7 @@ paper and is not relied on.
 **How CANDOR relates.** SABRE is the comparison, not an input. One consequence matters throughout:
 reverse traversal is a method for choosing a *good initial layout*, and the fair protocol here
 **removes that advantage deliberately** by giving SABRE CANDOR's layout. Section 6.3 explains why, and
-why default-settings SABRE is always reported too.
+why SABRE with its own layout is always reported too.
 
 ### 3.4 Itoko, Raymond, Imamichi and Matsuo — commutation, and the gap to CANDOR
 
@@ -550,13 +550,13 @@ been described.
 |---|---|---|
 | `A*-noise+comm` | CANDOR, β = 10, commutation on, 20,000-node budget | the proposed method |
 | `Qiskit-Sabre` | SABRE at **optimization level 0**, with **CANDOR's initial placement** | the fair comparison: same starting layout, routing pass only, no Qiskit optimization passes |
-| `Qiskit-Sabre-L1` | SABRE at level 1, Qiskit choosing its own layout | **how Qiskit is actually used by default.** A separate labelled column |
+| `Qiskit-Sabre-L1` | SABRE at level 1, Qiskit choosing its own layout | **SABRE with a layout of its own choice.** A separate labelled column. Corrected on 29 December 2026: the default of the pinned Qiskit 2.6.1 is level 2, with 20 trials instead of 5 (`DECISIONS.md` D-102) |
 | `Qiskit-Lookahead-L1` | LookaheadSwap at **level 1 only** | it does not terminate under the fair protocol — see below |
 
 Reporting both SABRE columns is mandatory, not optional: level 0 fixes the layout *and* disables
 Qiskit's cancellation and commutation passes, so the fair column alone cannot be read as "SABRE's
 routing quality". It also removes SABRE's reverse-traversal layout advantage (3.3), a real part of the
-published method. Where CANDOR is compared with default SABRE it loses on some circuits, and section 7
+published method. Where CANDOR is compared with SABRE at level 1 it loses on some circuits, and section 7
 says so.
 
 **LookaheadSwap** runs at level 1 only, completing 7 of 7 rows. At level 0 with CANDOR's layout it was
@@ -584,7 +584,7 @@ All **SIMULATION** on the synthetic 68-qubit device. No hardware.
 
 SWAPs inserted (`results/results.csv`):
 
-| Circuit | CANDOR | SABRE L0 (fair) | SABRE L1 (default) | CANDOR status |
+| Circuit | CANDOR | SABRE L0 (fair) | SABRE L1 (own layout) | CANDOR status |
 |---|---:|---:|---:|---|
 | qaoa_6 | **5** | 9 | 5 | completed A\* |
 | qft_6 | **9** | 13 | 9 | completed A\* |
@@ -864,7 +864,7 @@ is detectable, but one of about 1 SWAP cannot be excluded.
   ahead at equal time, and at 5 candidates each its lead is not resolved. t|ket⟩ has only a lookahead setting, and CANDOR is ahead of it at every effort.
 - **Placement.** SABRE's placement is better for both routers: it saves CANDOR 2.09 SWAPs and SABRE 3.63. It also takes away our average routing advantage, which shrinks by
   1.54 [+0.96, +2.11]. From SABRE's placement CANDOR still wins on QAOA (−1.26 [−1.70, −0.64]) and loses on random circuits (+0.80 [+0.37, +1.26]).
-  This confirms the earlier decomposition in one point: the placement is the largest part of the gap to default SABRE. It does not confirm its shares.
+  This confirms the earlier decomposition in one point: the placement is the largest part of the gap to SABRE at level 1. It does not confirm its shares.
 - **Predicted success points the other way.** Each from its own placement, CANDOR's is 0.1348 higher [+0.1093, +0.1597]. SABRE does not look at error rates.
 - **Error data.** A placement scored by expected fidelity, which is the idea of Sivarajah et al. [R28] and Murali et al. [R7], gains 0.1634 in predicted success from
   the error rates [+0.1498, +0.1768]. t|ket⟩'s own noise-aware placement gains 0.0685 [+0.0530, +0.0874]. The noise term in the routing cost gains 0.0203
@@ -980,7 +980,7 @@ as CX, RZ, CX (section 4.4).
 |---|---|---|
 | Three layout conditions, above | Changing the placement moves the comparison with SABRE by +1.69 [+1.25, +2.14] SWAPs, more than the lead itself | Simulation, 420 pairs |
 | Error rates at the placement and in the routing, above | The placement gains, the routing does not detectably | Simulation, 420 pairs, real calibrations |
-| Decomposition of the gap to default SABRE | Layout about 65%, optimisation passes 25%, SABRE's heuristic 10% (`results/sabre_matrix/SUMMARY.md`) | Simulation, 29 finished pairs |
+| Decomposition of the gap to SABRE at level 1 | Layout about 65%, optimisation passes 25%, SABRE's heuristic 10% (`results/sabre_matrix/SUMMARY.md`) | Simulation, 29 finished pairs |
 | The authors of t\|ket⟩ [R28] | Noise-aware placement helped on hardware. Scoring SWAPs by noise was tried and not kept, without published data | Published, qualitative |
 
 **All four agree on the order,** placement before routing. They do not agree on a size, because they measure different things: the first and third count SWAPs, the second and fourth are about noise. The 10% stands for SABRE's heuristic and not for routing in general.
@@ -1330,7 +1330,7 @@ reading.
 
 ## 12. What this project does not show
 
-- It does **not** show that CANDOR beats SABRE as Qiskit is normally used. Against default level-1
+- It does **not** show that CANDOR beats SABRE as Qiskit is normally used. Against level-1
   SABRE it loses on `rand_8` and `qaoa_10`, and on the 66-pair set it wins 6, ties 12 and loses 48.
 - It does **not** show that CANDOR beats SABRE when SABRE chooses its own placement: 10 wins, 10 ties
   and 9 losses on the pairs where the search completed. On the independent test set SABRE is ahead by 1.68 SWAPs [+0.90, +2.44] (section 7.12).

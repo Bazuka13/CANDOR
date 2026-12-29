@@ -391,7 +391,7 @@ No search has a time limit: the node budget is the only bound (`K-24`, `K-29`, b
 | StochasticSwap | ❌ | Removed in Qiskit 2.x; the pass does not exist (`K-8`) |
 | LookaheadSwap | ❌ | Run at **level 1 only** (`Qiskit-Lookahead-L1`; 7 of 7 rows completed in `results/results.csv`). At level 0 with CANDOR's layout it was tried on one circuit, qaoa_8, in two runs. Neither had a time limit configured. One run was stopped by hand after 90 s and the other, inside a full benchmark run, after more than 20 minutes; neither produced a result. The stopping point is a recorded condition of the measurement, not a crash. Neither run is in `results/` (`K-21`). |
 
-`Qiskit-Sabre-L1` below is SABRE as Qiskit runs it by **default** (level 1, Qiskit picks
+`Qiskit-Sabre-L1` below is SABRE as Qiskit runs it at **optimisation level 1** (5 trials; the default level is 2, with 20 trials; Qiskit picks
 its own layout). It is shown because `optimization_level=0` fixes the layout *and*
 disables Qiskit's optimization passes, so the fair column alone cannot be read as "SABRE
 routing quality". **Quote both columns** (`K-20`).
@@ -500,7 +500,7 @@ rows. Details are in [`docs/FALLBACK_ANALYSIS.md`](docs/FALLBACK_ANALYSIS.md), a
 
 ### SWAPs inserted (lower is better)
 
-| Circuit | Qubits | CANDOR status | **CANDOR** `A*-noise+comm` | SABRE (fair: L0, matched) | SABRE (default: L1, free) |
+| Circuit | Qubits | CANDOR status | **CANDOR** `A*-noise+comm` | SABRE (fair: L0, matched) | SABRE (L1, free) |
 |---|:---:|:---|:---:|:---:|:---:|
 | QAOA | 6 | completed A\* | **5** | 9 | 5 |
 | QFT | 6 | completed A\* | **9** | 13 | 9 |
@@ -581,7 +581,7 @@ explaining away.
 
 **Not supported — read these before quoting anything:**
 
-- **CANDOR does not beat SABRE at Qiskit's default settings.** Against `SABRE-L1` it ties
+- **CANDOR does not beat SABRE at Qiskit's level 1 with its own layout.** Against `SABRE-L1` it ties
   on QAOA-6 and QFT-6, wins on QAOA-8 and GHZ-8, and **loses on Random-8 (5 vs 3) and
   QAOA-10 (12 vs 11)**. Any claim of the form "beats SABRE" is unqualified and wrong.
 - **Depth is not a CANDOR win.** SABRE-L1 produces shallower circuits on QFT-6 (51 vs 72),
@@ -1108,7 +1108,7 @@ Each of these appeared in an earlier README, CV bullet, or both. All are withdra
 | **+12.7% ESP** (QAOA-8, 56.9% → 64.2%) | Mismatched layouts; the two ESP values were computed on differently sized devices under `region=True`. |
 | **+98% ESP** | **No results file ever contained this figure.** It was not reproducible from any CSV in the repository. Listed in `PROJECT_BRIEF.md` §9. |
 | **97.0% search pruning** | Compares the expansion count of BFS against that of A\*-noise+comm. That measures two different algorithms, not pruning within one. Listed in `PROJECT_BRIEF.md` §9. |
-| **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol CANDOR does *not* beat SABRE at Qiskit's default settings. Listed in `PROJECT_BRIEF.md` §9. |
+| **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol CANDOR does *not* beat SABRE at Qiskit's level 1 with its own layout. Listed in `PROJECT_BRIEF.md` §9. |
 | **"127Q IBM Eagle" hardware results** | **No hardware was ever used.** All figures are simulation on a synthetic heavy-hex device with generated coupler errors. Listed in `PROJECT_BRIEF.md` §9. |
 | **"Guarantees cost-minimal routing"** | A\* is least-cost only within the searched model (fixed placement, relaxed DAG, frontier-restricted action set). The restriction gap is measured on small devices only (0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits) and partially open for the 68-qubit device (`K-13`); fallback runs carry no guarantee. |
 | **"Sub-millisecond interactive visualization ... zero UI latency"** | No latency was ever measured. There is no benchmark, no results file, and no test for dashboard render time. The dashboard is also outside the research question (ground rule 4), so this will not be measured rather than measured later. |

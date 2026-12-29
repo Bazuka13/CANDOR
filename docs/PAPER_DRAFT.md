@@ -1,0 +1,232 @@
+# Paper draft
+
+**Status: draft of 29 December 2026 for the frozen configuration (tag `v0.2-results`). Everything is written except the hardware section, which is a placeholder.** Every number is rebuilt from a file in `results/` by `scripts/audit_claims.py`. References [R…] are the entries of [`REFERENCES.md`](REFERENCES.md).
+
+## Title options
+
+- **A.** *Where in a Quantum Compiler Does Calibration Data Pay? Measuring Placement against Routing*
+- **B.** *Place by Calibration, Route by Commutation: A Measurement Study of Qubit Mapping*
+- **C.** *Commutation in the Router, Calibration in the Placement: What Each Contributes to Qubit Mapping*
+
+Recommended: **A**. It asks the question and does not promise a result. B and C state a finding that so far rests on simulation, so they need the hardware section first.
+
+---
+
+## Abstract
+
+Quantum devices report error rates for every coupler, and compilers can use them in two places: when they choose the starting qubits (placement) and when they choose the SWAP gates that bring qubits together (routing). It is widely assumed that they belong in the routing cost. We measure both on the same circuits, with a search-based router, CANDOR, that can switch each use on and off. On two reported calibrations of IBM devices, placing qubits by expected fidelity raises simulated fidelity by +0.0351 [+0.0288, +0.0424]. Error rates in the routing cost change it by +0.0005 [−0.0011, +0.0019], which cannot be told from zero. What pays in the routing is commutation. Taking it away costs 2.81 SWAPs per circuit [2.06, 3.66], and 8.62 on QAOA [6.65, 10.89]. With it, and from the same starting placement, CANDOR adds 6.88 fewer SWAPs than Qiskit's SABRE on QAOA circuits [5.59, 8.21], also after the RZZ gates have been decomposed into CX, RZ, CX. This needs a router that recognises the decomposed block. With commutation rules for single gates only, 13% of the lead is left [2%, 24%]. The advantage does not extend to random circuits, where the two routers are level from CANDOR's placement and SABRE is ahead from its own. It also costs time: CANDOR needs @@RATIO@@ times SABRE's median routing time. All results are simulation, except those marked as hardware.
+
+---
+
+## 1. Introduction
+
+A quantum program assumes that any two qubits can interact. A superconducting chip allows it only between neighbours. A compiler therefore makes two decisions. **Placement** chooses which physical qubit holds each logical qubit at the start. **Routing** inserts SWAP gates so that every two-qubit gate acts on neighbours. Each SWAP costs three two-qubit gates, and two-qubit gates are a main source of error.
+
+Couplers on one chip are not equally good, and the vendor reports an error rate for each of them. This leads to the question of this paper:
+
+> **Given a chip's calibration data, where in the compiler is it worth using?**
+
+The data is widely assumed to belong in the routing: give each SWAP a price that depends on its coupler, and the router will avoid the bad ones. The idea is natural and has been published several times (section 2). What is usually reported is the gain of a whole compiler over another one. How much of that gain comes from the routing cost, how much from the placement, and how much from something that has nothing to do with calibration data, is harder to find.
+
+We measure these parts separately. We use one router and change one thing at a time, on circuits that were not used to choose its settings.
+
+- **In the routing, awareness of commuting gates pays and calibration data does not.** Knowing which gates may change order saves SWAPs. Pricing couplers by their error rate gives no gain in simulated fidelity that we can detect.
+- **In the placement, calibration data pays.**
+- **How the router detects commuting gates decides whether the gain survives.** A QAOA circuit usually reaches the router after its RZZ gates have been decomposed. Rules that look at one gate at a time lose most of the gain there. Rules that recognise the whole block keep it.
+
+**What we do not claim.** The search formulation, the log-fidelity cost, the A\* framework, block-level commutation and fidelity-aware placement are all prior art. The contribution is the measurement: which of them matters, by how much, and under which conditions it stops mattering.
+
+## 2. Related work
+
+**Search-based mapping.** Zulehner, Paler and Wille [R1] map circuits layer by layer with A\*. They discuss, and then replace, a simple heuristic: the largest distance minus one over the gates of a layer. Up to the constant price of a SWAP this is the same number as our heuristic, so ours is not new. TOQM by Zhang et al. [R6] is an exact A\* mapper with an admissible bound: the maximum over the remaining gates of the earliest time each can finish. Its shape is close to ours, but its objective is the total execution time in cycles and not the number of SWAPs, so its optimum and ours are different things. MQT QMAP [R15] ships both an A\* mapper and an exact mapper [R16]. We use the exact one as an independent reference for our search (section 3.3).
+
+**Commutation.** Itoko et al. [R2, R3] relax the order of gates by commutation rules and search over pairs of a mapping and a set of finished gates. We use their formulation. They also offer Bridge gates, which we do not have. Shi et al. [R48] detect commuting blocks of CNOT, RZ, CNOT and reorder them as units. Our block detection follows that idea.
+
+**Calibration data.** Tannu and Qureshi [R12] showed early that couplers differ enough to matter and proposed policies for allocating and moving qubits. Murali et al. [R7] choose mappings by a weighted sum of logarithms of reliabilities. Our predicted fidelity belongs to the same family. Their later work [R8] uses a similar objective to schedule gates under crosstalk, which is a different decision. QSteed [R10] replaces the distance matrix in SABRE's cost by a matrix of path fidelities. It is the closest relative of our routing cost. Ferrari and Amoretti [R11] propose a noise-adaptive strategy for heavy-hexagon devices and evaluate it on application-motivated benchmarks. Nation and Treinish [R13] use calibration data after routing: they move the finished circuit to a better set of qubits of the same shape. That is a placement decision, and their gain fits our finding. Pati and Simmhan [R14] attribute the loss of fidelity in three compilers to high-level decomposition, basis translation and routing, and find that the dominant phase depends on the class of circuit. Their question is close to ours, but it is about where fidelity is lost. Ours is about where calibration data brings some of it back, and we answer it by switching one use of the data on and off inside one compiler.
+
+**t|ket⟩.** Sivarajah et al. [R28] report both halves of our question. Their noise-aware placement improved results on a device. In section 7 of the same paper they say that they also tried to choose SWAPs by estimated fidelity, and that plain minimisation of SWAPs generally did better. They give no data for the second statement. We provide a measurement of it, for our own cost and router.
+
+**Heuristic and learned routers.** SABRE [R4] is the standard heuristic router. LightSABRE [R5] is its successor and is what Qiskit runs today, so every SABRE result in this paper is LightSABRE. Sinha et al. [R30] route with a graph neural network and Monte Carlo tree search. Their router is called QRoute. This project once used the same name, and was renamed CANDOR for that reason.
+
+## 3. Method
+
+### 3.1 The router
+
+A state is a mapping of logical to physical qubits together with the set of gates already done. One step applies a SWAP on a coupler. After each step every gate that is ready and whose qubits are neighbours is executed at no cost. The search is A\*: it expands the state with the lowest sum of the cost so far and a lower bound on the cost to come. Only SWAPs that touch a qubit of a waiting gate are considered.
+
+**Cost.** A SWAP on the coupler $(u,v)$ costs $1 + \beta\,\varepsilon(u,v)$, where $\varepsilon$ is the reported two-qubit error rate and β = 10. With β = 0 the router counts SWAPs. This is the switch for calibration data in the routing.
+
+**Heuristic.** The lower bound is the largest value of distance minus one over the gates that are ready.
+
+**Why the bound is admissible.** One SWAP changes the distance between two qubits by at most one. A gate at distance $d$ therefore needs at least $d-1$ SWAPs, and each costs at least 1 because error rates are not negative. The maximum over gates is used and not the sum, because one SWAP can help several gates. When the search finishes with all SWAPs allowed, the route has the lowest cost **within the model:** fixed starting placement, the commutation-relaxed gate order, and SWAPs as the only action. In the experiments the SWAPs are restricted as described above, so the guarantee is relative to that smaller set.
+
+**When the search does not finish.** The budget is 20,000 expanded states and there is no time limit. When it is used up, the router takes the 100 open states with the most two-qubit gates done, completes each of them with a greedy rule, and keeps the cheapest route. This policy was the best of five that were fixed before the comparison, on development circuits. Such a route has no guarantee, and we report how often it happens.
+
+### 3.2 Finding gates that commute
+
+Commuting gates need no fixed order, and a router that knows this can execute whichever is already possible.
+
+- **Gate-level detection** compares single gates: two gates that are diagonal in Z commute, a CX commutes with a Z rotation on its control and an X rotation on its target, and so on. The rules are sufficient and not complete.
+- **Block-level detection** first looks for CX, a diagonal gate on the target, CX on the same two qubits. Together they are one diagonal two-qubit gate, and the gate-level rules then apply to it. When the block is executed its original gates are written out again.
+
+The difference matters because an RZZ gate and its decomposition CX, RZ, CX are the same operation. Gate-level detection sees that two RZZ gates commute. After decomposition it sees CX gates, which do not commute when the target of one is the control of the other. Block detection is on in the frozen configuration.
+
+### 3.3 Placement, checks and reference
+
+**Placement.** The router's own placement is greedy: it puts qubits that interact often on neighbouring sites, and it is what "CANDOR's placement" means below. The *scored placement* builds one greedy candidate from every device qubit and keeps the one with the highest expected fidelity. It can be scored with or without error rates, which is the switch for calibration data in the placement. **It is an experimental condition and not part of the frozen router,** and the idea is that of [R7] and [R28].
+
+**Checks.** Every route passes a check that all two-qubit gates act on neighbours, and a check that the routed circuit has the same unitary as the original. Qiskit's and t|ket⟩'s routes pass the same checks.
+
+**Exact reference.** With β = 0, all SWAPs allowed and the same rule for the gate order, the search agreed with an exact solver on 90 of 90 comparisons with 5 to 7 qubits. This tests the search. It says nothing about larger circuits or about the cost.
+
+### 3.4 A fair comparison
+
+Comparisons between routers are easily decided by something other than routing. We fixed these rules:
+
+- **The same starting placement.** The main comparison gives SABRE and t|ket⟩ CANDOR's placement. Because this takes away one of SABRE's strengths, we also report both routers from SABRE's placement and each from its own.
+- **The same effort.** The main comparison runs SABRE with its `decay` heuristic and 5 trials, the setting of Qiskit's optimisation level 1, and t|ket⟩ with its default lookahead. Qiskit's levels 2 and 3 use 20 trials, so section 4.5 also reports SABRE at 20 and 100 trials, at equal time, and at an equal number of candidates.
+- **Circuits that were not used for tuning.** The independent test set has 60 QAOA and 150 random circuits with 6 to 10 qubits, on two synthetic calibrations, which makes 420 pairs of circuit and calibration. No circuit repeats an earlier one, also not with renamed qubits. The set was run once with a plan written in advance.
+- **Families without a seed are kept apart.** QFT and GHZ circuits have only one instance per size and cannot be held out.
+- **Intervals.** All intervals are 95% bootstrap intervals over circuits or over groups of circuits that share a problem, whichever is wider, with 2,000 resamples.
+
+The device is a synthetic heavy-hex lattice with 68 qubits. For the calibration question we use snapshots of `ibm_fez` and `ibm_kingston` with the same circuits. SWAP differences are CANDOR minus the other router, so a negative number means that CANDOR adds fewer.
+
+**Two measures of quality.** ESP is the product of the success probabilities of all two-qubit gates. Simulated fidelity comes from an exact density-matrix simulation with gate errors, T1 and T2. ESP is quick and too optimistic ([`ESP_VALIDATION.md`](ESP_VALIDATION.md), section 5), so the calibration result rests on simulated fidelity.
+
+## 4. Results
+
+**Everything in sections 4.1 to 4.6 is simulation.**
+
+### 4.1 The way a gate is written decides whether the gain survives
+
+| Circuits | Detection | QAOA, against SABRE | Random | QAOA and random | QAOA, against t\|ket⟩ |
+|---|---|---:|---:|---:|---:|
+| RZZ as one gate | Gate-level | −6.87 [−8.18, −5.60] | +0.43 [+0.03, +0.86] | −1.66 [−2.33, −1.00] | −8.64 [−10.34, −6.99] |
+| RZZ as CX, RZ, CX | Gate-level | −0.89 [−1.54, −0.17] | +0.43 [+0.01, +0.89] | +0.05 [−0.34, +0.46] | −2.63 [−3.41, −1.93] |
+| RZZ as CX, RZ, CX | **Blocks** (default) | −6.88 [−8.21, −5.59] | +0.00 [−0.35, +0.38] | −1.96 [−2.61, −1.35] | −8.62 [−10.34, −6.97] |
+
+*Added SWAPs per circuit from CANDOR's placement, with 95% intervals.*
+
+- **With RZZ as one gate** CANDOR adds 6.87 fewer SWAPs than SABRE on QAOA.
+- **After decomposition, gate-level detection keeps 13% of that lead** [2%, 24%].
+- **Block detection restores it.**
+- **On random circuits there is no lead in any row.** With block detection the two routers are level.
+
+### 4.2 Commutation is what makes the router competitive
+
+The same router with the gates in strict program order (gate-level detection, RZZ as one gate):
+
+| Rows | CANDOR minus SABRE | The same without commutation |
+|---|---:|---:|
+| All pairs | −1.66 [−2.33, −1.00] | +1.15 [+0.72, +1.63] |
+| QAOA | −6.87 [−8.18, −5.60] | +1.75 [+0.72, +2.88] |
+| Random | +0.43 [+0.03, +0.86] | +0.91 [+0.49, +1.39] |
+| Random, 10 qubits | +2.75 [+1.38, +4.15] | +3.55 [+2.05, +5.12] |
+
+Removing commutation costs 2.81 SWAPs per circuit [2.06, 3.66] and 8.62 on QAOA [6.65, 10.89]. On random circuits it costs 0.49 [0.31, 0.67]. Without it, CANDOR is behind SABRE in every row. The A\* search and the noise-weighted cost alone give no lead.
+
+### 4.3 Calibration data: placement against routing
+
+Each row changes one thing and keeps the circuits, 210 of them on the calibrations of two devices:
+
+| Gain | Device | Pairs | Predicted success (ESP) | Simulated fidelity | Added SWAPs |
+|---|---:|---:|---:|---:|---:|
+| Placement: scored by fidelity − greedy placement in use | Both | 420 | +0.0359 [+0.0296, +0.0432] | +0.0351 [+0.0288, +0.0424] | −0.40 [−0.68, −0.14] |
+| Placement: scored with − without error rates | Both | 420 | +0.0535 [+0.0451, +0.0632] | +0.0484 [+0.0406, +0.0571] | +0.30 [+0.08, +0.52] |
+| Routing: β = 10 − β = 0 | Both | 420 | +0.0015 [+0.0006, +0.0025] | +0.0005 [−0.0011, +0.0019] | +0.12 [+0.05, +0.21] |
+
+- **In the placement** the gain is clear in both measures. The first row also changes how the placement is built. The second row isolates the error rates: the same candidates, scored with and without them.
+- **In the routing cost** the gain in simulated fidelity cannot be told from zero, although the data would have shown a gain of the size seen in the placement. ESP does report a small gain, but this is the one comparison in which ESP fails its check against simulation.
+- **The ratio** of the first to the last row is 23.7 [14.2, 62.7] in ESP. In simulated fidelity no ratio can be given, because the smaller effect may be zero. The larger one is at least 18 times as large.
+
+These runs use gate-level detection with RZZ as one gate.
+
+### 4.4 Who is ahead depends on the starting placement
+
+With block detection, on the decomposed circuits:
+
+| Starting placement | Circuits | RZZ as CX, RZ, CX, blocks found |
+|---|---|---:|
+| Both from CANDOR's | QAOA | −6.88 [−8.21, −5.59] |
+| Both from CANDOR's | Random | +0.00 [−0.35, +0.38] |
+| Both from SABRE's | QAOA | −2.09 [−2.88, −1.42] |
+| Both from SABRE's | Random | +0.70 [+0.34, +1.12] |
+| Each from its own | QAOA | −3.20 [−4.21, −2.33] |
+| Each from its own | Random | +3.47 [+2.78, +4.20] |
+
+- **On QAOA the lead holds in all three conditions,** but from SABRE's placement it shrinks from 6.88 to 2.09 SWAPs. Most of it depends on the starting placement.
+- **On random circuits CANDOR is level at best.** It loses from SABRE's placement and loses more when each router uses its own.
+
+### 4.5 The same time and the same number of candidates
+
+At equal time SABRE and t|ket⟩ get, on each circuit, as long as CANDOR took. Decomposed circuits, block detection:
+
+| CANDOR against | QAOA | Random | QAOA and random |
+|---|---:|---:|---:|
+| SABRE, same time per pair | −6.28 [−7.44, −5.17] | +0.24 [−0.14, +0.65] | −1.62 [−2.26, −1.02] |
+| t\|ket⟩, same time per pair | −8.32 [−10.01, −6.72] | −1.13 [−1.46, −0.80] | −3.19 [−3.90, −2.52] |
+
+The QAOA lead over SABRE is 6.28 SWAPs instead of 6.88. On random circuits no difference can be detected.
+
+The number of candidates was varied with gate-level detection and RZZ as one gate:
+
+| CANDOR minus SABRE | QAOA | Random | QAOA and random |
+|---|---:|---:|---:|
+| CANDOR completes up to 100 routes, SABRE 5 trials (main comparison) | −6.87 [−8.18, −5.60] | +0.43 [+0.03, +0.86] | −1.66 [−2.33, −1.00] |
+| CANDOR completes up to 100 routes, SABRE 20 trials | −6.53 [−7.76, −5.35] | +0.66 [+0.20, +1.15] | −1.40 [−2.07, −0.74] |
+| CANDOR completes up to 100 routes, SABRE 100 trials | −6.38 [−7.58, −5.22] | +0.72 [+0.25, +1.23] | −1.31 [−1.97, −0.67] |
+| Equal candidates: 5 and 5 | −6.21 [−7.37, −5.07] | +1.22 [+0.64, +1.84] | −0.90 [−1.62, −0.18] |
+
+The QAOA lead is not a product of the effort setting. The average over all pairs is, in part: it falls from 1.66 to 0.90 at equal candidates.
+
+### 4.6 An independent check of block detection
+
+Block detection was written after the test in section 4.1 had exposed the problem. We therefore drew 20 new QAOA graphs that match no graph used before, on two new calibrations, and ran them once.
+
+| 20 new graphs, 40 pairs, decomposed | CANDOR minus SABRE | Share of the one-gate lead kept |
+|---|---:|---:|
+| Block detection | −10.28 [−12.22, −8.30] | 100% [100%, 101%] |
+| Gate-level detection | −0.80 [−1.73, +0.25] | 8% [−2%, 18%] |
+
+The recovery holds on circuits that had no part in finding the problem.
+
+### 4.7 Hardware
+
+> **PLACEHOLDER. NOT WRITTEN YET. No hardware number may be added here before all three jobs of the pre-registered series are finished and analysed.**
+>
+> Plan: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md). The series tests the placement result on `ibm_fez`: the greedy against the scored placement, with the same router and the same circuits, both versions next to each other in one job. To be filled in: the measured difference in Hellinger fidelity with its interval, the result of the pre-registered decision rule, and what the model predicted.
+
+## 5. Limitations
+
+**Where CANDOR loses.**
+
+- **QFT.** From CANDOR's placement QFT-9 needs 0.50 and QFT-10 needs 9.50 more SWAPs than SABRE. From SABRE's placement QFT-10 loses by 45.50. QFT and GHZ have one instance per size, so they cannot be held out, and there are two pairs per size. These are examples and not averages.
+- **Random circuits** are level at best. With 10 qubits CANDOR adds 1.65 more SWAPs [0.47, 2.78] from its own placement, and over all sizes 3.47 more [2.78, 4.20] when each router starts from its own.
+
+**What the search does not guarantee.** On 183 of the 420 pairs (44%) the search used up its budget. Those routes come from the greedy completion and carry no optimality guarantee. Where the search finishes, the guarantee is relative to the fixed placement, the relaxed gate order and the restricted SWAPs.
+
+**Time.** @@TIME-LIMITS@@
+
+**Predicted success is too optimistic.** ESP lies above the simulated fidelity in 94% of the cases, by 0.160 on average. It ranks routes at a correlation of 0.94. Our comparative claims rest on the ranking and not on absolute values. The gain from the routing cost is the exception: ESP reports a gain there that the simulation does not confirm, so we use simulated fidelity.
+
+**How much larger the placement gain is, is uncertain.** The ratio of 23.7 [14.2, 62.7] on the two device calibrations cannot be distinguished from the 13.8 [9.9, 21.3] on synthetic ones. The size of the placement gain also changes from day to day. On eight daily calibrations it was between +0.0095 and +0.1080 in ESP on `ibm_fez`, and between +0.0020 and +0.0071 on `ibm_kingston`.
+
+**One routing cost was tested.** The result holds for this form of cost at β = 10 inside this router. It does not show that no use of calibration data in routing can help.
+
+**Only one decomposition is recognised.** Block detection finds CX, RZ, CX. An RZZ gate written in another way, for example after translation to the native gates of the device, is still missed.
+
+**The order of events.** Block detection was added after the decomposition test had exposed the limit of gate-level detection. It was then validated on the same set that had exposed it. The 20 new graphs of section 4.6 are the only independent check.
+
+**Mixed configurations.** The ablation of section 4.2, the calibration results of section 4.3 and the comparison at equal candidates were made with gate-level detection and RZZ as one gate. For QAOA in that form both detections give identical routes, which we checked on all 120 pairs. For random circuits they do not.
+
+**Scope.** Circuits have at most 10 qubits. All devices are of one family, heavy-hex, with synthetic calibrations or stored snapshots. Two devices of one type are not a sample of devices. Everything is simulation, except where hardware results are reported.
+
+## 6. Conclusion
+
+Calibration data belongs in the placement. In our router it brought no detectable gain in the routing cost. What makes the routing competitive is awareness of commuting gates, and the granularity at which they are detected decides whether that survives a normal compilation pipeline. The gain is specific: it appears on QAOA circuits, it does not appear on random circuits, it shrinks when the starting placement is SABRE's, and it costs far more time than SABRE needs. These statements come from simulation. The hardware series tests the placement part.
+
+## Use of AI tools
+
+The research question, the router design, the experimental design and the claims in this work are the author's own. Claude Code was used as a development tool for implementing and refactoring the routing package, authoring the test suite, writing the benchmark, scaling, structure and comparison harnesses, scheduling and scoring the IBM Quantum hardware runs, building the reproduction pipeline, and drafting the documentation — including the project report, the issue and decision logs, and the README. All generated output was reviewed, tested and verified by the author, who takes full responsibility for the correctness and originality of this work.
+
+> **Note for the author, to be removed.** The paragraph is copied from [`DISCLOSURE.md`](DISCLOSURE.md). It does not say that this paper draft was written with Claude Code as well. It was, so the paragraph needs that addition before submission, and its last sentence becomes true for this text only after you have reviewed it.
