@@ -1125,3 +1125,5 @@ How a gain below the prediction is read is fixed in advance. Nothing was submitt
 - No outside constraint forces the jobs apart. The owner can still choose one sitting; the script's guard of one job per date would then have to be changed first (`docs/HARDWARE_PREREG_V3.md`, section 22).
 
 **D-97. The slowed-down timing run was repeated, and both runs are kept (29 Dec 2026).** The machine slowed CANDOR's search down in the first equal-time run on decomposed circuits. The decision to repeat it was committed before any comparison was read. The repeat was slowed down as well. Every SWAP count is the same in both runs (`docs/DECOMPOSED_RZZ.md`, section 11.4).
+
+**D-98. Three hardware jobs on three days: confirmed by the owner (29 Dec 2026).** This settles the question of D-96. One job per calendar day, on consecutive days as far as the queue allows. The guard in `scripts/hw3_run.py` stays as it is. This is a decision on the schedule only: each job still needs its own approval, after the freeze tag exists.

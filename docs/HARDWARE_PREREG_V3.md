@@ -516,3 +516,5 @@ fell by different amounts inside one job (section 21.3). One sitting would not h
 - **One sitting would be better** if the device could be used only once, or if the last job would miss the deadline of 15 January 2027. If a day is lost, the run ends with the jobs it has; section 4 allows an analysis on two.
 
 **The rule is therefore unchanged:** one job per calendar day, on consecutive days as far as the queue allows. `scripts/hw3_run.py` refuses a second job on the same date.
+
+**Decided by the owner on 29 December 2026, before anything was submitted: three days** (`DECISIONS.md` D-98). This approves the schedule and no job.
