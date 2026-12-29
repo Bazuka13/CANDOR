@@ -517,16 +517,17 @@ calibration timestamps.
 Quality Constraints: What Capacity-Based Placement Misses, and What Transpilation Cost Structure Implies
 for Cross-Backend Reuse.* IEEE Access 14, 182884–182896 (2026).
 [DOI 10.1109/ACCESS.2026.3753429](https://doi.org/10.1109/ACCESS.2026.3753429).
-**Status: NUMBERS UNVERIFIED** [api 2026-12-27]. Flags: FULL TEXT NOT OBTAINED. The abstract (OpenAlex) says that
-density-matrix simulation of 1,056 small routed instances finds the register-wide ESP optimistic in 58% of them, and the
-per-qubit form never optimistic under Pauli noise. The figures "57.7%" and "up to 0.21", and the two formulas used in
-`docs/ESP_VALIDATION.md`, come from the owner and are not in the abstract.
+**Status: VERIFIED** [api 2026-12-28: Crossref]. Flags: OWNER-READ (in full, 28 December 2026). Open access, CC BY.
+Eq. 1, register-wide: ESP1 = G · exp(−D/T2). Eq. 2, per qubit: ESP2 = G · [(1 + exp(−D/T2))/2]^n. G is the product of the gate
+fidelities, D the circuit duration, n the register size. On 1,056 routed instances the register-wide form is optimistic in 57.7%, by up
+to 0.21, and the per-qubit form never under Pauli noise. The formulas and these figures were confirmed by the owner from the full text;
+the abstract alone says 58%.
 
 **[R48] Shi, Y., Leung, N., Gokhale, P., Rossi, Z., Schuster, D. I., Hoffmann, H., & Chong, F. T.** *Optimized Compilation of
 Aggregated Instructions for Realistic Quantum Computers.* ASPLOS 2019.
 [DOI 10.1145/3297858.3304018](https://doi.org/10.1145/3297858.3304018), [arXiv:1902.01474](https://arxiv.org/abs/1902.01474).
 **Status: VERIFIED** [arXiv page and HTML, 2026-12-28]. Detects commuting CNOT-Rz-CNOT blocks and uses them to reorder the gate
-dependence graph. The block detection in `candor/circuit.py` (`merge_zz_blocks`, off by default) follows this idea and is not new.
+dependence graph. The block detection in `candor/circuit.py` (`merge_zz_blocks`, on by default since 28 December 2026) follows this idea and is not new.
 
 ---
 
@@ -564,15 +565,15 @@ tracing the name in [R45], which turned out to be unrelated. Not cited elsewhere
 
 | Primary status | Entries |
 |---|---|
-| VERIFIED | 36 |
-| NUMBERS UNVERIFIED | 12 |
+| VERIFIED | 37 |
+| NUMBERS UNVERIFIED | 11 |
 | IDENTIFIERS UNCONFIRMED | 0 |
 | **Total** | **48** |
 
 `tests/test_references.py` checks that every entry has exactly one primary status and that this table
 matches. The 24 December table summed to 75 across 46 entries, because it counted several labels per
 entry. NOT OBTAINED describes what was read rather than whether the record is right, so it is now a flag;
-37 entries carry it.
+36 entries carry it.
 
 **Identifier audit, 25 December 2026.** All 37 identifiers in the 24 December version (22 arXiv, 15 DOI)
 were looked up again. Each resolved to the work it is printed with, so **none was downgraded**. The 13
@@ -580,8 +581,8 @@ works that had no confirmed record, [R9], [R14], [R23], [R25], [R26], [R27], [R3
 now have one, found by title or author search.
 
 **Before submission:** the NUMBERS UNVERIFIED entries whose claims the README or report repeats are
-[R1], [R3], [R4], [R12], [R30], [R31], [R35], [R36], [R37] and [R47]. [R6] left this list on 25 December 2026,
-when the owner read it in full.
+[R1], [R3], [R4], [R12], [R30], [R31], [R35], [R36] and [R37]. [R6] left this list on 25 December 2026, and [R47] on 28 December 2026,
+when the owner had read them in full.
 
 ## 8. Rule for adding an entry
 

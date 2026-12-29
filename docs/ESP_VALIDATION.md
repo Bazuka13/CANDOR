@@ -20,7 +20,8 @@ With e the error rate of the coupler a gate uses, D the duration of the routed c
 | (b) register-wide | G · exp(−D/T2) | Alahamade [R47], as given by the owner |
 | (c) per qubit | G · [(1 + exp(−D/T2))/2]^n | Alahamade [R47], as given by the owner |
 
-**Status of the source.** The record and the abstract were checked: density-matrix simulation of 1,056 routed instances, with the register-wide form optimistic in 58%
+**Status of the source, 28 December 2026: verified.** The owner has read the full text (open access, CC BY) and confirms both formulas: Eq. 1 is the register-wide form, ESP1 = G · exp(−D/T2), and Eq. 2 the per-qubit form, ESP2 = G · [(1 + exp(−D/T2))/2]^n. G is the product of the gate
+fidelities, D the circuit duration and n the register size. *The status as it was before the run, unchanged:* The record and the abstract were checked: density-matrix simulation of 1,056 routed instances, with the register-wide form optimistic in 58%
 of them and the per-qubit form never optimistic under Pauli noise. The full text could not be opened from here. The two formulas, and the figures "57.7%" and
 "up to 0.21", come from the owner and were not checked.
 
@@ -103,7 +104,9 @@ The differences are smaller in the simulation than in ESP, also where the sign h
 
 - **Adding decoherence helps the bias, and changes the ranking little.** The register-wide form (b) is still optimistic in 90.2% of the instances. The per-qubit form (c) is the closest.
 - **Form (c) is not free of optimism here.** Under Pauli noise it is optimistic in 20.0% of the instances with Eagle times, and in 97.5% of the QAOA instances. The abstract of [R47] reports none under
-  Pauli noise. The setting is not the same (noise model, reference fidelity, circuits), and the full text could not be read, so this is a difference and not a contradiction.
+  Pauli noise. The setting is not the same (noise model, reference fidelity, circuits), and the full text could not be read, so this is a difference and not a contradiction. *(28 December 2026: the owner has read it since, see section 2.)*
+- **Next to the published figures (added 28 December 2026).** Alahamade [R47] reports the register-wide form optimistic in 57.7% of the instances, by up to 0.21, and the per-qubit form never optimistic under Pauli noise. Our ESP has no decoherence term and is optimistic in 94.0% of the instances, by 0.160 on average,
+  with a rank correlation of 0.94. **Our comparisons rest on that ranking, not on the absolute values.**
 - **Against the Hellinger fidelity the ranking is weaker** (0.770 for our ESP under the primary noise). A hardware run measures Hellinger fidelity, so a predicted gain in ESP carries over to it only loosely.
 
 ## 8. The comparisons of this project
