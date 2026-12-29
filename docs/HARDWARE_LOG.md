@@ -473,3 +473,34 @@ that a later reader does not mistake them for an error in the noise model.
 
 **Added on 27 December 2026.** The ESP values in this document were later checked against density-matrix simulation. ESP is too optimistic, it ranks circuits correctly, and it overstates the gain from error rates in
 the routing cost (β). See [`ESP_VALIDATION.md`](ESP_VALIDATION.md). Nothing above was changed.
+
+---
+
+## Series 3, job 1 of 3: `dcpn19pfk25c73816kh0` (HARDWARE; counts checked, not scored yet)
+
+Plan: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), sections 10 to 20. Approved by the owner on 29 December 2026 for this job only.
+
+| Field | Value | Source |
+|---|---|---|
+| **Job ID** | `dcpn19pfk25c73816kh0` | `results/hardware_v3/jobs.jsonl` |
+| **Device** | `ibm_fez` | `jobs.jsonl`; IBM job record |
+| **Submitted** | 29 December 2026, 08:34:47 UTC (14:04:47 IST) | IBM job record |
+| **Ran** | 08:34:49 to 08:35:38 UTC | IBM job record |
+| **Calibration at submission** | 29 December 2026, 12:55:28 IST | `jobs.jsonl` |
+| **Circuits and shots** | 36 pubs, 4,000 shots each: 18 QAOA circuits, each from the greedy and the scored placement | `jobs.jsonl` |
+| **Pairs** | 18 of 18 adjacent in the job. The greedy version runs first in 12 | `jobs.jsonl` |
+| **Couplers left out** | 32-33, 71-72, 72-73 | `jobs.jsonl` |
+| **Quantum time used** | 41 seconds, estimated 45 | IBM job record |
+| **Code** | commit `c86b367`, tag `v0.2-results` | `jobs.jsonl` |
+
+**Checks of the counts** (`scripts/hw3_check.py`), all passed:
+
+| Check | Result |
+|---|---|
+| Counts returned | 36 pubs, 144,000 shots |
+| Collapsed outputs | None. The all-zero outcome has at most 0.70% of the shots of a circuit, any single outcome at most 1.50%. The limit is 50% |
+| Router identity | 36 of 36 executed circuits match the planned circuit and placement, by gate counts, depth, measured qubits and couplers |
+| Bit order | Each bit reads the planned qubit in 36 of 36. The counts agree better with the ideal output in the recorded order than in the reversed one, in 36 of 36 |
+| Output without noise | The executed circuit gives the ideal output in 36 of 36 |
+
+**No fidelity has been computed.** The series is analysed after all jobs have run. Until then the decision about the next job cannot depend on a result.

@@ -1130,3 +1130,11 @@ How a gain below the prediction is read is fixed in advance. Nothing was submitt
 
 **D-99. The freeze is set today, not on 4 January (29 Dec 2026).** Decided by the owner. Tag `v0.2-results` on `experiments`, with the configuration of `docs/FREEZE_v0.2.md`: block detection on, hop heuristic, best-finish hand-over with k = 100, β = 10, 20,000 states, greedy placement. From here on `candor/` does not change until the hardware series is done;
 `scripts/hw3_run.py` refuses to send a job otherwise.
+
+**D-100. Hardware job 1 of 3 was sent (29 Dec 2026).** Approved by the owner for this job only. `dcpn19pfk25c73816kh0` on `ibm_fez`, 36 pubs, 18 adjacent pairs. The counts passed every check (`docs/HARDWARE_LOG.md`). They were checked with a new script, `scripts/hw3_check.py`, that computes no fidelity, so the
+decision about job 2 cannot depend on the result of job 1.
+
+**D-101. `docs/PAPER_DRAFT.md` is a third place for the AI disclosure (29 Dec 2026).** D-43 named two, `DISCLOSURE.md` and the README. The owner asked for the paragraph in the paper. It is copied word for word. It does not mention that the paper draft was written with Claude Code as well, and a note in the draft says so. The wording is the owner's decision.
+
+**D-102. Qiskit's default is optimisation level 2, not level 1 (29 Dec 2026).** Found while writing the paper. In the pinned Qiskit 2.6.1 `transpile` uses level 2 when no level is given, and level 2 runs SABRE with 20 trials. Several documents called level 1, with 5 trials, the default. The labels are corrected and no number changes: the rows really were run at level 1. Against 20 trials
+CANDOR's lead is −1.40 [−2.07, −0.74] over all pairs and −6.53 [−7.76, −5.35] on QAOA, with gate-level detection (`results/fairness/independent_comparisons.csv`).
