@@ -470,3 +470,49 @@ Three explanations are possible, and each leaves a different trace:
 - **The ratio of the shares is 1 within its interval,** as it should be when the model treats both placements alike. Row 4 depends on this ratio only.
 
 **The work stops here.** The next step is the owner's: the tag, the plan on the live calibration, then one approval per job (section 20).
+
+---
+
+## 22. The frozen router with block detection, and when the three jobs run (added 28 December 2026, before anything was submitted)
+
+Sections 10 to 21 are unchanged. **Nothing has been sent to IBM.**
+
+### 22.1 What the new default changes here
+
+Block detection is part of the frozen configuration since 28 December 2026 (`DECISIONS.md` D-95). It can change a route only if the circuit contains a CX, RZ, CX block.
+
+**It changes nothing in this run.** `circuits.json` was generated again and is the same file. None of the 599 QAOA candidates contains such a block. The dry run was repeated once with the new configuration, on the simulator of `ibm_fez`:
+
+| Check | Result |
+|---|---|
+| Pairs whose two placements are in the same job, next to each other in the pub list | **54 of 54** (18 a day) |
+| Different circuits | 54 |
+| Plans, executed circuits and simulated counts against section 21.6 | The same, to the last shot. Only the time, the commit and the recorded configuration differ |
+| Scored minus greedy placement, Hellinger fidelity | +0.0118 [+0.0093, +0.0142], as before. **Simulation,** not evidence for the placement |
+
+The run therefore says nothing about block detection. It compares two placements, not two routers.
+
+### 22.2 One sitting or three days?
+
+**Question (owner, 28 December 2026).** The rule "one job per day" comes from the first design, which repeated the same circuits on three calibrations. The final design measures 54 different circuits once. Does spreading the jobs only add drift?
+
+**Answer: the three jobs stay on three separate calibrations, on consecutive days. No outside constraint forces them apart. It is a choice, and the numbers favour it slightly.**
+
+**Drift between jobs is not what drives the 22% worst case.** The scatter used in the power calculation is that of the *difference* inside a pair. Both placements of a circuit run in one job, so a change that hits both cancels, whether the jobs are a minute or a day apart. The 22% comes from a single circuit, `rand_7_s1006`, whose two versions
+fell by different amounts inside one job (section 21.3). One sitting would not have prevented it. Each day's circuits are also planned on that day's calibration, so spreading does not make a plan stale.
+
+**What differs between the two schedules is the share of the prediction that a calibration keeps.** On five days on record it was 104%, 81%, 66%, 90% and 52% (`ibm_fez`, section 14). One sitting draws this share once for all 54 circuits. Three days draw it three times. `scripts/hw3_schedule.py` simulates both 20,000 times (`results/hardware_v3/schedule.json`):
+
+| Hellinger fidelity, 54 circuits | One sitting | Three days |
+|---|---:|---:|
+| Power, scatter as on the earlier hardware days without the collapsed circuit | 92% | **95%** |
+| Middle 95% of the measured gain | +0.0030 to +0.0149 | +0.0038 to +0.0139 |
+| Chance to measure less than half of the prediction | 16% | 11% |
+| Power, scatter as on day 3 (worst case) | 21% | 21% |
+
+- **The difference is small,** and it rests on five days. In the worst case there is none.
+- **Enough circuits.** One sitting needs 54 circuits with a clear predicted gain on one calibration, a day needs 18. On eight days between 4 and 15 of the 59 test-set circuits qualified. Scaled to the 599 candidates that is 41 to 152, and on 2 of the 8 days fewer than 54. All days leave more than 18.
+- **What the result can say.** All circuits of one calibration share a few couplers (section 19), and the interval over circuits does not show that. One sitting could not tell a general gain from one bad coupler on that day. Three days give three means that can be compared.
+- **One sitting would be better** if the device could be used only once, or if the last job would miss the deadline of 15 January 2027. If a day is lost, the run ends with the jobs it has; section 4 allows an analysis on two.
+
+**The rule is therefore unchanged:** one job per calendar day, on consecutive days as far as the queue allows. `scripts/hw3_run.py` refuses a second job on the same date.

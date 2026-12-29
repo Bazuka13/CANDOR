@@ -14,7 +14,8 @@
   "region": false,
   "placement": "greedy",
   "heuristic": "hop",
-  "handover": "best-finish"
+  "handover": "best-finish",
+  "merge_blocks": true
  },
  "comparison": "scored minus greedy placement, Hellinger fidelity",
  "pairing": "both placements of every circuit next to each other in one job, checked",
