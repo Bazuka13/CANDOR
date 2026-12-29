@@ -87,3 +87,4 @@ results/*
 !results/real_calibration/
 !results/decomposed_rzz/
 !results/block_default/
+!results/frozen_timing/

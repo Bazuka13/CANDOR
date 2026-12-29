@@ -279,3 +279,21 @@ On the decomposed circuits SABRE and t|ket⟩ get, on each pair, the time CANDOR
 
 1. The dependence on how the circuit is written (section 9) is gone for the CX, RZ, CX form. It remains for every other form.
 2. The order stays as disclosed in section 10: the test came first, block detection second. The slice is the only independent check.
+
+---
+
+## 12. Routing time of the frozen configuration (added 29 December 2026, committed before the run)
+
+**Why.** The factor of 243 against SABRE was measured with gate-level detection. The frozen configuration also looks for blocks, so the factor may be out of date.
+
+**What is run** (`scripts/frozen_timing.py`):
+
+- The 420 QAOA and random pairs of the independent test set, once with RZZ as one gate and once as CX, RZ, CX. The first is the direct successor of the old number.
+- CANDOR in the frozen configuration, SABRE at 5 trials, t|ket⟩ at lookahead 10. All from CANDOR's placement, one thread, one process, in changing order. CANDOR's time includes finding the blocks. As before, the time to choose the placement is not included for any router.
+- **Repeat rule, unchanged:** three passes, the median of the three for each pair, then the median over pairs. The factor is the ratio of the two medians.
+- **Quiet machine, rule of D-88, unchanged:** a pass is thrown away if more than 5% of the checks find less than 80% of a core. Every pass, kept or not, is listed in `results/frozen_timing/passes.csv`. At most eight tries.
+- **Spread:** a 95% bootstrap interval over circuits, the lowest and highest single pass, and the 5% to 95% range over pairs.
+
+**The equal-time runs of section 11.4 did not use this check. That was an omission.** Both ran on a slow machine. The same passes answer whether the budget was wrong: they give CANDOR's time on a quiet machine, and the time of 1,000 SABRE trials gives the price of one trial. From both follows how many trials SABRE should have got on each pair, against how many it did get.
+
+**What we expect.** The factor changes little, because finding the blocks is a single walk over the gates. On random circuits it may fall, because a block search has fewer gates to order.
