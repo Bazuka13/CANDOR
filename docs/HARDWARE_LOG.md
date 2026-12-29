@@ -504,3 +504,18 @@ Plan: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), sections 10 to 20. Appro
 | Output without noise | The executed circuit gives the ideal output in 36 of 36 |
 
 **No fidelity has been computed.** The series is analysed after all jobs have run. Until then the decision about the next job cannot depend on a result.
+
+### Interim result of job 1 (HARDWARE; added 29 December 2026, 1 of 3 jobs)
+
+**Scored early, at the owner's request.** The table above was written first, when no fidelity had been computed. **From here on the decision about job 2 is made with the result of job 1 known.** The design, the circuits' selection rule and the analysis stay fixed, and the pre-registered outcome is read after the last job. Script: `scripts/hw3_analyse.py`, unchanged. Files: `results/hardware_v3/interim_after_job_1/`.
+
+| 18 QAOA circuits, `ibm_fez` | Scored placement | Greedy placement | Difference |
+|---|---:|---:|---:|
+| Hellinger fidelity (primary) | 0.8606 | 0.8167 | **+0.0439 [+0.0305, +0.0574]** |
+| Linear score (secondary) | 0.504 | 0.367 | +0.136 [+0.088, +0.185] |
+| Added SWAPs | 13.8 | 16.2 | −2.3 |
+
+- The scored placement is ahead on 17 of 18 circuits. For 15 of them the shot-noise interval excludes 0. For none does it exclude 0 the other way.
+- **The gain is about four times the predicted one** (+0.0104 in Hellinger fidelity). The greedy routes kept 62% of the predicted signal and the scored routes 78%. The model, which knows only the reported calibration, does not explain this.
+- **This is one day and one place on the chip.** All 18 greedy versions sit on the same 16 qubits, and 5 of these qubits are in every one. The scored versions use 37. A fault in the greedy region that the calibration does not show would hit all 18 together. So the interval over circuits is too narrow for a statement about other days (`HARDWARE_PREREG_V3.md`, sections 19 and 21.3).
+- For scale: random output would score 0.767 on these circuits and a perfect device with 4,000 shots 0.934.

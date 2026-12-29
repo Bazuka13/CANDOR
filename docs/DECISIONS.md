@@ -1138,3 +1138,5 @@ decision about job 2 cannot depend on the result of job 1.
 
 **D-102. Qiskit's default is optimisation level 2, not level 1 (29 Dec 2026).** Found while writing the paper. In the pinned Qiskit 2.6.1 `transpile` uses level 2 when no level is given, and level 2 runs SABRE with 20 trials. Several documents called level 1, with 5 trials, the default. The labels are corrected and no number changes: the rows really were run at level 1. Against 20 trials
 CANDOR's lead is −1.40 [−2.07, −0.74] over all pairs and −6.53 [−7.76, −5.35] on QAOA, with gate-level detection (`results/fairness/independent_comparisons.csv`).
+
+**D-103. Job 1 was scored before the decision on job 2 (29 Dec 2026).** The owner asked for its full result. This gives up the separation described in D-100, and the hardware log says so. Nothing in the plan changes: the same rule chooses the circuits, the same script analyses them, and the outcome is read after the last job. The interim result is +0.0439 [+0.0305, +0.0574] in Hellinger fidelity over 18 circuits.
