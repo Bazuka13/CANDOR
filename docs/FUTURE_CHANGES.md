@@ -69,3 +69,5 @@ Changes after it go to v0.3.
 - **The scored placement is the first candidate for v0.3.** It is implemented and measured, and not the default (`docs/DECISIONS.md` D-82). Making it the default needs another test set. Its gain depends strongly on the device and the day (`docs/REAL_CALIBRATION.md`, section 11).
 - **Commutation of an RZZ interaction that is already written as CX, RZ, CX is not recognised.** Almost all of the lead on QAOA comes from commuting gates (`docs/INDEPENDENT_TEST_SET.md`), so this is the change to the router with the clearest expected use.
 - **C5 has a reason now.** ESP leaves out decoherence, and this is where it is wrong about β (`docs/ESP_VALIDATION.md`).
+
+**29 December 2026:** the owner set the freeze today instead of on 4 January (`DECISIONS.md` D-99).

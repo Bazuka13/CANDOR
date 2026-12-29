@@ -1,6 +1,6 @@
 # Freeze v0.2: the configuration of the paper
 
-**Status: prepared on 26 December 2026, numbers updated on 28 December 2026, NOT TAGGED.** The tag is the owner's decision. Section 6 has the exact command.
+**Status: FROZEN on 29 December 2026 by the owner's decision, tag `v0.2-results`** (`DECISIONS.md` D-99). Prepared on 26 December 2026, numbers updated on 28 December 2026.
 
 All numbers here are simulation. Section 2 says for each table whether the calibrations are real or synthetic.
 
@@ -211,25 +211,24 @@ plain and under `-O`. One of them, `test_tracing_measurably_inflates_runtime`, c
 [`FAIRNESS_EXPERIMENTS.md`](FAIRNESS_EXPERIMENTS.md), section 18. They were not run from the clean clone. The development set was routed again for the
 fairness checks and gave the same numbers as `python scripts/freeze_comparison.py`, on every row of the five published configurations.
 
-## 5. The owner's decisions before tagging
+## 5. The owner's decisions
 
 1. **The placement: decided on 27 December 2026. The current one stays** (`DECISIONS.md` D-82). A placement scored by expected fidelity raises the simulated fidelity by +0.0351 [+0.0288, +0.0424] on real calibrations, and ESP by +0.1050 [+0.0854, +0.1252] on
    synthetic ones. It is reported as a measured variant and is not in this freeze. Adopting it would change every number in section 2 and would need another test set. The idea is t|ket⟩'s and Murali et al.'s.
    The prepared hardware series compares the two placements ([`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md)).
-2. **Setting the tag: open.** The plan is `v0.2-results` on 4 January 2027 (`FUTURE_CHANGES.md`, update of 26 December 2026). It would be the first
-   results tag. The owner sets it.
+2. **Setting the tag: decided on 29 December 2026.** The plan was 4 January 2027 (`FUTURE_CHANGES.md`, update of 26 December 2026). The owner moved it forward, so that the hardware series can start. It is the first results tag.
 
 β stays 10, by the owner's decision of 27 December 2026.
 
 ## 6. The tag command
 
-**Not run.** To freeze, the owner runs this on the tip of `experiments`:
+Run on 29 December 2026 on the instruction of the owner, on the commit that holds this sentence:
 
 ```
 git tag -a v0.2-results experiments -m "Frozen configuration v0.2: hop heuristic, best-finish hand-over (k=100), beta 10, 20000 states, block detection"
 ```
 
-and then publishes it with:
+and published with:
 
 ```
 git push origin v0.2-results
