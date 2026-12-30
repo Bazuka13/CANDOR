@@ -1162,3 +1162,9 @@ change. `best_region` is not used. Experiment 1 therefore compares a coarse use 
 ### D-109 — Routing times: the timing process asks Windows for full speed (30 December 2026)
 
 Three tries of the routing-time measurement were thrown away by its own check. Windows had parked most of the processor and kept the process on the rest. The timing process now asks Windows for high priority and no throttling, for itself only. This was committed before any kept pass (`5833bd2`). The rule for throwing a pass away, three kept passes and at most eight tries are unchanged. All routers run in the same process, so it applies to all alike. Results: [`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md), section 13.
+
+### D-110 — Experiment 2 is finished and goes into the paper before experiment 1 (30 December 2026)
+
+- **Jobs C and U were approved by the owner on 30 December** and sent the same evening, after the routing times were measured. Job 3 of experiment 1 was not sent: by the overlap rule (V3, section 24) greedy would use the 15 starting qubits of job 2 again.
+- **The draft had one hardware placeholder,** which allowed no hardware number before the three jobs of the placement series are done. That rule was about experiment 1. The routing result now has its own section 4.7. The placeholder stays for the placement as section 4.8, and no number of that series was added.
+- **Result of experiment 2:** CANDOR minus SABRE +0.0126 [+0.0068, +0.0183] in Hellinger fidelity over 54 circuits, +0.0118 predicted ([`HARDWARE_LOG.md`](HARDWARE_LOG.md)).

@@ -729,3 +729,27 @@ Approved by the owner on 30 December 2026. Sent at 22:24:09 IST, finished 16:59:
 **Checks,** all passed: the all-zero outcome has at most 1.5% of the shots of a circuit, any single outcome at most 8.7%; router identity, measured qubits and output without noise are right in 24 of 24; the bit order is right in 24 of 24.
 
 The counts of all four jobs were committed before any fidelity of this experiment was computed.
+
+## Result of experiment 2: CANDOR against SABRE from the same placement (HARDWARE, 30 December 2026)
+
+Analysis: `scripts/hw4_analyse.py`, written and committed before job A was sent and not changed since. Files: `results/hardware_v4/summary.json`, `pairs.csv`, and `robustness.json` for the checks made afterwards (`scripts/hw4_robustness.py`).
+
+**Outcome by section 5 of the plan: CANDOR's routes score higher. Reading: row 3, as predicted. Section 6: gate count is enough.**
+
+| CANDOR minus SABRE, Hellinger fidelity (HARDWARE) | Circuits | Difference | Predicted |
+|---|---:|---:|---:|
+| **Main comparison, jobs A, B and C** | 54 | **+0.0126 [+0.0068, +0.0183]** | +0.0118 |
+| Job A alone | 18 | +0.0058 [−0.0064, +0.0180] | |
+| Jobs B and C, another place on the chip | 36 | +0.0160 [+0.0097, +0.0223] | |
+| Unselected circuits, on their own | 12 | −0.0142 [−0.0480, +0.0196] | −0.0108 |
+| of these, QAOA | 6 | +0.0171 [−0.0007, +0.0348] | |
+| of these, random circuits | 6 | −0.0455 [−0.1084, +0.0174] | |
+
+- **The routing result shows on the device.** From the same placement CANDOR adds 9.09 fewer SWAPs per circuit, which is 27.3 fewer two-qubit gates. Its measured Hellinger fidelity is higher on 38 of 54 circuits, 0.8744 against 0.8618 on average. By the plan this reads as "real, and as predicted".
+- **The number of gates is enough to explain it.** In all 54 pairs both routers used exactly the same couplers, only a different number of times, so the choice of couplers plays no part. The difference grows by 0.00038 with every gate saved [0.00006, 0.00070]. At equal gate count +0.0023 is left [−0.0081, +0.0126], which cannot be told from zero.
+- **It does not hang on a few circuits.** Without the six pairs that use a coupler with a reported error above 5% it is +0.0122 [+0.0060, +0.0184], and without the five largest gains +0.0080 [+0.0036, +0.0124]. These two checks were made after the result was known.
+- **Limits.** This is one device and one day, and only two places on the chip: jobs B and C share all their starting qubits. Job A alone does not show a difference. The interval covers the scatter between circuits and not that between places. The gain is small.
+- **The unselected circuits decide nothing,** as the plan said beforehand: 12 circuits give 8% power. Their mean is negative, as predicted, and comes from the random circuits. That fits the simulation, in which CANDOR has no lead on random circuits.
+- **It does not test calibration data in the routing,** SABRE's own placement, or a whole compiler. SABRE ran with 5 trials, fewer than Qiskit's default of 20.
+- **Noise:** both routers lost more signal than the model says, by a factor of 1.33 (CANDOR) and 1.30 (SABRE). The ratio is 1.02 [0.97, 1.08], so the model is too optimistic for both alike.
+- **Correction to the entry on job B:** it said that the difference could also come from avoiding the coupler with 11.6% error. It cannot, because both routers use the same couplers in every main pair.

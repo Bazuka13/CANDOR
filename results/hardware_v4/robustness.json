@@ -1,0 +1,87 @@
+{
+ "comparison": "CANDOR minus SABRE from the same placement, Hellinger fidelity (HARDWARE, exploratory)",
+ "all": {
+  "circuits": 54,
+  "mean": 0.01258425925925926,
+  "low": 0.006832245037613304,
+  "high": 0.01833627348090522
+ },
+ "by_job": {
+  "A": {
+   "circuits": 18,
+   "mean": 0.005798833333333333,
+   "low": -0.006352785346577228,
+   "high": 0.017950452013243894
+  },
+  "B": {
+   "circuits": 18,
+   "mean": 0.015154277777777777,
+   "low": 0.007234430317303971,
+   "high": 0.023074125238251583
+  },
+  "C": {
+   "circuits": 18,
+   "mean": 0.016799666666666668,
+   "low": 0.006142772927792322,
+   "high": 0.027456560405541015
+  }
+ },
+ "without_job": {
+  "A": {
+   "circuits": 36,
+   "mean": 0.015976972222222226,
+   "low": 0.009674597753570244,
+   "high": 0.022279346690874207
+  },
+  "B": {
+   "circuits": 36,
+   "mean": 0.011299249999999999,
+   "low": 0.0034061280174288618,
+   "high": 0.019192371982571135
+  },
+  "C": {
+   "circuits": 36,
+   "mean": 0.010476555555555557,
+   "low": 0.0034137944204321357,
+   "high": 0.01753931669067898
+  }
+ },
+ "bad_coupler_limit": 0.05,
+ "pairs_using_a_bad_coupler": 6,
+ "without_bad_couplers": {
+  "circuits": 48,
+  "mean": 0.012225729166666666,
+  "low": 0.006035788253734016,
+  "high": 0.018415670079599315
+ },
+ "places": {
+  "job A": {
+   "circuits": 18,
+   "mean": 0.005798833333333333,
+   "low": -0.006352785346577228,
+   "high": 0.017950452013243894
+  },
+  "jobs B and C": {
+   "circuits": 36,
+   "mean": 0.015976972222222226,
+   "low": 0.009674597753570244,
+   "high": 0.022279346690874207
+  }
+ },
+ "without_the_five_largest_gains": {
+  "circuits": 49,
+  "mean": 0.008029632653061223,
+  "low": 0.0036094517148617658,
+  "high": 0.01244981359126068
+ },
+ "median": 0.0128675,
+ "pairs_on_the_same_couplers": 54,
+ "unselected_pairs_on_the_same_couplers": 11,
+ "unselected_without_bad_couplers": {
+  "circuits": 9,
+  "mean": 0.007261444444444444,
+  "low": -0.010918820601809725,
+  "high": 0.025441709490698614
+ },
+ "unselected_pairs_using_a_bad_coupler": 3
+}

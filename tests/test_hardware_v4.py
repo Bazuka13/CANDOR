@@ -117,3 +117,14 @@ def test_no_circuit_is_used_twice_and_none_was_in_a_job_of_experiment_1():
     with open(os.path.join(ROOT, "results/hardware_v3/jobs.jsonl"), encoding="utf-8") as f:
         used = {p["circuit"] for r in map(json.loads, f) for p in r["pubs"]}
     assert len(set(names)) == len(names) == 192 and not used & set(names) and plan["pairs_per_job"] == 18
+
+
+def test_both_routers_used_the_same_couplers_in_every_main_pair():
+    """The reading "the choice of couplers plays no part" (docs/HARDWARE_LOG.md) rests on this."""
+    import json
+    with open("results/hardware_v4/jobs.jsonl", encoding="utf-8") as f:
+        pubs = [p for r in map(json.loads, f) if r["job"] in "ABC" for p in r["pubs"]]
+    assert len(pubs) == 108
+    for one, other in zip(pubs[::2], pubs[1::2]):
+        assert one["circuit"] == other["circuit"] and {one["router"], other["router"]} == {"candor", "sabre"}
+        assert set(one["couplers"]) == set(other["couplers"])

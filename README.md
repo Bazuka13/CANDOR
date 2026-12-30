@@ -48,6 +48,7 @@ Added SWAPs per circuit, CANDOR minus SABRE from CANDOR's placement, synthetic c
 
 **The limits that belong to these numbers:**
 
+- **On hardware the routing lead is small and real.** On 54 QAOA circuits on `ibm_fez`, both routers from the same placement, CANDOR's routes scored +0.0126 [+0.0068, +0.0183] higher in Hellinger fidelity than SABRE's (+0.0118 predicted). The saved gates explain it. It is one device, one day and two places on the chip, and SABRE ran with 5 trials ([log](docs/HARDWARE_LOG.md)).
 - **QFT is where CANDOR loses most.** With gate-level detection QFT-9 costs +4.50 and QFT-10 +15.00 SWAPs against SABRE. With the default block detection it is +0.50 and +9.50, and from SABRE's placement QFT-10 costs +45.50. QFT and GHZ have no random seed, so they cannot be held out independently.
 - **Random circuits are no win:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement with gate-level detection. With block detection no difference can be detected (+0.04 [−0.32, +0.45]), and with 10 qubits it is still a loss (+1.62 [+0.42, +2.93]).
 - **44% of the searches hit the budget** (185 of 420, and 183 of 420 with block detection). Those routes have no optimality guarantee.
@@ -348,7 +349,7 @@ repository**, so each figure below can be checked without running anything. The 
 produced it is described in **`results/run-manifest.txt`** (also committed): commit hash,
 Python and Qiskit versions, backend, β, w, node budget (`time_limit_s` is recorded as `inert`), and row count.
 
-**All figures are simulation. No hardware was used.**
+**All figures of this section are simulation.**
 
 To check a number yourself:
 
@@ -851,7 +852,8 @@ candor/
 │   ├── FREEZE_v0.2.md                  # The frozen configuration and its final numbers
 │   ├── FALLBACK_ANALYSIS.md            # How often the search finishes, and where the overall loss came from
 │   ├── FALLBACK_EXPERIMENT.md          # Pre-registered test of five hand-over rules, every result
-│   ├── HARDWARE_PREREG_V3.md           # Pre-registration of the third hardware series (nothing sent)
+│   ├── HARDWARE_PREREG_V3.md           # Plan of the hardware test of the placement (two of three jobs done)
+│   ├── HARDWARE_PREREG_V4.md           # Plan and outcome of the hardware test of the routing
 │   ├── COST_FUNCTION_EXPERIMENT.md     # Pre-registered test of the noise-weighted cost, with results
 │   ├── C1_RESULT.md                    # A tighter admissible heuristic: does it finish more searches?
 │   └── KNOWN_ISSUES.md                 # Open and closed issues (K-*, E-*)
@@ -1110,7 +1112,7 @@ Each of these appeared in an earlier README, CV bullet, or both. All are withdra
 | **+98% ESP** | **No results file ever contained this figure.** It was not reproducible from any CSV in the repository. Listed in `PROJECT_BRIEF.md` §9. |
 | **97.0% search pruning** | Compares the expansion count of BFS against that of A\*-noise+comm. That measures two different algorithms, not pruning within one. Listed in `PROJECT_BRIEF.md` §9. |
 | **"Beat SabreSwap"** | Unqualified, and produced under mismatched layouts. Under the current fair protocol CANDOR does *not* beat SABRE at Qiskit's level 1 with its own layout. Listed in `PROJECT_BRIEF.md` §9. |
-| **"127Q IBM Eagle" hardware results** | **No hardware was ever used.** All figures are simulation on a synthetic heavy-hex device with generated coupler errors. Listed in `PROJECT_BRIEF.md` §9. |
+| **"127Q IBM Eagle" hardware results** | **No Eagle device was ever used.** The figures behind that claim are simulation on a synthetic heavy-hex device with generated coupler errors. Listed in `PROJECT_BRIEF.md` §9. |
 | **"Guarantees cost-minimal routing"** | A\* is least-cost only within the searched model (fixed placement, relaxed DAG, frontier-restricted action set). The restriction gap is measured on small devices only (0 extra SWAPs on 200 of 200 instances of 5 to 9 qubits) and partially open for the 68-qubit device (`K-13`); fallback runs carry no guarantee. |
 | **"Sub-millisecond interactive visualization ... zero UI latency"** | No latency was ever measured. There is no benchmark, no results file, and no test for dashboard render time. The dashboard is also outside the research question (ground rule 4), so this will not be measured rather than measured later. |
 

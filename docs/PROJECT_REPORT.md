@@ -81,7 +81,8 @@ the fairness condition earlier versions of this work got wrong.
   commuting gates correlates with CANDOR's advantage: Spearman ρ **+0.63, 95% interval +0.55 to
   +0.70**, 178 circuits (`results/week3/structure_summary.csv`). OBSERVATION, not a demonstrated
   cause.
-- **Hardware.** Across three runs of six circuits on `ibm_fez`, CANDOR scored a higher Hellinger
+- **Hardware, the main test.** From the same placement, CANDOR's routes of QAOA circuits scored slightly higher than SABRE's on `ibm_fez`, by the amount the model predicts (section 8.8).
+- **Hardware, earlier versions.** Across three runs of six circuits on `ibm_fez`, CANDOR scored a higher Hellinger
   fidelity than SABRE in **15 of 18** circuit-run pairs. **7 of 18** had a shot-noise interval
   excluding zero in CANDOR's favour; **1 of 18** excluded zero in SABRE's favour. Only `qaoa_8` was
   ahead in all three runs with every interval excluding zero.
@@ -1174,6 +1175,26 @@ runs uses any of them**, on either router. Recorded so a later reader does not m
 a fault in the noise model, and as a caution: a router that trusts a calibration table uncritically
 can be steered by numbers like these.
 
+### 8.8 CANDOR against SABRE from the same placement, 54 circuits (30 December 2026)
+
+**HARDWARE,** `ibm_fez`, 4,000 shots per circuit, both routers next to each other in one job. The plan was committed before the first job: [`HARDWARE_PREREG_V4.md`](HARDWARE_PREREG_V4.md). The 54 circuits are QAOA on random graphs with 8 to 10 qubits, taken in list order and not chosen for a predicted gain. This is the frozen router, while sections 8.1 to 8.6 used earlier versions on six circuits.
+
+| CANDOR minus SABRE, Hellinger fidelity (HARDWARE) | Circuits | Difference | Predicted |
+|---|---:|---:|---:|
+| **Main comparison, jobs A, B and C** | 54 | **+0.0126 [+0.0068, +0.0183]** | +0.0118 |
+| Job A alone | 18 | +0.0058 [−0.0064, +0.0180] | |
+| Jobs B and C, another place on the chip | 36 | +0.0160 [+0.0097, +0.0223] | |
+| Unselected circuits, on their own | 12 | −0.0142 [−0.0480, +0.0196] | −0.0108 |
+| of these, QAOA | 6 | +0.0171 [−0.0007, +0.0348] | |
+| of these, random circuits | 6 | −0.0455 [−0.1084, +0.0174] | |
+
+- **The routing result shows on the device.** From the same placement CANDOR adds 9.09 fewer SWAPs per circuit, which is 27.3 fewer two-qubit gates. Its measured Hellinger fidelity is higher on 38 of 54 circuits, 0.8744 against 0.8618 on average. By the plan this reads as "real, and as predicted".
+- **The number of gates is enough to explain it.** In all 54 pairs both routers used exactly the same couplers, only a different number of times, so the choice of couplers plays no part. The difference grows by 0.00038 with every gate saved [0.00006, 0.00070]. At equal gate count +0.0023 is left [−0.0081, +0.0126], which cannot be told from zero.
+- **It does not hang on a few circuits.** Without the six pairs that use a coupler with a reported error above 5% it is +0.0122 [+0.0060, +0.0184], and without the five largest gains +0.0080 [+0.0036, +0.0124]. These two checks were made after the result was known.
+- **Limits.** This is one device and one day, and only two places on the chip: jobs B and C share all their starting qubits. Job A alone does not show a difference. The interval covers the scatter between circuits and not that between places. The gain is small.
+- **The unselected circuits decide nothing,** as the plan said beforehand: 12 circuits give 8% power. Their mean is negative, as predicted, and comes from the random circuits. That fits the simulation, in which CANDOR has no lead on random circuits.
+- **It does not test calibration data in the routing,** SABRE's own placement, or a whole compiler. SABRE ran with 5 trials, fewer than Qiskit's default of 20.
+
 ---
 
 ## 9. Model versus hardware
@@ -1283,7 +1304,7 @@ reading.
 | Reproduces the size of the noise-adaptive benefit reported by Murali et al. | **Not reproduced.** The fair protocol holds qubit allocation fixed, removing the mechanism their result depends on. Section 7.11 measures it in simulation, as predicted success only |
 | Contributes a new heuristic or a new admissibility result | **No.** An admissible max-over-remaining-gates heuristic with an optimality proof is published by TOQM (Zhang et al., ASPLOS 2021), and the max-over-layer form is Zulehner et al.'s own discarded baseline. See `docs/ADMISSIBILITY.md` |
 | Checks the admissibility claim against a solver that shares no code with this one | **Yes, at 5-7 qubits and β = 0 only.** 14 of 14 against MQT QMAP's exact mapper and 90 of 90 against an independent exact search, both under matched gate-order rules — see `docs/OPTIMALITY_CHECK.md` |
-| Demonstrates a statistically significant hardware advantage | **No.** One circuit of six, and no valid across-circuit test |
+| Demonstrates a statistically significant hardware advantage | **Yes, for QAOA circuits on `ibm_fez` from the same placement** (54 circuits, section 8.8). The three earlier runs of six circuits did not |
 
 ---
 
@@ -1344,7 +1365,7 @@ reading.
 - It does **not** show a benefit on circuits large enough to matter in practice. Above about 30
   two-qubit gates the search does not complete, and on random circuits of that size the fallback loses to SABRE.
 - It does **not** show that noise-awareness in the routing helps. In simulated fidelity on real calibrations the gain cannot be told from zero (section 7.12), and no hardware
-  result isolates the noise term.
+  result isolates the noise term. The routing experiment of section 8.8 compares two routers and not two uses of the calibration.
 - It does **not** reproduce the magnitude of the published commutation benefit, and 3.4 gives the
   reasons rather than explaining them away.
 - It does **not** test on hardware the noise-adaptive benefit Murali et al. report, because the fair protocol
@@ -1353,8 +1374,7 @@ reading.
   correlations, and the benchmark-set one is confounded with circuit family.
 - It does **not** show that the ESP model predicts hardware behaviour. n = 6, the interval spans
   everything, and one circuit was predicted backwards.
-- It does **not** show a statistically significant hardware advantage. One circuit of six, and no
-  valid across-circuit test on these pairs.
+- The three runs of six circuits do **not** show a statistically significant hardware advantage. The later experiment with 54 circuits does, for QAOA circuits from CANDOR's placement on one device (section 8.8).
 - It does **not** establish global optimality, only least-cost within a restricted model, and nothing
   at all for budget-exhausted runs.
 - It does **not** measure day-to-day calibration drift, because the third run changed layout at the
@@ -1461,7 +1481,7 @@ commuting gates gain more. On the independent test set the whole lead over SABRE
 SWAPs, and on real calibrations its gain in simulated fidelity cannot be told from zero. Error rates help in the choice of the placement (section 7.12). All of this is simulation, and no hardware
 result isolates it.
 
-**What the hardware showed.** Across three runs on `ibm_fez`, under two calibrations and two different
+**What the hardware showed.** On 54 QAOA circuits, from the same placement, CANDOR's routes scored +0.0126 [+0.0068, +0.0183] higher in Hellinger fidelity than SABRE's, as the model had predicted, and the saved gates explain it (section 8.8). Before that, across three runs on `ibm_fez`, under two calibrations and two different
 qubit layouts, CANDOR's circuits scored higher on 15 of 18 pairs. But only one circuit of six was
 clearly ahead every time, and run-to-run variation exceeded the shot-noise intervals. The honest
 reading is that the *direction* held and the *size* is not established. The success-probability model

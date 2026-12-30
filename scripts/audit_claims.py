@@ -809,7 +809,41 @@ def calibration_age():
     say((DRAFT, REPORT, README), f"in {greedy['control_is_the_greedy_placement']} of {greedy['control_placements']} cases the version without error rates picked the greedy placement, which had seen them", "results/hardware_v3/greedy_use.json")
 
 
-CHECKS = (draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
+def routing_on_hardware():
+    """Hardware experiment 2 (docs/HARDWARE_PREREG_V4.md)."""
+    folder = "results/hardware_v4/"
+    arms, more = (json.load(open(os.path.join(ROOT, folder + f), encoding="utf-8")) for f in ("summary.json", "robustness.json"))
+    assert arms["source"] == "HARDWARE"
+    main_, other = arms["arms"]["main"], arms["arms"]["unselected"]
+    assert main_["outcome"].startswith("CANDOR'S ROUTES SCORE HIGHER") and main_["reading"].startswith("3:") and main_["gates_or_more"].startswith("GATE COUNT IS ENOUGH")
+    assert more["pairs_on_the_same_couplers"] == main_["circuits"]
+    say_ = lambda text, f="summary.json": say((REPORT, DRAFT), text, folder + f)
+    ci = lambda x, k="{}": f"{s(x[k.format('mean')], 4)} [{s(x[k.format('low')], 4)}, {s(x[k.format('high')], 4)}]"
+    say_(f"| **Main comparison, jobs A, B and C** | {main_['circuits']} | **{ci(main_)}** | {s(main_['predicted'], 4)} |")
+    for name, place in (("Job A alone", "job A"), ("Jobs B and C, another place on the chip", "jobs B and C")):
+        say_(f"| {name} | {more['places'][place]['circuits']} | {ci(more['places'][place])} | |", "robustness.json")
+    say_(f"| Unselected circuits, on their own | {other['circuits']} | {ci(other)} | {s(other['predicted'], 4)} |")
+    for name, family in (("QAOA", "qaoa"), ("random circuits", "random")):
+        say_(f"| of these, {name} | {other['by_family'][family]['circuits']} | {ci(other['by_family'][family])} | |")
+    pairs, fit = [p for p in rows(folder + "pairs.csv") if p["arm"] == "main"], main_["gate_regression"]
+    mean = lambda k: sum(float(p[k]) for p in pairs) / len(pairs)
+    say_(f"adds {-main_['swap_difference']:.2f} fewer SWAPs per circuit, which is {-fit['mean_gate_difference']:.1f} fewer two-qubit gates. Its measured Hellinger fidelity is higher on {main_['wins']} of {main_['circuits']} circuits, {mean('hellinger_candor'):.4f} against {mean('hellinger_sabre'):.4f} on average")
+    say_(f"In all {more['pairs_on_the_same_couplers']} pairs both routers used exactly the same couplers", "robustness.json")
+    say_(f"grows by {-fit['per_gate']:.5f} with every gate saved [{-fit['per_gate_high']:.5f}, {-fit['per_gate_low']:.5f}]. At equal gate count {s(fit['at_equal_gates'], 4)} is left [{s(fit['at_equal_gates_low'], 4)}, {s(fit['at_equal_gates_high'], 4)}]")
+    assert more["pairs_using_a_bad_coupler"] == 6 and more["bad_coupler_limit"] == 0.05
+    say_(f"Without the six pairs that use a coupler with a reported error above 5% it is {ci(more['without_bad_couplers'])}, and without the five largest gains {ci(more['without_the_five_largest_gains'])}", "robustness.json")
+    groups = json.load(open(os.path.join(ROOT, folder + "power.json"), encoding="utf-8"))["groups"]
+    unselected = next(v for k, v in groups.items() if "unselected" in k)["hellinger"]["designs"]["scatter as before, 100% of the prediction"]["power_12"]
+    say_(f"{other['circuits']} circuits give {100 * unselected:.0f}% power", "power.json")
+    say(DRAFT, "The main comparison has 54 QAOA circuits on random graphs with 8 to 10 qubits", folder + "summary.json")
+    say(DRAFT, "with 4,000 shots per circuit", folder + "jobs.jsonl")
+    say(DRAFT, "SABRE ran with 5 trials, fewer than Qiskit's default of 20", "docs/HARDWARE_PREREG_V4.md, docs/DECISIONS.md D-102")
+    say(DRAFT, f"CANDOR's routes of {main_['circuits']} QAOA circuits score {ci(main_)} higher in Hellinger fidelity", folder + "summary.json")
+    say(REPORT, f"On {main_['circuits']} QAOA circuits, from the same placement, CANDOR's routes scored {ci(main_)} higher in Hellinger fidelity", folder + "summary.json")
+    say(README, f"CANDOR's routes scored {ci(main_)} higher in Hellinger fidelity than SABRE's ({s(main_['predicted'], 4)} predicted)", folder + "summary.json")
+
+
+CHECKS = (routing_on_hardware, draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
 
 
 def uncovered(path):
