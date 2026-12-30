@@ -10,7 +10,7 @@
 | 30 Dec | 1, placement | Job 2 | **Done,** counts checked, not scored | `dcqcoqe0csbc73fi3me0` | 40 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Greedy shares 0 qubits with job 1 | 30 Dec, 14:49 IST |
 | 1 Jan | 1, placement | Job 3 | Planned, needs approval | | | | | |
 | 30 Dec | 2, routing | Job A | **Done,** counts checked, not scored | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored after job C, by V4 section 4 | 30 Dec, 12:52 IST |
-| 31 Dec, possible on 30 Dec | 2, routing | Job B | **Ready, waiting for the owner.** Dry run done | | | | | |
+| 30 Dec | 2, routing | Job B | **Sent** 30 Dec, 14:54 IST, waiting | `dcqcrinqvvas73apqteg` | | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | | |
 | 1 Jan | 2, routing | Job C | Planned, needs approval | | | | | |
 | 1 Jan | 2, unselected circuits | Job U | Planned, needs approval | | | | | |
 
