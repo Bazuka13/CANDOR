@@ -663,3 +663,21 @@ Checked in the code at the owner's request (`docs/DECISIONS.md`, D-108; `scripts
 - **Why all 18 circuits of job 1 landed on the same qubits:** on one calibration the best starting site is the same for every circuit.
 - **What experiment 1 compares** is therefore a coarse use of the calibration with a fine-grained one, and not "no calibration" with "calibration".
 - **The confound of job 1 gets weaker, and does not disappear.** Greedy's place is chosen anew by every calibration, by the lowest mean error around a site. It is not one fixed weak patch. Within one job, however, all greedy versions still share one place, and a fault there that the calibration does not report would hit all of them. Jobs on different calibrations, in different places, are what can tell the two apart.
+
+## Experiment 1, job 2 of 3: `dcqcoqe0csbc73fi3me0` (HARDWARE)
+
+Approved by the owner on 30 December 2026, against the letter of the rule then in force (`HARDWARE_PREREG_V3.md`, section 24; `DECISIONS.md`, D-107).
+
+**Written after the job was sent and before any count was read:**
+
+| | Greedy placement | Scored placement |
+|---|---:|---:|
+| Qubits used, job 1 and job 2 | 16 and 15 | 37 and 53 |
+| **Used by both jobs (the overlap test of section 24)** | **0** | 22 |
+| Mean predicted ESP in job 2 | 0.583 | 0.884 |
+| Mean predicted Hellinger fidelity in job 2 | 0.914 | 0.963 |
+| Worst coupler used | 11.6% | 0.5% |
+
+- **All 18 circuits qualified.** Passed over: 97 for a small predicted gain, 18 measured in job 1, 12 with the same placement twice.
+- **Greedy's new place contains a coupler that IBM reports at 11.6% error,** and 15 of the 18 greedy versions use it. Greedy looks at the *mean* error around a qubit, and that does not keep it away from one bad coupler.
+- **What this means for reading job 2.** The predicted gain is about five times that of job 1 (+0.050 against +0.010 in Hellinger fidelity), and one reported coupler carries much of it. A gain here shows that the scored placement avoids a coupler that is known to be bad. It says less about the small everyday differences, and it does not settle whether something unreported made greedy's place of job 1 worse.
