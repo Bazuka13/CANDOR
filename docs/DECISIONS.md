@@ -1158,3 +1158,7 @@ inform the decision instead of making it. Job A of experiment 2 stays approved, 
 
 **D-108. Greedy placement uses calibration data, and the framing changes (30 Dec 2026).** Checked in the code at the owner's request. The first qubit goes to the best-connected site with the lowest mean two-qubit error around it, and equal distances are settled the same way. 45 qubits of `ibm_fez` are equally well connected, so the errors choose the place. With equal errors, 18 of 18 placements of job 1
 change. `best_region` is not used. Experiment 1 therefore compares a coarse use of the calibration with a fine-grained one, and not "no calibration" with "calibration". The limitation "greedy is calibration-blind and selects the same qubits in every job" was never true and is removed wherever it was written.
+
+### D-109 — Routing times: the timing process asks Windows for full speed (30 December 2026)
+
+Three tries of the routing-time measurement were thrown away by its own check. Windows had parked most of the processor and kept the process on the rest. The timing process now asks Windows for high priority and no throttling, for itself only. This was committed before any kept pass (`5833bd2`). The rule for throwing a pass away, three kept passes and at most eight tries are unchanged. All routers run in the same process, so it applies to all alike. Results: [`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md), section 13.
