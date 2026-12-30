@@ -1,7 +1,8 @@
 """Routing time of the frozen configuration against SABRE and t|ket> (docs/DECOMPOSED_RZZ.md, section 12, committed before the run).
 
   passes one-gate | cx-rz-cx   three passes over the 420 QAOA and random pairs of the independent test set. A pass is thrown away if the machine was slow
-  analyse                      writes results/frozen_timing/{summary,budget}.csv
+  analyse                      writes results/frozen_timing/{summary,budget,against_earlier}.csv
+  more-time                    writes results/frozen_timing/more_time.csv: SABRE again where the equal-time run gave it less than CANDOR's quiet time
 
 One thread for every router, from CANDOR's placement. A second process watches the machine (decision D-88): every two seconds it computes for 50 ms and reads from the
 cycle counter which share of that time a core was really given to it. If more than 5% of the checks see less than 80%, the pass is thrown away, and that is recorded.
@@ -15,7 +16,7 @@ sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.
 
 DIR, PLAN = "results/frozen_timing", "docs/DECOMPOSED_RZZ.md"
 VERSIONS = {"one-gate": "independent_set", "cx-rz-cx": "decomposed_set"}
-TIMES, PASSES = f"{DIR}/times.csv", f"{DIR}/passes.csv"
+TIMES, PASSES, EARLIER = f"{DIR}/times.csv", f"{DIR}/passes.csv", "results/fairness/independent_timing.csv"
 WANTED, MOST, SLOW, ALLOWED = 3, 8, 0.8, 0.05
 CALLS = (("candor", ""), ("sabre", 5), ("sabre", 1000), ("tket", 10))          # SABRE at 1,000 trials gives the price of one trial, for the equal-time check
 
@@ -128,11 +129,18 @@ def one_pass(version, target):
 
 # --- the tables ---------------------------------------------------------------------------------------------------------------------
 
+def rows_of(version):
+    if version != "earlier":
+        return [r for r in read(TIMES) if r["version"] == version]
+    keep = {"k=100": "", "trials=5": "5", "lookahead=10": "10"}      # the passes behind the factor of 243: RZZ as one gate, gate-level detection
+    return [dict(r, effort=keep[r["setting"]]) for r in read(EARLIER) if r["setting"] in keep and not r["circuit"].startswith(("qft", "ghz"))]
+
+
 def times(version, number=None):
     """(router, effort) -> {(circuit, calibration): median seconds over the kept passes, or the seconds of one pass}"""
     found = {}
-    for r in read(TIMES):
-        if r["version"] == version and number in (None, r["pass"]):
+    for r in rows_of(version):
+        if number in (None, r["pass"]):
             found.setdefault((r["router"], r["effort"]), {}).setdefault((r["circuit"], r["calibration"]), []).append(float(r["seconds"]))
     return {k: {p: median(v) for p, v in rows.items()} for k, rows in found.items()}
 
@@ -141,8 +149,8 @@ def summary():
     import numpy as np
     out = []
     family = {r["circuit"]: r["family"] for r in read(TIMES)}
-    for version in VERSIONS:
-        table, numbers = times(version), sorted({r["pass"] for r in read(TIMES) if r["version"] == version})
+    for version in (*VERSIONS, "earlier"):
+        table, numbers = times(version), sorted({r["pass"] for r in rows_of(version)})
         for rows in ("QAOA and random", "qaoa", "random"):
             pairs = sorted(k for k in table["candor", ""] if rows in ("QAOA and random", family[k[0]]))
             names = sorted({c for c, _ in pairs})
@@ -162,21 +170,61 @@ def summary():
 
 
 def budget():
-    """Were the two equal-time runs on decomposed circuits unfair to SABRE? Trials it got, against the trials that fit in CANDOR's time on a quiet machine."""
-    quiet, out = times("cx-rz-cx"), []
+    """Were the two equal-time runs on decomposed circuits unfair to SABRE? The time it was given and took, against CANDOR's time on a quiet machine."""
+    table, out, runs = times("cx-rz-cx"), [], {}
+    quiet, trial = table["candor", ""], table["sabre", "1000"]
     for name, path in (("first run", "results/block_default/equal_time_first_run.csv"), ("repeat, the result", "results/block_default/equal_time.csv")):
-        rows = {(r["circuit"], r["calibration"]): r for r in read(path) if r["router"] == "sabre"}
-        allowance = sorted(float(r["seconds_allowed"]) / quiet["candor", ""][k] for k, r in rows.items())
-        trials = sorted(int(r["effort"]) / max(1, quiet["candor", ""][k] / (quiet["sabre", "1000"][k] / 1000)) for k, r in rows.items())
-        at = lambda v, q: round(v[min(len(v) - 1, int(q * len(v)))], 3)
-        out.append(dict(run=name, pairs=len(rows), allowance_over_quiet_median=at(allowance, 0.5), allowance_over_quiet_5=at(allowance, 0.05), allowance_over_quiet_95=at(allowance, 0.95),
-                        trials_over_quiet_median=at(trials, 0.5), trials_over_quiet_5=at(trials, 0.05), trials_over_quiet_95=at(trials, 0.95), pairs_with_fewer_trials_than_quiet=sum(v < 1 for v in trials), pairs_with_less_than_half=sum(v < 0.5 for v in trials)))
+        rows = runs[name] = {(r["circuit"], r["calibration"]): r for r in read(path) if r["router"] == "sabre"}
+        given = {k: float(r["seconds_allowed"]) / quiet[k] for k, r in rows.items()}
+        few = {k for k, r in rows.items() if int(r["effort"]) < 0.5 * quiet[k] / (trial[k] / 1000)}               # fewer than half of the trials that a quiet budget holds, at the price of a trial in a run of 1,000
+        at = lambda v, q: round(sorted(v)[min(len(v) - 1, int(q * len(v)))], 3)
+        out.append(dict(run=name, pairs=len(rows), given_over_quiet_median=at(given.values(), 0.5), given_over_quiet_5=at(given.values(), 0.05), given_over_quiet_95=at(given.values(), 0.95), given_over_quiet_lowest=at(given.values(), 0),
+                        pairs_given_less_than_90_percent=sum(v < 0.9 for v in given.values()), pairs_with_less_than_half_of_the_trials=len(few), of_these_at_the_minimum_of_100_trials=sum(rows[k]["effort"] == "100" for k in few),
+                        used_over_given_on_these_median=at([float(rows[k]["seconds_used"]) / float(rows[k]["seconds_allowed"]) for k in few], 0.5)))
+    best = {k: max(float(r[k]["seconds_allowed"]) for r in runs.values()) / quiet[k] for k in quiet}
+    out.append(dict(run="the more generous of the two", pairs=len(best), given_over_quiet_lowest=round(min(best.values()), 3), pairs_given_less_than_90_percent=sum(v < 0.9 for v in best.values()),
+                    pairs_with_different_swaps_in_the_two_runs=sum(len({r[k]["swaps"] for r in runs.values()}) > 1 for k in best)))
+    return out
+
+
+def more_time():
+    """Not planned: SABRE again, with CANDOR's full quiet time, on the pairs where the repeated equal-time run gave it less than that."""
+    from scripts import decomposed_set, run_fairness as fair
+    from scripts.week3_common import device, write_csv
+    from candor.circuit import DependencyDAG, prepare_circuit
+    from candor.placement import greedy_placement
+    quiet, out = times("cx-rz-cx")["candor", ""], []
+    build = {e["name"]: e["build"] for e in decomposed_set.decomposed_set()}
+    for r in read("results/block_default/equal_time.csv"):
+        allowed = quiet.get((r["circuit"], r["calibration"]), 0)
+        if r["router"] == "sabre" and float(r["seconds_allowed"]) < allowed:
+            circuit, hw = prepare_circuit(build[r["circuit"]]()), device(int(r["calibration"]))
+            trials, used, run = fair.sabre_in(circuit, hw, greedy_placement(DependencyDAG(circuit, commutative=True), hw), allowed)
+            out.append(dict(circuit=r["circuit"], calibration=r["calibration"], seconds_given_before=r["seconds_allowed"], trials_before=r["effort"], swaps_before=r["swaps"], seconds_given=allowed, trials=trials, seconds_used=round(used, 6), swaps=run[0].swaps))
+    write_csv(f"{DIR}/more_time.csv", out)
+    print(len(out), "pairs,", sum(int(r["swaps"]) != int(r["swaps_before"]) for r in out), "with another number of SWAPs")
+
+
+def against_earlier():
+    """Not planned: CANDOR's time pair by pair, frozen configuration against gate-level detection."""
+    before, out = times("earlier")["candor", ""], []
+    for version in VERSIONS:
+        now, spent = times(version)["candor", ""], {}
+        for r in rows_of(version):
+            if r["router"] == "candor":
+                spent.setdefault((r["circuit"], r["calibration"]), []).append(float(r["finding_blocks"]))
+        factor = {k: now[k] / before[k] for k in before}
+        at = lambda q: round(sorted(factor.values())[int(q * len(factor))], 3)
+        slower = [k for k in factor if factor[k] > 2]
+        out.append(dict(version=version, pairs=len(factor), factor_5=at(0.05), factor_median=round(median(factor.values()), 3), factor_95=at(0.95), pairs_more_than_twice_as_slow=len(slower), pairs_more_than_twice_as_fast=sum(v < 0.5 for v in factor.values()),
+                        median_seconds_before_on_the_slower=round(median(before[k] for k in slower), 6), median_seconds_now_on_the_slower=round(median(now[k] for k in slower), 6),
+                        slower_pairs_above_10_ms_now=sum(now[k] > 0.01 for k in slower), finding_blocks_median_seconds=round(median(median(v) for v in spent.values()), 6)))
     return out
 
 
 def analyse():
     from scripts.week3_common import write_csv
-    for path, rows in ((f"{DIR}/summary.csv", summary()), (f"{DIR}/budget.csv", budget())):
+    for path, rows in ((f"{DIR}/summary.csv", summary()), (f"{DIR}/budget.csv", budget()), (f"{DIR}/against_earlier.csv", against_earlier())):
         write_csv(path, rows)
         for r in rows:
             print(r)
@@ -189,5 +237,7 @@ if __name__ == "__main__":
         one_pass(sys.argv[2], sys.argv[3])
     elif sys.argv[1:] == ["analyse"]:
         analyse()
+    elif sys.argv[1:] == ["more-time"]:
+        more_time()
     else:
         raise SystemExit(__doc__)

@@ -368,12 +368,10 @@ def fairness():
     say(REPORT, f"The gap to the development set is {t.value(gap, 'gap_swaps')}", "results/fairness/independent_bias.csv")
     e = {(r["router"], r["setting"]): r for r in t.rows("independent_effort")}
     ours, theirs = float(e["candor", "k=100"]["median_seconds"]), float(e["sabre", "trials=5"]["median_seconds"])
-    say(README, f"a median of {ours:.2f} s per circuit and SABRE {1000 * theirs:.1f} ms, a factor of {ours / theirs:.0f}", "results/fairness/independent_effort.csv")
-    say(REPORT, f"CANDOR needs {ours / theirs:.0f} times SABRE's median routing time", "results/fairness/independent_effort.csv")
-    say(REPORT, f"The search takes {ours / theirs:.0f} times SABRE's median time", "results/fairness/independent_effort.csv")
+    say(REPORT, f"CANDOR takes a median of {ours:.2f} s and SABRE {1000 * theirs:.1f} ms, a factor of {ours / theirs:.0f}", "results/fairness/independent_effort.csv")
     time, k5 = g("CANDOR - SABRE, same time per pair"), g("CANDOR k=5 - SABRE trials=5")
-    say(README, f"At equal time per circuit the difference is {t.value(time)}, and with 5 candidates each it is {t.value(k5)}", path)
-    say(REPORT, f"At the same time per circuit the difference is {t.value(time)}, and with 5 candidates each {t.value(k5)}", path)
+    say(README, f"With gate-level detection, at equal time per circuit the difference is {t.value(time)}, and with 5 candidates each it is {t.value(k5)}", path)
+    say(REPORT, f"With gate-level detection, at the same time per circuit the difference is {t.value(time)}, and with 5 candidates each {t.value(k5)}", path)
     old = [r["problem_in_development_set"] == "True" for r in rows("results/fresh_set/seed_list.csv") if r["family"] == "qaoa"]
     say(README, f"{sum(old)} of its {len(old)} QAOA graphs repeated development graphs", "results/fresh_set/seed_list.csv")
 
@@ -767,6 +765,29 @@ def unsourced():
     return len({sentence(m.start()) for m, _ in found}), len(found), [(lines[m.start()], text[max(0, m.start() - 60):m.end() + 40]) for m, ok in found if not ok]
 
 
+def routing_time():
+    """How long the frozen configuration takes (docs/DECOMPOSED_RZZ.md, section 13)."""
+    import central_tables as c
+    path, both = c.FROZEN_TIMES, (README, REPORT)
+    one, two, before = (c.frozen_ratio(v) for v in ("one-gate", "cx-rz-cx", "earlier"))
+    apart = lambda text: text.split(" ", 1)
+    row = lambda version: c.pick(path, version=version, against="sabre", rows="QAOA and random")
+    seconds = lambda version, text: f"{float(row(version)['candor_median_seconds']):.2f} s {text} {1000 * float(row(version)['other_median_seconds']):.1f} ms"
+    say(both, f"Routing takes {apart(one)[0]} times SABRE's median time {apart(one)[1]} with RZZ as one gate, and {apart(two)[0]} times {apart(two)[1]} with RZZ as CX, RZ, CX", path)
+    say(both, f"The earlier figure, {before}, was measured with gate-level detection", path)
+    say(README, f"it needs a median of {seconds('one-gate', 'per circuit and SABRE')}, a factor of {one}. With RZZ as CX, RZ, CX it is {seconds('cx-rz-cx', 'against')}, a factor of {two}", path)
+    say(REPORT, f"CANDOR needs {one} times SABRE's median routing time, and {two} times with RZZ as CX, RZ, CX", path)
+    say(REPORT, f"a factor of {one} with RZZ as one gate and {two} with RZZ as CX, RZ, CX", path)
+    say(REPORT, f"The search takes {one} times SABRE's median time, and {two} times with RZZ as CX, RZ, CX", path)
+    say(DRAFT, f"CANDOR needs {apart(two)[0]} times SABRE's median routing time {apart(two)[1]}", path)
+    say(DRAFT, f"CANDOR takes a median of {seconds('one-gate', 'per circuit and SABRE with 5 trials')}, a factor of {one}. After decomposition it is {seconds('cx-rz-cx', 'against')}, a factor of {two}. Against t|ket⟩ the factors are {c.frozen_ratio(against='tket')} and {c.frozen_ratio('cx-rz-cx', 'tket')}", path)
+    cost = [c.pick("results/frozen_timing/against_earlier.csv", version=v) for v in ("one-gate", "cx-rz-cx")]
+    say(REPORT, "more than twice as slow on {} and {} of the {} pairs, mostly very fast ones, because finding the blocks takes about {:.1f} ms".format(*(r["pairs_more_than_twice_as_slow"] for r in cost), cost[0]["pairs"], 1000 * float(cost[0]["finding_blocks_median_seconds"])), "results/frozen_timing/against_earlier.csv")
+    budget, again = c.pick("results/frozen_timing/budget.csv", run="repeat, the result"), rows("results/frozen_timing/more_time.csv")
+    assert all(r["swaps"] == r["swaps_before"] for r in again)
+    say(DRAFT, f"SABRE was given {float(budget['given_over_quiet_median']):.2f} times the time that CANDOR needs on a quiet machine (median). On {len(again)} of the {budget['pairs']} pairs it was given less. We ran SABRE on these {len(again)} pairs again", "results/frozen_timing/budget.csv, results/frozen_timing/more_time.csv")
+
+
 def calibration_age():
     """The two limits that the calibration record of ibm_fez shows. Later checks append rows to standing.csv, so its first row is read."""
     from datetime import datetime
@@ -788,7 +809,7 @@ def calibration_age():
     say((DRAFT, REPORT, README), f"in {greedy['control_is_the_greedy_placement']} of {greedy['control_placements']} cases the version without error rates picked the greedy placement, which had seen them", "results/hardware_v3/greedy_use.json")
 
 
-CHECKS = (draft, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
+CHECKS = (draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
 
 
 def uncovered(path):

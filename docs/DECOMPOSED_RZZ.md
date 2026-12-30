@@ -303,3 +303,51 @@ On the decomposed circuits SABRE and t|ket⟩ get, on each pair, the time CANDOR
 - **Cause.** Windows had parked 14 of the 18 logical processors and put a process without a window on the rest, next to a virus scanner. In a test of 20 seconds each, repeated once, 37 of 80 checks were slow for an ordinary process. For a process that asks Windows for high priority and no throttling, 0 of 80 were slow.
 - **Change.** The timing process and the watcher now make this request, for themselves only. It is the same function as in the repeated equal-time run (`scripts/block_default.py`). All routers run in the same process, so it applies to all of them alike. No setting of the computer is changed.
 - **Not changed:** the rule for throwing a pass away, three kept passes, and at most eight tries. The three tries above count. Two passes that were stopped by hand to free the computer have no result and do not count.
+
+---
+
+## 13. Results: routing time of the frozen configuration (30 December 2026)
+
+Raw rows, committed before they were evaluated: `results/frozen_timing/times.csv`. Every try, kept or not: `passes.csv`. One thread, one computer (Intel Core Ultra 5 125H, Windows 11).
+
+| Version | Tries | Thrown away | Kept | Slow checks in the kept passes |
+|---|---:|---:|---:|---:|
+| RZZ as one gate | 6 | 3 | 3 | 2 of 656 |
+| RZZ as CX, RZ, CX | 3 | 0 | 3 | 0 of 674 |
+
+### 13.1 The factor
+
+| RZZ written as | Circuits | CANDOR, median | SABRE, 5 trials, median | CANDOR / SABRE | Lowest and highest pass | t\|ket⟩, median | CANDOR / t\|ket⟩ |
+|---|---|---:|---:|---:|---:|---:|---:|
+| one gate | QAOA and random | 0.35 s | 2.0 ms | 180 [49, 582] | 178 to 187 | 6 ms | 58 [16, 181] |
+| one gate | QAOA | 0.45 s | 1.7 ms | 266 [22, 1,364] | 214 to 263 | 6 ms | 70 [6, 347] |
+| one gate | Random | 0.34 s | 2.1 ms | 159 [42, 573] | 160 to 176 | 6 ms | 57 [15, 196] |
+| CX, RZ, CX | QAOA and random | 0.53 s | 2.1 ms | 251 [80, 594] | 232 to 255 | 6 ms | 82 [26, 188] |
+| CX, RZ, CX | QAOA | 0.47 s | 1.9 ms | 248 [20, 1,201] | 224 to 254 | 7 ms | 68 [6, 317] |
+| CX, RZ, CX | Random | 0.54 s | 2.2 ms | 250 [75, 577] | 240 to 256 | 6 ms | 86 [27, 195] |
+
+*Median over pairs of the median of three passes. Intervals: 95% bootstrap over circuits. The single passes are for the ratio to SABRE.*
+
+- **The new factor is 180 [49, 582] with RZZ as one gate,** the direct successor of the old number, **and 251 [80, 594] with RZZ as CX, RZ, CX.**
+- **The change from 243 cannot be told from chance.** The old factor never had an interval. With the same method it is 243 [48, 687], so all three overlap widely.
+- **Block detection does cost time on easy circuits.** *Comparison added after seeing the factors, not planned* (`against_earlier.csv`): pair by pair, CANDOR takes 1.04 times as long as with gate-level detection (median) with RZZ as one gate, and 1.06 times with RZZ as CX, RZ, CX. On 92 and 114 of the 420 pairs it takes more than twice as long, and on 10 and 11 less than half. Most of the slower pairs are very fast ones: finding the blocks takes about 0.9 ms, and their whole route took about 0.1 ms before. On 6 and 26 of them the time is now above 10 ms, so there the search itself became longer. The two measurements were made on different days.
+- **The passes agree, the circuits do not.** From pass to pass the factor changes by a few percent. From pair to pair it goes from 0.32 (5% of the pairs are below) to 1,499 (5% are above) with RZZ as one gate. The times fall into two groups: a search that finishes early takes milliseconds, and one that uses up its budget takes more than a second. The median lies between the groups, and small changes in the choice of circuits move it far. This is why the interval is wide.
+- **The ratio of the mean times is larger:** 466 with RZZ as one gate and 383 with RZZ as CX, RZ, CX. The mean follows the slow searches.
+- **CANDOR is Python and SABRE is compiled.** How much of the factor that explains was not measured. It is no excuse: whoever runs CANDOR today waits that long.
+- **What we expected** (section 12) was a small change, and for random circuits perhaps a lower factor. The single number for random circuits is lower with RZZ as one gate (159 against 225) and not with RZZ as CX, RZ, CX (250), and the intervals are far too wide to call either a change.
+
+### 13.2 Was the equal-time budget of section 11.4 wrong?
+
+Those two runs did not use the check for a quiet machine. Now CANDOR's time on a quiet machine is known (`budget.csv`):
+
+| | First run | Repeat (the result) |
+|---|---:|---:|
+| Time given to SABRE, as a multiple of CANDOR's quiet time: median | 1.37 | 1.29 |
+| The same, 5% to 95% of the pairs | 0.88 to 2.77 | 0.93 to 2.99 |
+| Pairs that were given less than 90% of the quiet time | 24 | 20 |
+
+- **Yes, the budget was distorted, mostly in favour of the other routers.** The typical pair gave them about 30% too much.
+- **On 35 pairs of the repeat it was the other way round:** SABRE got less than CANDOR's quiet time, in the worst case 28% of it. *Check added after seeing this, not planned:* SABRE ran again on these 35 pairs with the full quiet time (`more_time.csv`). **The number of SWAPs is the same on all 35.** So the shorter time did not cost SABRE anything.
+- **The trial count looks low on 92 pairs and is not.** There SABRE ran fewer than half of the trials that the quiet budget would hold. On 86 of them CANDOR needs only about a millisecond, and SABRE's fixed start of 100 trials already takes longer than its allowance: the median pair of the 92 used 2.0 times what it was given.
+- **What is left open:** the same check was not made for t|ket⟩, and the cause of the slowdown in those two runs is not known. The parking of processor cores found in section 12 does not explain the repeat, which already asked for full speed.
+- **The result of section 11.4 stands.**

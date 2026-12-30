@@ -246,6 +246,27 @@ def blocks_slice():
         yield f"| {shown} | " + " | ".join(block_cell(f"fresh slice, {v}: {router} - SABRE", "CANDOR's", "QAOA, 20 new graphs") for v in ("one gate", "cx rz cx")) + " |"
 
 
+FROZEN_TIMES = "results/frozen_timing/summary.csv"
+WRITTEN = (("one-gate", "one gate"), ("cx-rz-cx", "CX, RZ, CX"))
+
+
+def frozen_ratio(version="one-gate", against="sabre", circuits="QAOA and random"):
+    """How many times the other router's median routing time the frozen configuration needs, with its interval."""
+    r = pick(FROZEN_TIMES, version=version, against=against, rows=circuits)
+    return "{:,.0f} [{:,.0f}, {:,.0f}]".format(*(float(r[k]) for k in ("ratio", "ratio_low", "ratio_high")))
+
+
+def frozen_times():
+    """Routing time per circuit of the frozen configuration (scripts/frozen_timing.py)."""
+    yield "| RZZ written as | Circuits | CANDOR, median | SABRE, 5 trials, median | CANDOR / SABRE | Lowest and highest pass | t\\|ket⟩, median | CANDOR / t\\|ket⟩ |"
+    yield "|---|---|---:|---:|---:|---:|---:|---:|"
+    for version, text in WRITTEN:
+        for circuits in ("QAOA and random", "QAOA", "Random"):
+            s, k = (pick(FROZEN_TIMES, version=version, against=o, rows=circuits if " and " in circuits else circuits.lower()) for o in ("sabre", "tket"))
+            yield (f"| {text} | {circuits} | {float(s['candor_median_seconds']):.2f} s | {1000 * float(s['other_median_seconds']):.1f} ms | {frozen_ratio(version, 'sabre', s['rows'])} | {float(s['lowest_pass']):,.0f} to {float(s['highest_pass']):,.0f} | "
+                   f"{1000 * float(k['other_median_seconds']):.0f} ms | {frozen_ratio(version, 'tket', k['rows'])} |")
+
+
 def power_pairing(device="ibm_fez", metric="hellinger", **which):
     """The planned design with both placements in one job, and as if they ran in different jobs."""
     effect, sd = power_effect(device, **which)[metric], power_file()["job_to_job_sd"][metric]
@@ -303,7 +324,7 @@ def daily_latest():
 
 SECTIONS = {"docs/ESP_VALIDATION.md": [esp_predictors, esp_comparisons, lambda: esp_comparisons("Heron"), lambda: esp_comparisons(family="qaoa")],
             "docs/REAL_CALIBRATION.md": [real_gains, lambda: real_gains("qaoa"), lambda: real_gains("random"), real_ratios, real_layouts, shares, coupler_errors, daily_gains, daily_latest],
-            "docs/DECOMPOSED_RZZ.md": [decomposed_share, decomposed_main, decomposed_layouts, decomposed_cost, lambda: decomposed_share(("blocks found",)), decomposed_found, lambda: decomposed_layouts("blocks found", first=False), blocks_central, blocks_equal_time, blocks_one_gate, blocks_slice],
+            "docs/DECOMPOSED_RZZ.md": [frozen_times, decomposed_share, decomposed_main, decomposed_layouts, decomposed_cost, lambda: decomposed_share(("blocks found",)), decomposed_found, lambda: decomposed_layouts("blocks found", first=False), blocks_central, blocks_equal_time, blocks_one_gate, blocks_slice],
             "docs/PROJECT_REPORT.md": [decomposed_layouts],
             "docs/HARDWARE_PREREG_V3.md": [lambda: power_designs("ibm_fez"), lambda: power_widths("ibm_fez"), power_shrinkage, power_pairing]}
 

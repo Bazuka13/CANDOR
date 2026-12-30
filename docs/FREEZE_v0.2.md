@@ -48,7 +48,7 @@ The first test set (26 December, −1.33 SWAPs) is no longer the headline, becau
 - **QFT is where CANDOR loses most.** With gate-level detection QFT-9 costs +4.50 and QFT-10 +15.00 SWAPs against SABRE. With the default block detection it is +0.50 and +9.50, and from SABRE's placement QFT-10 costs +45.50. QFT and GHZ have no random seed, so they cannot be held out independently.
 - **Random circuits are no win:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement with gate-level detection. With block detection no difference can be detected (+0.04 [−0.32, +0.45]), and with 10 qubits it is still a loss (+1.62 [+0.42, +2.93]).
 - **44% of the searches hit the budget** (185 of 420, and 183 of 420 with block detection). Those routes have no optimality guarantee.
-- **Routing takes 243 times SABRE's median time** (measured with gate-level detection).
+- **Routing takes 180 times SABRE's median time** [49, 582] with RZZ as one gate, and 251 times [80, 594] with RZZ as CX, RZ, CX. The factor differs widely from circuit to circuit. The earlier figure, 243 [48, 687], was measured with gate-level detection. *(Measured again on 30 December 2026, after the freeze. The configuration is unchanged.)*
 - **ESP is too optimistic in 94% of the cases,** though it ranks circuits well (rank correlation 0.94).
 - **The ratio of placement gain to routing gain** cannot be told apart between real and synthetic calibrations: 23.7 [14.2, 62.7] against 13.8 [9.9, 21.3] in ESP.
 - **Block detection was added after the decomposition test had shown the problem,** and first measured on the same circuits. On 20 new graphs it recovers the lead as well (−10.28 [−12.22, −8.30], and −0.80 [−1.73, +0.25] without it). The idea is Shi et al.'s [R48] and Itoko et al.'s [R2, R3], not ours. Other ways of writing the interaction are still missed.
@@ -82,7 +82,7 @@ Error rates on the calibrations of `ibm_fez` and `ibm_kingston`:
 | Also part of the headline | |
 |---|---|
 | **Fallback coverage** | The search does not finish on 185 of 420 pairs (44.0%). Those routes have no A\* guarantee |
-| **Routing time** | CANDOR takes a median of 0.43 s per circuit and SABRE at 5 trials 1.8 ms: a factor of 243, and 523 for the means. CANDOR is Python and SABRE is compiled |
+| **Routing time** | With gate-level detection, as in this table, CANDOR takes a median of 0.43 s per circuit and SABRE at 5 trials 1.8 ms: a factor of 243, and 523 for the means. The frozen configuration, measured on 30 December 2026: 180 [49, 582], and 251 [80, 594] with RZZ as CX, RZ, CX. CANDOR is Python and SABRE is compiled |
 | **Commutation** | Without it the difference to SABRE is +1.15 [+0.72, +1.63], so it carries the whole lead |
 
 **2.3 The three layout conditions,** synthetic calibrations:

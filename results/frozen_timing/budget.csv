@@ -1,0 +1,4 @@
+run,pairs,given_over_quiet_median,given_over_quiet_5,given_over_quiet_95,given_over_quiet_lowest,pairs_given_less_than_90_percent,pairs_with_less_than_half_of_the_trials,of_these_at_the_minimum_of_100_trials,used_over_given_on_these_median,pairs_with_different_swaps_in_the_two_runs
+first run,420,1.368,0.883,2.769,0.273,24,93,83,2.152,
+"repeat, the result",420,1.29,0.933,2.994,0.275,20,92,86,2.008,
+the more generous of the two,420,,,,0.275,13,,,,0

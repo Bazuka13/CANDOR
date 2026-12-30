@@ -68,7 +68,7 @@ def test_every_quoted_interval_is_in_a_result_file(document, start, end):
         raise AssertionError(f"{document}: {len(quoted)} intervals, not in a result file: {wrong}")
 
 
-LIMITS = ("−0.89 [−1.54, −0.17]", "44% of the searches", "243 times", "+0.43 [+0.03, +0.86]", "94% of the cases", "−6.87 [−8.18, −5.60]", "+4.50", "+15.00", "23.7 [14.2, 62.7]", "cannot be held out", "Block detection was added after", "cannot be told apart")
+LIMITS = ("−0.89 [−1.54, −0.17]", "44% of the searches", "180 times", "251 times", "+0.43 [+0.03, +0.86]", "94% of the cases", "−6.87 [−8.18, −5.60]", "+4.50", "+15.00", "23.7 [14.2, 62.7]", "cannot be held out", "Block detection was added after", "cannot be told apart")
 
 
 @pytest.mark.parametrize("document", ("README.md", "docs/PROJECT_REPORT.md", "docs/FREEZE_v0.2.md"))

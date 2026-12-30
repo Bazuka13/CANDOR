@@ -47,7 +47,7 @@ the fairness condition earlier versions of this work got wrong.
 - **QFT is where CANDOR loses most.** With gate-level detection QFT-9 costs +4.50 and QFT-10 +15.00 SWAPs against SABRE. With the default block detection it is +0.50 and +9.50, and from SABRE's placement QFT-10 costs +45.50. QFT and GHZ have no random seed, so they cannot be held out independently.
 - **Random circuits are no win:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement with gate-level detection. With block detection no difference can be detected (+0.04 [−0.32, +0.45]), and with 10 qubits it is still a loss (+1.62 [+0.42, +2.93]).
 - **44% of the searches hit the budget** (185 of 420, and 183 of 420 with block detection). Those routes have no optimality guarantee.
-- **Routing takes 243 times SABRE's median time** (measured with gate-level detection).
+- **Routing takes 180 times SABRE's median time** [49, 582] with RZZ as one gate, and 251 times [80, 594] with RZZ as CX, RZ, CX. The factor differs widely from circuit to circuit. The earlier figure, 243 [48, 687], was measured with gate-level detection.
 - **ESP is too optimistic in 94% of the cases,** though it ranks circuits well (rank correlation 0.94).
 - **The ratio of placement gain to routing gain** cannot be told apart between real and synthetic calibrations: 23.7 [14.2, 62.7] against 13.8 [9.9, 21.3] in ESP.
 - **Block detection was added after the decomposition test had shown the problem,** and first measured on the same circuits. On 20 new graphs it recovers the lead as well (−10.28 [−12.22, −8.30], and −0.80 [−1.73, +0.25] without it). The idea is Shi et al.'s [R48] and Itoko et al.'s [R2, R3], not ours. Other ways of writing the interaction are still missed.
@@ -69,7 +69,7 @@ the fairness condition earlier versions of this work got wrong.
 - **The comparison with SABRE and t|ket⟩ (section 7.12).** The frozen configuration was run once on 210 circuits that share no QAOA graph and no random circuit with anything used before. From the same placement, on synthetic calibrations,
   CANDOR averages **1.66 fewer SWAPs than SABRE** [−2.33, −1.00] and **3.11 fewer than t|ket⟩** [−3.91, −2.38]. QAOA carries the gain over SABRE (−6.87 [−8.18, −5.60]); on random circuits CANDOR is slightly behind (+0.43 [+0.03, +0.86]).
 - **The QAOA lead is not a product of choosing the configuration on similar graphs.** On the development set it was −5.11. An earlier test set could not show this, because 53 of its 60 graphs repeated development graphs.
-- **The lead is expensive.** CANDOR needs 243 times SABRE's median routing time. At the same time per circuit the difference is −1.26 [−1.92, −0.61], and with 5 candidates each −0.90 [−1.62, −0.18].
+- **The lead is expensive.** In the frozen configuration CANDOR needs 180 [49, 582] times SABRE's median routing time, and 251 [80, 594] times with RZZ as CX, RZ, CX. With gate-level detection, at the same time per circuit the difference is −1.26 [−1.92, −0.61], and with 5 candidates each −0.90 [−1.62, −0.18].
 - **ESP is too optimistic but ranks correctly, with one exception.** Checked against density-matrix simulation it supports every comparison made here except the gain from the noise term in the routing ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)).
 - **What drove the earlier overall loss (section 7.9).** Before the fallback was improved on 26 December 2026, CANDOR averaged 3.67 more SWAPs than
   SABRE on the development set. The whole loss sat on the rows where the search did not finish, mostly in the greedy completion
@@ -961,7 +961,8 @@ And with SABRE under every condition:
 
 - **Did the QAOA lead survive?** Yes. The gap to the development set is −1.76 [−3.19, −0.24], so the lead is larger here. The graphs are denser. In relative terms the saving is −42.1% here and −36.3% there. On the 10 cubic graphs that development did not contain it is −5.95 [−7.65, −4.45].
 - **Random circuits are now a small loss.** On the first test set the interval contained 0.
-- **Effort.** CANDOR takes a median of 0.43 s and SABRE 1.8 ms, a factor of 243, and 523 for the means. CANDOR is Python and SABRE is compiled, and how much that explains was not measured.
+- **Effort.** With gate-level detection, as in this section, CANDOR takes a median of 0.43 s and SABRE 1.8 ms, a factor of 243, and 523 for the means. CANDOR is Python and SABRE is compiled, and how much that explains was not measured.
+  **Measured again in the frozen configuration on 30 December 2026:** a factor of 180 [49, 582] with RZZ as one gate and 251 [80, 594] with RZZ as CX, RZ, CX ([`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md), section 13). The intervals are wide and overlap, so the change of the factor cannot be told from chance. Pair by pair, block detection makes CANDOR more than twice as slow on 92 and 114 of the 420 pairs, mostly very fast ones, because finding the blocks takes about 0.9 ms.
 - **The search did not finish on 185 of 420 pairs** (44%). Those routes have no A\* guarantee.
 
 **What commutation contributes.** The same router with the gates in strict program order:
@@ -1324,8 +1325,8 @@ reading.
     causation.
 13. **Calibration and layout changed together on the third hardware run**, so nothing that differs
     between runs 2 and 3 can be attributed to one of them.
-14. **The routing lead depends on the placement, on the circuit family and on a large time budget.** From SABRE's placement the average is +0.03 [−0.40, +0.46]: a lead on QAOA and a loss on random circuits. The search takes 243 times SABRE's median time.
-    CANDOR is Python and SABRE is compiled, and that part of the factor was not measured (section 7.12).
+14. **The routing lead depends on the placement, on the circuit family and on a large time budget.** From SABRE's placement the average is +0.03 [−0.40, +0.46]: a lead on QAOA and a loss on random circuits. The search takes 180 [49, 582] times SABRE's median time, and 251 [80, 594] times with RZZ as CX, RZ, CX.
+    CANDOR is Python and SABRE is compiled, and that part of the factor was not measured (section 7.12). The equal-time runs on decomposed circuits took place on a computer that slowed down. That did not change the result ([`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md), section 13.2).
 15. **The placement gain is not in the router.** The frozen configuration keeps the greedy placement, which uses the calibration only in a coarse way, by the owner's decision of 27 December 2026. The gain was simulated and not measured on hardware.
 16. **The placement score ignores readout.** It uses two-qubit errors only, so it can put a circuit on qubits with poor readout without any penalty, although Hellinger fidelity is directly sensitive to readout. This is a limit of the scoring function and not of one run. On `ibm_fez`, 154 of 156 qubits got a new readout error between 29 and 30 December 2026 (median 1.06% before and 1.17% after), while none of the 176 couplers got a new two-qubit error (`results/hardware_v3/standing.csv`).
 17. **Two-qubit errors are not always renewed daily.** The third hardware series assumed that the calibration differs from day to day. From 10 to 26 December 2026 `ibm_fez` had 16 full updates of its two-qubit errors in a row, 20.7 to 41.8 hours apart, with a median of 24.7 hours. After that there was none for at least 86 hours (`results/hardware_v3/standing_history.csv`; [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), section 23).

@@ -51,7 +51,7 @@ Added SWAPs per circuit, CANDOR minus SABRE from CANDOR's placement, synthetic c
 - **QFT is where CANDOR loses most.** With gate-level detection QFT-9 costs +4.50 and QFT-10 +15.00 SWAPs against SABRE. With the default block detection it is +0.50 and +9.50, and from SABRE's placement QFT-10 costs +45.50. QFT and GHZ have no random seed, so they cannot be held out independently.
 - **Random circuits are no win:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement with gate-level detection. With block detection no difference can be detected (+0.04 [−0.32, +0.45]), and with 10 qubits it is still a loss (+1.62 [+0.42, +2.93]).
 - **44% of the searches hit the budget** (185 of 420, and 183 of 420 with block detection). Those routes have no optimality guarantee.
-- **Routing takes 243 times SABRE's median time** (measured with gate-level detection).
+- **Routing takes 180 times SABRE's median time** [49, 582] with RZZ as one gate, and 251 times [80, 594] with RZZ as CX, RZ, CX. The factor differs widely from circuit to circuit. The earlier figure, 243 [48, 687], was measured with gate-level detection.
 - **ESP is too optimistic in 94% of the cases,** though it ranks circuits well (rank correlation 0.94).
 - **The ratio of placement gain to routing gain** cannot be told apart between real and synthetic calibrations: 23.7 [14.2, 62.7] against 13.8 [9.9, 21.3] in ESP.
 - **Block detection was added after the decomposition test had shown the problem,** and first measured on the same circuits. On 20 new graphs it recovers the lead as well (−10.28 [−12.22, −8.30], and −0.80 [−1.73, +0.25] without it). The idea is Shi et al.'s (ASPLOS 2019) and Itoko et al.'s (2019, 2020), not ours. Other ways of writing the interaction are still missed.
@@ -452,7 +452,7 @@ guarantee. **That happens on 185 of the 420 pairs.**
 - **Commutation is the whole lead.** With commuting gates kept in program order, CANDOR adds 1.15 *more* SWAPs than SABRE from the same placement [+0.72, +1.63], on QAOA too (+1.75 [+0.72, +2.88]).
 - **With every RZZ written as CX, RZ, CX the lead needs block detection,** the default since 28 December 2026: −6.88 [−8.21, −5.59] on QAOA and −1.96 [−2.61, −1.35] over all pairs. With gate-level detection it is −0.89 [−1.54, −0.17] and +0.05 [−0.34, +0.46], so 13% [2%, 24%] of the QAOA lead is left
   ([experiment](docs/DECOMPOSED_RZZ.md)).
-- **CANDOR is far slower.** It needs a median of 0.43 s per circuit and SABRE 1.8 ms, a factor of 243. At equal time per circuit the difference is −1.26 [−1.92, −0.61], and with 5 candidates each it is −0.90 [−1.62, −0.18].
+- **CANDOR is far slower.** In the frozen configuration it needs a median of 0.35 s per circuit and SABRE 2.0 ms, a factor of 180 [49, 582]. With RZZ as CX, RZ, CX it is 0.53 s against 2.1 ms, a factor of 251 [80, 594]. With gate-level detection, at equal time per circuit the difference is −1.26 [−1.92, −0.61], and with 5 candidates each it is −0.90 [−1.62, −0.18].
   With block detection on the decomposed circuits it is −1.62 [−2.26, −1.02] at equal time per pair, −6.28 [−7.44, −5.17] on QAOA. CANDOR is Python and SABRE is compiled. How much of the factor that explains was not measured.
 - **The choice of configuration did not inflate the QAOA result.** The lead is −6.87 here and −5.11 on the development set, a gap of −1.76 [−3.19, −0.24]. It is larger here because the graphs are denser: the saving is
   −42.1% here and −36.3% there. An earlier test set could not show this, because 53 of its 60 QAOA graphs repeated development graphs.
