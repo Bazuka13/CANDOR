@@ -715,7 +715,7 @@ def draft():
     say(DRAFT, f"QFT-9 needs {fewer(default(CANDORS, 'QFT-9'))} and QFT-10 needs {fewer(default(CANDORS, 'QFT-10'))} more SWAPs than SABRE. From SABRE's placement QFT-10 loses by {fewer(default(SABRES, 'QFT-10'))}", new)
     ten, own = c.pick(new, comparison="RZZ as CX, RZ, CX: CANDOR - SABRE", placement=CANDORS, rows="Random, 10 qubits"), c.pick(decomposed, version="cx rz cx", placement="own", comparison="blocks found - SABRE", rows="Random")
     up = lambda r: f"[{fewer(r, 'swaps_mean_low')}, {fewer(r, 'swaps_mean_high')}]"
-    say(DRAFT, f"With 10 qubits CANDOR adds {fewer(ten)} more SWAPs {up(ten)} from its own placement, and over all sizes {fewer(own)} more {up(own)} when each router starts from its own", new)
+    say(DRAFT, f"With 10 qubits CANDOR adds {fewer(ten)} more SWAPs {up(ten)} when both start from its placement, and over all sizes {fewer(own)} more {up(own)} when each router starts from its own", new)
     r = default(CANDORS, "QAOA and random")
     hit = int(r["pairs"]) - int(r["finished_a"])
     say(DRAFT, f"On {hit} of the {r['pairs']} pairs ({100 * hit / int(r['pairs']):.0f}%) the search used up its budget", new)
@@ -766,7 +766,21 @@ def unsourced():
     return len({sentence(m.start()) for m, _ in found}), len(found), [(lines[m.start()], text[max(0, m.start() - 60):m.end() + 40]) for m, ok in found if not ok]
 
 
-CHECKS = (draft, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
+def calibration_age():
+    """The two limits that the calibration record of ibm_fez shows. Later checks append rows to standing.csv, so its first row is read."""
+    from datetime import datetime
+    now = rows("results/hardware_v3/standing.csv")[0]
+    assert now["couplers_changed"] == "0"
+    say((DRAFT, REPORT), f"{now['readout_changed']} of {now['qubits']} qubits got a new readout error between 29 and 30 December 2026 (median {100 * float(now['median_readout_at_job_1']):.2f}% before and {100 * float(now['median_readout_now']):.2f}% after), while none of the {now['couplers']} couplers got a new two-qubit error", "results/hardware_v3/standing.csv")
+    full = [r for r in rows("results/hardware_v3/standing_history.csv") if int(r["couplers_changed"] or 0) > 100]           # the row with 2 couplers belongs to the update before it
+    full = [r for r in full if r["median_time_measured"] < "2026-12-27"]
+    gaps, day = [float(r["hours_since_the_update_before"]) for r in full], lambda r: int(r["median_time_measured"][8:10])
+    say((DRAFT, REPORT), f"From {day(full[0])} to {day(full[-1])} December 2026 ibm_fez had {len(full)} full updates of its two-qubit errors in a row, {min(gaps):.1f} to {max(gaps):.1f} hours apart, with a median of {median(gaps):.1f} hours", "results/hardware_v3/standing_history.csv")
+    since = datetime.fromisoformat(now["checked"]) - datetime.fromisoformat(full[-1]["median_time_measured"])
+    say((DRAFT, REPORT), f"After that there was none for at least {int(since.total_seconds() // 3600)} hours", "results/hardware_v3/standing.csv, results/hardware_v3/standing_history.csv")
+
+
+CHECKS = (draft, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
 
 
 def uncovered(path):

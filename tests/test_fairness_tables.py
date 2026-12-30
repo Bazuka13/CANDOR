@@ -32,9 +32,10 @@ def intervals():
     for r in central.rows("results/block_default/comparisons.csv"):
         if r["swaps_mean_low"]:
             yield from (f"[{t.signed(r[f'{m}_mean_low'], places)}, {t.signed(r[f'{m}_mean_high'], places)}]" for m, places in (("swaps", 2), ("esp", 4)))
-    dry = json.loads(read("results/hardware_v3/dry_run/summary.json"))["families"]["qaoa"]
-    for r in (dry, dry["linear_fidelity"]):
-        yield f"[{t.signed(r['low'], 4)}, {t.signed(r['high'], 4)}]"
+    for run in ("dry_run", "interim_after_job_1"):
+        qaoa = json.loads(read(f"results/hardware_v3/{run}/summary.json"))["families"]["qaoa"]
+        for r in (qaoa, qaoa["linear_fidelity"]):
+            yield f"[{t.signed(r['low'], 4)}, {t.signed(r['high'], 4)}]"
     for r in central.rows("results/real_calibration/ratio.csv") + (t.rows("independent_ratio") if HEADLINE == "independent" else []):
         if r["ratio_low"] and r["ratio_high"] not in ("", "inf"):
             yield f"[{float(r['ratio_low']):.1f}, {float(r['ratio_high']):.1f}]"

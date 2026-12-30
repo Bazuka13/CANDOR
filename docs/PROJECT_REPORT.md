@@ -1325,6 +1325,8 @@ reading.
 14. **The routing lead depends on the placement, on the circuit family and on a large time budget.** From SABRE's placement the average is +0.03 [−0.40, +0.46]: a lead on QAOA and a loss on random circuits. The search takes 243 times SABRE's median time.
     CANDOR is Python and SABRE is compiled, and that part of the factor was not measured (section 7.12).
 15. **The placement gain is not in the router.** The frozen configuration keeps the greedy placement, by the owner's decision of 27 December 2026. The gain was simulated and not measured on hardware.
+16. **The placement score ignores readout.** It uses two-qubit errors only, so it can put a circuit on qubits with poor readout without any penalty, although Hellinger fidelity is directly sensitive to readout. This is a limit of the scoring function and not of one run. On `ibm_fez`, 154 of 156 qubits got a new readout error between 29 and 30 December 2026 (median 1.06% before and 1.17% after), while none of the 176 couplers got a new two-qubit error (`results/hardware_v3/standing.csv`).
+17. **Two-qubit errors are not always renewed daily.** The third hardware series assumed that the calibration differs from day to day. From 10 to 26 December 2026 `ibm_fez` had 16 full updates of its two-qubit errors in a row, 20.7 to 41.8 hours apart, with a median of 24.7 hours. After that there was none for at least 86 hours (`results/hardware_v3/standing_history.csv`; [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), section 23).
 
 ---
 

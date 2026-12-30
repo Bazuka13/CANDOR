@@ -1,6 +1,6 @@
 # Paper draft
 
-**Status: draft of 29 December 2026 for the frozen configuration (tag `v0.2-results`). Everything is written except the hardware section, which is a placeholder.** Every number is rebuilt from a file in `results/` by `scripts/audit_claims.py`. References [R…] are the entries of [`REFERENCES.md`](REFERENCES.md).
+**Status: draft of 29 December 2026 for the frozen configuration (tag `v0.2-results`). Two parts are open: the hardware section, which is a placeholder, and the routing time of the frozen configuration, marked with @@ in the abstract and in section 5.** Every number is rebuilt from a file in `results/` by `scripts/audit_claims.py`. References [R…] are the entries of [`REFERENCES.md`](REFERENCES.md).
 
 ## Title options
 
@@ -14,7 +14,7 @@ Recommended: **A**. It asks the question and does not promise a result. B and C 
 
 ## Abstract
 
-Quantum devices report error rates for every coupler, and compilers can use them in two places: when they choose the starting qubits (placement) and when they choose the SWAP gates that bring qubits together (routing). It is widely assumed that they belong in the routing cost. We measure both on the same circuits, with a search-based router, CANDOR, that can switch each use on and off. On two reported calibrations of IBM devices, placing qubits by expected fidelity raises simulated fidelity by +0.0351 [+0.0288, +0.0424]. Error rates in the routing cost change it by +0.0005 [−0.0011, +0.0019], which cannot be told from zero. What pays in the routing is commutation. Taking it away costs 2.81 SWAPs per circuit [2.06, 3.66], and 8.62 on QAOA [6.65, 10.89]. With it, and from the same starting placement, CANDOR adds 6.88 fewer SWAPs than Qiskit's SABRE on QAOA circuits [5.59, 8.21], also after the RZZ gates have been decomposed into CX, RZ, CX. This needs a router that recognises the decomposed block. With commutation rules for single gates only, 13% of the lead is left [2%, 24%]. The advantage does not extend to random circuits, where the two routers are level from CANDOR's placement and SABRE is ahead from its own. It also costs time: CANDOR needs @@RATIO@@ times SABRE's median routing time. All results are simulation, except those marked as hardware.
+Quantum devices report error rates for every coupler, and compilers can use them in two places: when they choose the starting qubits (placement) and when they choose the SWAP gates that bring qubits together (routing). It is widely assumed that they belong in the routing cost. We measure both on the same circuits, with a search-based router, CANDOR, that can switch each use on and off. On two reported calibrations of IBM devices, placing qubits by expected fidelity instead of by a greedy rule raises simulated fidelity by +0.0351 [+0.0288, +0.0424]. Error rates in the routing cost change it by +0.0005 [−0.0011, +0.0019], which cannot be told from zero. What pays in the routing is commutation. Taking it away costs 2.81 SWAPs per circuit [2.06, 3.66], and 8.62 on QAOA [6.65, 10.89]. With it, and from the same starting placement, CANDOR adds 6.88 fewer SWAPs than Qiskit's SABRE on QAOA circuits [5.59, 8.21], also after the RZZ gates have been decomposed into CX, RZ, CX. This needs a router that recognises the decomposed block. With commutation rules for single gates only, 13% of the lead is left [2%, 24%]. The advantage does not extend to random circuits, where the two routers are level from CANDOR's placement and SABRE is ahead from its own. It also costs time: CANDOR needs @@RATIO@@ times SABRE's median routing time. All results are simulation, except those marked as hardware.
 
 ---
 
@@ -127,7 +127,7 @@ Removing commutation costs 2.81 SWAPs per circuit [2.06, 3.66] and 8.62 on QAOA 
 
 ### 4.3 Calibration data: placement against routing
 
-Each row changes one thing and keeps the circuits, 210 of them on the calibrations of two devices:
+Each row compares two versions of the router on the same circuits, 210 of them on the calibrations of two devices:
 
 | Gain | Device | Pairs | Predicted success (ESP) | Simulated fidelity | Added SWAPs |
 |---|---:|---:|---:|---:|---:|
@@ -201,7 +201,7 @@ The recovery holds on circuits that had no part in finding the problem.
 **Where CANDOR loses.**
 
 - **QFT.** From CANDOR's placement QFT-9 needs 0.50 and QFT-10 needs 9.50 more SWAPs than SABRE. From SABRE's placement QFT-10 loses by 45.50. QFT and GHZ have one instance per size, so they cannot be held out, and there are two pairs per size. These are examples and not averages.
-- **Random circuits** are level at best. With 10 qubits CANDOR adds 1.65 more SWAPs [0.47, 2.78] from its own placement, and over all sizes 3.47 more [2.78, 4.20] when each router starts from its own.
+- **Random circuits** are level at best. With 10 qubits CANDOR adds 1.65 more SWAPs [0.47, 2.78] when both start from its placement, and over all sizes 3.47 more [2.78, 4.20] when each router starts from its own.
 
 **What the search does not guarantee.** On 183 of the 420 pairs (44%) the search used up its budget. Those routes come from the greedy completion and carry no optimality guarantee. Where the search finishes, the guarantee is relative to the fixed placement, the relaxed gate order and the restricted SWAPs.
 
@@ -210,6 +210,12 @@ The recovery holds on circuits that had no part in finding the problem.
 **Predicted success is too optimistic.** ESP lies above the simulated fidelity in 94% of the cases, by 0.160 on average. It ranks routes at a correlation of 0.94. Our comparative claims rest on the ranking and not on absolute values. The gain from the routing cost is the exception: ESP reports a gain there that the simulation does not confirm, so we use simulated fidelity.
 
 **How much larger the placement gain is, is uncertain.** The ratio of 23.7 [14.2, 62.7] on the two device calibrations cannot be distinguished from the 13.8 [9.9, 21.3] on synthetic ones. The size of the placement gain also changes from day to day. On eight daily calibrations it was between +0.0095 and +0.1080 in ESP on `ibm_fez`, and between +0.0020 and +0.0071 on `ibm_kingston`.
+
+**What the simulated fidelity leaves out.** It has no readout errors, no crosstalk and no errors of one-qubit gates, and it uses the median T1 and T2 of the device for every qubit.
+
+**The placement score ignores readout.** It uses two-qubit errors only. It can therefore put a circuit on qubits with poor readout without any penalty, although the Hellinger fidelity that a device run measures is directly sensitive to readout. This is a limit of the scoring function and not of one run. On `ibm_fez`, 154 of 156 qubits got a new readout error between 29 and 30 December 2026 (median 1.06% before and 1.17% after), while none of the 176 couplers got a new two-qubit error. The score sees no difference between these two calibrations.
+
+**Two-qubit errors are not always renewed daily.** The hardware series was designed on the assumption that the calibration differs from day to day. From 10 to 26 December 2026 `ibm_fez` had 16 full updates of its two-qubit errors in a row, 20.7 to 41.8 hours apart, with a median of 24.7 hours. After that there was none for at least 86 hours. The date of a calibration record does not show this, because the record is also renewed when only readout errors change.
 
 **One routing cost was tested.** The result holds for this form of cost at β = 10 inside this router. It does not show that no use of calibration data in routing can help.
 
