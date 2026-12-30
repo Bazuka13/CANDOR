@@ -1,0 +1,193 @@
+{
+ "source": "SIMULATION",
+ "jobs": [
+  "dryrun-jobA",
+  "dryrun-jobB",
+  "dryrun-jobC",
+  "dryrun-jobU"
+ ],
+ "comparison": "CANDOR minus SABRE from the same placement, Hellinger fidelity",
+ "arms": {
+  "main": {
+   "pairs": 54,
+   "circuits": 54,
+   "mean": 0.011243907407407409,
+   "low": 0.008151025050848271,
+   "high": 0.014336789763966547,
+   "interval": "t over circuits",
+   "t_interval": [
+    0.008151025050848271,
+    0.014336789763966547
+   ],
+   "bootstrap_interval": [
+    0.008403673611111112,
+    0.014531904629629626
+   ],
+   "wins": 50,
+   "losses": 4,
+   "predicted": 0.014160240740740744,
+   "predicted_if_noisier": 0.018881259259259254,
+   "swap_difference": -7.851851851851852,
+   "by_job": {
+    "A": 0.010894833333333333,
+    "B": 0.010593833333333334,
+    "C": 0.012243055555555556
+   },
+   "linear": {
+    "pairs": 54,
+    "circuits": 54,
+    "mean": 0.05687290740740741,
+    "low": 0.045380679528754256,
+    "high": 0.06836513528606056,
+    "interval": "t over circuits",
+    "t_interval": [
+     0.045380679528754256,
+     0.06836513528606056
+    ],
+    "bootstrap_interval": [
+     0.04634337175925927,
+     0.06864374768518519
+    ],
+    "predicted": 0.06348972222222223,
+    "predicted_if_noisier": 0.066954
+   },
+   "gate_regression": {
+    "per_gate": -0.0006323049668096733,
+    "per_gate_low": -0.0007725025677796207,
+    "per_gate_high": -0.0004921073658397259,
+    "at_equal_gates": -0.003650387366331569,
+    "at_equal_gates_low": -0.007483879633775848,
+    "at_equal_gates_high": 0.00018310490111271083,
+    "pearson": -0.7820913575750996,
+    "pearson_p": 2.903611187169443e-12,
+    "mean_gate_difference": -23.555555555555557
+   },
+   "gate_regression_of_the_prediction": {
+    "per_gate": -0.0006300774903417217,
+    "per_gate_low": -0.000774424372589147,
+    "per_gate_high": -0.00048573060809429635,
+    "at_equal_gates": -0.0006815845873087006,
+    "at_equal_gates_low": -0.004628532702660624,
+    "at_equal_gates_high": 0.0032653635280432223,
+    "pearson": -0.7720271495545457,
+    "pearson_p": 8.205650497824996e-12,
+    "mean_gate_difference": -23.555555555555557
+   },
+   "noise_factors": {
+    "candor": 0.7799957510848288,
+    "sabre": 0.7840048565080795,
+    "ratio": 0.9948863767998746,
+    "ratio_low": 0.9683467583443285,
+    "ratio_high": 1.0238961474431396
+   },
+   "outcome": "CANDOR'S ROUTES SCORE HIGHER: the interval is entirely above 0",
+   "reading": "3: AS PREDICTED",
+   "gates_or_more": "GATE COUNT IS ENOUGH: fewer gates go with a higher fidelity, and nothing is left at equal gate count"
+  },
+  "unselected": {
+   "pairs": 11,
+   "circuits": 11,
+   "mean": 0.0018203636363636365,
+   "low": -0.007429935556701079,
+   "high": 0.01107066282942835,
+   "interval": "t over circuits",
+   "t_interval": [
+    -0.007429935556701079,
+    0.01107066282942835
+   ],
+   "bootstrap_interval": [
+    -0.005354175,
+    0.009800872727272727
+   ],
+   "wins": 6,
+   "losses": 5,
+   "predicted": 0.006281181818181819,
+   "predicted_if_noisier": 0.00982109090909091,
+   "swap_difference": -3.6363636363636362,
+   "by_job": {
+    "U": 0.0018203636363636365
+   },
+   "linear": {
+    "pairs": 11,
+    "circuits": 11,
+    "mean": 0.021872090909090907,
+    "low": -0.002327639456772116,
+    "high": 0.046071821274953934,
+    "interval": "t over circuits",
+    "t_interval": [
+     -0.002327639456772116,
+     0.046071821274953934
+    ],
+    "bootstrap_interval": [
+     0.0015024954545454546,
+     0.04230088863636364
+    ],
+    "predicted": 0.03354845454545455,
+    "predicted_if_noisier": 0.03575218181818182
+   },
+   "gate_regression": {
+    "per_gate": -0.000507063492063492,
+    "per_gate_low": -0.0011831467349687741,
+    "per_gate_high": 0.00016901975084178996,
+    "at_equal_gates": -0.0037112380952380947,
+    "at_equal_gates_low": -0.01505362102163953,
+    "at_equal_gates_high": 0.00763114483116334,
+    "pearson": -0.49227037573943083,
+    "pearson_p": 0.12400077388490308,
+    "mean_gate_difference": -10.909090909090908
+   },
+   "gate_regression_of_the_prediction": {
+    "per_gate": -0.0009899458180708182,
+    "per_gate_low": -0.0016405033076551028,
+    "per_gate_high": -0.0003393883284865337,
+    "at_equal_gates": -0.0045182271062271075,
+    "at_equal_gates_low": -0.015432374498484148,
+    "at_equal_gates_high": 0.006395920286029934,
+    "pearson": -0.7538788257321019,
+    "pearson_p": 0.0073637285359206,
+    "mean_gate_difference": -10.909090909090908
+   },
+   "noise_factors": {
+    "candor": 0.7980782094118257,
+    "sabre": 0.7746830458211618,
+    "ratio": 1.0301996587079882,
+    "ratio_low": 0.94999207494434,
+    "ratio_high": 1.1015316222137537
+   },
+   "by_family": {
+    "qaoa": {
+     "pairs": 6,
+     "circuits": 6,
+     "mean": 0.002512,
+     "low": -0.006568395140237599,
+     "high": 0.0115923951402376,
+     "interval": "t over circuits",
+     "t_interval": [
+      -0.006568395140237599,
+      0.0115923951402376
+     ],
+     "bootstrap_interval": [
+      -0.0034148333333333335,
+      0.008546666666666668
+     ]
+    },
+    "random": {
+     "pairs": 5,
+     "circuits": 5,
+     "mean": 0.0009904,
+     "low": -0.02317634229163345,
+     "high": 0.025157142291633447,
+     "interval": "t over circuits",
+     "t_interval": [
+      -0.02317634229163345,
+      0.025157142291633447
+     ],
+     "bootstrap_interval": [
+      -0.0132436,
+      0.0164094
+     ]
+    }
+   }
+  }
+ }
+}
