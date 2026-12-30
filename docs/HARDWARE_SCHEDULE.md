@@ -7,10 +7,10 @@
 | Planned | Experiment | Job | Status | Job ID | QPU s | Two-qubit calibration | Result | Finished |
 |---|---|---|---|---|---:|---|---|---|
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
-| 30 Dec, 20:00, or 31 Dec, 10:00 | 1, placement | Job 2 | **Held.** After each calibration check the owner is asked. Nothing is sent without a yes | | | | | |
+| 30 Dec, 20:00, or 31 Dec, 10:00 | 1, placement | Job 2 | **Waiting for the owner.** New two-qubit errors since 30 Dec, about 13:30. Old place not moved by the test, but greedy now uses 16 other qubits | | | | | |
 | 1 Jan | 1, placement | Job 3 | Planned, needs approval | | | | | |
 | 30 Dec | 2, routing | Job A | **Done,** counts checked, not scored | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored after job C, by V4 section 4 | 30 Dec, 12:52 IST |
-| 31 Dec | 2, routing | Job B | Planned, needs approval | | | | | |
+| 31 Dec, possible on 30 Dec | 2, routing | Job B | **Ready, waiting for the owner.** Dry run done | | | | | |
 | 1 Jan | 2, routing | Job C | Planned, needs approval | | | | | |
 | 1 Jan | 2, unselected circuits | Job U | Planned, needs approval | | | | | |
 

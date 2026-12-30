@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse, datetime, json, os, random, sys
 from collections import Counter
+from multiprocessing import Pool
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 
 from qiskit import QuantumCircuit  # noqa: E402
@@ -119,6 +120,21 @@ def fetch(job_id):
     first.save_results(DIR, job_id, circuits, job.result(), "HARDWARE")
 
 
+def simulate_one(task):
+    from qiskit_ibm_runtime import SamplerV2
+    from qiskit_ibm_runtime.fake_provider import FakeFez
+    circuit, shots, seed = task
+    sampler = SamplerV2(mode=FakeFez())
+    sampler.options.simulator.seed_simulator = seed
+    return sampler.run([circuit], shots=shots).result()[0]
+
+
+def simulated_results(circuits, shots, seed, workers=6):
+    """One circuit per simulator call (KNOWN_ISSUES K-33), several calls at a time. The seed is the same for every call, so the counts do not depend on `workers`."""
+    with Pool(workers) as pool:
+        return pool.map(simulate_one, [(c, shots, seed) for c in circuits], chunksize=1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--job", choices=JOBS)
@@ -159,14 +175,13 @@ def main():
     record = dict(job_id="", job=label, source="SIMULATION" if simulated else "HARDWARE", backend=backend.name, shots=shots, submitted_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), calibration_timestamp=calibration,
                   order_seed=ORDER_SEED + JOBS.index(label), candor=dict(FROZEN_V0_2), sabre=dict(heuristic="decay", trials=TRIALS, seed=42), placement="greedy, the same for both", couplers_left_out=dead, git_commit=_git_commit(), passed_over=passed_over,
                   pubs=[{k: v for k, v in p.items() if k != "native"} for p in pubs])
-    from qiskit_ibm_runtime import SamplerV2
-    sampler, circuits = SamplerV2(mode=backend), [p["native"] for p in pubs]
-    if simulated:                                               # one circuit per call (KNOWN_ISSUES K-33)
-        sampler.options.simulator.seed_simulator = SIMULATOR_SEED + JOBS.index(label)
-        result = [sampler.run([c], shots=shots).result()[0] for c in circuits]
+    circuits = [p["native"] for p in pubs]
+    if simulated:
+        result = simulated_results(circuits, shots, SIMULATOR_SEED + JOBS.index(label))
         record["job_id"] = f"dryrun-job{label}"
     else:
-        record["job_id"] = sampler.run(circuits, shots=shots).job_id()
+        from qiskit_ibm_runtime import SamplerV2
+        record["job_id"] = SamplerV2(mode=backend).run(circuits, shots=shots).job_id()
     kept = [r for r in first.records(directory) if r["job"] != label] if simulated else submitted
     with open(f"{directory}/jobs.jsonl", "w", encoding="utf-8", newline="\n") as f:
         f.writelines(json.dumps(r) + "\n" for r in kept + [record])

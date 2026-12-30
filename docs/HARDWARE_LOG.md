@@ -639,3 +639,18 @@ Plan: [`HARDWARE_PREREG_V4.md`](HARDWARE_PREREG_V4.md). CANDOR against SABRE fro
 | Output without noise | The ideal output in 36 of 36 |
 
 **No fidelity has been computed.** Plan V4 scores the jobs after job C.
+
+### New two-qubit errors, and greedy moves (30 December 2026, 14:18 IST, nothing sent)
+
+IBM measured the two-qubit errors again at about 13:00 to 14:00 IST, for the first time since 26 December. **171 of 176 couplers have new values** (`results/hardware_v3/standing.csv`). This check was made earlier than the planned one at 20:00, because the plan of experiment 2's job B showed other predictions than job A.
+
+| | Job 1 | 30 Dec, 14:18 |
+|---|---:|---:|
+| **The test of V3, section 23:** weighted percentile of greedy's old couplers | 32.9 | 35.5, so **not moved** (limit 10 points) |
+| The same for the couplers of the scored placement | 21.0 | 41.3 |
+| **Greedy's starting qubits if the 18 circuits of job 1 are placed today** | 14 | **16, none of them the same** |
+| Starting qubits of the scored placement | 35 | 38, of which 21 are the same |
+
+- **The two answers do not contradict each other.** The test asks whether greedy's *old* place looks different now. It does not. But greedy no longer goes there: with the new errors it starts on qubits 100 to 104, 116, 117, 120 to 126, 136 and 143.
+- **So job 2 on this calibration would address the open question of job 1,** whether the gain came from a weak place under the greedy versions. By the letter of section 23 it would be held today. The owner decides (D-106).
+- Experiment 2, job A ran at 12:50, on the old errors and in greedy's old place. Job B would run in the new place.

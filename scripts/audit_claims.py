@@ -778,6 +778,8 @@ def calibration_age():
     say((DRAFT, REPORT), f"From {day(full[0])} to {day(full[-1])} December 2026 ibm_fez had {len(full)} full updates of its two-qubit errors in a row, {min(gaps):.1f} to {max(gaps):.1f} hours apart, with a median of {median(gaps):.1f} hours", "results/hardware_v3/standing_history.csv")
     since = datetime.fromisoformat(now["checked"]) - datetime.fromisoformat(full[-1]["median_time_measured"])
     say((DRAFT, REPORT), f"After that there was none for at least {int(since.total_seconds() // 3600)} hours", "results/hardware_v3/standing.csv, results/hardware_v3/standing_history.csv")
+    *before, job_1 = [r for r in rows("results/hardware_v3/regions.csv") if r["measured"] < "2026-12-27"]              # later checks add rows
+    say((DRAFT,), f"on {sum(r['greedy_of_these_used_in_job_1'] == '0' for r in before)} of {len(before)} earlier calibrations of ibm_fez it would have used none of the {job_1['greedy_qubits']} qubits it started from in the first job", "results/hardware_v3/regions.csv")
 
 
 CHECKS = (draft, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)

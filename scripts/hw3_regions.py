@@ -5,7 +5,7 @@ Placement only: nothing is routed or sent. The account is read for the stored ca
 """
 from __future__ import annotations
 
-import datetime, json, os, sys
+import csv, datetime, json, os, sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
@@ -45,7 +45,11 @@ def main(backend, days=20):
             row.update({f"{name}_qubits": len(used), f"{name}_of_these_used_in_job_1": len(set(used) & executed[name]), f"{name}_in_all_circuits": sum(v == len(names) for v in used.values()), f"{name}_most_used": " ".join(str(q) for q, _ in used.most_common(3))})
         rows.append(row)
         print(row)
-    write(f"{DIR}/regions.csv", rows)
+    path, known = f"{DIR}/regions.csv", {}
+    if os.path.exists(path):                                    # IBM is asked for the last weeks only, so rows from before are kept
+        with open(path, encoding="utf-8") as f:
+            known = {r["measured"]: r for r in csv.DictReader(f)}
+    write(path, [r for _, r in sorted({**{r["measured"]: r for r in rows}, **known}.items())])
     print({k: len(v) for k, v in executed.items()}, "qubits held logical qubits at the start in job 1")
 
 

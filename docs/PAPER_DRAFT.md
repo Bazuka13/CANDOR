@@ -73,7 +73,7 @@ The difference matters because an RZZ gate and its decomposition CX, RZ, CX are 
 
 ### 3.3 Placement, checks and reference
 
-**Placement.** The router's own placement is greedy: it puts qubits that interact often on neighbouring sites, and it is what "CANDOR's placement" means below. The *scored placement* builds one greedy candidate from every device qubit and keeps the one with the highest expected fidelity. It can be scored with or without error rates, which is the switch for calibration data in the placement. **It is an experimental condition and not part of the frozen router,** and the idea is that of [R7] and [R28].
+**Placement.** The router's own placement is greedy: it puts qubits that interact often on neighbouring sites, and it is what "CANDOR's placement" means below. It starts at one of the best-connected device qubits and settles ties by the mean two-qubit error around a qubit, so it can move to another part of the chip when the calibration changes. The *scored placement* builds one greedy candidate from every device qubit and keeps the one with the highest expected fidelity. It can be scored with or without error rates, which is the switch for calibration data in the placement. **It is an experimental condition and not part of the frozen router,** and the idea is that of [R7] and [R28].
 
 **Checks.** Every route passes a check that all two-qubit gates act on neighbours, and a check that the routed circuit has the same unitary as the original. Qiskit's and t|ket⟩'s routes pass the same checks.
 
@@ -216,6 +216,8 @@ The recovery holds on circuits that had no part in finding the problem.
 **The placement score ignores readout.** It uses two-qubit errors only. It can therefore put a circuit on qubits with poor readout without any penalty, although the Hellinger fidelity that a device run measures is directly sensitive to readout. This is a limit of the scoring function and not of one run. On `ibm_fez`, 154 of 156 qubits got a new readout error between 29 and 30 December 2026 (median 1.06% before and 1.17% after), while none of the 176 couplers got a new two-qubit error. The score sees no difference between these two calibrations.
 
 **Two-qubit errors are not always renewed daily.** The hardware series was designed on the assumption that the calibration differs from day to day. From 10 to 26 December 2026 `ibm_fez` had 16 full updates of its two-qubit errors in a row, 20.7 to 41.8 hours apart, with a median of 24.7 hours. After that there was none for at least 86 hours. The date of a calibration record does not show this, because the record is also renewed when only readout errors change.
+
+**One device, and few places on it.** The two placements of the hardware series use different qubits. Between two jobs on the same two-qubit calibration the greedy placement uses the same place again, so a repeat there cannot tell a general advantage of error-aware placement from a weak place on the chip. After a new calibration it often moves: on 7 of 16 earlier calibrations of `ibm_fez` it would have used none of the 14 qubits it started from in the first job. Even then only a few places on one device are sampled. A second device, or a placement drawn at random as a third arm, would settle this better.
 
 **One routing cost was tested.** The result holds for this form of cost at β = 10 inside this router. It does not show that no use of calibration data in routing can help.
 
