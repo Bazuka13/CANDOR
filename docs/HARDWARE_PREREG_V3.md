@@ -518,3 +518,41 @@ fell by different amounts inside one job (section 21.3). One sitting would not h
 **The rule is therefore unchanged:** one job per calendar day, on consecutive days as far as the queue allows. `scripts/hw3_run.py` refuses a second job on the same date.
 
 **Decided by the owner on 29 December 2026, before anything was submitted: three days** (`DECISIONS.md` D-98). This approves the schedule and no job.
+
+
+## 23. When job 2 is sent (added 30 December 2026, before the check it governs)
+
+**Decided by the owner on 30 December 2026.** Sections 10 to 22 are unchanged. **This rule was made after the result of job 1 was known** (`HARDWARE_LOG.md`). It changes when job 2 runs, and not which circuits it takes or how they are analysed.
+
+**Why a rule is needed.** All 18 greedy versions of job 1 ran on the same 16 qubits. If job 2 finds the same two-qubit errors, it repeats the same places on the chip with other circuits.
+
+**The test** (`scripts/hw3_standing.py`). Each coupler that the greedy versions of job 1 used gets its percentile among all usable couplers of the chip, by reported two-qubit error, 0 being the best. The test value is the mean over these 16 couplers, weighted by the two-qubit gates job 1 ran on each.
+
+| | Weighted percentile of greedy's couplers | Not weighted | Percentile of the 16 qubits |
+|---|---:|---:|---:|
+| At job 1 | 32.9 | 47.1 | 49.9 |
+| 30 December, 10:43 IST | 32.9 | 47.1 | 49.9 |
+
+**It has moved materially if the weighted value differs from job 1 by at least 10 points,** so if it is 22.9 or lower, or 42.9 or higher. The other two columns are reported and do not decide. The limit was set from the past and before the check: over the 16 full updates from 10 to 26 December the value moved by 10 points or more from one update to the next in 6, by a median of 5.0
+(`results/hardware_v3/standing_history.csv`).
+
+| When (IST) | Moved | Not moved |
+|---|---|---|
+| 30 December, about 20:00 | Send job 2 | Hold |
+| 31 December, about 10:00 | Send job 2 | **Send job 2 anyway,** with the limitation below |
+
+- **The limitation in the last case:** jobs 1 and 2 ran on one two-qubit calibration, so together they show that the gain is stable across sets of circuits, and not across conditions of the device.
+- **What the test cannot see.** It uses the *reported* errors. The suspicion after job 1 is a fault that the calibration does not report. A move in the percentile says that the device was measured again and looks different there. It does not say that a hidden fault is gone.
+- This approves job 2 under this rule. Job 3 needs its own approval.
+
+### 23.1 How often IBM measures the two-qubit errors
+
+- **Until 26 December: about once a day.** 16 full updates in a row, 20.7 to 41.8 hours apart, median 24.7 hours.
+- **Since then: none.** The last full measurement was on 26 December at about 20:27 IST, 86 hours before the check of 30 December. The calibration record itself was renewed several times in this gap, with new readout errors only. So its date does not show the age of the two-qubit errors.
+- **What this means for the design.** Three days were chosen so that the calibration would differ between them (section 22). That was a fair description of the device until 26 December, and it did not hold for this gap.
+
+### 23.2 The scored placement does not look at readout
+
+- Readout errors changed on 154 of 156 qubits between job 1 and 30 December (median 1.06% and 1.17%), and the two-qubit errors on none.
+- **This is a limit of the scoring function and not only of this run.** It uses two-qubit errors alone. It can put a circuit on qubits with poor readout and see no cost, although Hellinger fidelity is directly sensitive to readout errors.
+- **It did happen in job 1.** The scored versions had the worse mean readout error on 13 of 18 circuits, 1.50% on average against 1.31% for the greedy versions (`results/hardware_v3/job_1_readout.csv`). So better readout is not what made the scored placement win, and a score that includes readout might do better. That was not tested.

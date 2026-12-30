@@ -1140,3 +1140,6 @@ decision about job 2 cannot depend on the result of job 1.
 CANDOR's lead is −1.40 [−2.07, −0.74] over all pairs and −6.53 [−7.76, −5.35] on QAOA, with gate-level detection (`results/fairness/independent_comparisons.csv`).
 
 **D-103. Job 1 was scored before the decision on job 2 (29 Dec 2026).** The owner asked for its full result. This gives up the separation described in D-100, and the hardware log says so. Nothing in the plan changes: the same rule chooses the circuits, the same script analyses them, and the outcome is read after the last job. The interim result is +0.0439 [+0.0305, +0.0574] in Hellinger fidelity over 18 circuits.
+
+**D-104. Job 2 waits for a move of greedy's standing, with a deadline (30 Dec 2026).** Decided by the owner after the result of job 1 was known. Checks at about 20:00 on 30 December and 10:00 on 31 December. The test and its limit of 10 percentile points were committed before the first check (`docs/HARDWARE_PREREG_V3.md`, section 23). On 31 December the job goes out in any case, with the
+limitation stated. The limit of 10 points was proposed by Claude Code from the history of the device; the owner asked for "materially".
