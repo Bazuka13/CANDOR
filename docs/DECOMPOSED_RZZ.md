@@ -297,3 +297,9 @@ On the decomposed circuits SABRE and t|ket⟩ get, on each pair, the time CANDOR
 **The equal-time runs of section 11.4 did not use this check. That was an omission.** Both ran on a slow machine. The same passes answer whether the budget was wrong: they give CANDOR's time on a quiet machine, and the time of 1,000 SABRE trials gives the price of one trial. From both follows how many trials SABRE should have got on each pair, against how many it did get.
 
 **What we expect.** The factor changes little, because finding the blocks is a single walk over the gates. On random circuits it may fall, because a block search has fewer gates to order.
+
+**Addition, 30 December 2026, committed before the next pass and before any time was kept or read.** Three tries with RZZ as one gate were thrown away: 41 of 394 checks slow (the computer slept during that pass), 19 of 253, and 242 of 375. The third one ran while the processor was only about 15% busy.
+
+- **Cause.** Windows had parked 14 of the 18 logical processors and put a process without a window on the rest, next to a virus scanner. In a test of 20 seconds each, repeated once, 37 of 80 checks were slow for an ordinary process. For a process that asks Windows for high priority and no throttling, 0 of 80 were slow.
+- **Change.** The timing process and the watcher now make this request, for themselves only. It is the same function as in the repeated equal-time run (`scripts/block_default.py`). All routers run in the same process, so it applies to all of them alike. No setting of the computer is changed.
+- **Not changed:** the rule for throwing a pass away, three kept passes, and at most eight tries. The three tries above count. Two passes that were stopped by hand to free the computer have no result and do not count.

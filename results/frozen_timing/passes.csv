@@ -1,3 +1,4 @@
 version,pass,checks,slow_checks,seconds,kept
 one-gate,1,394,41,73087,False
 one-gate,2,253,19,520,False
+one-gate,3,375,242,780,False

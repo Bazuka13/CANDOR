@@ -65,12 +65,14 @@ class Watcher:
 
 
 def passes(version):
+    from scripts.block_default import full_speed
     from scripts.run_fairness import committed
     from scripts.week3_common import write_csv
     for path in (PLAN, "candor", "scripts/frozen_timing.py"):
         if not committed(path):
             raise SystemExit(f"REFUSED: {path} is not committed")
     os.makedirs(DIR, exist_ok=True)
+    full_speed()                                              # section 12, addition of 30 December 2026: for the watcher and for the pass
     watcher = Watcher()
     while True:
         history = [r for r in read(PASSES) if r["version"] == version]
@@ -99,10 +101,12 @@ def passes(version):
 
 def one_pass(version, target):
     from scripts import decomposed_set, independent_set, run_fairness as fair
+    from scripts.block_default import full_speed
     from scripts.week3_common import device, write_csv
     from candor.circuit import DependencyDAG, merge_zz_blocks, prepare_circuit
     from candor.placement import greedy_placement
     source = dict(independent_set=independent_set, decomposed_set=decomposed_set)[VERSIONS[version]]
+    full_speed()
     entries, out = getattr(source, VERSIONS[version])(), []
     todo = [(e, cal) for cal in independent_set.CALIBRATION_SEEDS for e in entries if e["family"] in ("qaoa", "random")]
     for turn, (entry, cal) in enumerate(todo[:1] + todo):     # the first one warms up and is not kept
