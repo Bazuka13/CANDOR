@@ -9,7 +9,7 @@
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
 | 30 Dec, 20:00, or 31 Dec, 10:00 | 1, placement | Job 2 | **Held.** After each calibration check the owner is asked. Nothing is sent without a yes | | | | | |
 | 1 Jan | 1, placement | Job 3 | Planned, needs approval | | | | | |
-| 30 Dec | 2, routing | Job A | **Approved once the dry run passes** | | | | | |
+| 30 Dec | 2, routing | Job A | **Sent** 30 Dec, 12:50 IST, waiting | `dcqb1j8q40ec73fttt60` | | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | | |
 | 31 Dec | 2, routing | Job B | Planned, needs approval | | | | | |
 | 1 Jan | 2, routing | Job C | Planned, needs approval | | | | | |
 | 1 Jan | 2, unselected circuits | Job U | Planned, needs approval | | | | | |
