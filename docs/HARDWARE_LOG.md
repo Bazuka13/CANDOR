@@ -712,3 +712,12 @@ Rule: `HARDWARE_PREREG_V3.md`, section 24. The 18 circuits of job 2 were placed 
 | **Shared with job 2** | **15** | 53 |
 
 **A job sent now would run in the same place as job 2.** It would add circuits and no new place. The rule leaves the decision to the owner.
+
+## Experiment 2, job C: `dcqjcj8q40ec73fu9ajg` (HARDWARE; counts checked)
+
+Approved by the owner on 30 December 2026. Sent at 22:20:21 IST, ran 16:50:22 to 16:51:09 UTC, 41 QPU-seconds. 252 of 600 used, 348 left. `ibm_fez`, calibration record of 30 December, 21:53:50 IST. 18 pairs, 36 pubs, 4,000 shots each.
+
+**Checks** (`scripts/hw4_analyse.py --check`), all passed: the all-zero outcome has at most 2.6% of the shots of a circuit, any single outcome at most 3.2%; router identity, measured qubits and output without noise are right in 36 of 36; the bit order is right in 36 of 36.
+
+- **Job C ran in the same place as job B:** all 14 starting qubits are shared. Job A shares none with either. So the three jobs sample two places on the chip and not three.
+- In 2 of its 18 pairs both versions use a coupler with a reported error above 5%.
