@@ -8,13 +8,13 @@
 |---|---|---|---|---|---:|---|---|---|
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
 | 30 Dec | 1, placement | Job 2 | **Done,** counts checked, not scored | `dcqcoqe0csbc73fi3me0` | 40 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Greedy shares 0 qubits with job 1 | 30 Dec, 14:49 IST |
-| 1 Jan | 1, placement | Job 3 | Planned, needs approval | | | | | |
+| 1 Jan | 1, placement | Job 3 | Planned, needs approval. Before it is sent: overlap of both arms with job 2 (V3, section 24) | | | | | |
 | 30 Dec | 2, routing | Job A | **Done,** counts checked, not scored | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored after job C, by V4 section 4 | 30 Dec, 12:52 IST |
-| 30 Dec | 2, routing | Job B | **Sent** 30 Dec, 14:54 IST, waiting | `dcqcrinqvvas73apqteg` | | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | | |
-| 1 Jan | 2, routing | Job C | Planned, needs approval | | | | | |
-| 1 Jan | 2, unselected circuits | Job U | Planned, needs approval | | | | | |
+| 30 Dec | 2, routing | Job B | **Done,** counts checked, not scored | `dcqcrinqvvas73apqteg` | 41 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Scored after job C, by V4 section 4 | 30 Dec, 14:55 IST |
+| 1 Jan | 2, routing | Job C | Dry run done, needs approval | | | | | |
+| 1 Jan | 2, unselected circuits | Job U | Dry run done, needs approval | | | | | |
 
-**Quota:** 170 of 600 QPU-seconds used, **430 left** (read on 30 December, 14:50 IST).
+**Quota:** 211 of 600 QPU-seconds used, **389 left** (read on 30 December, 14:56 IST). Planned and not sent: about 109 (experiment 1 job 3 and experiment 2 job C at 41 each, job U at 27). That leaves about 280.
 
 ## The two experiments
 
@@ -28,8 +28,8 @@
 | Day | Work |
 |---|---|
 | **30 Dec** | Power calculation, plan V4, circuits and seeds, dry run. Diagnostics of job 1. Experiment 2, job A. At about 20:00 the check for experiment 1, job 2 |
-| **31 Dec** | Report the counts of job A. Prepare job B and ask. At about 10:00 the second check for experiment 1, job 2, then ask |
-| **1 Jan** | Report the counts of job B. Prepare job C and the unselected circuits, and ask. Prepare experiment 1, job 3, and ask |
+| **31 Dec** | Look for new two-qubit errors and report the overlap test for job 3. Job 2 and job B already ran on 30 December, one day early |
+| **1 Jan** | Ask for job C, the unselected circuits and experiment 1, job 3. Report their counts |
 | **2 Jan** | Repeats if needed. Full analysis of both experiments by their plans; experiment 1 over all its jobs, with length and place separated; experiment 2 with the regression on the gate count; the unselected circuits on their own. Both results go into the hardware section of the paper |
 | **3 to 5 Jan** | Results section complete. Results frozen. The tag command is prepared for the owner, and not run |
 | **6 to 12 Jan** | Writing and revision. Audit: every number in the text comes from a file in `results/` |
@@ -49,4 +49,4 @@
 
 ## Notes that change what a plan assumed
 
-- **Greedy placement does not always use the same qubits.** The plan of 30 December assumed so. It is true between two jobs on the same two-qubit calibration. When IBM measures the two-qubit errors again, it often moves ([`HARDWARE_LOG.md`](HARDWARE_LOG.md), 30 December).
+- **Greedy placement uses the calibration, in a coarse way, and moves when it changes** (`DECISIONS.md`, D-108). The plan of 30 December assumed that it does not ([`HARDWARE_LOG.md`](HARDWARE_LOG.md), 30 December).

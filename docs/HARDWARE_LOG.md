@@ -683,3 +683,21 @@ Approved by the owner on 30 December 2026, against the letter of the rule then i
 - **What this means for reading job 2.** The predicted gain is about five times that of job 1 (+0.050 against +0.010 in Hellinger fidelity), and one reported coupler carries much of it. A gain here shows that the scored placement avoids a coupler that is known to be bad. It says less about the small everyday differences, and it does not settle whether something unreported made greedy's place of job 1 worse.
 
 **Ran** on 30 December, 09:18:34 to 09:19:20 UTC, 40 QPU-seconds. 170 of 600 used, 430 left. **Checks of the counts** (`scripts/hw3_check.py`), all passed: 36 pubs with 144,000 shots; the all-zero outcome has at most 5.1% of the shots of a circuit, and no single outcome has more; 36 of 36 executed circuits match the planned circuit and placement; the bit order is right in 36 of 36. **Not scored.**
+
+## Experiment 2, job B: `dcqcrinqvvas73apqteg` (HARDWARE; counts checked, not scored)
+
+Approved by the owner on 30 December 2026. Sent at 14:54:26 IST, ran 09:24:27 to 09:25:42 UTC, 41 QPU-seconds. 211 of 600 used, 389 left. `ibm_fez`, calibration record of 30 December, 14:21:29 IST, two-qubit errors of about 13:30 the same day. 18 pairs, 36 pubs, 4,000 shots each.
+
+**Checks** (`scripts/hw4_analyse.py --check`):
+
+| Check | Result |
+|---|---|
+| Collapsed outputs | None. The all-zero outcome has at most 1.03% of the shots, any single outcome at most 2.35% |
+| Router identity, measured qubits, output without noise | Right in 36 of 36 |
+| Counts agree better in the recorded bit order than in the reversed one | 35 of 36. **Pub 17 does not** |
+
+- **Pub 17 is lost to noise and not read in the wrong order.** It is `qaoa_10_random-p0.75_s7042` by CANDOR, with 161 two-qubit gates, 11 of them on coupler 100-101 with a reported error of 11.6%. Its partner from SABRE, pub 16, has 242 gates, 17 on that coupler. In both, the two orders agree with the ideal output equally badly, within 0.4 standard errors. In the other 34 the recorded order
+  is ahead by 7 standard errors or more. The measurement map is right in both circuits. **The pair stays in the analysis,** as the plan demands.
+- **Job B ran in another place than job A:** the starting qubits of the two jobs share 0 of 13. In 4 of its 18 pairs both versions use the coupler with 11.6%. CANDOR's routing cost sees coupler errors and SABRE's does not, so on these pairs the difference can come from avoiding that coupler as well as from fewer gates. Section 6 of the plan is there to look for this.
+
+**No fidelity has been computed.**
