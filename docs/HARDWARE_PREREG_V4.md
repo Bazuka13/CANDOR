@@ -157,3 +157,7 @@ The rows are read in this order, and the first that applies is the answer:
 | Left out because both circuits were the same | 1 |
 
 The analysis runs through and gives +0.0109 [+0.0063, +0.0155] in Hellinger fidelity, 17 of 18 circuits, with P1 at +0.0141 for these circuits: row 3, gate count is enough. **This is no evidence for the claim.** The simulator uses the same kind of model as the prediction, and an older calibration of the device.
+
+---
+
+*Added 30 December 2026, after job A was sent; no rule is changed: the ESP values in section 3 are for comparison only. ESP leaves out decoherence and is too optimistic ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)).*
