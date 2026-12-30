@@ -701,3 +701,14 @@ Approved by the owner on 30 December 2026. Sent at 14:54:26 IST, ran 09:24:27 to
 - **Job B ran in another place than job A:** the starting qubits of the two jobs share 0 of 13. In 4 of its 18 pairs both versions use the coupler with 11.6%. CANDOR's routing cost sees coupler errors and SABRE's does not, so on these pairs the difference can come from avoiding that coupler as well as from fewer gates. Section 6 of the plan is there to look for this.
 
 **No fidelity has been computed.**
+
+## Overlap test for experiment 1, job 3 (30 December 2026, about 21:00 IST; nothing sent)
+
+Rule: `HARDWARE_PREREG_V3.md`, section 24. The 18 circuits of job 2 were placed again on the calibration record of 30 December, 19:55 IST, and their starting qubits compared with those of job 2. The circuits of job 3 are chosen only when it is planned, so this is an estimate, and the count is repeated for the real circuits before sending.
+
+| | Greedy placement | Scored placement |
+|---|---:|---:|
+| Starting qubits now | 15 | 53 |
+| **Shared with job 2** | **15** | 53 |
+
+**A job sent now would run in the same place as job 2.** It would add circuits and no new place. The rule leaves the decision to the owner.

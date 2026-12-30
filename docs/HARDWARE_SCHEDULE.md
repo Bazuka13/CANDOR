@@ -8,7 +8,7 @@
 |---|---|---|---|---|---:|---|---|---|
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
 | 30 Dec | 1, placement | Job 2 | **Done,** counts checked, not scored | `dcqcoqe0csbc73fi3me0` | 40 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Greedy shares 0 qubits with job 1 | 30 Dec, 14:49 IST |
-| 1 Jan | 1, placement | Job 3 | Planned, needs approval. Before it is sent: overlap of both arms with job 2 (V3, section 24) | | | | | |
+| 1 Jan | 1, placement | Job 3 | Planned, needs approval. Before it is sent: overlap of both arms with job 2 (V3, section 24). 30 Dec, 21:00: greedy 15 of 15 shared, so not yet a new place | | | | | |
 | 30 Dec | 2, routing | Job A | **Done,** counts checked, not scored | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored after job C, by V4 section 4 | 30 Dec, 12:52 IST |
 | 30 Dec | 2, routing | Job B | **Done,** counts checked, not scored | `dcqcrinqvvas73apqteg` | 41 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Scored after job C, by V4 section 4 | 30 Dec, 14:55 IST |
 | 1 Jan | 2, routing | Job C | Dry run done, needs approval | | | | | |
