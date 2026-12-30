@@ -532,3 +532,71 @@ Plan: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), sections 10 to 20. Appro
 - **IBM dates almost all of these two-qubit errors to 26 December, about 20:00.** Only the readout has been renewed since then.
 - **What this means for job 2.** The scored placement uses the two-qubit errors only, and the greedy placement uses no errors at all. A job on this calibration would run other circuits, but probably in the same places on the chip as job 1. It would be a new day but not a new set of coupler errors.
 - **The plan did not foresee this.** Its rule is one job per calendar day, on consecutive days as far as the queue allows (section 22). It says nothing about a day without new two-qubit errors.
+
+### Why did the scored placement win in job 1? (30 December 2026, after the result was known)
+
+**Exploratory, on the 18 circuits of one job.** None of this is the pre-registered analysis. `scripts/hw3_diagnostics.py`, `results/hardware_v3/job_1_diagnostics.json`.
+
+**1. The prediction already contained the shorter circuits.** It was computed on the final routed circuits with their SWAPs (`build_pair` in `scripts/hw3_run.py`). So the 2.3 SWAPs that the scored placement saves do not explain why the measured gain is 4.2 times the predicted one. Something the model does not know is at work.
+
+**2. Circuit length explains little of the gain.**
+
+| Measured gain against the difference in SWAPs | Value |
+|---|---:|
+| Correlation, Pearson | −0.22, p = 0.37 |
+| Correlation, Spearman | −0.21, p = 0.40 |
+| Gain per SWAP saved | +0.0023 [−0.0030, +0.0076] |
+| Share of the mean gain that this explains | 12% (+0.0053 of +0.0439) |
+| **Gain at equal SWAP count (intercept)** | **+0.0386 [+0.0203, +0.0570]** |
+| Gain on the 3 circuits with the same number of SWAPs | +0.0513 [−0.0381, +0.1406], all three above 0 |
+| Gain on the 9 circuits at most 2 SWAPs apart | +0.0449 [+0.0205, +0.0693] |
+
+The data support "the scored placement runs in a better place on the chip", and not "it only makes shorter circuits". They do not say what makes the place better.
+
+**3. Greedy's place was average by the reported errors, and not a bad one.** 0 is the best, 50 is the middle of the chip:
+
+| Percentile at job 1 | Scored, 35 couplers and 37 qubits | Greedy, 16 couplers and 16 qubits |
+|---|---:|---:|
+| Couplers by two-qubit error, weighted by the gates run | 21.0 | 32.9 |
+| Couplers, each counted once | 27.0 | 47.1 |
+| Qubits by the mean error of their couplers | 31.9 | 49.9 |
+| Qubits by readout error | 47.4 | 44.8 |
+| Mean error of a two-qubit gate that ran | 0.191% | 0.283% |
+| Worst coupler used | 0.296% | 2.546% |
+
+**4. The greedy versions fell further below their own prediction.**
+
+| Mean over 18 circuits | Scored | Greedy |
+|---|---:|---:|
+| Predicted ESP | 0.8495 | 0.7698 |
+| Measured Hellinger fidelity | 0.8606 | 0.8167 |
+| Predicted Hellinger fidelity, same model with decoherence and readout | 0.9566 | 0.9462 |
+| **Measured minus predicted Hellinger fidelity** | **−0.0959 [−0.1095, −0.0823]** | **−0.1295 [−0.1477, −0.1113]** |
+| Share of the predicted signal kept (linear score) | 78% | 62% |
+
+ESP and Hellinger fidelity are different scales: random output already scores 0.767 on these circuits in Hellinger fidelity. The difference between them is therefore not a shortfall, and both arms lie above their ESP (+0.0112 and +0.0469).
+
+**Conclusion.** The gain of job 1 comes mostly from where the circuits ran. Part of that was in the calibration, and the larger part was not: the greedy versions lost more than their reported errors explain. That fits a weakness of the greedy place which the calibration does not report, and job 1 alone cannot tell this from a general advantage of the scored placement.
+
+### Correction: greedy placement does use the errors, and it moves (30 December 2026)
+
+The entry above ("the greedy placement uses no errors at all") is wrong. The greedy placement takes the best-connected qubit first and **breaks ties by the mean two-qubit error around a qubit** (`candor/placement.py`). Many qubits of the chip are equally well connected, so the errors decide where it starts.
+
+`scripts/hw3_regions.py` placed the 18 circuits of job 1 again on each of the 16 earlier full calibrations from 9 to 25 December (`results/hardware_v3/regions.csv`). Nothing was routed or sent. Of the 14 qubits on which greedy started in job 1:
+
+| Greedy would have used | Calibrations |
+|---|---:|
+| 12 to 14 of them, so the same place | 6 |
+| 2 to 8 of them | 3 |
+| **None of them, so another part of the chip** | **7** |
+
+- **What this means.** On one two-qubit calibration greedy uses the same place in every job. After a new one it uses another place about as often as not. So replication on a new two-qubit calibration *can* help to separate "error-aware placement helps" from "greedy landed on a weak place", if greedy then moves. On the unchanged calibration it cannot.
+- **What stays open.** Even then only a few places are sampled, on one device. A second device or a placement drawn at random as a third arm would settle it better. Neither is in this study.
+- The rule for sending job 2 (V3, section 23) looks at the reported errors of job 1's *old* place. It does not ask whether greedy would move. The rule stays as it was fixed; whether greedy moved is reported next to it.
+
+### For the limitations section (30 December 2026)
+
+- **The overshoot had no rule about its size.** Job 1 came in at 4.2 times its prediction. The plan names the case ("the device gives more than the model promises", V3 section 14) and says nothing about what a gain several times the prediction should mean. None is added afterwards.
+- **Greedy and place** as in the correction above.
+- **The score behind the scored placement does not look at readout** (V3, section 23.2), although Hellinger fidelity depends on it directly. This is a limit of the scoring function and not only of this run.
+- **The two-qubit errors were last measured on 26 December at about 20:27 IST.** Before that, IBM measured them about once a day: 16 updates, 20.7 to 41.8 hours apart, median 24.7. The design of three days counts on that rhythm.

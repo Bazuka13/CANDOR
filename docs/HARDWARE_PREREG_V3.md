@@ -556,3 +556,7 @@ fell by different amounts inside one job (section 21.3). One sitting would not h
 - Readout errors changed on 154 of 156 qubits between job 1 and 30 December (median 1.06% and 1.17%), and the two-qubit errors on none.
 - **This is a limit of the scoring function and not only of this run.** It uses two-qubit errors alone. It can put a circuit on qubits with poor readout and see no cost, although Hellinger fidelity is directly sensitive to readout errors.
 - **It did happen in job 1.** The scored versions had the worse mean readout error on 13 of 18 circuits, 1.50% on average against 1.31% for the greedy versions (`results/hardware_v3/job_1_readout.csv`). So better readout is not what made the scored placement win, and a score that includes readout might do better. That was not tested.
+
+---
+
+*Added 30 December 2026: the questions before every submission are in [`HARDWARE_CHECKLIST.md`](HARDWARE_CHECKLIST.md), the state of the campaign in [`HARDWARE_SCHEDULE.md`](HARDWARE_SCHEDULE.md). Nothing above is changed.*

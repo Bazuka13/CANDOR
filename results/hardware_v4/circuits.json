@@ -1,0 +1,1552 @@
+{
+ "rules": "docs/HARDWARE_PREREG_V4.md",
+ "device": "ibm_fez",
+ "shots": 4000,
+ "pairs_per_job": 18,
+ "noise_factor_from_job_1": 1.94,
+ "draw_seed": 20261230,
+ "drawn_from": {
+  "qaoa": 60,
+  "random": 122
+ },
+ "main": [
+  {
+   "circuit": "qaoa_8_random-p0.25_s7142",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "e1123e2e377138e0",
+   "uniform_vs_ideal_F": 0.7135,
+   "likeliest_outcome": 0.0269
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7105",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "bbfb20f5328984a5",
+   "uniform_vs_ideal_F": 0.6822,
+   "likeliest_outcome": 0.0146
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7093",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "7347d7fc5ffa83b0",
+   "uniform_vs_ideal_F": 0.7449,
+   "likeliest_outcome": 0.007
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7043",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "1000b8e6f0a4ec0e",
+   "uniform_vs_ideal_F": 0.7633,
+   "likeliest_outcome": 0.0213
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7041",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "970f1c6006b0208f",
+   "uniform_vs_ideal_F": 0.7492,
+   "likeliest_outcome": 0.0095
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7041",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "ba94eb1027a12e0f",
+   "uniform_vs_ideal_F": 0.7205,
+   "likeliest_outcome": 0.0074
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7046",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "d25c20539defef45",
+   "uniform_vs_ideal_F": 0.7908,
+   "likeliest_outcome": 0.0164
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7042",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "503153c087ebe813",
+   "uniform_vs_ideal_F": 0.7229,
+   "likeliest_outcome": 0.0197
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7040",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "db7d7e52ec8ce997",
+   "uniform_vs_ideal_F": 0.807,
+   "likeliest_outcome": 0.0053
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7145",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "4d7d374cdbf34c38",
+   "uniform_vs_ideal_F": 0.6543,
+   "likeliest_outcome": 0.0465
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7108",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "1436b525025694c6",
+   "uniform_vs_ideal_F": 0.6315,
+   "likeliest_outcome": 0.0248
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7094",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "c7e7f53d022d4729",
+   "uniform_vs_ideal_F": 0.7558,
+   "likeliest_outcome": 0.0085
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7044",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "b7db70faaa2d7732",
+   "uniform_vs_ideal_F": 0.8392,
+   "likeliest_outcome": 0.0149
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7042",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "0bf650f5104e89a0",
+   "uniform_vs_ideal_F": 0.8083,
+   "likeliest_outcome": 0.0092
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7042",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "edbc370856b1c9a3",
+   "uniform_vs_ideal_F": 0.8263,
+   "likeliest_outcome": 0.004
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7048",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "0f2cd651fa39112b",
+   "uniform_vs_ideal_F": 0.621,
+   "likeliest_outcome": 0.0316
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7043",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "7b25302fea497f13",
+   "uniform_vs_ideal_F": 0.7835,
+   "likeliest_outcome": 0.0083
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7041",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "6f2932a8e8049e10",
+   "uniform_vs_ideal_F": 0.8217,
+   "likeliest_outcome": 0.0047
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7146",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "a59cd4c86822b5a8",
+   "uniform_vs_ideal_F": 0.7504,
+   "likeliest_outcome": 0.0209
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7109",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "451d86d2b0cc0c5e",
+   "uniform_vs_ideal_F": 0.6927,
+   "likeliest_outcome": 0.0159
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7095",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "331d3d46a4940d16",
+   "uniform_vs_ideal_F": 0.6967,
+   "likeliest_outcome": 0.0105
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7045",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "efe10c43b83f6fcc",
+   "uniform_vs_ideal_F": 0.8235,
+   "likeliest_outcome": 0.0167
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7043",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "a3aa6841305208f4",
+   "uniform_vs_ideal_F": 0.8241,
+   "likeliest_outcome": 0.0096
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7043",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "60bd17de3b02ebfe",
+   "uniform_vs_ideal_F": 0.8143,
+   "likeliest_outcome": 0.0054
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7049",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "c0f1497c9d1fc4e5",
+   "uniform_vs_ideal_F": 0.8718,
+   "likeliest_outcome": 0.0119
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7044",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "1dedd204c0971a51",
+   "uniform_vs_ideal_F": 0.8247,
+   "likeliest_outcome": 0.0097
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7042",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "7bbc3af00cac430c",
+   "uniform_vs_ideal_F": 0.6163,
+   "likeliest_outcome": 0.0112
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7149",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "f737b3adb9a26127",
+   "uniform_vs_ideal_F": 0.7255,
+   "likeliest_outcome": 0.0194
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7112",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "015944f17e7c33b6",
+   "uniform_vs_ideal_F": 0.6428,
+   "likeliest_outcome": 0.0223
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7097",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "db489a51c34d0ca8",
+   "uniform_vs_ideal_F": 0.7337,
+   "likeliest_outcome": 0.0081
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7046",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "0c5953d4cf506cc9",
+   "uniform_vs_ideal_F": 0.7542,
+   "likeliest_outcome": 0.0211
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7045",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "5a83e334fe4dfb39",
+   "uniform_vs_ideal_F": 0.811,
+   "likeliest_outcome": 0.0078
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7045",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "95505a866d08a836",
+   "uniform_vs_ideal_F": 0.7842,
+   "likeliest_outcome": 0.0057
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7050",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "3f71413293e6c1b4",
+   "uniform_vs_ideal_F": 0.7949,
+   "likeliest_outcome": 0.0182
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7045",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "871834abc3966654",
+   "uniform_vs_ideal_F": 0.8119,
+   "likeliest_outcome": 0.009
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7043",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "586b3f7e7a5b3d17",
+   "uniform_vs_ideal_F": 0.8284,
+   "likeliest_outcome": 0.0062
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7152",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "bb4b5acf989e0936",
+   "uniform_vs_ideal_F": 0.678,
+   "likeliest_outcome": 0.0352
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7113",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "5a25e90ac1d21252",
+   "uniform_vs_ideal_F": 0.7906,
+   "likeliest_outcome": 0.0111
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7098",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "8d96bb5e0b1f13d8",
+   "uniform_vs_ideal_F": 0.7091,
+   "likeliest_outcome": 0.0086
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7047",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "15298dbfe31a4fb7",
+   "uniform_vs_ideal_F": 0.6779,
+   "likeliest_outcome": 0.0174
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7046",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "3e86e7afad4228ac",
+   "uniform_vs_ideal_F": 0.7561,
+   "likeliest_outcome": 0.0136
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7046",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "d374eb01eb503348",
+   "uniform_vs_ideal_F": 0.7574,
+   "likeliest_outcome": 0.0064
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7051",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "fcb5977a5839a214",
+   "uniform_vs_ideal_F": 0.8396,
+   "likeliest_outcome": 0.0127
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7046",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "6450c28571b4d136",
+   "uniform_vs_ideal_F": 0.8069,
+   "likeliest_outcome": 0.0111
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7044",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "2763cc286f9a9f05",
+   "uniform_vs_ideal_F": 0.821,
+   "likeliest_outcome": 0.0054
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7154",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "ee160ae9ddf2a0df",
+   "uniform_vs_ideal_F": 0.6974,
+   "likeliest_outcome": 0.0263
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7114",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "330cf88a5eb62c03",
+   "uniform_vs_ideal_F": 0.7015,
+   "likeliest_outcome": 0.0148
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7100",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "d68859a71a6acaf9",
+   "uniform_vs_ideal_F": 0.7366,
+   "likeliest_outcome": 0.0075
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7048",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "b44a6c8967454c0e",
+   "uniform_vs_ideal_F": 0.8092,
+   "likeliest_outcome": 0.0152
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7047",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "8d72c46ec795ab51",
+   "uniform_vs_ideal_F": 0.7802,
+   "likeliest_outcome": 0.0128
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7047",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "ae3ea5b5128d7e84",
+   "uniform_vs_ideal_F": 0.8109,
+   "likeliest_outcome": 0.0059
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7052",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "a7326fcdebb07bce",
+   "uniform_vs_ideal_F": 0.8268,
+   "likeliest_outcome": 0.0165
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7047",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "e68ae9d274fdc38e",
+   "uniform_vs_ideal_F": 0.7559,
+   "likeliest_outcome": 0.0165
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7045",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "deb9f64f225769d5",
+   "uniform_vs_ideal_F": 0.7954,
+   "likeliest_outcome": 0.0049
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7156",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "859fd74f4b834c46",
+   "uniform_vs_ideal_F": 0.79,
+   "likeliest_outcome": 0.0188
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7115",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "c8f894cf972a67ed",
+   "uniform_vs_ideal_F": 0.583,
+   "likeliest_outcome": 0.0277
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7102",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "0e5a0cb8ed05199a",
+   "uniform_vs_ideal_F": 0.7288,
+   "likeliest_outcome": 0.0088
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7049",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "da7c5142045be6ef",
+   "uniform_vs_ideal_F": 0.6828,
+   "likeliest_outcome": 0.0332
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7048",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "5383dd432987d0ec",
+   "uniform_vs_ideal_F": 0.7781,
+   "likeliest_outcome": 0.0149
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7048",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "402a8c3515eaef44",
+   "uniform_vs_ideal_F": 0.8159,
+   "likeliest_outcome": 0.0048
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7053",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "159e60ee5f0bea24",
+   "uniform_vs_ideal_F": 0.7629,
+   "likeliest_outcome": 0.0186
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7048",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "ae8e66b5eff0a1b7",
+   "uniform_vs_ideal_F": 0.7633,
+   "likeliest_outcome": 0.0132
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7046",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "b108558b1fc6a3b3",
+   "uniform_vs_ideal_F": 0.8126,
+   "likeliest_outcome": 0.0045
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7158",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "8a7d356a9c240708",
+   "uniform_vs_ideal_F": 0.7067,
+   "likeliest_outcome": 0.0359
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7122",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "cc5239355654c9e2",
+   "uniform_vs_ideal_F": 0.6714,
+   "likeliest_outcome": 0.0214
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7105",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "3c68f23af046a01e",
+   "uniform_vs_ideal_F": 0.6686,
+   "likeliest_outcome": 0.0092
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7050",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "7f19ac79ec8d2e6f",
+   "uniform_vs_ideal_F": 0.8216,
+   "likeliest_outcome": 0.014
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7049",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "3b468fe905ea5622",
+   "uniform_vs_ideal_F": 0.7203,
+   "likeliest_outcome": 0.0142
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7049",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "c60438b4ee2273d5",
+   "uniform_vs_ideal_F": 0.7828,
+   "likeliest_outcome": 0.0063
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7054",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "de8df828538a935f",
+   "uniform_vs_ideal_F": 0.7778,
+   "likeliest_outcome": 0.0162
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7049",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "d2822fdb2fce620a",
+   "uniform_vs_ideal_F": 0.7956,
+   "likeliest_outcome": 0.0094
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7047",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "d39f49c7bdcc53f1",
+   "uniform_vs_ideal_F": 0.8226,
+   "likeliest_outcome": 0.0057
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7159",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "eb21c33f192b3bdb",
+   "uniform_vs_ideal_F": 0.6498,
+   "likeliest_outcome": 0.0242
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7124",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "6b108c5277a2487e",
+   "uniform_vs_ideal_F": 0.7776,
+   "likeliest_outcome": 0.0099
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7111",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "dbb8887e3cb34b43",
+   "uniform_vs_ideal_F": 0.7334,
+   "likeliest_outcome": 0.0059
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7051",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "421eda61f9dedf60",
+   "uniform_vs_ideal_F": 0.738,
+   "likeliest_outcome": 0.0252
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7050",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "99463ce19f06de59",
+   "uniform_vs_ideal_F": 0.7478,
+   "likeliest_outcome": 0.0113
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7050",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "35f117d18aa20de0",
+   "uniform_vs_ideal_F": 0.7913,
+   "likeliest_outcome": 0.0064
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7057",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "2ce53dd5923efbd4",
+   "uniform_vs_ideal_F": 0.8749,
+   "likeliest_outcome": 0.0114
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7050",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "3b5734cf4f3df267",
+   "uniform_vs_ideal_F": 0.8196,
+   "likeliest_outcome": 0.0098
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7048",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "19592ce64c8a9cc4",
+   "uniform_vs_ideal_F": 0.808,
+   "likeliest_outcome": 0.006
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7163",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "a905e91f7b6dee4a",
+   "uniform_vs_ideal_F": 0.6615,
+   "likeliest_outcome": 0.0314
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7127",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "93a8fdf9a83bf02d",
+   "uniform_vs_ideal_F": 0.723,
+   "likeliest_outcome": 0.0121
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7115",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "01d6fa14a195b9dc",
+   "uniform_vs_ideal_F": 0.5983,
+   "likeliest_outcome": 0.0185
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7052",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "842a61887a373634",
+   "uniform_vs_ideal_F": 0.7257,
+   "likeliest_outcome": 0.0263
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7051",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "b87749d31b2fa268",
+   "uniform_vs_ideal_F": 0.7653,
+   "likeliest_outcome": 0.0125
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7051",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "4e2fe3df65e50e1c",
+   "uniform_vs_ideal_F": 0.7683,
+   "likeliest_outcome": 0.0052
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7058",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "484a56f5b331f592",
+   "uniform_vs_ideal_F": 0.7902,
+   "likeliest_outcome": 0.0188
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7051",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "13a5b8c13e2be82f",
+   "uniform_vs_ideal_F": 0.8023,
+   "likeliest_outcome": 0.0091
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7049",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "ed97dc187531f95c",
+   "uniform_vs_ideal_F": 0.7794,
+   "likeliest_outcome": 0.0057
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7164",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "5561efa61149ef7b",
+   "uniform_vs_ideal_F": 0.7494,
+   "likeliest_outcome": 0.0207
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7128",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "ec89b40dcbe93851",
+   "uniform_vs_ideal_F": 0.6894,
+   "likeliest_outcome": 0.0201
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7117",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "1676d97a7ee84a4f",
+   "uniform_vs_ideal_F": 0.6418,
+   "likeliest_outcome": 0.0105
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7053",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "84a3e82ebb2b955c",
+   "uniform_vs_ideal_F": 0.7673,
+   "likeliest_outcome": 0.0179
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7052",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "fd8e8e0ab0d984cc",
+   "uniform_vs_ideal_F": 0.7498,
+   "likeliest_outcome": 0.0128
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7052",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "8b40a3c1d1664964",
+   "uniform_vs_ideal_F": 0.7987,
+   "likeliest_outcome": 0.0057
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7059",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "c6c4f538b573f01d",
+   "uniform_vs_ideal_F": 0.7926,
+   "likeliest_outcome": 0.0166
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7052",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "cbb575773dea694c",
+   "uniform_vs_ideal_F": 0.7698,
+   "likeliest_outcome": 0.009
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7050",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "053dc934117ecded",
+   "uniform_vs_ideal_F": 0.7936,
+   "likeliest_outcome": 0.0051
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7170",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "6e6446e0b57ff498",
+   "uniform_vs_ideal_F": 0.6826,
+   "likeliest_outcome": 0.024
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7129",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "efe7ce320127a2e1",
+   "uniform_vs_ideal_F": 0.665,
+   "likeliest_outcome": 0.0207
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7118",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "32dc275a9c36aa3d",
+   "uniform_vs_ideal_F": 0.7441,
+   "likeliest_outcome": 0.0064
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7054",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "e4e29ee4d56fc340",
+   "uniform_vs_ideal_F": 0.7432,
+   "likeliest_outcome": 0.0215
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7053",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "468e125321705961",
+   "uniform_vs_ideal_F": 0.8333,
+   "likeliest_outcome": 0.0085
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7053",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "a0861ff68fe21c19",
+   "uniform_vs_ideal_F": 0.7993,
+   "likeliest_outcome": 0.0045
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7060",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "0c6ec67b659fdce1",
+   "uniform_vs_ideal_F": 0.7608,
+   "likeliest_outcome": 0.0237
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7053",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "5a41c0b467df79cd",
+   "uniform_vs_ideal_F": 0.7884,
+   "likeliest_outcome": 0.0107
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7051",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "3c512d16bfc4ca0a",
+   "uniform_vs_ideal_F": 0.7664,
+   "likeliest_outcome": 0.0058
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7172",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "e1d8da2c68a4e619",
+   "uniform_vs_ideal_F": 0.6522,
+   "likeliest_outcome": 0.0154
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7131",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "0729068aaac9a825",
+   "uniform_vs_ideal_F": 0.6806,
+   "likeliest_outcome": 0.0187
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7119",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "89a68958bb02fd8f",
+   "uniform_vs_ideal_F": 0.7075,
+   "likeliest_outcome": 0.0101
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7055",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "02e1c157252ca43a",
+   "uniform_vs_ideal_F": 0.8249,
+   "likeliest_outcome": 0.0134
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7054",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "90f657b3add87476",
+   "uniform_vs_ideal_F": 0.7329,
+   "likeliest_outcome": 0.0124
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7055",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "67e0e53e774a6d92",
+   "uniform_vs_ideal_F": 0.7774,
+   "likeliest_outcome": 0.0087
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7061",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "ec05c2a0f56743f4",
+   "uniform_vs_ideal_F": 0.816,
+   "likeliest_outcome": 0.016
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7054",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "1299419b5116171a",
+   "uniform_vs_ideal_F": 0.8265,
+   "likeliest_outcome": 0.0091
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7052",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "9a5ae143b3a20ba1",
+   "uniform_vs_ideal_F": 0.8199,
+   "likeliest_outcome": 0.005
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7173",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "63c13275ff62fa3c",
+   "uniform_vs_ideal_F": 0.732,
+   "likeliest_outcome": 0.0243
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7134",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "55d50f279126af14",
+   "uniform_vs_ideal_F": 0.6659,
+   "likeliest_outcome": 0.0242
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7124",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "1322980860c20d32",
+   "uniform_vs_ideal_F": 0.7351,
+   "likeliest_outcome": 0.0073
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7056",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "cf96eac5cd1bfe06",
+   "uniform_vs_ideal_F": 0.7934,
+   "likeliest_outcome": 0.0187
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7055",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "4a82d217892073be",
+   "uniform_vs_ideal_F": 0.8182,
+   "likeliest_outcome": 0.0082
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7056",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "bb43dfb3b5da4a5e",
+   "uniform_vs_ideal_F": 0.7996,
+   "likeliest_outcome": 0.0068
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7062",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "f870cb807f0b9c05",
+   "uniform_vs_ideal_F": 0.8115,
+   "likeliest_outcome": 0.0148
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7055",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "ad42d6850fe6ba52",
+   "uniform_vs_ideal_F": 0.7896,
+   "likeliest_outcome": 0.0107
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7053",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "075d448461775cda",
+   "uniform_vs_ideal_F": 0.8041,
+   "likeliest_outcome": 0.0058
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7178",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "bb916460751520fb",
+   "uniform_vs_ideal_F": 0.6737,
+   "likeliest_outcome": 0.0331
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7135",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "399306bc72b05784",
+   "uniform_vs_ideal_F": 0.7092,
+   "likeliest_outcome": 0.0149
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7125",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "2735fb900afeeb9f",
+   "uniform_vs_ideal_F": 0.6735,
+   "likeliest_outcome": 0.0101
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7058",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "405a0a57510eada7",
+   "uniform_vs_ideal_F": 0.7831,
+   "likeliest_outcome": 0.0179
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7056",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "26b3ef3087be62fe",
+   "uniform_vs_ideal_F": 0.7687,
+   "likeliest_outcome": 0.0137
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7057",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "6185675f03761218",
+   "uniform_vs_ideal_F": 0.7775,
+   "likeliest_outcome": 0.0069
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7063",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "f3e446afdf1c5079",
+   "uniform_vs_ideal_F": 0.8353,
+   "likeliest_outcome": 0.0165
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7056",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "bd2de8a5f39e04b5",
+   "uniform_vs_ideal_F": 0.706,
+   "likeliest_outcome": 0.015
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7054",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "10fbe73c08dcb05f",
+   "uniform_vs_ideal_F": 0.7905,
+   "likeliest_outcome": 0.005
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7181",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "4085fafba818794d",
+   "uniform_vs_ideal_F": 0.6527,
+   "likeliest_outcome": 0.0198
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7136",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "0e41e1ea9d79b389",
+   "uniform_vs_ideal_F": 0.7156,
+   "likeliest_outcome": 0.0111
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7129",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "7b8fe9706cc171c7",
+   "uniform_vs_ideal_F": 0.6509,
+   "likeliest_outcome": 0.0093
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7059",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "208fe18721d6525d",
+   "uniform_vs_ideal_F": 0.7213,
+   "likeliest_outcome": 0.0306
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7057",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "46d22cb27fd015fd",
+   "uniform_vs_ideal_F": 0.7782,
+   "likeliest_outcome": 0.0099
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7058",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "a7e738de8b80f928",
+   "uniform_vs_ideal_F": 0.8068,
+   "likeliest_outcome": 0.0051
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7066",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "18198a75811e8bed",
+   "uniform_vs_ideal_F": 0.7958,
+   "likeliest_outcome": 0.0151
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7057",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "93a2b3c12f342d8c",
+   "uniform_vs_ideal_F": 0.7331,
+   "likeliest_outcome": 0.0129
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7055",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "da041ebc306ddd9d",
+   "uniform_vs_ideal_F": 0.758,
+   "likeliest_outcome": 0.0082
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7188",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "bd394698b5d477c7",
+   "uniform_vs_ideal_F": 0.6696,
+   "likeliest_outcome": 0.0306
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7138",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "29298cbd553e6379",
+   "uniform_vs_ideal_F": 0.6448,
+   "likeliest_outcome": 0.0164
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7130",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "133cee071f2a6494",
+   "uniform_vs_ideal_F": 0.7306,
+   "likeliest_outcome": 0.0069
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7060",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "4a7d5e10f9f432d5",
+   "uniform_vs_ideal_F": 0.8394,
+   "likeliest_outcome": 0.0119
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7058",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "5a774da6b876de06",
+   "uniform_vs_ideal_F": 0.7912,
+   "likeliest_outcome": 0.0104
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7059",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "804c743f67b7538b",
+   "uniform_vs_ideal_F": 0.7821,
+   "likeliest_outcome": 0.0058
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7067",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "9fa1c6df2ffc1448",
+   "uniform_vs_ideal_F": 0.8162,
+   "likeliest_outcome": 0.0154
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7058",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "555500bb3fe97b60",
+   "uniform_vs_ideal_F": 0.8203,
+   "likeliest_outcome": 0.0092
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7056",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "1bb8ff1eb112c2a0",
+   "uniform_vs_ideal_F": 0.7724,
+   "likeliest_outcome": 0.0067
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7190",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "44c14e42011fe037",
+   "uniform_vs_ideal_F": 0.7299,
+   "likeliest_outcome": 0.0226
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7144",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "1c158fcdc5dd01e9",
+   "uniform_vs_ideal_F": 0.6193,
+   "likeliest_outcome": 0.0187
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7134",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "be6174a7c492d496",
+   "uniform_vs_ideal_F": 0.7028,
+   "likeliest_outcome": 0.0123
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7061",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "444bd730a611cb27",
+   "uniform_vs_ideal_F": 0.7466,
+   "likeliest_outcome": 0.0217
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7059",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "d98cf8af48456ab2",
+   "uniform_vs_ideal_F": 0.7228,
+   "likeliest_outcome": 0.0158
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7060",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "3af0734cef7ac480",
+   "uniform_vs_ideal_F": 0.772,
+   "likeliest_outcome": 0.0068
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7068",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "4dfa5922b1ebb1c2",
+   "uniform_vs_ideal_F": 0.8138,
+   "likeliest_outcome": 0.0163
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7059",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "b78d791d40e77e54",
+   "uniform_vs_ideal_F": 0.7857,
+   "likeliest_outcome": 0.0101
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7057",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "1ac98fa8f70425dc",
+   "uniform_vs_ideal_F": 0.8248,
+   "likeliest_outcome": 0.0042
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7192",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "3d8fe318f6814aed",
+   "uniform_vs_ideal_F": 0.7659,
+   "likeliest_outcome": 0.0189
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7145",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "6b79ec777d33e951",
+   "uniform_vs_ideal_F": 0.6785,
+   "likeliest_outcome": 0.0193
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7135",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "649aaee69e5a94dc",
+   "uniform_vs_ideal_F": 0.77,
+   "likeliest_outcome": 0.005
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7062",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "056d7e5654418ee5",
+   "uniform_vs_ideal_F": 0.7633,
+   "likeliest_outcome": 0.0202
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7060",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "a06c36273af01ee3",
+   "uniform_vs_ideal_F": 0.7731,
+   "likeliest_outcome": 0.01
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7061",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "25a1d4629a4e59d9",
+   "uniform_vs_ideal_F": 0.7218,
+   "likeliest_outcome": 0.0086
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7069",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "b934a621b6581125",
+   "uniform_vs_ideal_F": 0.8617,
+   "likeliest_outcome": 0.0176
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7060",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "247d74835ac03c35",
+   "uniform_vs_ideal_F": 0.7392,
+   "likeliest_outcome": 0.0112
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7058",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "c34cb6f3f5bd79d5",
+   "uniform_vs_ideal_F": 0.7911,
+   "likeliest_outcome": 0.005
+  },
+  {
+   "circuit": "qaoa_8_random-p0.25_s7193",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "8f0b3e3f255ab4a3",
+   "uniform_vs_ideal_F": 0.7021,
+   "likeliest_outcome": 0.0319
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7146",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "121d5c2d9dca456c",
+   "uniform_vs_ideal_F": 0.7254,
+   "likeliest_outcome": 0.0127
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7138",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "0d3fc5f27b6a9f47",
+   "uniform_vs_ideal_F": 0.6935,
+   "likeliest_outcome": 0.0079
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7063",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "f20d285ee27fc06f",
+   "uniform_vs_ideal_F": 0.6175,
+   "likeliest_outcome": 0.0296
+  },
+  {
+   "circuit": "qaoa_9_random-p0.5_s7061",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "d5f1eaffec845e0c",
+   "uniform_vs_ideal_F": 0.7688,
+   "likeliest_outcome": 0.0141
+  },
+  {
+   "circuit": "qaoa_10_random-p0.5_s7062",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "ea1ab09ad7f4195b",
+   "uniform_vs_ideal_F": 0.8165,
+   "likeliest_outcome": 0.0056
+  },
+  {
+   "circuit": "qaoa_8_random-p0.75_s7070",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "026cff389b2022af",
+   "uniform_vs_ideal_F": 0.7874,
+   "likeliest_outcome": 0.0207
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7061",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "6acb8b871c3fa51f",
+   "uniform_vs_ideal_F": 0.7281,
+   "likeliest_outcome": 0.0153
+  },
+  {
+   "circuit": "qaoa_10_random-p0.75_s7059",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "2480489d147d6a6e",
+   "uniform_vs_ideal_F": 0.7641,
+   "likeliest_outcome": 0.0063
+  }
+ ],
+ "unselected": [
+  {
+   "circuit": "qaoa_8_random-p0.5_s7038",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "ec735bdc2b9967a0",
+   "uniform_vs_ideal_F": 0.7467,
+   "likeliest_outcome": 0.0197
+  },
+  {
+   "circuit": "qaoa_8_random-p0.5_s7042",
+   "family": "qaoa",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "0a7b67539326ef38",
+   "uniform_vs_ideal_F": 0.8282,
+   "likeliest_outcome": 0.0164
+  },
+  {
+   "circuit": "qaoa_9_random-p0.25_s7104",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "9b518ad4f82b1d63",
+   "uniform_vs_ideal_F": 0.7002,
+   "likeliest_outcome": 0.0156
+  },
+  {
+   "circuit": "qaoa_9_random-p0.75_s7037",
+   "family": "qaoa",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "55620598619cdc57",
+   "uniform_vs_ideal_F": 0.8358,
+   "likeliest_outcome": 0.007
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7079",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "e3b903ea600fa9e0",
+   "uniform_vs_ideal_F": 0.774,
+   "likeliest_outcome": 0.0062
+  },
+  {
+   "circuit": "qaoa_10_random-p0.25_s7083",
+   "family": "qaoa",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "0f998cdeda866d36",
+   "uniform_vs_ideal_F": 0.6147,
+   "likeliest_outcome": 0.0156
+  },
+  {
+   "circuit": "rand_8_s5219",
+   "family": "random",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "df5cde277ebd8876",
+   "uniform_vs_ideal_F": 0.2211,
+   "likeliest_outcome": 0.123
+  },
+  {
+   "circuit": "rand_8_s5228",
+   "family": "random",
+   "n_qubits": 8,
+   "gate_list_sha256_16": "0cc6b702020cedaf",
+   "uniform_vs_ideal_F": 0.0457,
+   "likeliest_outcome": 0.1937
+  },
+  {
+   "circuit": "rand_9_s5308",
+   "family": "random",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "927a1faeda18a71c",
+   "uniform_vs_ideal_F": 0.1013,
+   "likeliest_outcome": 0.0838
+  },
+  {
+   "circuit": "rand_9_s5321",
+   "family": "random",
+   "n_qubits": 9,
+   "gate_list_sha256_16": "3df0fe60b319a1c4",
+   "uniform_vs_ideal_F": 0.2672,
+   "likeliest_outcome": 0.08
+  },
+  {
+   "circuit": "rand_10_s5403",
+   "family": "random",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "57934b0040fb3dd1",
+   "uniform_vs_ideal_F": 0.2432,
+   "likeliest_outcome": 0.0484
+  },
+  {
+   "circuit": "rand_10_s5409",
+   "family": "random",
+   "n_qubits": 10,
+   "gate_list_sha256_16": "0f79ed715d21c9f8",
+   "uniform_vs_ideal_F": 0.0612,
+   "likeliest_outcome": 0.0525
+  }
+ ]
+}

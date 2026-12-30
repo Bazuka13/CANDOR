@@ -1,0 +1,189 @@
+{
+ "source": "HARDWARE job 1 of series 3, analysed after its result was known",
+ "circuits": 18,
+ "1 prediction": {
+  "computed_on": "the final routed circuits with their SWAPs: hw3_run.py build_pair, noisy_output(build_routed_circuit(...))",
+  "mean": [
+   0.0104,
+   0.0063,
+   0.0144
+  ],
+  "measured": [
+   0.0439,
+   0.0305,
+   0.0574
+  ],
+  "measured_over_predicted": 4.24,
+  "predicted_against_swaps": {
+   "pearson": -0.556,
+   "pearson_p": 0.017,
+   "spearman": -0.404,
+   "spearman_p": 0.096,
+   "slope": [
+    -0.0017,
+    -0.00305,
+    -0.00035
+   ],
+   "intercept": [
+    0.0064,
+    0.0017,
+    0.0111
+   ]
+  }
+ },
+ "2 length or place": {
+  "mean_swap_difference": -2.33,
+  "against_swaps": {
+   "pearson": -0.224,
+   "pearson_p": 0.372,
+   "spearman": -0.21,
+   "spearman_p": 0.402,
+   "slope": [
+    -0.00229,
+    -0.00756,
+    0.00299
+   ],
+   "intercept": [
+    0.0386,
+    0.0203,
+    0.057
+   ]
+  },
+  "explained_by_swaps": 0.0053,
+  "share_explained_by_swaps": 0.121,
+  "subsets": {
+   "same number of SWAPs": {
+    "circuits": 3,
+    "gain": [
+     0.0513,
+     -0.0381,
+     0.1406
+    ],
+    "all_above_zero": true
+   },
+   "at most 1 SWAP apart": {
+    "circuits": 4,
+    "gain": [
+     0.0444,
+     -0.0072,
+     0.096
+    ],
+    "all_above_zero": true
+   },
+   "at most 2 SWAPs apart": {
+    "circuits": 9,
+    "gain": [
+     0.0449,
+     0.0205,
+     0.0693
+    ],
+    "all_above_zero": false
+   },
+   "scored has as many SWAPs or more": {
+    "circuits": 4,
+    "gain": [
+     0.0433,
+     -0.0098,
+     0.0964
+    ],
+    "all_above_zero": true
+   }
+  }
+ },
+ "3 place on the chip": {
+  "chip_median_two_qubit_error": 0.00245,
+  "chip_median_readout_error": 0.01062,
+  "scored": {
+   "couplers": 35,
+   "qubits": 37,
+   "two_qubit_gates": 1553,
+   "coupler_percentile_by_gates": 21.0,
+   "coupler_percentile_plain": 27.0,
+   "qubit_percentile_two_qubit_error": 31.9,
+   "mean_error_per_gate_run": 0.00191,
+   "worst_coupler_error": 0.00296,
+   "readout_percentile_of_the_qubits": 47.4,
+   "readout_percentile_by_measurements": 43.5,
+   "mean_readout_error_by_measurements": 0.01498
+  },
+  "greedy": {
+   "couplers": 16,
+   "qubits": 16,
+   "two_qubit_gates": 1679,
+   "coupler_percentile_by_gates": 32.9,
+   "coupler_percentile_plain": 47.1,
+   "qubit_percentile_two_qubit_error": 49.9,
+   "mean_error_per_gate_run": 0.00283,
+   "worst_coupler_error": 0.02546,
+   "readout_percentile_of_the_qubits": 44.8,
+   "readout_percentile_by_measurements": 40.1,
+   "mean_readout_error_by_measurements": 0.01307
+  }
+ },
+ "4 below its own prediction": {
+  "scored": {
+   "predicted_esp": 0.8495,
+   "measured_hellinger": 0.8606,
+   "hellinger_minus_esp": [
+    0.0112,
+    -0.0088,
+    0.0311
+   ],
+   "rank_correlation_esp_hellinger": [
+    0.604,
+    0.008
+   ],
+   "predicted_hellinger": 0.9566,
+   "hellinger_minus_predicted_hellinger": [
+    -0.0959,
+    -0.1095,
+    -0.0823
+   ],
+   "predicted_linear": 0.6462,
+   "measured_linear": 0.5038,
+   "linear_minus_predicted": [
+    -0.1424,
+    -0.1709,
+    -0.1138
+   ],
+   "linear_minus_esp": [
+    -0.3456,
+    -0.3955,
+    -0.2958
+   ],
+   "signal_kept": 0.78
+  },
+  "greedy": {
+   "predicted_esp": 0.7698,
+   "measured_hellinger": 0.8167,
+   "hellinger_minus_esp": [
+    0.0469,
+    0.0227,
+    0.0711
+   ],
+   "rank_correlation_esp_hellinger": [
+    0.459,
+    0.055
+   ],
+   "predicted_hellinger": 0.9462,
+   "hellinger_minus_predicted_hellinger": [
+    -0.1295,
+    -0.1477,
+    -0.1113
+   ],
+   "predicted_linear": 0.5964,
+   "measured_linear": 0.3673,
+   "linear_minus_predicted": [
+    -0.2291,
+    -0.2694,
+    -0.1888
+   ],
+   "linear_minus_esp": [
+    -0.4024,
+    -0.465,
+    -0.3399
+   ],
+   "signal_kept": 0.616
+  }
+ }
+}

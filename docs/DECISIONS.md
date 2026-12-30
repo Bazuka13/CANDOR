@@ -1143,3 +1143,6 @@ CANDOR's lead is −1.40 [−2.07, −0.74] over all pairs and −6.53 [−7.76,
 
 **D-104. Job 2 waits for a move of greedy's standing, with a deadline (30 Dec 2026).** Decided by the owner after the result of job 1 was known. Checks at about 20:00 on 30 December and 10:00 on 31 December. The test and its limit of 10 percentile points were committed before the first check (`docs/HARDWARE_PREREG_V3.md`, section 23). On 31 December the job goes out in any case, with the
 limitation stated. The limit of 10 points was proposed by Claude Code from the history of the device; the owner asked for "materially".
+
+**D-105. The hardware campaign has a schedule file and a checklist (30 Dec 2026).** Asked for by the owner. `docs/HARDWARE_SCHEDULE.md` is the state of the campaign, `docs/HARDWARE_CHECKLIST.md` holds the questions before each job. One statement in the plan was wrong and is not recorded as a fact: greedy placement does not select the same qubits in every job.
+It breaks ties by the two-qubit errors, and on 7 of 16 earlier calibrations it would have used none of its qubits from job 1 (`results/hardware_v3/regions.csv`). An entry of the hardware log had the same mistake and is corrected there.

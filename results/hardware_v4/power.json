@@ -1,0 +1,623 @@
+{
+ "source": "SIMULATION with the calibration of ibm_fez in calibration.json; scatter from HARDWARE counts of 2026-12-18 to 21",
+ "shots": 4000,
+ "seconds_per_circuit": 1.139,
+ "groups": {
+  "main list, no selection": {
+   "circuits": 90,
+   "swaps": [
+    -8.166667,
+    -9.318245,
+    -7.015088
+   ],
+   "esp": [
+    0.049439,
+    0.041819,
+    0.057059
+   ],
+   "candor_finished": 48,
+   "hellinger": {
+    "predicted": [
+     0.009735,
+     0.007622,
+     0.011848
+    ],
+    "spread_between_circuits": 0.010089,
+    "shot_noise_of_one_difference": 0.005941,
+    "circuits_above_zero": 85,
+    "per_swap": -0.001285,
+    "at_equal_swaps": -0.000755,
+    "designs": {
+     "scatter as before, 100% of the prediction": {
+      "mean": 0.009735,
+      "circuits_for_80": 30,
+      "circuits_for_90": 40,
+      "qpu_seconds_for_90": 91,
+      "power_12": 0.39,
+      "power_18": 0.566,
+      "power_36": 0.872,
+      "power_54": 0.969,
+      "detectable_12": 0.016288,
+      "detectable_18": 0.012844,
+      "detectable_36": 0.008802,
+      "detectable_54": 0.007118
+     },
+     "scatter as before, 50% of the prediction": {
+      "mean": 0.004867,
+      "circuits_for_80": 114,
+      "circuits_for_90": 151,
+      "qpu_seconds_for_90": 344,
+      "power_12": 0.134,
+      "power_18": 0.186,
+      "power_36": 0.341,
+      "power_54": 0.483,
+      "detectable_12": 0.016288,
+      "detectable_18": 0.012844,
+      "detectable_36": 0.008802,
+      "detectable_54": 0.007118
+     },
+     "worst case, 100% of the prediction": {
+      "mean": 0.009735,
+      "circuits_for_80": 260,
+      "circuits_for_90": 348,
+      "qpu_seconds_for_90": 793,
+      "power_12": 0.085,
+      "power_18": 0.107,
+      "power_36": 0.174,
+      "power_54": 0.241,
+      "detectable_12": 0.04976,
+      "detectable_18": 0.039237,
+      "detectable_36": 0.026891,
+      "detectable_54": 0.021745
+     },
+     "worst case, 50% of the prediction": {
+      "mean": 0.004867,
+      "circuits_for_80": 1039,
+      "circuits_for_90": 1391,
+      "qpu_seconds_for_90": 3168,
+      "power_12": 0.059,
+      "power_18": 0.064,
+      "power_36": 0.08,
+      "power_54": 0.096,
+      "detectable_12": 0.04976,
+      "detectable_18": 0.039237,
+      "detectable_36": 0.026891,
+      "detectable_54": 0.021745
+     }
+    }
+   },
+   "linear": {
+    "predicted": [
+     0.045466,
+     0.038003,
+     0.052928
+    ],
+    "spread_between_circuits": 0.035631,
+    "shot_noise_of_one_difference": 0.028013,
+    "circuits_above_zero": 84,
+    "per_swap": -0.005125,
+    "at_equal_swaps": 0.003615,
+    "designs": {
+     "scatter as before, 100% of the prediction": {
+      "mean": 0.045466,
+      "circuits_for_80": 15,
+      "circuits_for_90": 20,
+      "qpu_seconds_for_90": 46,
+      "power_12": 0.697,
+      "power_18": 0.88,
+      "power_36": 0.996,
+      "power_54": 1.0,
+      "detectable_12": 0.051501,
+      "detectable_18": 0.04061,
+      "detectable_36": 0.027832,
+      "detectable_54": 0.022505
+     },
+     "scatter as before, 50% of the prediction": {
+      "mean": 0.022733,
+      "circuits_for_80": 53,
+      "circuits_for_90": 71,
+      "qpu_seconds_for_90": 162,
+      "power_12": 0.237,
+      "power_18": 0.349,
+      "power_36": 0.629,
+      "power_54": 0.808,
+      "detectable_12": 0.051501,
+      "detectable_18": 0.04061,
+      "detectable_36": 0.027832,
+      "detectable_54": 0.022505
+     },
+     "worst case, 100% of the prediction": {
+      "mean": 0.045466,
+      "circuits_for_80": 21,
+      "circuits_for_90": 27,
+      "qpu_seconds_for_90": 62,
+      "power_12": 0.539,
+      "power_18": 0.741,
+      "power_36": 0.967,
+      "power_54": 0.997,
+      "detectable_12": 0.062003,
+      "detectable_18": 0.04889,
+      "detectable_36": 0.033507,
+      "detectable_54": 0.027094
+     },
+     "worst case, 50% of the prediction": {
+      "mean": 0.022733,
+      "circuits_for_80": 76,
+      "circuits_for_90": 101,
+      "qpu_seconds_for_90": 230,
+      "power_12": 0.178,
+      "power_18": 0.257,
+      "power_36": 0.477,
+      "power_54": 0.652,
+      "detectable_12": 0.062003,
+      "detectable_18": 0.04889,
+      "detectable_36": 0.033507,
+      "detectable_54": 0.027094
+     }
+    }
+   }
+  },
+  "unselected, 12 circuits": {
+   "circuits": 12,
+   "swaps": [
+    -5.083333,
+    -7.969114,
+    -2.197552
+   ],
+   "esp": [
+    0.02858,
+    0.006491,
+    0.050668
+   ],
+   "candor_finished": 6,
+   "hellinger": {
+    "predicted": [
+     0.003248,
+     -0.006203,
+     0.012699
+    ],
+    "spread_between_circuits": 0.014875,
+    "shot_noise_of_one_difference": 0.006656,
+    "circuits_above_zero": 9,
+    "per_swap": -0.001603,
+    "at_equal_swaps": -0.004903,
+    "designs": {
+     "scatter as before, 100% of the prediction": {
+      "mean": 0.003248,
+      "circuits_for_80": 346,
+      "circuits_for_90": 463,
+      "qpu_seconds_for_90": 1055,
+      "power_12": 0.077,
+      "power_18": 0.093,
+      "power_36": 0.142,
+      "power_54": 0.193,
+      "detectable_12": 0.019151,
+      "detectable_18": 0.015101,
+      "detectable_36": 0.01035,
+      "detectable_54": 0.008369
+     },
+     "scatter as before, 50% of the prediction": {
+      "mean": 0.001624,
+      "circuits_for_80": 1383,
+      "circuits_for_90": 1851,
+      "qpu_seconds_for_90": 4216,
+      "power_12": 0.057,
+      "power_18": 0.061,
+      "power_36": 0.072,
+      "power_54": 0.085,
+      "detectable_12": 0.019151,
+      "detectable_18": 0.015101,
+      "detectable_36": 0.01035,
+      "detectable_54": 0.008369
+     },
+     "worst case, 100% of the prediction": {
+      "mean": 0.003248,
+      "circuits_for_80": 2429,
+      "circuits_for_90": 3251,
+      "qpu_seconds_for_90": 7405,
+      "power_12": 0.054,
+      "power_18": 0.056,
+      "power_36": 0.063,
+      "power_54": 0.069,
+      "detectable_12": 0.050769,
+      "detectable_18": 0.040033,
+      "detectable_36": 0.027436,
+      "detectable_54": 0.022186
+     },
+     "worst case, 50% of the prediction": {
+      "mean": 0.001624,
+      "circuits_for_80": null,
+      "circuits_for_90": null,
+      "qpu_seconds_for_90": null,
+      "power_12": 0.051,
+      "power_18": 0.051,
+      "power_36": 0.053,
+      "power_54": 0.055,
+      "detectable_12": 0.050769,
+      "detectable_18": 0.040033,
+      "detectable_36": 0.027436,
+      "detectable_54": 0.022186
+     }
+    }
+   },
+   "linear": {
+    "predicted": [
+     0.028627,
+     0.006357,
+     0.050898
+    ],
+    "spread_between_circuits": 0.035051,
+    "shot_noise_of_one_difference": 0.023518,
+    "circuits_above_zero": 9,
+    "per_swap": -0.006432,
+    "at_equal_swaps": -0.004068,
+    "designs": {
+     "scatter as before, 100% of the prediction": {
+      "mean": 0.028627,
+      "circuits_for_80": 32,
+      "circuits_for_90": 42,
+      "qpu_seconds_for_90": 96,
+      "power_12": 0.371,
+      "power_18": 0.541,
+      "power_36": 0.852,
+      "power_54": 0.961,
+      "detectable_12": 0.049367,
+      "detectable_18": 0.038927,
+      "detectable_36": 0.026678,
+      "detectable_54": 0.021573
+     },
+     "scatter as before, 50% of the prediction": {
+      "mean": 0.014314,
+      "circuits_for_80": 121,
+      "circuits_for_90": 161,
+      "qpu_seconds_for_90": 367,
+      "power_12": 0.129,
+      "power_18": 0.178,
+      "power_36": 0.324,
+      "power_54": 0.46,
+      "detectable_12": 0.049367,
+      "detectable_18": 0.038927,
+      "detectable_36": 0.026678,
+      "detectable_54": 0.021573
+     },
+     "worst case, 100% of the prediction": {
+      "mean": 0.028627,
+      "circuits_for_80": 46,
+      "circuits_for_90": 61,
+      "qpu_seconds_for_90": 139,
+      "power_12": 0.267,
+      "power_18": 0.394,
+      "power_36": 0.693,
+      "power_54": 0.861,
+      "detectable_12": 0.060242,
+      "detectable_18": 0.047502,
+      "detectable_36": 0.032555,
+      "detectable_54": 0.026325
+     },
+     "worst case, 50% of the prediction": {
+      "mean": 0.014314,
+      "circuits_for_80": 178,
+      "circuits_for_90": 236,
+      "qpu_seconds_for_90": 538,
+      "power_12": 0.103,
+      "power_18": 0.135,
+      "power_36": 0.234,
+      "power_54": 0.332,
+      "detectable_12": 0.060242,
+      "detectable_18": 0.047502,
+      "detectable_36": 0.032555,
+      "detectable_54": 0.026325
+     }
+    }
+   }
+  },
+  "unselected, QAOA": {
+   "circuits": 6,
+   "swaps": [
+    -8.0,
+    -12.501577,
+    -3.498423
+   ],
+   "esp": [
+    0.049492,
+    0.008294,
+    0.09069
+   ],
+   "candor_finished": 4,
+   "hellinger": {
+    "predicted": [
+     0.010861,
+     0.005345,
+     0.016377
+    ],
+    "spread_between_circuits": 0.005256,
+    "shot_noise_of_one_difference": 0.005421,
+    "circuits_above_zero": 6,
+    "per_swap": -0.001141,
+    "at_equal_swaps": 0.001732,
+    "designs": {
+     "scatter as before, 100% of the prediction": {
+      "mean": 0.010861,
+      "circuits_for_80": 20,
+      "circuits_for_90": 25,
+      "qpu_seconds_for_90": 57,
+      "power_12": 0.573,
+      "power_18": 0.775,
+      "power_36": 0.977,
+      "power_54": 0.998,
+      "detectable_12": 0.014215,
+      "detectable_18": 0.011209,
+      "detectable_36": 0.007682,
+      "detectable_54": 0.006212
+     },
+     "scatter as before, 50% of the prediction": {
+      "mean": 0.005431,
+      "circuits_for_80": 71,
+      "circuits_for_90": 94,
+      "qpu_seconds_for_90": 214,
+      "power_12": 0.189,
+      "power_18": 0.275,
+      "power_36": 0.508,
+      "power_54": 0.688,
+      "detectable_12": 0.014215,
+      "detectable_18": 0.011209,
+      "detectable_36": 0.007682,
+      "detectable_54": 0.006212
+     },
+     "worst case, 100% of the prediction": {
+      "mean": 0.010861,
+      "circuits_for_80": 204,
+      "circuits_for_90": 273,
+      "qpu_seconds_for_90": 622,
+      "power_12": 0.096,
+      "power_18": 0.123,
+      "power_36": 0.209,
+      "power_54": 0.294,
+      "detectable_12": 0.049121,
+      "detectable_18": 0.038733,
+      "detectable_36": 0.026545,
+      "detectable_54": 0.021465
+     },
+     "worst case, 50% of the prediction": {
+      "mean": 0.005431,
+      "circuits_for_80": 814,
+      "circuits_for_90": 1089,
+      "qpu_seconds_for_90": 2480,
+      "power_12": 0.061,
+      "power_18": 0.068,
+      "power_36": 0.088,
+      "power_54": 0.109,
+      "detectable_12": 0.049121,
+      "detectable_18": 0.038733,
+      "detectable_36": 0.026545,
+      "detectable_54": 0.021465
+     }
+    }
+   },
+   "linear": {
+    "predicted": [
+     0.05408,
+     0.026996,
+     0.081164
+    ],
+    "spread_between_circuits": 0.025808,
+    "shot_noise_of_one_difference": 0.028011,
+    "circuits_above_zero": 6,
+    "per_swap": -0.005413,
+    "at_equal_swaps": 0.01078,
+    "designs": {
+     "scatter as before, 100% of the prediction": {
+      "mean": 0.05408,
+      "circuits_for_80": 10,
+      "circuits_for_90": 12,
+      "qpu_seconds_for_90": 27,
+      "power_12": 0.9,
+      "power_18": 0.984,
+      "power_36": 1.0,
+      "power_54": 1.0,
+      "detectable_12": 0.046644,
+      "detectable_18": 0.03678,
+      "detectable_36": 0.025207,
+      "detectable_54": 0.020383
+     },
+     "scatter as before, 50% of the prediction": {
+      "mean": 0.02704,
+      "circuits_for_80": 32,
+      "circuits_for_90": 42,
+      "qpu_seconds_for_90": 96,
+      "power_12": 0.371,
+      "power_18": 0.54,
+      "power_36": 0.852,
+      "power_54": 0.96,
+      "detectable_12": 0.046644,
+      "detectable_18": 0.03678,
+      "detectable_36": 0.025207,
+      "detectable_54": 0.020383
+     },
+     "worst case, 100% of the prediction": {
+      "mean": 0.05408,
+      "circuits_for_80": 14,
+      "circuits_for_90": 18,
+      "qpu_seconds_for_90": 41,
+      "power_12": 0.743,
+      "power_18": 0.911,
+      "power_36": 0.998,
+      "power_54": 1.0,
+      "detectable_12": 0.058032,
+      "detectable_18": 0.045759,
+      "detectable_36": 0.031361,
+      "detectable_54": 0.025359
+     },
+     "worst case, 50% of the prediction": {
+      "mean": 0.02704,
+      "circuits_for_80": 48,
+      "circuits_for_90": 64,
+      "qpu_seconds_for_90": 146,
+      "power_12": 0.259,
+      "power_18": 0.381,
+      "power_36": 0.676,
+      "power_54": 0.848,
+      "detectable_12": 0.058032,
+      "detectable_18": 0.045759,
+      "detectable_36": 0.031361,
+      "detectable_54": 0.025359
+     }
+    }
+   }
+  },
+  "unselected, random": {
+   "circuits": 6,
+   "swaps": [
+    -2.166667,
+    -4.855899,
+    0.522565
+   ],
+   "esp": [
+    0.007667,
+    -0.000999,
+    0.016334
+   ],
+   "candor_finished": 2,
+   "hellinger": {
+    "predicted": [
+     -0.004365,
+     -0.023139,
+     0.014409
+    ],
+    "spread_between_circuits": 0.01789,
+    "shot_noise_of_one_difference": 0.007694,
+    "circuits_above_zero": 3,
+    "per_swap": 0.000231,
+    "at_equal_swaps": -0.003864,
+    "designs": {
+     "scatter as before, 100% of the prediction": {
+      "mean": -0.004365,
+      "circuits_for_80": 239,
+      "circuits_for_90": 319,
+      "qpu_seconds_for_90": 727,
+      "power_12": 0.089,
+      "power_18": 0.112,
+      "power_36": 0.185,
+      "power_54": 0.258,
+      "detectable_12": 0.021367,
+      "detectable_18": 0.016848,
+      "detectable_36": 0.011547,
+      "detectable_54": 0.009337
+     },
+     "scatter as before, 50% of the prediction": {
+      "mean": -0.002182,
+      "circuits_for_80": 953,
+      "circuits_for_90": 1276,
+      "qpu_seconds_for_90": 2906,
+      "power_12": 0.06,
+      "power_18": 0.065,
+      "power_36": 0.083,
+      "power_54": 0.1,
+      "detectable_12": 0.021367,
+      "detectable_18": 0.016848,
+      "detectable_36": 0.011547,
+      "detectable_54": 0.009337
+     },
+     "worst case, 100% of the prediction": {
+      "mean": -0.004365,
+      "circuits_for_80": 1392,
+      "circuits_for_90": 1863,
+      "qpu_seconds_for_90": 4244,
+      "power_12": 0.057,
+      "power_18": 0.06,
+      "power_36": 0.072,
+      "power_54": 0.084,
+      "detectable_12": 0.051646,
+      "detectable_18": 0.040724,
+      "detectable_36": 0.02791,
+      "detectable_54": 0.022569
+     },
+     "worst case, 50% of the prediction": {
+      "mean": -0.002182,
+      "circuits_for_80": null,
+      "circuits_for_90": null,
+      "qpu_seconds_for_90": null,
+      "power_12": 0.052,
+      "power_18": 0.053,
+      "power_36": 0.056,
+      "power_54": 0.058,
+      "detectable_12": 0.051646,
+      "detectable_18": 0.040724,
+      "detectable_36": 0.02791,
+      "detectable_54": 0.022569
+     }
+    }
+   },
+   "linear": {
+    "predicted": [
+     0.003175,
+     -0.019866,
+     0.026216
+    ],
+    "spread_between_circuits": 0.021956,
+    "shot_noise_of_one_difference": 0.017932,
+    "circuits_above_zero": 3,
+    "per_swap": -0.002153,
+    "at_equal_swaps": -0.00149,
+    "designs": {
+     "scatter as before, 100% of the prediction": {
+      "mean": 0.003175,
+      "circuits_for_80": 1642,
+      "circuits_for_90": 2198,
+      "qpu_seconds_for_90": 5007,
+      "power_12": 0.056,
+      "power_18": 0.059,
+      "power_36": 0.069,
+      "power_54": 0.079,
+      "detectable_12": 0.0408,
+      "detectable_18": 0.032172,
+      "detectable_36": 0.022049,
+      "detectable_54": 0.017829
+     },
+     "scatter as before, 50% of the prediction": {
+      "mean": 0.001587,
+      "circuits_for_80": null,
+      "circuits_for_90": null,
+      "qpu_seconds_for_90": null,
+      "power_12": 0.051,
+      "power_18": 0.052,
+      "power_36": 0.055,
+      "power_54": 0.057,
+      "detectable_12": 0.0408,
+      "detectable_18": 0.032172,
+      "detectable_36": 0.022049,
+      "detectable_54": 0.017829
+     },
+     "worst case, 100% of the prediction": {
+      "mean": 0.003175,
+      "circuits_for_80": 2818,
+      "circuits_for_90": 3772,
+      "qpu_seconds_for_90": 8592,
+      "power_12": 0.053,
+      "power_18": 0.055,
+      "power_36": 0.061,
+      "power_54": 0.067,
+      "detectable_12": 0.053448,
+      "detectable_18": 0.042145,
+      "detectable_36": 0.028884,
+      "detectable_54": 0.023356
+     },
+     "worst case, 50% of the prediction": {
+      "mean": 0.001587,
+      "circuits_for_80": null,
+      "circuits_for_90": null,
+      "qpu_seconds_for_90": null,
+      "power_12": 0.051,
+      "power_18": 0.051,
+      "power_36": 0.053,
+      "power_54": 0.054,
+      "detectable_12": 0.053448,
+      "detectable_18": 0.042145,
+      "detectable_36": 0.028884,
+      "detectable_54": 0.023356
+     }
+    }
+   }
+  }
+ }
+}
