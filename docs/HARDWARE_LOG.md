@@ -519,3 +519,16 @@ Plan: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), sections 10 to 20. Appro
 - **The gain is about four times the predicted one** (+0.0104 in Hellinger fidelity). The greedy routes kept 62% of the predicted signal and the scored routes 78%. The model, which knows only the reported calibration, does not explain this.
 - **This is one day and one place on the chip.** All 18 greedy versions sit on the same 16 qubits, and 5 of these qubits are in every one. The scored versions use 37. A fault in the greedy region that the calibration does not show would hit all 18 together. So the interval over circuits is too narrow for a statement about other days (`HARDWARE_PREREG_V3.md`, sections 19 and 21.3).
 - For scale: random output would score 0.767 on these circuits and a perfect device with 4,000 shots 0.934.
+
+### Calibration check before job 2 (30 December 2026, 10:40 IST, nothing sent)
+
+| `ibm_fez` | At job 1 (29 Dec, 14:04 IST) | 30 Dec, 10:40 IST |
+|---|---|---|
+| Calibration record | 29 Dec, 13:27:59 | 30 Dec, 09:28:49 |
+| Two-qubit errors | median 0.245% | **the same on all 176 couplers** |
+| T1 and T2 | medians 144 µs and 112 µs | the same on all 156 qubits |
+| Readout errors | median 1.06% | new on 154 of 156 qubits, median 1.17% |
+
+- **IBM dates almost all of these two-qubit errors to 26 December, about 20:00.** Only the readout has been renewed since then.
+- **What this means for job 2.** The scored placement uses the two-qubit errors only, and the greedy placement uses no errors at all. A job on this calibration would run other circuits, but probably in the same places on the chip as job 1. It would be a new day but not a new set of coupler errors.
+- **The plan did not foresee this.** Its rule is one job per calendar day, on consecutive days as far as the queue allows (section 22). It says nothing about a day without new two-qubit errors.
