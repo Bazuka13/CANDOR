@@ -560,3 +560,43 @@ fell by different amounts inside one job (section 21.3). One sitting would not h
 ---
 
 *Added 30 December 2026: the questions before every submission are in [`HARDWARE_CHECKLIST.md`](HARDWARE_CHECKLIST.md), the state of the campaign in [`HARDWARE_SCHEDULE.md`](HARDWARE_SCHEDULE.md). Nothing above is changed.*
+
+---
+
+## 24. Amendment: job 2 is sent on 30 December, and the rule changes for job 3 (added 30 December 2026, before job 2 was sent)
+
+**Decided by the owner on 30 December 2026.** Sections 10 to 23 stay as they are above.
+
+**The original rule, word for word (section 23):**
+
+> **The test** (`scripts/hw3_standing.py`). Each coupler that the greedy versions of job 1 used gets its percentile among all usable couplers of the chip, by reported two-qubit error, 0 being the best. The test value is the mean over these 16 couplers, weighted by the two-qubit gates job 1 ran on each.
+
+> **It has moved materially if the weighted value differs from job 1 by at least 10 points,** so if it is 22.9 or lower, or 42.9 or higher.
+
+> | When (IST) | Moved | Not moved |
+> |---|---|---|
+> | 30 December, about 20:00 | Send job 2 | Hold |
+
+**By its letter the rule said HOLD.** IBM measured the two-qubit errors again on 30 December. The value for greedy's old couplers went from 32.9 to 35.5, which is 2.6 points and under the limit of 10.
+
+**The defect.** The rule measured the percentile of greedy's *previous* location. That answers "is the old place still bad". The question it was meant to answer is "will this job place circuits somewhere job 1 did not". With the new errors, greedy selects 16 starting qubits for the circuits of job 1, and none of them is among the 14 it started from in job 1. **So the purpose of the rule is met, while its wording is not.**
+
+**What the decision rests on.** It was made from the state of the device only, before any outcome of job 2 was observed. It is the owner's recorded decision. The result of job 1 was known, as it was when section 23 was written.
+
+**The rule for job 3 and any future run. It replaces the percentile test, which is no longer used:**
+
+- **The test is whether the placement that each arm would select overlaps the previous job's.** Before a job is sent, the starting qubits of its planned circuits are compared with those of the previous job of this experiment, for each arm separately.
+- **The overlap count is reported for both arms.** No overlap for greedy means that the job samples a new place under that arm. If there is overlap, the count goes to the owner, who decides.
+- For job 2 on the calibration of 30 December, with the circuits of job 1: greedy shares 0 of 16 qubits with job 1, the scored placement 21 of 38. The counts for the circuits that were really sent are in [`HARDWARE_LOG.md`](HARDWARE_LOG.md).
+
+**What the two arms use of the calibration** (`candor/placement.py`). Section 12 says that greedy uses the error rates only to settle ties. That is correct, and it understates the effect:
+
+| | Greedy placement | Scored placement |
+|---|---|---|
+| **Data** | The mean two-qubit error of the couplers around a qubit | The two-qubit error of every single coupler |
+| **Where it enters** | The first qubit goes to the best-connected site with the lowest mean error. 45 qubits of `ibm_fez` are equally well connected, so **the errors choose the start.** Later qubits go to the nearest free site, and equal distances are settled by the same mean | One candidate from every qubit of the device, plus the greedy placement. Each is charged the errors of the cheapest path and coupler for every gate. The lowest total wins |
+| **Not used by either** | Readout errors, T1, T2, one-qubit errors | The same |
+
+- With all errors set equal, greedy gives another placement for 18 of the 18 circuits of job 1.
+- `best_region` in `candor/hardware.py`, which cuts out a low-noise part of the chip, plays no role. The frozen configuration has `region=False`, and this series hands the placements to the router.
+- **So this experiment compares a coarse use of the calibration with a fine-grained one.** It does not compare "no calibration" with "calibration".

@@ -1149,3 +1149,12 @@ It breaks ties by the two-qubit errors, and on 7 of 16 earlier calibrations it w
 
 **D-106. Job 2 of experiment 1 needs a yes after the calibration check (30 Dec 2026).** The owner withdrew the standing approval of D-104: the check runs at about 20:00 on 30 December and 10:00 on 31 December as planned, its result is reported, and the owner is asked. The test and its limit of 10 points stay as committed (`docs/HARDWARE_PREREG_V3.md`, section 23). They now
 inform the decision instead of making it. Job A of experiment 2 stays approved, on the condition that the dry run passes.
+
+**D-107. Job 2 is sent against the wording of its rule, and the rule changes (30 Dec 2026).** Owner's decision, from the state of the device only, before any outcome of job 2 was observed.
+- **The original rule** (`docs/HARDWARE_PREREG_V3.md`, section 23): "The test value is the mean over these 16 couplers, weighted by the two-qubit gates job 1 ran on each." and "**It has moved materially if the weighted value differs from job 1 by at least 10 points,** so if it is 22.9 or lower, or 42.9 or higher." If not moved on 30 December: "Hold".
+- **By its letter it said HOLD:** 32.9 became 35.5, under the 10-point limit.
+- **The defect:** the rule measured the percentile of greedy's previous location, which answers "is the old place still bad" and not the question it was meant to answer, "will this job place circuits somewhere job 1 did not". Greedy now selects 16 qubits with zero overlap with job 1, so the purpose of the rule is met while its wording is not.
+- **From now on,** for job 3 and any future run, the test is whether the placement each arm would select overlaps the previous job's. The overlap count is reported. The percentile test is replaced and no longer used (V3, section 24).
+
+**D-108. Greedy placement uses calibration data, and the framing changes (30 Dec 2026).** Checked in the code at the owner's request. The first qubit goes to the best-connected site with the lowest mean two-qubit error around it, and equal distances are settled the same way. 45 qubits of `ibm_fez` are equally well connected, so the errors choose the place. With equal errors, 18 of 18 placements of job 1
+change. `best_region` is not used. Experiment 1 therefore compares a coarse use of the calibration with a fine-grained one, and not "no calibration" with "calibration". The limitation "greedy is calibration-blind and selects the same qubits in every job" was never true and is removed wherever it was written.
