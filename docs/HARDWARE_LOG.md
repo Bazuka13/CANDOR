@@ -721,3 +721,11 @@ Approved by the owner on 30 December 2026. Sent at 22:20:21 IST, ran 16:50:22 to
 
 - **Job C ran in the same place as job B:** all 14 starting qubits are shared. Job A shares none with either. So the three jobs sample two places on the chip and not three.
 - In 2 of its 18 pairs both versions use a coupler with a reported error above 5%.
+
+## Experiment 2, unselected circuits (job U): `dcqjec8q40ec73fu9d1g` (HARDWARE; counts checked)
+
+Approved by the owner on 30 December 2026. Sent at 22:24:09 IST, finished 16:59:13 UTC, 28 QPU-seconds. 280 of 600 used, 320 left. Calibration record of 30 December, 21:53:50 IST. 12 pairs, 24 pubs, 4,000 shots each.
+
+**Checks,** all passed: the all-zero outcome has at most 1.5% of the shots of a circuit, any single outcome at most 8.7%; router identity, measured qubits and output without noise are right in 24 of 24; the bit order is right in 24 of 24.
+
+The counts of all four jobs were committed before any fidelity of this experiment was computed.

@@ -12,9 +12,9 @@
 | 30 Dec | 2, routing | Job A | **Done,** counts checked, not scored | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored after job C, by V4 section 4 | 30 Dec, 12:52 IST |
 | 30 Dec | 2, routing | Job B | **Done,** counts checked, not scored | `dcqcrinqvvas73apqteg` | 41 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Scored after job C, by V4 section 4 | 30 Dec, 14:55 IST |
 | 30 Dec | 2, routing | Job C | **Done,** counts checked | `dcqjcj8q40ec73fu9ajg` | 41 | Record of 30 Dec, 21:53 IST | Same starting qubits as job B | 30 Dec, 22:21 IST |
-| 30 Dec | 2, unselected circuits | Job U | **Sent** 30 Dec, 22:24 IST, waiting | `dcqjec8q40ec73fu9d1g` | | Record of 30 Dec, 21:53 IST | | |
+| 30 Dec | 2, unselected circuits | Job U | **Done,** counts checked | `dcqjec8q40ec73fu9d1g` | 28 | Record of 30 Dec, 21:53 IST | | 30 Dec, 22:29 IST |
 
-**Quota:** 252 of 600 QPU-seconds used, **348 left** (read on 30 December, 22:21 IST).
+**Quota:** 280 of 600 QPU-seconds used, **320 left** (read on 30 December, 22:29 IST). Planned and not sent: experiment 1, job 3 (about 41).
 
 ## The two experiments
 
