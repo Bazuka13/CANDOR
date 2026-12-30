@@ -9,12 +9,12 @@
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
 | 30 Dec, 20:00, or 31 Dec, 10:00 | 1, placement | Job 2 | **Held.** After each calibration check the owner is asked. Nothing is sent without a yes | | | | | |
 | 1 Jan | 1, placement | Job 3 | Planned, needs approval | | | | | |
-| 30 Dec | 2, routing | Job A | **Sent** 30 Dec, 12:50 IST, waiting | `dcqb1j8q40ec73fttt60` | | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | | |
+| 30 Dec | 2, routing | Job A | **Done,** counts checked, not scored | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored after job C, by V4 section 4 | 30 Dec, 12:52 IST |
 | 31 Dec | 2, routing | Job B | Planned, needs approval | | | | | |
 | 1 Jan | 2, routing | Job C | Planned, needs approval | | | | | |
 | 1 Jan | 2, unselected circuits | Job U | Planned, needs approval | | | | | |
 
-**Quota:** 89 of 600 QPU-seconds used, **511 left** (read on 30 December, 10:30 IST).
+**Quota:** 130 of 600 QPU-seconds used, **470 left** (read on 30 December, 12:52 IST). Planned and not sent: about 191 (jobs 2, 3, B and C at 41 each, job U at 27). That leaves about 279.
 
 ## The two experiments
 

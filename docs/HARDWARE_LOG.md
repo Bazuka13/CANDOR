@@ -600,3 +600,42 @@ The entry above ("the greedy placement uses no errors at all") is wrong. The gre
 - **Greedy and place** as in the correction above.
 - **The score behind the scored placement does not look at readout** (V3, section 23.2), although Hellinger fidelity depends on it directly. This is a limit of the scoring function and not only of this run.
 - **The two-qubit errors were last measured on 26 December at about 20:27 IST.** Before that, IBM measured them about once a day: 16 updates, 20.7 to 41.8 hours apart, median 24.7. The design of three days counts on that rhythm.
+
+## Experiment 2, job A: `dcqb1j8q40ec73fttt60` (HARDWARE; counts checked, not scored)
+
+Plan: [`HARDWARE_PREREG_V4.md`](HARDWARE_PREREG_V4.md). CANDOR against SABRE from the same placement. Approved by the owner on 30 December 2026, on the condition that the dry run passes. It passed.
+
+| Field | Value |
+|---|---|
+| **Device** | `ibm_fez` |
+| **Submitted** | 30 December 2026, 07:20:45 UTC (12:50:45 IST) |
+| **Ran** | 07:20:46 to 07:22:20 UTC |
+| **Calibration record** | 30 December, 12:36:32 IST. Two-qubit errors of 26 December, about 20:27 IST |
+| **Circuits and shots** | 36 pubs, 4,000 shots each: 18 QAOA circuits, each routed by CANDOR and by SABRE |
+| **Couplers left out** | 32-33, 71-72, 72-73 |
+| **Quantum time used** | 41 seconds. 130 of 600 used, 470 left |
+
+**The questions of the checklist, answered before sending:**
+
+| # | Answer |
+|---:|---|
+| 1 | Yes: fewer SWAPs than SABRE on QAOA circuits with RZZ written as CX, RZ, CX |
+| 2 | Yes: SABRE, 5 trials, from the same placement |
+| 3 | 97% for jobs A, B and C together, 57% for this job alone (`results/hardware_v4/power.json`) |
+| 4 | Not needed: both versions start from the same qubits |
+| 5 | 18 of 18 pairs, next to each other |
+| 6 | Yes: `dcpn19pfk25c73816kh0` |
+| 7 | Yes: V4, section 5 |
+| 8 | 89 of 600 seconds used, 511 left |
+
+**Checks of the counts** (`scripts/hw4_analyse.py --check`), all passed:
+
+| Check | Result |
+|---|---|
+| Counts returned | 36 pubs, 144,000 shots |
+| Collapsed outputs | None. The all-zero outcome has at most 2.95% of the shots of a circuit, any single outcome at most 4.03%. The limit is 50% |
+| Router identity | 36 of 36 executed circuits match the planned circuit and router |
+| Bit order | Each bit reads the planned qubit in 36 of 36. The recorded order agrees better with the ideal output than the reversed one in 36 of 36 |
+| Output without noise | The ideal output in 36 of 36 |
+
+**No fidelity has been computed.** Plan V4 scores the jobs after job C.
