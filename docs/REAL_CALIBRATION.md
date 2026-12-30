@@ -62,6 +62,7 @@ placement looks at T1, T2 or readout.
 | Routing: β = 10 − β = 0 | `ibm_fez` | 210 | +0.0011 [−0.0003, +0.0025] | +0.0005 [−0.0016, +0.0026] | +0.16 [+0.06, +0.28] |
 | Routing: β = 10 − β = 0 | `ibm_kingston` | 210 | +0.0019 [+0.0008, +0.0031] | +0.0004 [−0.0013, +0.0020] | +0.09 [+0.00, +0.18] |
 
+- *Added 30 December 2026:* **the first rows compare a fine-grained use of the calibration with a coarse one.** The greedy placement uses it too, through the mean two-qubit error around a qubit (section 11 describes the effect). "Scored with − without error rates" compares calibration with none. It slightly understates the effect: in 22 of 420 cases the version without error rates picked the greedy placement, which had seen them.
 - **At the placement they help, in both measures.** Scoring placements by expected fidelity raises predicted success by +0.0359 [+0.0296, +0.0432] over the greedy placement in use, and the simulated fidelity by +0.0351 [+0.0288, +0.0424].
   It is better in 250 pairs, equal in 104 and worse in 66. It also saves SWAPs (−0.40 [−0.68, −0.14]).
 - **In the routing cost they bring almost nothing.** ESP reports +0.0015 [+0.0006, +0.0025]. The simulated fidelity, which includes decoherence, reports +0.0005 [−0.0011, +0.0019]. **That cannot be told from zero.** ESP is known to overstate

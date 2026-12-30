@@ -69,7 +69,8 @@ Added SWAPs per circuit, CANDOR minus SABRE from CANDOR's placement, synthetic c
   ([table](docs/REAL_CALIBRATION.md)).
 - **The idea of placing by error rates is not ours.** It comes from t|ket⟩ (Sivarajah et al., 2020) and Murali et al. (ASPLOS 2019). What this project adds is a measurement of both uses of the same
   data under one protocol. The frozen router uses the greedy placement, so it does **not** contain this gain.
-- **The gain comes from the error data.** The greedy placement uses error rates only to settle ties. The same scoring without error rates is 0.2545 lower in ESP [+0.2408, +0.2681] (synthetic calibrations).
+- **The first row compares two uses of the calibration, not calibration with none.** The greedy placement uses error rates too, in a coarse way: it starts at the best-connected qubit whose couplers have the lowest *mean* error, and settles equal distances the same way. On `ibm_fez` 45 qubits are equally well connected, so the errors choose where it starts. The scored placement uses the error of *every single coupler*.
+- **Calibration against none:** the same scoring with and without error rates differs by +0.0535 [+0.0451, +0.0632] in ESP and +0.0484 [+0.0406, +0.0571] in simulated fidelity (real calibrations). On synthetic calibrations it is 0.2545 in ESP [+0.2408, +0.2681]. This slightly understates the effect: in 22 of 420 cases the version without error rates picked the greedy placement, which had seen them.
 - **On synthetic calibrations the numbers are larger:** +0.1050 [+0.0854, +0.1252] for the placement and +0.0076 [+0.0049, +0.0104] for the routing, in ESP. That device has a median coupler error of
   about 1.0%. The real ones have 0.38% and 0.18%.
 

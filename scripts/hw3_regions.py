@@ -48,7 +48,8 @@ def main(backend, days=20):
     path, known = f"{DIR}/regions.csv", {}
     if os.path.exists(path):                                    # IBM is asked for the last weeks only, so rows from before are kept
         with open(path, encoding="utf-8") as f:
-            known = {r["measured"]: r for r in csv.DictReader(f)}
+            new = [datetime.datetime.fromisoformat(r["measured"]) for r in rows]
+            known = {r["measured"]: r for r in csv.DictReader(f) if all(abs(datetime.datetime.fromisoformat(r["measured"]) - t).total_seconds() > 3600 for t in new)}      # the same update can be dated a minute apart
     write(path, [r for _, r in sorted({**{r["measured"]: r for r in rows}, **known}.items())])
     print({k: len(v) for k, v in executed.items()}, "qubits held logical qubits at the start in job 1")
 

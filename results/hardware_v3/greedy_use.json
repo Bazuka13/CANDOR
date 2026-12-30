@@ -1,0 +1,10 @@
+{
+ "device": "ibm_fez",
+ "usable_qubits": 155,
+ "best_connected_qubits": 45,
+ "circuits": 18,
+ "placements_changed_by_equal_errors": 18,
+ "frozen_configuration_cuts_out_a_region": false,
+ "control_placements": 420,
+ "control_is_the_greedy_placement": 22
+}

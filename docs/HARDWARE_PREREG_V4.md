@@ -161,3 +161,6 @@ The analysis runs through and gives +0.0109 [+0.0063, +0.0155] in Hellinger fide
 ---
 
 *Added 30 December 2026, after job A was sent; no rule is changed: the ESP values in section 3 are for comparison only. ESP leaves out decoherence and is too optimistic ([`ESP_VALIDATION.md`](ESP_VALIDATION.md)).*
+
+*Added 30 December 2026, before job B was sent; no rule is changed: "greedy placement" in this plan is not free of calibration data. It starts at the best-connected qubit with the lowest mean two-qubit error around it and settles equal distances the same way. So both routers start from a placement that uses the calibration in a coarse way, and after a new
+calibration that placement can move. Job A ran on the two-qubit errors of 26 December, job B runs on those of 30 December and in another part of the chip. The comparison of the routers inside a pair is not affected. The last point of section 7 stays true: neither placement nor router looks at readout errors.*

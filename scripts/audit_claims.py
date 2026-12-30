@@ -675,8 +675,9 @@ def draft():
     percent = lambda r: "{:.0f}% [{}%, {:.0f}%]".format(100 * float(r["share_kept"]), f"{100 * float(r['share_kept_low']):.0f}".replace("-", MINUS), 100 * float(r["share_kept_high"]))
 
     # abstract, sections 4.1 to 4.3
-    fidelity = {name: c.compared(label, "both devices") for name, label in (("place", "scored - greedy placement"), ("route", "beta 10 - beta 0"))}
-    say(DRAFT, f"raises simulated fidelity by {c.value(fidelity['place'], 'state_fidelity_mean')}. Error rates in the routing cost change it by {c.value(fidelity['route'], 'state_fidelity_mean')}", real)
+    fidelity = {name: c.compared(label, "both devices") for name, label in (("place", "scored - greedy placement"), ("route", "beta 10 - beta 0"), ("data", "scored with - without error rates"))}
+    say(DRAFT, f"raises simulated fidelity by {c.value(fidelity['place'], 'state_fidelity_mean')}. The same scoring with error rates against without them gives {c.value(fidelity['data'], 'state_fidelity_mean')}. Error rates in the routing cost change it by {c.value(fidelity['route'], 'state_fidelity_mean')}", real)
+    say(README, f"the same scoring with and without error rates differs by {c.value(fidelity['data'], 'esp_mean')} in ESP and {c.value(fidelity['data'], 'state_fidelity_mean')} in simulated fidelity (real calibrations)", real)
     alone, both = {k: g("commutation on - off", cell) for k, cell in (("all", t.ALL), ("QAOA", t.QAOA), ("random", t.RANDOM))}, c.pick(decomposed, version="cx rz cx", placement="D", comparison="blocks found - SABRE", rows="QAOA")
     say(DRAFT, f"Taking it away costs {fewer(alone['all'])} SWAPs per circuit {span(alone['all'])}, and {fewer(alone['QAOA'])} on QAOA {span(alone['QAOA'])}", path)
     say(DRAFT, f"Removing commutation costs {fewer(alone['all'])} SWAPs per circuit {span(alone['all'])} and {fewer(alone['QAOA'])} on QAOA {span(alone['QAOA'])}. On random circuits it costs {fewer(alone['random'])} {span(alone['random'])}", path)
@@ -780,6 +781,11 @@ def calibration_age():
     say((DRAFT, REPORT), f"After that there was none for at least {int(since.total_seconds() // 3600)} hours", "results/hardware_v3/standing.csv, results/hardware_v3/standing_history.csv")
     *before, job_1 = [r for r in rows("results/hardware_v3/regions.csv") if r["measured"] < "2026-12-27"]              # later checks add rows
     say((DRAFT,), f"on {sum(r['greedy_of_these_used_in_job_1'] == '0' for r in before)} of {len(before)} earlier calibrations of ibm_fez it would have used none of the {job_1['greedy_qubits']} qubits it started from in the first job", "results/hardware_v3/regions.csv")
+    with open("results/hardware_v3/greedy_use.json", encoding="utf-8") as f:
+        greedy = json.load(f)
+    assert greedy["placements_changed_by_equal_errors"] == greedy["circuits"] and not greedy["frozen_configuration_cuts_out_a_region"]
+    say((DRAFT, REPORT, README), f"On ibm_fez {greedy['best_connected_qubits']} qubits are equally well connected, so the errors choose where it starts", "results/hardware_v3/greedy_use.json")
+    say((DRAFT, REPORT, README), f"in {greedy['control_is_the_greedy_placement']} of {greedy['control_placements']} cases the version without error rates picked the greedy placement, which had seen them", "results/hardware_v3/greedy_use.json")
 
 
 CHECKS = (draft, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)

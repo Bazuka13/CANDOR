@@ -530,7 +530,7 @@ Plan: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), sections 10 to 20. Appro
 | Readout errors | median 1.06% | new on 154 of 156 qubits, median 1.17% |
 
 - **IBM dates almost all of these two-qubit errors to 26 December, about 20:00.** Only the readout has been renewed since then.
-- **What this means for job 2.** The scored placement uses the two-qubit errors only, and the greedy placement uses no errors at all. A job on this calibration would run other circuits, but probably in the same places on the chip as job 1. It would be a new day but not a new set of coupler errors.
+- **What this means for job 2.** The scored placement uses the error of every coupler. The greedy placement uses the mean error around a qubit. Neither uses readout errors. (Corrected on 30 December: this line first said that greedy uses no errors at all.) A job on this calibration would run other circuits, but probably in the same places on the chip as job 1. It would be a new day but not a new set of coupler errors.
 - **The plan did not foresee this.** Its rule is one job per calendar day, on consecutive days as far as the queue allows (section 22). It says nothing about a day without new two-qubit errors.
 
 ### Why did the scored placement win in job 1? (30 December 2026, after the result was known)
@@ -580,7 +580,7 @@ ESP and Hellinger fidelity are different scales: random output already scores 0.
 
 ### Correction: greedy placement does use the errors, and it moves (30 December 2026)
 
-The entry above ("the greedy placement uses no errors at all") is wrong. The greedy placement takes the best-connected qubit first and **breaks ties by the mean two-qubit error around a qubit** (`candor/placement.py`). Many qubits of the chip are equally well connected, so the errors decide where it starts.
+The entry above first said that the greedy placement uses no errors at all. That was wrong. The greedy placement takes the best-connected qubit first and **breaks ties by the mean two-qubit error around a qubit** (`candor/placement.py`). Many qubits of the chip are equally well connected, so the errors decide where it starts.
 
 `scripts/hw3_regions.py` placed the 18 circuits of job 1 again on each of the 16 earlier full calibrations from 9 to 25 December (`results/hardware_v3/regions.csv`). Nothing was routed or sent. Of the 14 qubits on which greedy started in job 1:
 
@@ -654,3 +654,12 @@ IBM measured the two-qubit errors again at about 13:00 to 14:00 IST, for the fir
 - **The two answers do not contradict each other.** The test asks whether greedy's *old* place looks different now. It does not. But greedy no longer goes there: with the new errors it starts on qubits 100 to 104, 116, 117, 120 to 126, 136 and 143.
 - **So job 2 on this calibration would address the open question of job 1,** whether the gain came from a weak place under the greedy versions. By the letter of section 23 it would be held today. The owner decides (D-106).
 - Experiment 2, job A ran at 12:50, on the old errors and in greedy's old place. Job B would run in the new place.
+
+### What greedy placement takes from the calibration, and what this changes for job 1 (30 December 2026)
+
+Checked in the code at the owner's request (`docs/DECISIONS.md`, D-108; `scripts/greedy_calibration_use.py`, `results/hardware_v3/greedy_use.json`).
+
+- **Greedy uses the calibration in a coarse way.** The first qubit goes to the best-connected site with the lowest mean two-qubit error around it. 45 of the 155 usable qubits of `ibm_fez` are equally well connected, so the errors choose where it starts. All later ties are settled by the same mean. With equal errors, all 18 greedy placements of job 1 change. No region of the chip is cut out beforehand.
+- **Why all 18 circuits of job 1 landed on the same qubits:** on one calibration the best starting site is the same for every circuit.
+- **What experiment 1 compares** is therefore a coarse use of the calibration with a fine-grained one, and not "no calibration" with "calibration".
+- **The confound of job 1 gets weaker, and does not disappear.** Greedy's place is chosen anew by every calibration, by the lowest mean error around a site. It is not one fixed weak patch. Within one job, however, all greedy versions still share one place, and a fault there that the calibration does not report would hit all of them. Jobs on different calibrations, in different places, are what can tell the two apart.
