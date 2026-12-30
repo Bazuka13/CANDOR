@@ -7,7 +7,7 @@
 | Planned | Experiment | Job | Status | Job ID | QPU s | Two-qubit calibration | Result | Finished |
 |---|---|---|---|---|---:|---|---|---|
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
-| 30 Dec, 20:00, or 31 Dec, 10:00 | 1, placement | Job 2 | **Held,** approved under the rule of V3, section 23 | | | | | |
+| 30 Dec, 20:00, or 31 Dec, 10:00 | 1, placement | Job 2 | **Held.** After each calibration check the owner is asked. Nothing is sent without a yes | | | | | |
 | 1 Jan | 1, placement | Job 3 | Planned, needs approval | | | | | |
 | 30 Dec | 2, routing | Job A | **Approved once the dry run passes** | | | | | |
 | 31 Dec | 2, routing | Job B | Planned, needs approval | | | | | |
@@ -28,7 +28,7 @@
 | Day | Work |
 |---|---|
 | **30 Dec** | Power calculation, plan V4, circuits and seeds, dry run. Diagnostics of job 1. Experiment 2, job A. At about 20:00 the check for experiment 1, job 2 |
-| **31 Dec** | Report the counts of job A. Prepare job B and ask. At about 10:00 the second check for experiment 1, job 2: it goes out in any case |
+| **31 Dec** | Report the counts of job A. Prepare job B and ask. At about 10:00 the second check for experiment 1, job 2, then ask |
 | **1 Jan** | Report the counts of job B. Prepare job C and the unselected circuits, and ask. Prepare experiment 1, job 3, and ask |
 | **2 Jan** | Repeats if needed. Full analysis of both experiments by their plans; experiment 1 over all its jobs, with length and place separated; experiment 2 with the regression on the gate count; the unselected circuits on their own. Both results go into the hardware section of the paper |
 | **3 to 5 Jan** | Results section complete. Results frozen. The tag command is prepared for the owner, and not run |

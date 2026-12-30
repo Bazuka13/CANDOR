@@ -27,6 +27,11 @@ IBM_SCRIPTS = {
     "router_resources.py": {"job"},     # read-only: qubits and couplers each router used
     "hw3_devices.py": {"backends", "usage"},   # read-only: queues and calibrations of the available devices
     "hw3_run.py": {"backend", "job"},   # third series; sends only with --owner-approves-submission
+    "hw3_standing.py": {"backend"},     # read-only: stored calibrations
+    "hw3_regions.py": {"backend"},      # read-only: stored calibrations
+    "hw3_diagnostics.py": {"backend"},  # read-only: the calibration of job 1
+    "hw4_power.py": {"backend"},        # read-only: one calibration
+    "hw4_run.py": {"backend", "job"},   # experiment 2; sends only with --owner-approves-submission
 }
 
 

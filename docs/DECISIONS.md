@@ -1146,3 +1146,6 @@ limitation stated. The limit of 10 points was proposed by Claude Code from the h
 
 **D-105. The hardware campaign has a schedule file and a checklist (30 Dec 2026).** Asked for by the owner. `docs/HARDWARE_SCHEDULE.md` is the state of the campaign, `docs/HARDWARE_CHECKLIST.md` holds the questions before each job. One statement in the plan was wrong and is not recorded as a fact: greedy placement does not select the same qubits in every job.
 It breaks ties by the two-qubit errors, and on 7 of 16 earlier calibrations it would have used none of its qubits from job 1 (`results/hardware_v3/regions.csv`). An entry of the hardware log had the same mistake and is corrected there.
+
+**D-106. Job 2 of experiment 1 needs a yes after the calibration check (30 Dec 2026).** The owner withdrew the standing approval of D-104: the check runs at about 20:00 on 30 December and 10:00 on 31 December as planned, its result is reported, and the owner is asked. The test and its limit of 10 points stay as committed (`docs/HARDWARE_PREREG_V3.md`, section 23). They now
+inform the decision instead of making it. Job A of experiment 2 stays approved, on the condition that the dry run passes.
