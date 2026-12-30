@@ -11,7 +11,7 @@
 | 1 Jan | 1, placement | Job 3 | Planned, needs approval. Before it is sent: overlap of both arms with job 2 (V3, section 24). 30 Dec, 21:00: greedy 15 of 15 shared, so not yet a new place | | | | | |
 | 30 Dec | 2, routing | Job A | **Done,** counts checked, not scored | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored after job C, by V4 section 4 | 30 Dec, 12:52 IST |
 | 30 Dec | 2, routing | Job B | **Done,** counts checked, not scored | `dcqcrinqvvas73apqteg` | 41 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Scored after job C, by V4 section 4 | 30 Dec, 14:55 IST |
-| 1 Jan | 2, routing | Job C | Dry run done. **Approved by the owner on 30 Dec,** sent after the timing run | | | | | |
+| 30 Dec | 2, routing | Job C | **Sent** 30 Dec, 22:20 IST, waiting | `dcqjcj8q40ec73fu9ajg` | | Record of 30 Dec, 21:53 IST | | |
 | 1 Jan | 2, unselected circuits | Job U | Dry run done. **Approved by the owner on 30 Dec,** sent after the counts of job C are checked | | | | | |
 
 **Quota:** 211 of 600 QPU-seconds used, **389 left** (read on 30 December, 14:56 IST). Planned and not sent: about 109 (experiment 1 job 3 and experiment 2 job C at 41 each, job U at 27). That leaves about 280.
