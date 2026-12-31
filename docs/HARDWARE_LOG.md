@@ -781,3 +781,15 @@ Job 3 did not run and is blocked: greedy would start on the same 15 qubits as in
 - **Limits.** The circuits were chosen for a predicted gain: 183 candidates were passed over because the prediction was too small and 36 because both placements were the same. The result says nothing about the average circuit. It is one device and two days, and greedy used one place on each day. The interval covers the scatter between circuits and not that between places. With two of three planned jobs the power is lower than planned.
 - **Weak outputs:** 12 of the 72 outputs score no better than random output would, 10 of them from the greedy placement. In those pairs the size of the difference is not reliable.
 - **What was planned and what was not.** The first three rows are the analysis of the plan. The split by the coupler and the reading of job 1 were made after the results were known.
+
+## Experiment 2 with SABRE at 20 trials: counts of jobs A and B (HARDWARE, 31 December 2026; not scored)
+
+| Job | ID | Finished (IST) | QPU s | Largest all-zero share | Version, measured qubits, output without noise |
+|---|---|---|---:|---:|---|
+| A | `dcqv5v0q40ec73fuvoq0` | 12:07 | 41 | 2.17% | Right in 36 of 36 |
+| B | `dcqvi8nqvvas73aqq98g` | 12:12 | 41 | 1.00% | Right in 36 of 36 |
+
+**Bit order.** In job A the counts agree better with the recorded order than with the reversed one in 36 of 36 circuits, in job B in 34 of 36. The two exceptions are both versions of `qaoa_10_random-p0.75_s7042`. **This is not a fault:** the exact output of that circuit looks almost the same when it is read backwards (0.874 of the linear score is kept, at most 0.300 for the other 17 circuits of the job), so the comparison cannot decide there. The check of the
+plan, that each bit reads the planned qubit, passes in 36 of 36.
+
+**Correction to the entry on the first job B (30 December).** It named coupler 100-101 as the one with 11.6% error. It is 102-103, which CANDOR's version of that circuit uses 7 times and SABRE's 21 times. It also said that the circuit is lost to noise and that this is why the two orders agree equally well. The real reason is the one above.
