@@ -34,6 +34,7 @@ IBM_SCRIPTS = {
     "hw4_power.py": {"backend"},        # read-only: one calibration
     "hw4_run.py": {"backend", "job"},   # experiment 2; sends only with --owner-approves-submission
     "hw4_repeat.py": {"backend", "job"},   # experiment 2 with SABRE at 20 trials; sends only with --owner-approves-submission
+    "hw4_place.py": {"backend"},        # read-only: stored calibrations
     "sabre_trials.py": {"backend"},     # read-only: stored calibrations
 }
 

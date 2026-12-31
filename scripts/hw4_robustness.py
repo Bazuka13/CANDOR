@@ -1,5 +1,8 @@
 """How much does the result of hardware experiment 2 depend on one job, one coupler or a few circuits? Exploratory, written after the result was known: docs/HARDWARE_PREREG_V4.md asks for this
-only if the result is larger than both predictions, which it is not. Reads files only. Writes results/hardware_v4/robustness.json. CANDOR minus SABRE, Hellinger fidelity.
+only if the result is larger than both predictions, which it is not. Reads files only. Writes robustness.json next to the pairs. CANDOR minus SABRE, Hellinger fidelity.
+
+    python scripts/hw4_robustness.py                                  # the first run, SABRE at 5 trials
+    python scripts/hw4_robustness.py results/hardware_v4/trials_20    # the repeat at 20 trials, same checks
 """
 from __future__ import annotations
 
@@ -29,11 +32,11 @@ def needed(values, seconds_per_pair=28 / 12):
     return dict(predicted_effect=effect, spread_between_circuits=spread, qpu_seconds_per_pair=round(seconds_per_pair, 2), **out)
 
 
-def main():
-    with open(f"{DIR}/pairs.csv", newline="", encoding="utf-8") as f:
+def main(directory=DIR):
+    with open(f"{directory}/pairs.csv", newline="", encoding="utf-8") as f:
         pairs = [dict(p, measured_difference=float(p["measured_difference"]), shot_noise_se=float(p["shot_noise_se"])) for p in csv.DictReader(f)]
     used, worst = {}, {}
-    for job in records(DIR):
+    for job in records(directory):
         for p in job["pubs"]:
             used.setdefault(p["circuit"], {})[p["router"]] = set(p["couplers"])
             worst.setdefault(p["circuit"], {})[p["router"]] = p["worst_coupler_error"]
@@ -47,14 +50,16 @@ def main():
                by_job={j: short([p for p in main_ if p["job"] == j]) for j in "ABC"}, without_job={j: short([p for p in main_ if p["job"] != j]) for j in "ABC"},
                bad_coupler_limit=BAD, pairs_using_a_bad_coupler=sum(map(bad, main_)), without_bad_couplers=short([p for p in main_ if not bad(p)]),
                places={"job A": short([p for p in main_ if p["job"] == "A"]), "jobs B and C": short([p for p in main_ if p["job"] != "A"])},
-               without_the_five_largest_gains=short(ordered[5:]), median=float(np.median(d)), pairs_on_the_same_couplers=same(main_), unselected_pairs_on_the_same_couplers=same([p for p in pairs if p["arm"] == "unselected"]),
+               without_the_five_largest_gains=short(ordered[5:]), median=float(np.median(d)), pairs_on_the_same_couplers=same(main_))
+    if any(p["arm"] == "unselected" for p in pairs):
+        out.update(unselected_pairs_on_the_same_couplers=same([p for p in pairs if p["arm"] == "unselected"]),
                unselected_without_bad_couplers=short([p for p in pairs if p["arm"] == "unselected" and not bad(p)]), unselected_pairs_using_a_bad_coupler=sum(bad(p) for p in pairs if p["arm"] == "unselected"))
-    out["unselected_circuits_needed"] = needed([p["measured_difference"] for p in pairs if p["arm"] == "unselected"])
-    with open(f"{DIR}/robustness.json", "w", encoding="utf-8", newline="\n") as f:
+        out["unselected_circuits_needed"] = needed([p["measured_difference"] for p in pairs if p["arm"] == "unselected"])
+    with open(f"{directory}/robustness.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
     print(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])
