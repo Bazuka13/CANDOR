@@ -382,3 +382,33 @@ def test_job_3_is_asked_for_only_if_both_conditions_hold(changed, overlap, worst
     """Section 26 of docs/HARDWARE_PREREG_V3.md."""
     import hw3_job3_check
     assert hw3_job3_check.verdict(changed, overlap, worst, circuits)[2].startswith("ASK") is ask
+
+
+def test_the_job_3_check_takes_the_circuits_that_the_job_would_take(monkeypatch):
+    """The check works on several candidates at a time. It must pick the same ones as hw3_run.build_day: in list order, none twice, none measured before."""
+    import hw3_job3_check as check
+    with open(run.PLAN, encoding="utf-8") as f:
+        plan = json.load(f)
+    names = [e["circuit"] for e in plan["candidates"]["qaoa"]]
+    used, qualifies = set(names[:7]), lambda name: names.index(name) % 3 == 0
+    pair = lambda entry, *_: ([dict(circuit=entry["circuit"], placement=p, native=None) for p in ("scored", "greedy")], "") if qualifies(entry["circuit"]) else (None, "predicted gain too small")
+
+    class InOrder:
+        def __init__(self, *_):
+            pass
+        def __enter__(self):
+            return self
+        def __exit__(self, *_):
+            pass
+        imap = staticmethod(map)
+
+    monkeypatch.setattr(check, "Pool", InOrder)
+    monkeypatch.setattr(check, "build_pair", pair)
+    monkeypatch.setattr(check, "READY", (dict.fromkeys(names), None, None, None), raising=False)
+    monkeypatch.setattr(run, "build_pair", pair)
+    monkeypatch.setattr(run, "builders", lambda: dict.fromkeys(names))
+    monkeypatch.setattr(run, "usable_device", lambda backend: (None, []))
+    monkeypatch.setattr(run, "noise_data", lambda *_: None)
+    planned = {p["circuit"] for p in run.build_day(None, 3, used)[0]}
+    found = [p["circuit"] for p in check.first_that_qualify(used)]
+    assert set(found) == planned and len(found) == 18 and found == sorted(found, key=names.index)
