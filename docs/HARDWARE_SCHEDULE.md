@@ -15,7 +15,7 @@
 | 30 Dec | 2, unselected circuits | Job U | **Done** | `dcqjec8q40ec73fu9d1g` | 28 | Record of 30 Dec, 21:53 IST | −0.0142 [−0.0480, +0.0196], decides nothing (12 circuits) | 30 Dec, 22:29 IST |
 | 31 Dec | 2, SABRE at 20 trials | Job A again | **Done,** counts checked | `dcqv5v0q40ec73fuvoq0` | 41 | Record of 31 Dec, 11:30 IST | Scored with job C | 31 Dec, 12:07 IST |
 | 31 Dec | 2, SABRE at 20 trials | Job B again | **Done,** counts checked | `dcqvi8nqvvas73aqq98g` | 41 | Record of 31 Dec, 11:55 IST | Scored with job C | 31 Dec, 12:12 IST |
-| 31 Dec | 2, SABRE at 20 trials | Job C again | Approved, waits for the checks of job B | | | | | |
+| 31 Dec | 2, SABRE at 20 trials | Job C again | **Sent,** in the queue | `dcqvkhnqvvas73aqqet0` | | Record of 31 Dec, 11:55 IST | | |
 
 **Quota:** 362 of 600 QPU-seconds used, **238 left** (read on 31 Dec, 12:12 IST). Approved on 31 December: jobs A, B and C of experiment 2 again with SABRE at 20 trials (about 123 together, V4, section 10). Experiment 1, job 3 would need about 41 and has no approval.
 
