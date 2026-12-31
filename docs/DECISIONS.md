@@ -1189,3 +1189,19 @@ Set by the owner: compare CANDOR with SABRE at Qiskit's default of 20 trials in 
 ### D-114 — The unselected circuits are not extended (31 December 2026)
 
 At the predicted difference of −0.0108 and the scatter that was measured, 95 circuits (222 QPU-seconds) would give an even chance of an interval clear of 0, and 191 circuits (446 seconds) a chance of 80%. After the repeat at 20 trials about 197 seconds are left. The recommendation is not to extend the set. The 12 circuits are reported with their interval, and in the abstract, because the claim holds for QAOA circuits only.
+
+### D-115 — The choice behind the repeat at 20 trials, for the record (31 December 2026)
+
+- **The rule** came from the owner: repeat on hardware only if the predicted difference at 20 trials stays above 0 with its whole interval. It did not name the circuits.
+- **The choice:** Claude Code applied it to QAOA circuits, on the test set and on the 54 circuits of experiment 2. Reason: experiment 2 has only QAOA circuits in its main comparison.
+- **When:** written down and committed at 11:20 IST (`53ff765`), and the script does not start before that commit. The SWAP counts were complete at 11:23 and the predictions at 11:30.
+- **What the other choice would have meant:** over QAOA and random circuits together the difference is −0.0009 [−0.0036, +0.0015]. **The rule would have failed and nothing would have been sent.** The paper says so in section 4.5. The owner saw this on 31 December and confirmed that jobs B and C go ahead.
+
+### D-116 — Amendments to the paper and a last chance for job 3 (31 December 2026)
+
+Decided by the owner:
+- **The abstract leads with the dependence on the circuit family.** It is the finding and not a limitation.
+- **The place that was noisier than reported gets its own section** (4.9), with the possible second mechanism, spreading over more qubits, labelled post-hoc. The data show that both placements use the same number of qubits per circuit. Only the whole set is spread.
+- **The unselected circuits are not extended because of the quota** (D-114), and not because the question is closed.
+- **Job 3 is asked for only under two conditions,** checked daily until 2 January ([`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), section 26). If they are not met, it does not happen, and the freeze does not wait.
+- **Wording that was not taken over:** "helps on structured circuits and not on unstructured ones". QFT circuits are structured, and CANDOR loses most on them. The paper says QAOA and random circuits.

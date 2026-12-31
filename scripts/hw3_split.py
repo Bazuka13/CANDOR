@@ -67,7 +67,12 @@ def main():
     gates = lambda p: sum(p["couplers"].values())
     same["similar_sizes"] = {f"{low} to {high - 1} two-qubit gates": {name: dict(circuits=len(some), factor=factor(some)) for name, rows in (("greedy, job 1", a), ("job A of experiment 2", b)) for some in [[r for r in rows if low <= gates(r[0]) < high]]} for low, high in ((40, 80), (80, 130))}
     same["mean_gates"] = {"greedy, job 1": float(np.mean([gates(p) for p, _ in a])), "job A of experiment 2": float(np.mean([gates(p) for p, _ in b]))}
-    out = dict(source="HARDWARE", exploratory=True, coupler=BAD, reported_error_of_the_coupler=max(p["worst_coupler_error"] for p in jobs[2]["pubs"]), gains=gains, noise=noise, same_place_a_day_later=same)
+    def spread(day, arm):
+        """Qubits that the circuits of one arm use: in one circuit, in the whole job, and how many circuits meet on the busiest qubit."""
+        each = [set(p["l2p_initial"]) | set(p["l2p_final"]) | {int(q) for c in p["couplers"] for q in c.split("-")} for p in jobs[day]["pubs"] if p["placement"] == arm]
+        return dict(circuits=len(each), mean_per_circuit=float(np.mean([len(q) for q in each])), fewest=min(map(len, each)), most=max(map(len, each)), in_the_job=len(set().union(*each)), circuits_on_the_busiest_qubit=max(sum(x in q for q in each) for x in set().union(*each)))
+    qubits = {f"{arm}, job {day}": spread(day, arm) for day in (1, 2) for arm in ("greedy", "scored")}
+    out = dict(source="HARDWARE", exploratory=True, coupler=BAD, reported_error_of_the_coupler=max(p["worst_coupler_error"] for p in jobs[2]["pubs"]), gains=gains, noise=noise, same_place_a_day_later=same, qubits_used=qubits)
     with open(f"{ONE}/split.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
@@ -76,6 +81,8 @@ def main():
     for k, v in noise.items():
         print(f"{k:28s} factor {v['factor']:.2f} [{v['low']:.2f}, {v['high']:.2f}]")
     print(same)
+    for k, v in qubits.items():
+        print(k, v)
 
 
 if __name__ == "__main__":

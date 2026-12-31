@@ -8,7 +8,7 @@
 |---|---|---|---|---|---:|---|---|---|
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
 | 30 Dec | 1, placement | Job 2 | **Done,** counts checked, not scored | `dcqcoqe0csbc73fi3me0` | 40 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Greedy shares 0 qubits with job 1 | 30 Dec, 14:49 IST |
-| none | 1, placement | Job 3 | **Blocked, no date.** Greedy would start on the same 15 qubits as in job 2. The analysis uses the two jobs that ran (V3) | | | | | |
+| none | 1, placement | Job 3 | **Waiting for two conditions until 2 January,** checked daily (table below). Then it is asked for, or does not happen | | | | | |
 | 30 Dec | 2, routing | Job A | **Done** | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored with job C | 30 Dec, 12:52 IST |
 | 30 Dec | 2, routing | Job B | **Done** | `dcqcrinqvvas73apqteg` | 41 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Scored with job C | 30 Dec, 14:55 IST |
 | 30 Dec | 2, routing | Job C | **Done** | `dcqjcj8q40ec73fu9ajg` | 41 | Record of 30 Dec, 21:53 IST | **Jobs A to C: CANDOR minus SABRE +0.0126 [+0.0068, +0.0183], predicted +0.0118.** Same starting qubits as job B | 30 Dec, 22:21 IST |
@@ -44,9 +44,9 @@ If they do not both hold by the end of 2 January, job 3 does not happen. The con
 | Day | Work |
 |---|---|
 | **30 Dec** | Power calculation, plan V4, circuits and seeds, dry run. Diagnostics of job 1. Experiment 2, job A. At about 20:00 the check for experiment 1, job 2 |
-| **31 Dec** | Look for new two-qubit errors and report the overlap test for job 3. Job 2 and job B already ran on 30 December, one day early |
-| **1 Jan** | Ask for job C, the unselected circuits and experiment 1, job 3. Report their counts |
-| **2 Jan** | *Experiment 2 was finished and analysed on 30 December. Experiment 1 is still open.* Repeats if needed. Full analysis of both experiments by their plans; experiment 1 over all its jobs, with length and place separated; experiment 2 with the regression on the gate count; the unselected circuits on their own. Both results go into the hardware section of the paper |
+| **31 Dec** | SABRE at 20 trials: simulation, then experiment 2 again on hardware (jobs A, B, C). Experiment 1 analysed on its two jobs. Paper: abstract, 4.5, 4.8, 4.9. First check for job 3 |
+| **1 Jan** | Check for job 3 at about 15:07 IST. Anything of the repeat that is still open |
+| **2 Jan** | Checks for job 3 at about 15:07 and 21:07 IST. The last one closes the question. No other hardware is planned |
 | **3 to 5 Jan** | Results section complete. Results frozen. The tag command is prepared for the owner, and not run |
 | **6 to 12 Jan** | Writing and revision. Audit: every number in the text comes from a file in `results/` |
 | **13 to 14 Jan** | Last checks and the arXiv package. The owner submits. **14 January does not move** |
@@ -58,7 +58,7 @@ If they do not both hold by the end of 2 January, job 3 does not happen. The con
 | A circuit reads all zeros | Nothing more is sent. Report the circuit, its position and the output of the check |
 | The power calculation says that CANDOR against SABRE cannot be seen within the quota | No underpowered run. Report what would be needed |
 | The two-qubit errors never change through 1 January | Experiment 1 runs anyway, with the limitation that all jobs share one two-qubit calibration |
-| The quota runs low | Protected in this order: experiment 2 against SABRE, experiment 1 job 3, the unselected circuits |
+| The quota runs low | Protected in this order: the repeat of experiment 2 at 20 trials, then experiment 1 job 3 if its conditions hold. The unselected circuits are not extended (D-114) |
 | Something slips by more than a day | The next report gives new dates and says what is cut |
 
 **Without asking:** analysis, power calculations, plans, circuits, dry runs, checks of counts, documents, commits on `experiments`. **Only with a message from the owner:** every submission, the freeze tag, any merge to `master`.

@@ -203,7 +203,9 @@ before quoting it in a submission.
 **[R13] Nation, P. D., & Treinish, M.** *Suppressing Quantum Circuit Errors Due to System
 Variability.* PRX Quantum **4**:010327, March 2023.
 DOI [10.1103/PRXQuantum.4.010327](https://doi.org/10.1103/PRXQuantum.4.010327).
-**Status: VERIFIED** [api 2026-12-25]. Flags: FULL TEXT NOT OBTAINED.
+**Status: VERIFIED** [api 2026-12-25]. The arXiv version ([2209.15512](https://arxiv.org/abs/2209.15512), v2) was read on 31 December 2026, except the end of the appendix.
+
+**What it is cited for (paper, section 4.9):** in section V the authors say of their own scores that the calibration data leaves out spectator qubits and crosstalk, and that the resulting fidelities are better read as upper bounds. They state this as a limit and do not measure it. In section IV they put their few negative results down to drift of the device or to errors the cost leaves out.
 
 > **Characterisation warning.** This project has repeatedly needed the observation that reported
 > calibration data can be stale relative to execution. In Nation & Treinish that remark refers to

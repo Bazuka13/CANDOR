@@ -156,5 +156,39 @@
    "greedy, job 1": 93.27777777777777,
    "job A of experiment 2": 85.58333333333333
   }
+ },
+ "qubits_used": {
+  "greedy, job 1": {
+   "circuits": 18,
+   "mean_per_circuit": 9.833333333333334,
+   "fewest": 9,
+   "most": 14,
+   "in_the_job": 16,
+   "circuits_on_the_busiest_qubit": 18
+  },
+  "scored, job 1": {
+   "circuits": 18,
+   "mean_per_circuit": 9.722222222222221,
+   "fewest": 9,
+   "most": 12,
+   "in_the_job": 37,
+   "circuits_on_the_busiest_qubit": 15
+  },
+  "greedy, job 2": {
+   "circuits": 18,
+   "mean_per_circuit": 10.0,
+   "fewest": 7,
+   "most": 14,
+   "in_the_job": 15,
+   "circuits_on_the_busiest_qubit": 18
+  },
+  "scored, job 2": {
+   "circuits": 18,
+   "mean_per_circuit": 9.5,
+   "fewest": 7,
+   "most": 12,
+   "in_the_job": 53,
+   "circuits_on_the_busiest_qubit": 9
+  }
  }
 }
