@@ -600,3 +600,10 @@ fell by different amounts inside one job (section 21.3). One sitting would not h
 - With all errors set equal, greedy gives another placement for 18 of the 18 circuits of job 1.
 - `best_region` in `candor/hardware.py`, which cuts out a low-noise part of the chip, plays no role. The frozen configuration has `region=False`, and this series hands the placements to the router.
 - **So this experiment compares a coarse use of the calibration with a fine-grained one.** It does not compare "no calibration" with "calibration".
+
+## 25. Outcome on two jobs (added 31 December 2026)
+
+Job 3 is blocked and gets no date: greedy would start on the same 15 qubits as in job 2. By section 16 the analysis is the same on the jobs that ran, with lower power. The owner decided on 31 December to analyse the two jobs.
+
+- **Outcome by section 16: the scored placement helps,** +0.0501 [+0.0328, +0.0675] over 36 circuits, +0.0300 predicted.
+- **The gain comes from avoiding one poor place in each job** and does not show better placement in general. The split by the coupler with 11.6% error, the evidence and the limits are in [`HARDWARE_LOG.md`](HARDWARE_LOG.md), last section. They were not planned.

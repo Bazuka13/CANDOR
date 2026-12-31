@@ -747,9 +747,36 @@ Analysis: `scripts/hw4_analyse.py`, written and committed before job A was sent 
 
 - **The routing result shows on the device.** From the same placement CANDOR adds 9.09 fewer SWAPs per circuit, which is 27.3 fewer two-qubit gates. Its measured Hellinger fidelity is higher on 38 of 54 circuits, 0.8744 against 0.8618 on average. By the plan this reads as "real, and as predicted".
 - **The number of gates is enough to explain it.** In all 54 pairs both routers used exactly the same couplers, only a different number of times, so the choice of couplers plays no part. The difference grows by 0.00038 with every gate saved [0.00006, 0.00070]. At equal gate count +0.0023 is left [−0.0081, +0.0126], which cannot be told from zero.
-- **It does not hang on a few circuits.** Without the six pairs that use a coupler with a reported error above 5% it is +0.0122 [+0.0060, +0.0184], and without the five largest gains +0.0080 [+0.0036, +0.0124]. These two checks were made after the result was known.
+- **It does not hang on a few circuits.** Without the six pairs that use a coupler with a reported error above 5% it is +0.0122 [+0.0060, +0.0184], and without the five largest gains +0.0080 [+0.0036, +0.0124]. **These two checks are post-hoc:** they were added after the result was known.
 - **Limits.** This is one device and one day, and only two places on the chip: jobs B and C share all their starting qubits. Job A alone does not show a difference. The interval covers the scatter between circuits and not that between places. The gain is small.
-- **The unselected circuits decide nothing,** as the plan said beforehand: 12 circuits give 8% power. Their mean is negative, as predicted, and comes from the random circuits. That fits the simulation, in which CANDOR has no lead on random circuits.
+- **The unselected circuits decide nothing,** as the plan said beforehand: 12 circuits give 8% power. To see the predicted difference of −0.0108 with the scatter that was measured, 95 circuits would give an even chance (222 QPU-seconds), and 191 circuits a chance of 80% (446 seconds). That is more than the quota has left, so the set is not extended. Their mean is negative, as predicted, and comes from the random circuits. That fits the simulation, in which CANDOR has no lead on random circuits.
 - **It does not test calibration data in the routing,** SABRE's own placement, or a whole compiler. SABRE ran with 5 trials, fewer than Qiskit's default of 20.
 - **Noise:** both routers lost more signal than the model says, by a factor of 1.33 (CANDOR) and 1.30 (SABRE). The ratio is 1.02 [0.97, 1.08], so the model is too optimistic for both alike.
 - **Correction to the entry on job B:** it said that the difference could also come from avoiding the coupler with 11.6% error. It cannot, because both routers use the same couplers in every main pair.
+
+## Result of experiment 1 on two jobs: greedy against scored placement (HARDWARE, 31 December 2026)
+
+Analysis: `scripts/hw3_analyse.py`, committed on 28 December before job 1 was sent and not changed since. Files: `results/hardware_v3/summary.json`, `pairs.csv`, `pubs.csv`. The split and the comparison by place were made afterwards: `scripts/hw3_split.py`, `results/hardware_v3/split.json`.
+
+Job 3 did not run and is blocked: greedy would start on the same 15 qubits as in job 2 (V3, section 24). The plan says that the analysis is then the same on the jobs that ran. All checks passed for the 72 circuits: version, measured qubits, bit order and output without noise.
+
+**Outcome by the plan: the scored placement helps. Against the model: above the fair reference.**
+
+| Scored minus greedy placement, Hellinger fidelity (HARDWARE) | Circuits | Difference | Predicted | Scored is higher on |
+|---|---:|---:|---:|---:|
+| **Both jobs, as planned** | 36 | **+0.0501 [+0.0328, +0.0675]** | +0.0300 | 31 |
+| Job 1 | 18 | +0.0439 [+0.0305, +0.0574] | +0.0104 | 17 |
+| Job 2 | 18 | +0.0563 [+0.0226, +0.0900] | +0.0496 | 14 |
+| Job 2, greedy uses the coupler with 11.6% error | 15 | +0.0716 [+0.0363, +0.1069] | +0.0582 | 14 |
+| Job 2, greedy does not use it | 3 | −0.0200 [−0.0472, +0.0072] | +0.0067 | 0 |
+| Both jobs without the circuits on that coupler | 21 | +0.0348 [+0.0193, +0.0503] | +0.0099 | 17 |
+
+- **The scored placement helps, by the rule of the plan.** The whole interval is above 0. The gain is larger than the model predicts.
+- **Job 2 is mostly about one coupler.** In 15 of its 18 circuits the greedy placement uses coupler 102-103, with a reported error of 11.6% against a median of 0.245% on the device. A win there shows that one coupler, already known to be bad, was avoided. It does not show better placement in general. In the three circuits that do not use it the scored placement did worse every time, which is too few to conclude from.
+- **Job 1 needs another explanation.** Only 12% of its gain comes from fewer SWAPs. No coupler was reported as very bad either: in 17 of the 18 circuits the worst one that greedy used had an error of at most 0.80%, and without the one circuit above that the gain is +0.0450 [+0.0308, +0.0592].
+- **The most plausible reading of job 1: the greedy place was much noisier that day than reported.** Its circuits lost 1.94 times as much signal as the model says, on a logarithmic scale [1.78, 2.12]. A day later job A of the routing experiment ran in the same place, with the same reported two-qubit errors. 97% of the gates of job 1 were on couplers that job A used too. There the factor was 1.30 [1.19, 1.41]. The ratio is 1.50 [1.37, 1.65], and it is similar for circuits of similar size. Had the greedy circuits of job 1 lost as little as job A, the gain in the linear score would be −0.0111 instead of +0.1365. The scored circuits of job 1 also lost more than the model says, by a factor of 1.57 [1.48, 1.67], so the whole
+  chip was probably worse that day, and greedy's place more than the rest. The reported errors did not show this, so part of the gain is luck.
+- **Together: both gains come from avoiding one poor place, known in job 2 and not reported in job 1.** They do not show that the scored placement is broadly better. Which couplers were at fault in job 1, and why, the data cannot tell.
+- **Limits.** The circuits were chosen for a predicted gain: 183 candidates were passed over because the prediction was too small and 36 because both placements were the same. The result says nothing about the average circuit. It is one device and two days, and greedy used one place on each day. The interval covers the scatter between circuits and not that between places. With two of three planned jobs the power is lower than planned.
+- **Weak outputs:** 12 of the 72 outputs score no better than random output would, 10 of them from the greedy placement. In those pairs the size of the difference is not reliable.
+- **What was planned and what was not.** The first three rows are the analysis of the plan. The split by the coupler and the reading of job 1 were made after the results were known.

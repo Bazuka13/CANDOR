@@ -83,5 +83,22 @@
   "low": -0.010918820601809725,
   "high": 0.025441709490698614
  },
- "unselected_pairs_using_a_bad_coupler": 3
+ "unselected_pairs_using_a_bad_coupler": 3,
+ "unselected_circuits_needed": {
+  "predicted_effect": 0.010847666666666667,
+  "spread_between_circuits": 0.053183948340270924,
+  "qpu_seconds_per_pair": 2.33,
+  "power 50%": {
+   "circuits": 95,
+   "qpu_seconds": 222
+  },
+  "power 80%": {
+   "circuits": 191,
+   "qpu_seconds": 446
+  },
+  "power 90%": {
+   "circuits": 253,
+   "qpu_seconds": 590
+  }
+ }
 }

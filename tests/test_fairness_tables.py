@@ -32,8 +32,8 @@ def intervals():
     for r in central.rows("results/block_default/comparisons.csv"):
         if r["swaps_mean_low"]:
             yield from (f"[{t.signed(r[f'{m}_mean_low'], places)}, {t.signed(r[f'{m}_mean_high'], places)}]" for m, places in (("swaps", 2), ("esp", 4)))
-    for run in ("dry_run", "interim_after_job_1"):
-        qaoa = json.loads(read(f"results/hardware_v3/{run}/summary.json"))["families"]["qaoa"]
+    for run in ("dry_run/", "interim_after_job_1/", ""):
+        qaoa = json.loads(read(f"results/hardware_v3/{run}summary.json"))["families"]["qaoa"]
         for r in (qaoa, qaoa["linear_fidelity"]):
             yield f"[{t.signed(r['low'], 4)}, {t.signed(r['high'], 4)}]"
     for arm in json.loads(read("results/hardware_v4/summary.json"))["arms"].values():

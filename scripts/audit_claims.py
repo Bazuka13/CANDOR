@@ -751,7 +751,8 @@ def draft():
 
 NOT_A_RESULT = re.compile("|".join((
     r"\[R\d+(?:, R\d+)*\]", r"\$[^$]*\$", r"\]\([^)]*\)", r"sections? \d+(?:\.\d+)?(?:(?: to |, | and )\d+(?:\.\d+)?)*", r"tag v0\.2-results", r"29 December 2026", r"QFT-\d+", r"#{2,3} \d(?:\.\d)?", r"each costs at least 1\b", r"T1 and T2", r"95%(?= (?:boot|inter))",      # references, formulas, names
-    r"β = (?:0|10)\b", r"5 trials, the setting of Qiskit's optimisation level 1", r"levels 2 and 3 use 20 trials", r"SABRE at 20 and 100 trials", r"ibm_\w+")))                                                             # settings: qiskit 2.6.1, preset_passmanagers/builtin_plugins.py
+    r"β = (?:0|10)\b", r"5 trials\. This is the setting of Qiskit's optimisation level 1", r"SABRE at 20 and 100 trials", r"ibm_\w+",
+    r"above 0(?=\. )", r"\b[Jj]ob [12]\b", r"on 30 and 31 December", r"SABRE \(5\)", r"t\|ket⟩ \(10\)", r"a lookahead of 10", r"(?:SABRE ran with|SABRE with|SABRE with only|with|from the|means) 5 trials", r"With 20 trials", r"level 2 with 20 trials")))                                                             # settings: qiskit 2.6.1, preset_passmanagers/builtin_plugins.py
 
 
 def unsourced():
@@ -780,7 +781,7 @@ def routing_time():
     say(REPORT, f"a factor of {one} with RZZ as one gate and {two} with RZZ as CX, RZ, CX", path)
     say(REPORT, f"The search takes {one} times SABRE's median time, and {two} times with RZZ as CX, RZ, CX", path)
     say(DRAFT, f"CANDOR needs {apart(two)[0]} times SABRE's median routing time {apart(two)[1]}", path)
-    say(DRAFT, f"CANDOR takes a median of {seconds('one-gate', 'per circuit and SABRE with 5 trials')}, a factor of {one}. After decomposition it is {seconds('cx-rz-cx', 'against')}, a factor of {two}. Against t|ket⟩ the factors are {c.frozen_ratio(against='tket')} and {c.frozen_ratio('cx-rz-cx', 'tket')}", path)
+    say(DRAFT, f"CANDOR takes a median of {seconds('one-gate', 'per circuit and SABRE with 5 trials')}, a factor of {one}. After decomposition it is {seconds('cx-rz-cx', 'against')}, a factor of {two}. The two intervals overlap widely, so this does not show that decomposition makes the factor larger. Against t|ket⟩ with a lookahead of 10 the factors are {c.frozen_ratio(against='tket')} and {c.frozen_ratio('cx-rz-cx', 'tket')}", path)
     cost = [c.pick("results/frozen_timing/against_earlier.csv", version=v) for v in ("one-gate", "cx-rz-cx")]
     say(REPORT, "more than twice as slow on {} and {} of the {} pairs, mostly very fast ones, because finding the blocks takes about {:.1f} ms".format(*(r["pairs_more_than_twice_as_slow"] for r in cost), cost[0]["pairs"], 1000 * float(cost[0]["finding_blocks_median_seconds"])), "results/frozen_timing/against_earlier.csv")
     budget, again = c.pick("results/frozen_timing/budget.csv", run="repeat, the result"), rows("results/frozen_timing/more_time.csv")
@@ -843,7 +844,67 @@ def routing_on_hardware():
     say(README, f"CANDOR's routes scored {ci(main_)} higher in Hellinger fidelity than SABRE's ({s(main_['predicted'], 4)} predicted)", folder + "summary.json")
 
 
-CHECKS = (routing_on_hardware, draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
+def placement_on_hardware():
+    """Hardware experiment 1 on its two jobs (docs/HARDWARE_PREREG_V3.md, section 25) and its split, made afterwards."""
+    folder = "results/hardware_v3/"
+    summary, split, job_1 = (json.load(open(os.path.join(ROOT, folder + f), encoding="utf-8")) for f in ("summary.json", "split.json", "job_1_diagnostics.json"))
+    qaoa, gains, noise, same = summary["families"]["qaoa"], split["gains"], split["noise"], split["same_place_a_day_later"]
+    assert summary["source"] == split["source"] == "HARDWARE" and summary["outcome_qaoa"].startswith("THE SCORED PLACEMENT HELPS") and qaoa["against_the_model"]["reading"].startswith("ABOVE THE FAIR REFERENCE")
+    assert abs(qaoa["mean"] - gains["both jobs"]["mean"]) < 1e-9 and abs(qaoa["low"] - gains["both jobs"]["low"]) < 1e-9
+    say_ = lambda text, f="split.json": say((REPORT, DRAFT), text, folder + f)
+    ci = lambda x: f"{s(x['mean'], 4)} [{s(x['low'], 4)}, {s(x['high'], 4)}]"
+    times = lambda x: f"{x['factor']:.2f} [{x['low']:.2f}, {x['high']:.2f}]"
+    for name, key in (("**Both jobs, as planned**", "both jobs"), ("Job 1", "job 1"), ("Job 2", "job 2"), ("Job 2, greedy uses the coupler with 11.6% error", "job 2, greedy uses 102-103"), ("Job 2, greedy does not use it", "job 2, greedy does not"), ("Both jobs without the circuits on that coupler", "both jobs without 102-103")):
+        x = gains[key]
+        say_(f"| {name} | {x['circuits']} | {'**' + ci(x) + '**' if key == 'both jobs' else ci(x)} | {s(x['predicted'], 4)} | {x['wins']} |")
+    assert gains["job 2, greedy does not"]["wins"] == 0 and gains["job 2, greedy does not"]["circuits"] == 3
+    say_(f"In {gains['job 2, greedy uses 102-103']['circuits']} of its {gains['job 2']['circuits']} circuits the greedy placement uses coupler {split['coupler']}, with a reported error of {100 * split['reported_error_of_the_coupler']:.1f}% against a median of {100 * job_1['3 place on the chip']['chip_median_two_qubit_error']:.3f}%")
+    say_(f"Only {100 * job_1['2 length or place']['share_explained_by_swaps']:.0f}% of its gain comes from fewer SWAPs", "job_1_diagnostics.json")
+    worst = same["worst_reported_error_of_greedy_in_job_1"]
+    assert worst[0] > 0.02 > worst[1] and gains["job 1 without the circuit on a coupler above 2%"]["circuits"] == 17
+    say_(f"in 17 of the {gains['job 1']['circuits']} circuits the worst one that greedy used had an error of at most {100 * worst[1]:.2f}%, and without the one circuit above that the gain is {ci(gains['job 1 without the circuit on a coupler above 2%'])}")
+    say_(f"Its circuits lost {noise['greedy, job 1']['factor']:.2f} times as much signal as the model says, on a logarithmic scale [{noise['greedy, job 1']['low']:.2f}, {noise['greedy, job 1']['high']:.2f}]")
+    say_(f"{100 * same['share_of_job_1_gates_on_couplers_of_job_a']:.0f}% of the gates of job 1 were on couplers that job A used too. There the factor was {times(noise['job A of experiment 2'])}. The ratio is {same['ratio_of_factors']:.2f} [{same['ratio_low']:.2f}, {same['ratio_high']:.2f}]")
+    assert all(x["greedy, job 1"]["factor"] / x["job A of experiment 2"]["factor"] > 1.4 for x in same["similar_sizes"].values())
+    say_(f"the gain in the linear score would be {s(same['linear_gain_if_greedy_had_lost_as_little_as_job_a'], 4)} instead of {s(same['linear_gain_of_job_1'], 4)}")
+    say_(f"The scored circuits of job 1 also lost more than the model says, by a factor of {times(noise['scored, job 1'])}")
+    say(README, f"by {ci(qaoa)} in Hellinger fidelity on {qaoa['circuits']} QAOA circuits that were chosen for a predicted gain", folder + "summary.json")
+    why = [x["reason"] for x in summary["passed_over"]]
+    say_(f"{why.count('predicted gain too small')} candidates were passed over because the prediction was too small and {why.count('both placements are the same')} because both placements were the same", "summary.json")
+    weak = [x["placement"] for x in rows(folder + "pubs.csv") if float(x["measured_fidelity"]) < float(x["random_output_fidelity"])]
+    say_(f"{len(weak)} of the {len(rows(folder + 'pubs.csv'))} outputs score no better than random output would, {weak.count('greedy')} of them from the greedy placement", "pubs.csv")
+    with open(os.path.join(ROOT, folder + "jobs.jsonl"), encoding="utf-8") as f:
+        jobs = [json.loads(line) for line in f]
+    sizes, start = [p["n_qubits"] for j in jobs for p in j["pubs"]], {q for p in jobs[1]["pubs"] if p["placement"] == "greedy" for q in p["l2p_initial"]}
+    assert {j["shots"] for j in jobs} == {4000}
+    say(DRAFT, f"The circuits are {qaoa['circuits']} QAOA circuits with {min(sizes)} to {max(sizes)} qubits and a predicted gain of at least 0.05 in ESP", folder + "jobs.jsonl, docs/HARDWARE_PREREG_V3.md")
+    say(DRAFT, f"greedy would have started on the same {len(start)} qubits as in job 2", folder + "jobs.jsonl")
+
+
+def sabre_trials():
+    """SABRE at 5, 20 and 100 trials (docs/DECOMPOSED_RZZ.md, section 14)."""
+    path = "results/sabre_trials/summary.json"
+    found = json.load(open(os.path.join(ROOT, path), encoding="utf-8"))
+    ci = lambda x, digits: f"{s(x['mean'], digits)} [{s(x['low'], digits)}, {s(x['high'], digits)}]"
+    for n, name in (("5", "5 trials (main comparison)"), ("20", "**20 trials (Qiskit's default)**"), ("100", "100 trials")):
+        say(DRAFT, f"| SABRE with {name} | " + " | ".join(ci(found["swaps"][k][n]["swaps"], 2) for k in ("QAOA", "random", "QAOA and random")) + " |", path)
+    at = [ci(found["predicted"][k]["20"]["hellinger"], 4) for k in ("test set, QAOA", "test set, random", "test set, QAOA and random")]
+    say(DRAFT, f"a higher Hellinger fidelity on `ibm_fez` for QAOA circuits, {at[0]}. **On random circuits it gives a lower one,** {at[1]}, and over both together no difference, {at[2]}".replace("`", "").replace("**", ""), path)
+    for file in ("results/decomposed_rzz/routes.csv", "results/fairness/independent_strict.csv"):                              # every comparison that is not about effort: 5 trials, lookahead 10
+        assert {(r["router"], r["setting"]) for r in rows(file) if r["router"] in ("SABRE", "t|ket>")} <= {("SABRE", "trials=5"), ("t|ket>", "lookahead=10")}
+    with open(os.path.join(ROOT, "requirements.lock.txt"), encoding="utf-8") as f:
+        version = re.search(r"^qiskit==([\d.]+)", f.read(), re.M)[1]
+    say(DRAFT, f"below the default of the pinned version {version}, which is level 2 with 20 trials", "requirements.lock.txt, qiskit/transpiler/preset_passmanagers/builtin_plugins.py")
+
+
+def unselected_sample():
+    path = "results/hardware_v4/robustness.json"
+    need = json.load(open(os.path.join(ROOT, path), encoding="utf-8"))["unselected_circuits_needed"]
+    even, good = need["power 50%"], need["power 80%"]
+    say((REPORT, DRAFT), f"To see the predicted difference of {s(-need['predicted_effect'], 4)} with the scatter that was measured, {even['circuits']} circuits would give an even chance ({even['qpu_seconds']} QPU-seconds), and {good['circuits']} circuits a chance of 80% ({good['qpu_seconds']} seconds)", path)
+
+
+CHECKS = (routing_on_hardware, placement_on_hardware, sabre_trials, unselected_sample, draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
 
 
 def uncovered(path):

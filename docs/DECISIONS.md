@@ -1178,3 +1178,14 @@ Set by the owner: compare CANDOR with SABRE at Qiskit's default of 20 trials in 
 - **By the rule of D-111** both deciding intervals of the predicted Hellinger difference at 20 trials are above 0: +0.0074 [+0.0056, +0.0091] on the QAOA circuits of the test set and +0.0105 [+0.0072, +0.0137] on the 54 circuits. Jobs A, B and C are repeated with 20 trials. Plan: [`HARDWARE_PREREG_V4.md`](HARDWARE_PREREG_V4.md), section 10.
 - **The pooled test set would not have passed:** −0.0009 [−0.0036, +0.0015] over QAOA and random circuits. It was excluded from the decision before the run, because the claim and experiment 2 are about QAOA circuits. It did not pass at 5 trials either.
 - **On random circuits CANDOR is predicted to score lower** at 20 trials, −0.0042 [−0.0075, −0.0009]. This is reported in the paper.
+
+### D-113 — Experiment 1 is analysed on two jobs and is the secondary hardware result (31 December 2026)
+
+- **Owner's decision:** job 3 is blocked, because greedy would start on the same 15 qubits as in job 2. The analysis runs on jobs 1 and 2, as the plan allows. Experiment 2 stays the primary result.
+- **Result by the plan:** the scored placement helps, +0.0501 [+0.0328, +0.0675].
+- **How it is read.** The suggested reading was that job 1's gain came from avoiding a few very poor couplers. That fits job 2, where one coupler with 11.6% error is behind 15 of 18 circuits. For job 1 the calibration does not support it: in 17 of 18 circuits no coupler above 0.80% was used. The data support another reading: the place that greedy used was much noisier on that day than reported. The next day circuits in the same place lost much less signal.
+  So both gains come from avoiding one poor place, and in job 1 the calibration did not show it. This analysis was made after the results were known and is labelled so.
+
+### D-114 — The unselected circuits are not extended (31 December 2026)
+
+At the predicted difference of −0.0108 and the scatter that was measured, 95 circuits (222 QPU-seconds) would give an even chance of an interval clear of 0, and 191 circuits (446 seconds) a chance of 80%. After the repeat at 20 trials about 197 seconds are left. The recommendation is not to extend the set. The 12 circuits are reported with their interval, and in the abstract, because the claim holds for QAOA circuits only.

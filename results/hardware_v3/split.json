@@ -1,0 +1,160 @@
+{
+ "source": "HARDWARE",
+ "exploratory": true,
+ "coupler": "102-103",
+ "reported_error_of_the_coupler": 0.115712,
+ "gains": {
+  "both jobs": {
+   "circuits": 36,
+   "mean": 0.05013597222222222,
+   "low": 0.03278823470630919,
+   "high": 0.06748370973813525,
+   "predicted": 0.029995194444444446,
+   "wins": 31
+  },
+  "job 1": {
+   "circuits": 18,
+   "mean": 0.04394972222222222,
+   "low": 0.03045238548435992,
+   "high": 0.05744705896008453,
+   "predicted": 0.010377444444444446,
+   "wins": 17
+  },
+  "job 2": {
+   "circuits": 18,
+   "mean": 0.05632222222222221,
+   "low": 0.022614961277895612,
+   "high": 0.09002948316654881,
+   "predicted": 0.049612944444444446,
+   "wins": 14
+  },
+  "job 2, greedy uses 102-103": {
+   "circuits": 15,
+   "mean": 0.07158353333333335,
+   "low": 0.036277905479717105,
+   "high": 0.1068891611869496,
+   "predicted": 0.05819286666666667,
+   "wins": 14
+  },
+  "job 2, greedy does not": {
+   "circuits": 3,
+   "mean": -0.019984333333333333,
+   "low": -0.04719168208964507,
+   "high": 0.007223015422978405,
+   "predicted": 0.0067133333333333324,
+   "wins": 0
+  },
+  "both jobs without 102-103": {
+   "circuits": 21,
+   "mean": 0.03481628571428571,
+   "low": 0.01928808858730978,
+   "high": 0.05034448284126164,
+   "predicted": 0.009854,
+   "wins": 17
+  },
+  "job 1 without the circuit on a coupler above 2%": {
+   "circuits": 17,
+   "mean": 0.04500958823529412,
+   "low": 0.030823817038342978,
+   "high": 0.05919535943224526,
+   "predicted": 0.009912882352941174,
+   "wins": 16
+  }
+ },
+ "noise": {
+  "greedy, job 1": {
+   "circuits": 18,
+   "measured_linear": 0.3673411111111111,
+   "predicted_linear": 0.5964367777777778,
+   "factor": 1.9378854973842417,
+   "low": 1.7848552535043711,
+   "high": 2.1160312049651697
+  },
+  "job A of experiment 2": {
+   "circuits": 36,
+   "measured_linear": 0.52871975,
+   "predicted_linear": 0.6113773611111113,
+   "factor": 1.2952109530763032,
+   "low": 1.1928513732172885,
+   "high": 1.4050686617994104
+  },
+  "scored, job 1": {
+   "circuits": 18,
+   "measured_linear": 0.5038367222222223,
+   "predicted_linear": 0.6462035555555555,
+   "factor": 1.5699475348450525,
+   "low": 1.4821613641241789,
+   "high": 1.6709252179718481
+  },
+  "greedy, job 2": {
+   "circuits": 18,
+   "measured_linear": 0.44703377777777775,
+   "predicted_linear": 0.493209,
+   "factor": 1.1390715426618008,
+   "low": 1.0409881397738672,
+   "high": 1.2556505137061604
+  },
+  "scored, job 2": {
+   "circuits": 18,
+   "measured_linear": 0.5764016666666666,
+   "predicted_linear": 0.6949372222222223,
+   "factor": 1.5138758092279234,
+   "low": 1.363761245064459,
+   "high": 1.6675719382115612
+  },
+  "job B of experiment 2": {
+   "circuits": 36,
+   "measured_linear": 0.5235828611111111,
+   "predicted_linear": 0.5925565000000002,
+   "factor": 1.2364777103715776,
+   "low": 1.1380398189858538,
+   "high": 1.3485430556016391
+  },
+  "job C of experiment 2": {
+   "circuits": 36,
+   "measured_linear": 0.47873122222222225,
+   "predicted_linear": 0.5932888888888889,
+   "factor": 1.4109421205400068,
+   "low": 1.3026908004878708,
+   "high": 1.5284341881030066
+  }
+ },
+ "same_place_a_day_later": {
+  "share_of_job_1_gates_on_couplers_of_job_a": 0.9690291840381179,
+  "ratio_of_factors": 1.4961929504854006,
+  "ratio_low": 1.3719493043141469,
+  "ratio_high": 1.6499211259381448,
+  "linear_gain_of_job_1": 0.1364956111111112,
+  "linear_gain_if_greedy_had_lost_as_little_as_job_a": -0.011062550817140249,
+  "worst_reported_error_of_greedy_in_job_1": [
+   0.025457,
+   0.007999
+  ],
+  "similar_sizes": {
+   "40 to 79 two-qubit gates": {
+    "greedy, job 1": {
+     "circuits": 7,
+     "factor": 1.805949075389419
+    },
+    "job A of experiment 2": {
+     "circuits": 13,
+     "factor": 1.2597978545827124
+    }
+   },
+   "80 to 129 two-qubit gates": {
+    "greedy, job 1": {
+     "circuits": 9,
+     "factor": 2.095144795626752
+    },
+    "job A of experiment 2": {
+     "circuits": 13,
+     "factor": 1.3276439243373424
+    }
+   }
+  },
+  "mean_gates": {
+   "greedy, job 1": 93.27777777777777,
+   "job A of experiment 2": 85.58333333333333
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # Paper draft
 
-**Status: draft of 29 December 2026 for the frozen configuration (tag `v0.2-results`). Everything is written except the hardware test of the placement, which is a placeholder. The hardware test of the routing was added later.** Every number is rebuilt from a file in `results/` by `scripts/audit_claims.py`. References [R…] are the entries of [`REFERENCES.md`](REFERENCES.md).
+**Status: draft of 29 December 2026 for the frozen configuration (tag `v0.2-results`), with both hardware tests added on 30 and 31 December.** Every number is rebuilt from a file in `results/` by `scripts/audit_claims.py`. References [R…] are the entries of [`REFERENCES.md`](REFERENCES.md).
 
 ## Title options
 
@@ -8,7 +8,7 @@
 - **B.** *Place by Calibration, Route by Commutation: A Measurement Study of Qubit Mapping*
 - **C.** *Commutation in the Router, Calibration in the Placement: What Each Contributes to Qubit Mapping*
 
-Recommended: **A**. It asks the question and does not promise a result. B and C state a finding that so far rests on simulation, so they need the hardware section first.
+Recommended: **A**. It asks the question and does not promise a result. B and C state a finding that is firm in simulation. The hardware supports the routing half for QAOA circuits only, and the placement half only in a limited way (section 4.8).
 
 ---
 
@@ -84,7 +84,8 @@ The difference matters because an RZZ gate and its decomposition CX, RZ, CX are 
 Comparisons between routers are easily decided by something other than routing. We fixed these rules:
 
 - **The same starting placement.** The main comparison gives SABRE and t|ket⟩ CANDOR's placement. Because this takes away one of SABRE's strengths, we also report both routers from SABRE's placement and each from its own.
-- **The same effort.** The main comparison runs SABRE with its `decay` heuristic and 5 trials, the setting of Qiskit's optimisation level 1, and t|ket⟩ with its default lookahead. Qiskit's levels 2 and 3 use 20 trials, so section 4.5 also reports SABRE at 20 and 100 trials, at equal time, and at an equal number of candidates.
+- **The same effort.** The main comparison runs SABRE with its `decay` heuristic and 5 trials. This is the setting of Qiskit's optimisation level 1 and **below the default of the pinned version 2.6.1**, which is level 2 with 20 trials. For this reason section 4.5 also reports SABRE at 20 and 100 trials, at equal time, and at an equal number of candidates. t|ket⟩ runs with a lookahead of 10, which is its own default. It has no trial count. Its BRIDGE gates are switched off, because the comparison counts SWAPs.
+- **Trial counts are given with every comparison.** "SABRE (5)" means 5 trials, and "t|ket⟩ (10)" a lookahead of 10.
 - **Circuits that were not used for tuning.** The independent test set has 60 QAOA and 150 random circuits with 6 to 10 qubits, on two synthetic calibrations, which makes 420 pairs of circuit and calibration. No circuit repeats an earlier one, also not with renamed qubits. The set was run once with a plan written in advance.
 - **Families without a seed are kept apart.** QFT and GHZ circuits have only one instance per size and cannot be held out.
 - **Intervals.** All intervals are 95% bootstrap intervals over circuits or over groups of circuits that share a problem, whichever is wider, with 2,000 resamples.
@@ -105,16 +106,16 @@ The device is a synthetic heavy-hex lattice with 68 qubits. For the calibration 
 | RZZ as CX, RZ, CX | Gate-level | −0.89 [−1.54, −0.17] | +0.43 [+0.01, +0.89] | +0.05 [−0.34, +0.46] | −2.63 [−3.41, −1.93] |
 | RZZ as CX, RZ, CX | **Blocks** (default) | −6.88 [−8.21, −5.59] | +0.00 [−0.35, +0.38] | −1.96 [−2.61, −1.35] | −8.62 [−10.34, −6.97] |
 
-*Added SWAPs per circuit from CANDOR's placement, with 95% intervals.*
+*Added SWAPs per circuit from CANDOR's placement, with 95% intervals. SABRE (5), t|ket⟩ (10).*
 
-- **With RZZ as one gate** CANDOR adds 6.87 fewer SWAPs than SABRE on QAOA.
+- **With RZZ as one gate** CANDOR adds 6.87 fewer SWAPs than SABRE on QAOA, with 5 trials for SABRE.
 - **After decomposition, gate-level detection keeps 13% of that lead** [2%, 24%].
 - **Block detection restores it.**
 - **On random circuits there is no lead in any row.** With block detection the two routers are level.
 
 ### 4.2 Commutation is what makes the router competitive
 
-The same router with the gates in strict program order (gate-level detection, RZZ as one gate):
+The same router with the gates in strict program order (gate-level detection, RZZ as one gate, SABRE with 5 trials):
 
 | Rows | CANDOR minus SABRE | The same without commutation |
 |---|---:|---:|
@@ -123,7 +124,7 @@ The same router with the gates in strict program order (gate-level detection, RZ
 | Random | +0.43 [+0.03, +0.86] | +0.91 [+0.49, +1.39] |
 | Random, 10 qubits | +2.75 [+1.38, +4.15] | +3.55 [+2.05, +5.12] |
 
-Removing commutation costs 2.81 SWAPs per circuit [2.06, 3.66] and 8.62 on QAOA [6.65, 10.89]. On random circuits it costs 0.49 [0.31, 0.67]. Without it, CANDOR is behind SABRE in every row. The A\* search and the noise-weighted cost alone give no lead.
+Removing commutation costs 2.81 SWAPs per circuit [2.06, 3.66] and 8.62 on QAOA [6.65, 10.89]. On random circuits it costs 0.49 [0.31, 0.67]. Without it, CANDOR is behind SABRE (5) in every row. The A\* search and the noise-weighted cost alone give no lead.
 
 ### 4.3 Calibration data: placement against routing
 
@@ -143,7 +144,7 @@ These runs use gate-level detection with RZZ as one gate.
 
 ### 4.4 Who is ahead depends on the starting placement
 
-With block detection, on the decomposed circuits:
+CANDOR minus SABRE (5), with block detection, on the decomposed circuits:
 
 | Starting placement | Circuits | RZZ as CX, RZ, CX, blocks found |
 |---|---|---:|
@@ -159,16 +160,26 @@ With block detection, on the decomposed circuits:
 
 ### 4.5 The same time and the same number of candidates
 
-At equal time SABRE and t|ket⟩ get, on each circuit, as long as CANDOR took. Decomposed circuits, block detection:
+**More trials.** Decomposed circuits, block detection, both routers from CANDOR's placement:
+
+| CANDOR minus SABRE, added SWAPs | QAOA | Random | QAOA and random |
+|---|---:|---:|---:|
+| SABRE with 5 trials (main comparison) | −6.88 [−8.21, −5.59] | +0.00 [−0.35, +0.38] | −1.96 [−2.61, −1.35] |
+| SABRE with **20 trials (Qiskit's default)** | −6.50 [−7.71, −5.33] | +0.17 [−0.20, +0.57] | −1.73 [−2.38, −1.12] |
+| SABRE with 100 trials | −6.36 [−7.56, −5.19] | +0.22 [−0.15, +0.63] | −1.66 [−2.30, −1.05] |
+
+The lead on QAOA circuits does not come from the 5 trials. With 20 trials the noise model that predicts the hardware runs also gives CANDOR a higher Hellinger fidelity on `ibm_fez` for QAOA circuits, +0.0074 [+0.0056, +0.0091]. **On random circuits it gives a lower one,** −0.0042 [−0.0075, −0.0009], and over both together no difference, −0.0009 [−0.0036, +0.0015].
+
+**Equal time.** SABRE and t|ket⟩ get, on each circuit, as long as CANDOR took. SABRE uses the time for more trials. t|ket⟩ tries one lookahead after another and keeps the best route. Decomposed circuits, block detection:
 
 | CANDOR against | QAOA | Random | QAOA and random |
 |---|---:|---:|---:|
 | SABRE, same time per pair | −6.28 [−7.44, −5.17] | +0.24 [−0.14, +0.65] | −1.62 [−2.26, −1.02] |
 | t\|ket⟩, same time per pair | −8.32 [−10.01, −6.72] | −1.13 [−1.46, −0.80] | −3.19 [−3.90, −2.52] |
 
-The QAOA lead over SABRE is 6.28 SWAPs instead of 6.88. On random circuits no difference can be detected.
+The QAOA lead over SABRE is 6.28 SWAPs instead of 6.88 with 5 trials. On random circuits no difference can be detected.
 
-The number of candidates was varied with gate-level detection and RZZ as one gate:
+**Equal candidates.** The number of candidates was varied with gate-level detection and RZZ as one gate:
 
 | CANDOR minus SABRE | QAOA | Random | QAOA and random |
 |---|---:|---:|---:|
@@ -181,7 +192,7 @@ The QAOA lead is not a product of the effort setting. The average over all pairs
 
 ### 4.6 An independent check of block detection
 
-Block detection was written after the test in section 4.1 had exposed the problem. We therefore drew 20 new QAOA graphs that match no graph used before, on two new calibrations, and ran them once.
+Block detection was written after the test in section 4.1 had exposed the problem. We therefore drew 20 new QAOA graphs that match no graph used before, on two new calibrations, and ran them once, with 5 trials for SABRE.
 
 | 20 new graphs, 40 pairs, decomposed | CANDOR minus SABRE | Share of the one-gate lead kept |
 |---|---:|---:|
@@ -205,27 +216,46 @@ The recovery holds on circuits that had no part in finding the problem.
 
 - **The routing result shows on the device.** From the same placement CANDOR adds 9.09 fewer SWAPs per circuit, which is 27.3 fewer two-qubit gates. Its measured Hellinger fidelity is higher on 38 of 54 circuits, 0.8744 against 0.8618 on average. By the plan this reads as "real, and as predicted".
 - **The number of gates is enough to explain it.** In all 54 pairs both routers used exactly the same couplers, only a different number of times, so the choice of couplers plays no part. The difference grows by 0.00038 with every gate saved [0.00006, 0.00070]. At equal gate count +0.0023 is left [−0.0081, +0.0126], which cannot be told from zero.
-- **It does not hang on a few circuits.** Without the six pairs that use a coupler with a reported error above 5% it is +0.0122 [+0.0060, +0.0184], and without the five largest gains +0.0080 [+0.0036, +0.0124]. These two checks were made after the result was known.
+- **It does not hang on a few circuits.** Without the six pairs that use a coupler with a reported error above 5% it is +0.0122 [+0.0060, +0.0184], and without the five largest gains +0.0080 [+0.0036, +0.0124]. **These two checks are post-hoc:** they were added after the result was known.
 - **Limits.** This is one device and one day, and only two places on the chip: jobs B and C share all their starting qubits. Job A alone does not show a difference. The interval covers the scatter between circuits and not that between places. The gain is small.
-- **The unselected circuits decide nothing,** as the plan said beforehand: 12 circuits give 8% power. Their mean is negative, as predicted, and comes from the random circuits. That fits the simulation, in which CANDOR has no lead on random circuits.
+- **The unselected circuits decide nothing,** as the plan said beforehand: 12 circuits give 8% power. To see the predicted difference of −0.0108 with the scatter that was measured, 95 circuits would give an even chance (222 QPU-seconds), and 191 circuits a chance of 80% (446 seconds). That is more than the quota has left, so the set is not extended. Their mean is negative, as predicted, and comes from the random circuits. That fits the simulation, in which CANDOR has no lead on random circuits.
 - **It does not test calibration data in the routing,** SABRE's own placement, or a whole compiler. SABRE ran with 5 trials, fewer than Qiskit's default of 20.
 
-### 4.8 Hardware: placement
+### 4.8 Hardware: placement (secondary result)
 
-> **PLACEHOLDER. NOT WRITTEN YET. No number of the placement series may be added here before all its three pre-registered jobs are finished and analysed.**
->
-> Plan: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md). The series tests the placement result on `ibm_fez`: the greedy placement, which uses the calibration in a coarse way, against the scored one, which uses the error of every coupler. It does not test calibration against none. Both versions of a circuit use the same router and run next to each other in one job. To be filled in: the measured difference in Hellinger fidelity with its interval, the result of the pre-registered decision rule, and what the model predicted.
+**HARDWARE.** The plan and the analysis were committed before the first job ([`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md)). **It compares a coarse use of the calibration with a fine-grained one, not none with some.** Greedy placement starts at the well-connected qubit with the lowest average error around it. Scored placement uses the error of every coupler. CANDOR routes both versions, and they run next to each other in one job on `ibm_fez`, with 4,000 shots per circuit. The circuits are 36 QAOA circuits with 7 to 10 qubits and a predicted gain of at least 0.05 in ESP.
+
+Two of the three planned jobs ran. The third was not sent, because greedy would have started on the same 15 qubits as in job 2. The plan allows the analysis on fewer jobs. We treat this as the secondary hardware result: the routing comparison of section 4.7 tests the main claim, matches its prediction and has a clear mechanism, because both routers used the same couplers.
+
+| Scored minus greedy placement, Hellinger fidelity (HARDWARE) | Circuits | Difference | Predicted | Scored is higher on |
+|---|---:|---:|---:|---:|
+| **Both jobs, as planned** | 36 | **+0.0501 [+0.0328, +0.0675]** | +0.0300 | 31 |
+| Job 1 | 18 | +0.0439 [+0.0305, +0.0574] | +0.0104 | 17 |
+| Job 2 | 18 | +0.0563 [+0.0226, +0.0900] | +0.0496 | 14 |
+| Job 2, greedy uses the coupler with 11.6% error | 15 | +0.0716 [+0.0363, +0.1069] | +0.0582 | 14 |
+| Job 2, greedy does not use it | 3 | −0.0200 [−0.0472, +0.0072] | +0.0067 | 0 |
+| Both jobs without the circuits on that coupler | 21 | +0.0348 [+0.0193, +0.0503] | +0.0099 | 17 |
+
+- **The scored placement helps, by the rule of the plan.** The whole interval is above 0. The gain is larger than the model predicts.
+- **Job 2 is mostly about one coupler.** In 15 of its 18 circuits the greedy placement uses coupler 102-103, with a reported error of 11.6% against a median of 0.245% on the device. A win there shows that one coupler, already known to be bad, was avoided. It does not show better placement in general. In the three circuits that do not use it the scored placement did worse every time, which is too few to conclude from.
+- **Job 1 needs another explanation.** Only 12% of its gain comes from fewer SWAPs. No coupler was reported as very bad either: in 17 of the 18 circuits the worst one that greedy used had an error of at most 0.80%, and without the one circuit above that the gain is +0.0450 [+0.0308, +0.0592].
+- **The most plausible reading of job 1: the greedy place was much noisier that day than reported.** Its circuits lost 1.94 times as much signal as the model says, on a logarithmic scale [1.78, 2.12]. A day later job A of the routing experiment ran in the same place, with the same reported two-qubit errors. 97% of the gates of job 1 were on couplers that job A used too. There the factor was 1.30 [1.19, 1.41]. The ratio is 1.50 [1.37, 1.65], and it is similar for circuits of similar size. Had the greedy circuits of job 1 lost as little as job A, the gain in the linear score would be −0.0111 instead of +0.1365. The scored circuits of job 1 also lost more than the model says, by a factor of 1.57 [1.48, 1.67], so the whole
+  chip was probably worse that day, and greedy's place more than the rest. The reported errors did not show this, so part of the gain is luck.
+- **Together: both gains come from avoiding one poor place, known in job 2 and not reported in job 1.** They do not show that the scored placement is broadly better. Which couplers were at fault in job 1, and why, the data cannot tell.
+- **Limits.** The circuits were chosen for a predicted gain: 183 candidates were passed over because the prediction was too small and 36 because both placements were the same. The result says nothing about the average circuit. It is one device and two days, and greedy used one place on each day. The interval covers the scatter between circuits and not that between places. With two of three planned jobs the power is lower than planned.
+- **Weak outputs:** 12 of the 72 outputs score no better than random output would, 10 of them from the greedy placement. In those pairs the size of the difference is not reliable.
+- **What was planned and what was not.** The first three rows are the analysis of the plan. The split by the coupler and the reading of job 1 were made after the results were known.
 
 ## 5. Limitations
 
 **Where CANDOR loses.**
 
-- **QFT.** From CANDOR's placement QFT-9 needs 0.50 and QFT-10 needs 9.50 more SWAPs than SABRE. From SABRE's placement QFT-10 loses by 45.50. QFT and GHZ have one instance per size, so they cannot be held out, and there are two pairs per size. These are examples and not averages.
-- **Random circuits** are level at best. With 10 qubits CANDOR adds 1.65 more SWAPs [0.47, 2.78] when both start from its placement, and over all sizes 3.47 more [2.78, 4.20] when each router starts from its own.
+- **QFT.** From CANDOR's placement QFT-9 needs 0.50 and QFT-10 needs 9.50 more SWAPs than SABRE. From SABRE's placement QFT-10 loses by 45.50. SABRE ran with 5 trials. QFT and GHZ have one instance per size, so they cannot be held out, and there are two pairs per size. These are examples and not averages.
+- **Random circuits** are level at best, also against SABRE with only 5 trials. With 10 qubits CANDOR adds 1.65 more SWAPs [0.47, 2.78] when both start from its placement, and over all sizes 3.47 more [2.78, 4.20] when each router starts from its own.
 
 **What the search does not guarantee.** On 183 of the 420 pairs (44%) the search used up its budget. Those routes come from the greedy completion and carry no optimality guarantee. Where the search finishes, the guarantee is relative to the fixed placement, the relaxed gate order and the restricted SWAPs.
 
-**Time.** With RZZ as one gate CANDOR takes a median of 0.35 s per circuit and SABRE with 5 trials 2.0 ms, a factor of 180 [49, 582]. After decomposition it is 0.53 s against 2.1 ms, a factor of 251 [80, 594]. Against t|ket⟩ the factors are 58 [16, 181] and 82 [26, 188]. The intervals are wide because the times fall into two groups: a search that finishes early is fast, and one that uses up its budget is slow. CANDOR is written in Python and SABRE is compiled. We did not measure how much of the factor this explains, and it does not make the factor smaller for anyone who runs the code as it is.
+**Time.** With RZZ as one gate CANDOR takes a median of 0.35 s per circuit and SABRE with 5 trials 2.0 ms, a factor of 180 [49, 582]. After decomposition it is 0.53 s against 2.1 ms, a factor of 251 [80, 594]. The two intervals overlap widely, so this does not show that decomposition makes the factor larger. Against t|ket⟩ with a lookahead of 10 the factors are 58 [16, 181] and 82 [26, 188]. The intervals are wide because the times fall into two groups: a search that finishes early is fast, and one that uses up its budget is slow. CANDOR is written in Python and SABRE is compiled. We did not measure how much of the factor this explains, and it does not make the factor smaller for anyone who runs the code as it is.
 
 **The equal-time comparison was run on a computer that slowed down.** The two runs behind the first table of section 4.5 did not use the check for a quiet machine that guards the times above, and the cause of the slowdown is not known. A slowdown of CANDOR's search gives the other routers more time, so it cannot favour CANDOR on the average pair: SABRE was given 1.29 times the time that CANDOR needs on a quiet machine (median). On 35 of the 420 pairs it was given less. We ran SABRE on these 35 pairs again with the full time, a check that was not planned, and it needed the same number of SWAPs on every one. We did not repeat this for t|ket⟩.
 
@@ -239,7 +269,7 @@ The recovery holds on circuits that had no part in finding the problem.
 
 **Two-qubit errors are not always renewed daily.** The hardware series was designed on the assumption that the calibration differs from day to day. From 10 to 26 December 2026 `ibm_fez` had 16 full updates of its two-qubit errors in a row, 20.7 to 41.8 hours apart, with a median of 24.7 hours. After that there was none for at least 86 hours. The date of a calibration record does not show this, because the record is also renewed when only readout errors change.
 
-**One device, and few places on it.** The two placements of the hardware series use different qubits. Between two jobs on the same two-qubit calibration the greedy placement uses the same place again, so a repeat there cannot tell a general advantage of error-aware placement from a weak place on the chip. After a new calibration it often moves: on 7 of 16 earlier calibrations of `ibm_fez` it would have used none of the 14 qubits it started from in the first job. Its place is chosen anew by each calibration and is not one fixed patch. Even so, only a few places on one device are sampled. A second device, or a placement drawn at random as a third arm, would settle this better.
+**One device, and few places on it.** The two placements of the hardware series use different qubits. Between two jobs on the same two-qubit calibration the greedy placement uses the same place again, so a repeat there cannot tell a general advantage of error-aware placement from a weak place on the chip. After a new calibration it often moves: on 7 of 16 earlier calibrations of `ibm_fez` it would have used none of the 14 qubits it started from in the first job. Its place is chosen anew by each calibration and is not one fixed patch. Even so, only a few places on one device are sampled, and in both jobs that ran the gain comes from one poor place (section 4.8). A second device, or a placement drawn at random as a third arm, would settle this better.
 
 **One routing cost was tested.** The result holds for this form of cost at β = 10 inside this router. It does not show that no use of calibration data in routing can help.
 

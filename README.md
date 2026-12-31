@@ -49,6 +49,7 @@ Added SWAPs per circuit, CANDOR minus SABRE from CANDOR's placement, synthetic c
 **The limits that belong to these numbers:**
 
 - **On hardware the routing lead is small and real.** On 54 QAOA circuits on `ibm_fez`, both routers from the same placement, CANDOR's routes scored +0.0126 [+0.0068, +0.0183] higher in Hellinger fidelity than SABRE's (+0.0118 predicted). The saved gates explain it. It is one device, one day and two places on the chip, and SABRE ran with 5 trials ([log](docs/HARDWARE_LOG.md)).
+- **On hardware the scored placement also did better than the greedy one,** by +0.0501 [+0.0328, +0.0675] in Hellinger fidelity on 36 QAOA circuits that were chosen for a predicted gain. The gain comes from avoiding one poor place in each of the two jobs, so it does not show that the scored placement is better in general ([log](docs/HARDWARE_LOG.md)).
 - **QFT is where CANDOR loses most.** With gate-level detection QFT-9 costs +4.50 and QFT-10 +15.00 SWAPs against SABRE. With the default block detection it is +0.50 and +9.50, and from SABRE's placement QFT-10 costs +45.50. QFT and GHZ have no random seed, so they cannot be held out independently.
 - **Random circuits are no win:** +0.43 [+0.03, +0.86] SWAPs against SABRE from the same placement with gate-level detection. With block detection no difference can be detected (+0.04 [−0.32, +0.45]), and with 10 qubits it is still a loss (+1.62 [+0.42, +2.93]).
 - **44% of the searches hit the budget** (185 of 420, and 183 of 420 with block detection). Those routes have no optimality guarantee.
@@ -852,7 +853,7 @@ candor/
 │   ├── FREEZE_v0.2.md                  # The frozen configuration and its final numbers
 │   ├── FALLBACK_ANALYSIS.md            # How often the search finishes, and where the overall loss came from
 │   ├── FALLBACK_EXPERIMENT.md          # Pre-registered test of five hand-over rules, every result
-│   ├── HARDWARE_PREREG_V3.md           # Plan of the hardware test of the placement (two of three jobs done)
+│   ├── HARDWARE_PREREG_V3.md           # Plan and outcome of the hardware test of the placement (two of three jobs)
 │   ├── HARDWARE_PREREG_V4.md           # Plan and outcome of the hardware test of the routing
 │   ├── COST_FUNCTION_EXPERIMENT.md     # Pre-registered test of the noise-weighted cost, with results
 │   ├── C1_RESULT.md                    # A tighter admissible heuristic: does it finish more searches?

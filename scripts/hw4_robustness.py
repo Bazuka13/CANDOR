@@ -15,6 +15,20 @@ from hw4_run import DIR  # noqa: E402
 BAD = 0.05
 
 
+def needed(values, seconds_per_pair=28 / 12):
+    """How many unselected circuits would show the predicted effect: the interval has to exclude 0. With the spread that was measured between the 12 circuits."""
+    from hw3_power import power
+    with open(f"{DIR}/summary.json", encoding="utf-8") as f:
+        effect = abs(json.load(f)["arms"]["unselected"]["predicted"])
+    spread, out = float(np.std(values, ddof=1)), {}
+    for goal in (0.5, 0.8, 0.9):
+        n = 2
+        while power(effect, spread ** 2, n) < goal:
+            n += 1
+        out[f"power {goal:.0%}"] = dict(circuits=n, qpu_seconds=round(n * seconds_per_pair))
+    return dict(predicted_effect=effect, spread_between_circuits=spread, qpu_seconds_per_pair=round(seconds_per_pair, 2), **out)
+
+
 def main():
     with open(f"{DIR}/pairs.csv", newline="", encoding="utf-8") as f:
         pairs = [dict(p, measured_difference=float(p["measured_difference"]), shot_noise_se=float(p["shot_noise_se"])) for p in csv.DictReader(f)]
@@ -35,6 +49,7 @@ def main():
                places={"job A": short([p for p in main_ if p["job"] == "A"]), "jobs B and C": short([p for p in main_ if p["job"] != "A"])},
                without_the_five_largest_gains=short(ordered[5:]), median=float(np.median(d)), pairs_on_the_same_couplers=same(main_), unselected_pairs_on_the_same_couplers=same([p for p in pairs if p["arm"] == "unselected"]),
                unselected_without_bad_couplers=short([p for p in pairs if p["arm"] == "unselected" and not bad(p)]), unselected_pairs_using_a_bad_coupler=sum(bad(p) for p in pairs if p["arm"] == "unselected"))
+    out["unselected_circuits_needed"] = needed([p["measured_difference"] for p in pairs if p["arm"] == "unselected"])
     with open(f"{DIR}/robustness.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
