@@ -8,13 +8,16 @@
 |---|---|---|---|---|---:|---|---|---|
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
 | 30 Dec | 1, placement | Job 2 | **Done,** counts checked, not scored | `dcqcoqe0csbc73fi3me0` | 40 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Greedy shares 0 qubits with job 1 | 30 Dec, 14:49 IST |
-| 1 Jan | 1, placement | Job 3 | Planned, needs approval. Before it is sent: overlap of both arms with job 2 (V3, section 24). 30 Dec, 21:00: greedy 15 of 15 shared, so not yet a new place | | | | | |
+| none | 1, placement | Job 3 | **Blocked, no date.** Greedy would start on the same 15 qubits as in job 2. The analysis uses the two jobs that ran (V3) | | | | | |
 | 30 Dec | 2, routing | Job A | **Done** | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored with job C | 30 Dec, 12:52 IST |
 | 30 Dec | 2, routing | Job B | **Done** | `dcqcrinqvvas73apqteg` | 41 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Scored with job C | 30 Dec, 14:55 IST |
 | 30 Dec | 2, routing | Job C | **Done** | `dcqjcj8q40ec73fu9ajg` | 41 | Record of 30 Dec, 21:53 IST | **Jobs A to C: CANDOR minus SABRE +0.0126 [+0.0068, +0.0183], predicted +0.0118.** Same starting qubits as job B | 30 Dec, 22:21 IST |
 | 30 Dec | 2, unselected circuits | Job U | **Done** | `dcqjec8q40ec73fu9d1g` | 28 | Record of 30 Dec, 21:53 IST | −0.0142 [−0.0480, +0.0196], decides nothing (12 circuits) | 30 Dec, 22:29 IST |
+| 31 Dec | 2, SABRE at 20 trials | Job A again | **Sent,** in the queue | `dcqv5v0q40ec73fuvoq0` | | Record of 31 Dec, 11:30 IST | | |
+| 31 Dec | 2, SABRE at 20 trials | Job B again | Approved, waits for the checks of job A | | | | | |
+| 31 Dec | 2, SABRE at 20 trials | Job C again | Approved, waits for the checks of job B | | | | | |
 
-**Quota:** 280 of 600 QPU-seconds used, **320 left** (read on 30 December, 22:29 IST). Planned and not sent: experiment 1, job 3 (about 41).
+**Quota:** 280 of 600 QPU-seconds used, **320 left** (read on 30 December, 22:29 IST). Approved on 31 December: jobs A, B and C of experiment 2 again with SABRE at 20 trials (about 123 together, V4, section 10). Experiment 1, job 3 is blocked and holds no quota.
 
 ## The two experiments
 
