@@ -13,11 +13,11 @@
 | 30 Dec | 2, routing | Job B | **Done** | `dcqcrinqvvas73apqteg` | 41 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Scored with job C | 30 Dec, 14:55 IST |
 | 30 Dec | 2, routing | Job C | **Done** | `dcqjcj8q40ec73fu9ajg` | 41 | Record of 30 Dec, 21:53 IST | **Jobs A to C: CANDOR minus SABRE +0.0126 [+0.0068, +0.0183], predicted +0.0118.** Same starting qubits as job B | 30 Dec, 22:21 IST |
 | 30 Dec | 2, unselected circuits | Job U | **Done** | `dcqjec8q40ec73fu9d1g` | 28 | Record of 30 Dec, 21:53 IST | −0.0142 [−0.0480, +0.0196], decides nothing (12 circuits) | 30 Dec, 22:29 IST |
-| 31 Dec | 2, SABRE at 20 trials | Job A again | **Sent,** in the queue | `dcqv5v0q40ec73fuvoq0` | | Record of 31 Dec, 11:30 IST | | |
+| 31 Dec | 2, SABRE at 20 trials | Job A again | **Done,** counts checked | `dcqv5v0q40ec73fuvoq0` | 41 | Record of 31 Dec, 11:30 IST | Scored with job C | 31 Dec, 12:07 IST |
 | 31 Dec | 2, SABRE at 20 trials | Job B again | Approved, waits for the checks of job A | | | | | |
 | 31 Dec | 2, SABRE at 20 trials | Job C again | Approved, waits for the checks of job B | | | | | |
 
-**Quota:** 280 of 600 QPU-seconds used, **320 left** (read on 30 December, 22:29 IST). Approved on 31 December: jobs A, B and C of experiment 2 again with SABRE at 20 trials (about 123 together, V4, section 10). Experiment 1, job 3 is blocked and holds no quota.
+**Quota:** 321 of 600 QPU-seconds used, **279 left** (read on 31 Dec, 12:07 IST). Approved on 31 December: jobs A, B and C of experiment 2 again with SABRE at 20 trials (about 123 together, V4, section 10). Experiment 1, job 3 is blocked and holds no quota.
 
 ## Job 3 of experiment 1: daily check until 2 January
 
