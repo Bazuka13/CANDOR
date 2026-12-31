@@ -1172,3 +1172,9 @@ Three tries of the routing-time measurement were thrown away by its own check. W
 ### D-111 — Is SABRE handicapped at 5 trials? The rule for repeating experiment 2 (31 December 2026)
 
 Set by the owner: compare CANDOR with SABRE at Qiskit's default of 20 trials in simulation first. If the predicted difference stays above 0 with its whole interval, experiment 2 is repeated on hardware with 20 trials (up to three jobs, approved in advance). If not, no quota is spent. Which numbers decide was fixed before the run: [`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md), section 14. The result at 5 trials stays on record in both cases.
+
+### D-112 — SABRE at 20 trials: the lead on QAOA holds in simulation, so experiment 2 is repeated (31 December 2026)
+
+- **By the rule of D-111** both deciding intervals of the predicted Hellinger difference at 20 trials are above 0: +0.0074 [+0.0056, +0.0091] on the QAOA circuits of the test set and +0.0105 [+0.0072, +0.0137] on the 54 circuits. Jobs A, B and C are repeated with 20 trials. Plan: [`HARDWARE_PREREG_V4.md`](HARDWARE_PREREG_V4.md), section 10.
+- **The pooled test set would not have passed:** −0.0009 [−0.0036, +0.0015] over QAOA and random circuits. It was excluded from the decision before the run, because the claim and experiment 2 are about QAOA circuits. It did not pass at 5 trials either.
+- **On random circuits CANDOR is predicted to score lower** at 20 trials, −0.0042 [−0.0075, −0.0009]. This is reported in the paper.

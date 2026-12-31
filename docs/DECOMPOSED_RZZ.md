@@ -366,3 +366,28 @@ Levels 0 and 1 use 5. The bare pass `SabreSwap` without a number uses one trial 
 
 **The decision, fixed now** (rule of the owner, 31 December 2026): experiment 2 is repeated on hardware with 20 trials only if the predicted Hellinger difference at 20 trials is above 0 with its whole interval. It has to hold twice, on the QAOA circuits of the test set and on the 54 circuits. The random circuits and the pooled set are reported and do not decide, because experiment 2 has
 only QAOA circuits in its main comparison, and CANDOR never claimed a lead on random circuits.
+
+### Results (31 December 2026, SIMULATION)
+
+CANDOR minus SABRE from the same placement (`results/sabre_trials/summary.json`):
+
+| Circuits | Trials | SWAPs | Predicted Hellinger fidelity |
+|---|---:|---:|---:|
+| Test set, QAOA | 5 | −6.88 [−8.21, −5.59] | +0.0082 [+0.0063, +0.0101] |
+| | **20** | **−6.50 [−7.71, −5.33]** | **+0.0074 [+0.0056, +0.0091]** |
+| | 100 | −6.36 [−7.56, −5.19] | +0.0063 [+0.0046, +0.0081] |
+| Test set, random | 5 | +0.00 [−0.35, +0.38] | −0.0030 [−0.0062, +0.0003] |
+| | **20** | **+0.17 [−0.20, +0.57]** | **−0.0042 [−0.0075, −0.0009]** |
+| | 100 | +0.22 [−0.15, +0.63] | −0.0046 [−0.0080, −0.0013] |
+| Test set, both | 5 | −1.96 [−2.61, −1.35] | +0.0002 [−0.0023, +0.0027] |
+| | **20** | **−1.73 [−2.38, −1.12]** | **−0.0009 [−0.0036, +0.0015]** |
+| | 100 | −1.66 [−2.30, −1.05] | −0.0015 [−0.0042, +0.0010] |
+| The 54 circuits of experiment 2 | 5 | −9.09 | +0.0117 [+0.0078, +0.0155] |
+| | **20** | **−8.56** | **+0.0105 [+0.0072, +0.0137]** |
+| | 100 | −8.31 | +0.0104 [+0.0071, +0.0136] |
+
+SWAPs of the test set: two synthetic calibrations, 120 QAOA and 300 random pairs. Hellinger fidelity: calibration of `ibm_fez` of 31 December, 60 QAOA and 150 random circuits.
+
+- **The lead on QAOA circuits does not come from the 5 trials.** It gets a little smaller with 20 and with 100 trials, and stays clear of 0.
+- **Decision by the rule above: repeat experiment 2 on hardware with 20 trials.** Both deciding intervals are above 0.
+- **Against the project:** on random circuits CANDOR is predicted to score LOWER than SABRE at 20 trials, with the whole interval below 0. At 5 trials the interval still held 0. Over both families together no difference is predicted at any number of trials. The pooled number does not decide, as fixed before the run, but it shows that the claim is for QAOA circuits only.

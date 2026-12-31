@@ -38,6 +38,9 @@ def intervals():
             yield f"[{t.signed(r['low'], 4)}, {t.signed(r['high'], 4)}]"
     for arm in json.loads(read("results/hardware_v4/summary.json"))["arms"].values():
         yield f"[{t.signed(arm['low'], 4)}, {t.signed(arm['high'], 4)}]"
+    for trials in json.loads(read("results/sabre_trials/summary.json"))["predicted"].values():
+        for r in trials.values():
+            yield f"[{t.signed(r['hellinger']['low'], 4)}, {t.signed(r['hellinger']['high'], 4)}]"
     for r in central.rows("results/real_calibration/ratio.csv") + (t.rows("independent_ratio") if HEADLINE == "independent" else []):
         if r["ratio_low"] and r["ratio_high"] not in ("", "inf"):
             yield f"[{float(r['ratio_low']):.1f}, {float(r['ratio_high']):.1f}]"
