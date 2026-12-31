@@ -38,6 +38,8 @@ def intervals():
             yield f"[{t.signed(r['low'], 4)}, {t.signed(r['high'], 4)}]"
     for arm in json.loads(read("results/hardware_v4/summary.json"))["arms"].values():
         yield f"[{t.signed(arm['low'], 4)}, {t.signed(arm['high'], 4)}]"
+    repeat = json.loads(read("results/hardware_v4/trials_20/summary.json"))["arms"]["main"]
+    yield f"[{t.signed(repeat['low'], 4)}, {t.signed(repeat['high'], 4)}]"
     for trials in json.loads(read("results/sabre_trials/summary.json"))["predicted"].values():
         for r in trials.values():
             yield f"[{t.signed(r['hellinger']['low'], 4)}, {t.signed(r['hellinger']['high'], 4)}]"

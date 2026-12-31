@@ -752,7 +752,7 @@ def draft():
 NOT_A_RESULT = re.compile("|".join((
     r"\[R\d+(?:, R\d+)*\]", r"\$[^$]*\$", r"\]\([^)]*\)", r"sections? \d+(?:\.\d+)?(?:(?: to |, | and )\d+(?:\.\d+)?)*", r"tag v0\.2-results", r"29 December 2026", r"QFT-\d+", r"#{2,3} \d(?:\.\d)?", r"each costs at least 1\b", r"T1 and T2", r"95%(?= (?:boot|inter))",      # references, formulas, names
     r"β = (?:0|10)\b", r"5 trials\. This is the setting of Qiskit's optimisation level 1", r"SABRE at 20 and 100 trials", r"ibm_\w+",
-    r"above 0(?=\. )", r"\b[Jj]ob [12]\b", r"on 30 and 31 December", r"SABRE \(5\)", r"t\|ket⟩ \(10\)", r"a lookahead of 10", r"(?:SABRE ran with|SABRE with|SABRE with only|with|from the|means) 5 trials", r"With 20 trials", r"The rule was fixed on 31 December 2026, before the simulation at 20 trials ran", r"stays above 0\b", r"\bwith 20(?: trials)?\b", r"level 2 with 20 trials")))                                                             # settings: qiskit 2.6.1, preset_passmanagers/builtin_plugins.py
+    r"above 0(?=\. )", r"\b[Jj]ob [12]\b", r"on 30 and 31 December", r"SABRE \(5\)", r"t\|ket⟩ \(10\)", r"a lookahead of 10", r"(?:SABRE ran with|SABRE with|SABRE with only|with|from the|means) 5 trials", r"With 20 trials", r"The rule was fixed on 31 December 2026, before the simulation at 20 trials ran", r"stays above 0\b", r"\bwith 20(?: trials)?\b", r"level 2 with 20 trials", r"SABRE (?:at|to) 20 trials", r"3[01] December(?: 2026)?", r"another place on the chip")))                                                             # settings: qiskit 2.6.1, preset_passmanagers/builtin_plugins.py
 
 
 def unsourced():
@@ -838,11 +838,46 @@ def routing_on_hardware():
     say_(f"{other['circuits']} circuits give {100 * unselected:.0f}% power", "power.json")
     say(DRAFT, "The main comparison has 54 QAOA circuits on random graphs with 8 to 10 qubits", folder + "summary.json")
     say(DRAFT, "with 4,000 shots per circuit", folder + "jobs.jsonl")
-    say(DRAFT, "SABRE ran with 5 trials, fewer than Qiskit's default of 20", "docs/HARDWARE_PREREG_V4.md, docs/DECISIONS.md D-102")
+    say(DRAFT, "In this run SABRE had 5 trials, fewer than Qiskit's default of 20. The next run repeats it with 20", "docs/HARDWARE_PREREG_V4.md, docs/DECISIONS.md D-102")
     say(DRAFT, f"On {other['circuits']} unselected circuits from both families the measured difference was {ci(other)} with 5 trials, consistent with the predicted {s(other['predicted'], 4)}", folder + "summary.json")
     say(DRAFT, f"CANDOR's routes of {main_['circuits']} QAOA circuits score {ci(main_)} higher in Hellinger fidelity", folder + "summary.json")
     say(REPORT, f"On {main_['circuits']} QAOA circuits, from the same placement, CANDOR's routes scored {ci(main_)} higher in Hellinger fidelity", folder + "summary.json")
     say(README, f"CANDOR's routes scored {ci(main_)} higher in Hellinger fidelity than SABRE's ({s(main_['predicted'], 4)} predicted)", folder + "summary.json")
+
+
+def routing_at_20_trials():
+    """Hardware experiment 2 repeated with SABRE at 20 trials (docs/HARDWARE_PREREG_V4.md, section 10), and the place of job A."""
+    folder = "results/hardware_v4/trials_20/"
+    arms, both, more, place = (json.load(open(os.path.join(ROOT, folder + f), encoding="utf-8")) for f in ("summary.json", "both.json", "robustness.json", "place.json"))
+    main_ = arms["arms"]["main"]
+    assert arms["source"] == both["source"] == place["source"] == "HARDWARE"
+    assert main_["outcome"].startswith("CANDOR'S ROUTES SCORE HIGHER") and main_["reading"].startswith("3:") and main_["gates_or_more"].startswith("NOT SEPARATED")
+    ci = lambda x: f"{s(x['mean'], 4)} [{s(x['low'], 4)}, {s(x['high'], 4)}]"
+    say_ = lambda text, f="both.json": say((REPORT, DRAFT), text, folder + f)
+    five, twenty, changed, kept, moved = both["trials_5"], both["trials_20"], both["trials_20_changed_circuits"], both["trials_20_same_circuits"], both["repeat_minus_first"]
+    assert abs(twenty["mean"] - main_["mean"]) < 1e-9
+    for name, x, bold in (("SABRE with 5 trials, 30 December", five, ""), ("**SABRE with 20 trials, 31 December**", twenty, "**"), ("20 trials: SABRE's circuit changed", changed, ""), ("20 trials: SABRE's circuit unchanged, **a repeat measurement**", kept, "")):
+        say_(f"| {name} | {x['circuits']} | {bold}{ci(x)}{bold} | {s(x['predicted'], 4)} | {x['wins']} |")
+    for name, key in (("job A", "job A"), ("jobs B and C, another place on the chip", "jobs B and C")):
+        say_(f"| 20 trials: {name} | {more['places'][key]['circuits']} | {ci(more['places'][key])} | | |", "robustness.json")
+    say_(f"CANDOR adds {-main_['swap_difference']:.2f} fewer SWAPs than SABRE with 20 trials", "summary.json")
+    say_(f"In {kept['circuits']} of {twenty['circuits']} pairs SABRE finds the same circuit as with 5")
+    say_(f"the difference moved by {ci(moved['same'])} from one day to the next. Where SABRE's circuit changed, the gain went down by {-moved['changed']['mean']:.4f}, and the interval of this change contains 0 [{s(moved['changed']['low'], 4)}, {s(moved['changed']['high'], 4)}]")
+    assert more["pairs_using_a_bad_coupler"] == 6 and more["bad_coupler_limit"] == 0.05 and more["without_the_five_largest_gains"]["low"] < 0
+    say_(f"Without the five largest gains it is {ci(more['without_the_five_largest_gains'])}, which contains 0. Without the six pairs on a coupler with a reported error above 5% it is {ci(more['without_bad_couplers'])}", "robustness.json")
+    say(DRAFT, f"and {ci(main_)} higher than SABRE's with 20", folder + "summary.json")
+    say(README, f"Repeated a day later with 20, Qiskit's default, it is {ci(main_)}, as predicted", folder + "summary.json")
+    a, b = (place["noise"]["A"][k] for k in ("30 Dec", "31 Dec"))
+    assert b["predicted_linear"] > a["predicted_linear"]
+    say_(f"CANDOR's {a['circuits']} circuits of job A ran on 30 December and again, unchanged and on the same qubits, on 31 December. Their mean Hellinger fidelity fell from {a['hellinger']:.3f} to {b['hellinger']:.3f}", "place.json")
+    say_(f"The circuits lost {a['factor']:.2f} times as much signal as the model says on the first day [{a['low']:.2f}, {a['high']:.2f}], on a logarithmic scale, and {b['factor']:.2f} times on the second [{b['low']:.2f}, {b['high']:.2f}]", "place.json")
+    say_("there the factor did not rise ({:.2f} and {:.2f}, {:.2f} and {:.2f})".format(*(place["noise"][j][d]["factor"] for j in "BC" for d in ("30 Dec", "31 Dec"))), "place.json")
+    one, two = (place["signal_by_qubit"][f"job A, {d}"] for d in ("30 Dec", "31 Dec"))
+    assert two["1"]["signal_kept"] < 0 and min(two, key=lambda q: two[q]["signal_kept"]) == "1"
+    say_(f"on qubit 1, {100 * one['1']['signal_kept']:.0f}% of the ideal size was left on the first day and nothing on the second. On its neighbour, qubit 0, it went from {100 * one['0']['signal_kept']:.0f}% to {100 * two['0']['signal_kept']:.0f}%", "place.json")
+    told = {d: place["reported"][d]["qubits"]["1"]["readout_error"] for d in ("30 Dec", "31 Dec")}
+    say_(f"IBM reported a readout error of {100 * told['31 Dec']:.1f}% for qubit 1", "place.json")
+    say_(f"it had reported a readout error of {100 * told['30 Dec']:.1f}%", "place.json")
 
 
 def placement_on_hardware():
@@ -864,7 +899,7 @@ def placement_on_hardware():
     worst = same["worst_reported_error_of_greedy_in_job_1"]
     assert worst[0] > 0.02 > worst[1] and gains["job 1 without the circuit on a coupler above 2%"]["circuits"] == 17
     say_(f"in 17 of the {gains['job 1']['circuits']} circuits the worst one that greedy used had an error of at most {100 * worst[1]:.2f}%, and without the one circuit above that the gain is {ci(gains['job 1 without the circuit on a coupler above 2%'])}")
-    say_(f"Its circuits lost {noise['greedy, job 1']['factor']:.2f} times as much signal as the model says, on a logarithmic scale [{noise['greedy, job 1']['low']:.2f}, {noise['greedy, job 1']['high']:.2f}]")
+    say_(f"Greedy's circuits lost {noise['greedy, job 1']['factor']:.2f} times as much signal as the model says, on a logarithmic scale [{noise['greedy, job 1']['low']:.2f}, {noise['greedy, job 1']['high']:.2f}]")
     say_(f"{100 * same['share_of_job_1_gates_on_couplers_of_job_a']:.0f}% of the gates of job 1 were on couplers that job A used too. There the factor was {times(noise['job A of experiment 2'])}. The ratio is {same['ratio_of_factors']:.2f} [{same['ratio_low']:.2f}, {same['ratio_high']:.2f}]")
     assert all(x["greedy, job 1"]["factor"] / x["job A of experiment 2"]["factor"] > 1.4 for x in same["similar_sizes"].values())
     say_(f"the gain in the linear score would be {s(same['linear_gain_if_greedy_had_lost_as_little_as_job_a'], 4)} instead of {s(same['linear_gain_of_job_1'], 4)}")
@@ -918,7 +953,7 @@ def unselected_sample():
     say((REPORT, DRAFT), f"about {left} seconds of the quota are left", "docs/HARDWARE_SCHEDULE.md")
 
 
-CHECKS = (routing_on_hardware, placement_on_hardware, sabre_trials, unselected_sample, draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
+CHECKS = (routing_on_hardware, routing_at_20_trials, placement_on_hardware, sabre_trials, unselected_sample, draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
 
 
 def uncovered(path):

@@ -573,7 +573,7 @@ tracing the name in [R45], which turned out to be unrelated. Not cited elsewhere
 `tests/test_references.py` checks that every entry has exactly one primary status and that this table
 matches. The 24 December table summed to 75 across 46 entries, because it counted several labels per
 entry. NOT OBTAINED describes what was read rather than whether the record is right, so it is now a flag;
-36 entries carry it.
+35 entries carry it.
 
 **Identifier audit, 25 December 2026.** All 37 identifiers in the 24 December version (22 arXiv, 15 DOI)
 were looked up again. Each resolved to the work it is printed with, so **none was downgraded**. The 13

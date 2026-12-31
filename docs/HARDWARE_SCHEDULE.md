@@ -7,7 +7,7 @@
 | Planned | Experiment | Job | Status | Job ID | QPU s | Two-qubit calibration | Result | Finished |
 |---|---|---|---|---|---:|---|---|---|
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
-| 30 Dec | 1, placement | Job 2 | **Done,** counts checked, not scored | `dcqcoqe0csbc73fi3me0` | 40 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Greedy shares 0 qubits with job 1 | 30 Dec, 14:49 IST |
+| 30 Dec | 1, placement | Job 2 | **Done,** counts checked | `dcqcoqe0csbc73fi3me0` | 40 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | **Jobs 1 and 2: scored minus greedy +0.0501 [+0.0328, +0.0675].** Greedy shares 0 qubits with job 1 | 30 Dec, 14:49 IST |
 | none | 1, placement | Job 3 | **Waiting for two conditions until 2 January,** checked daily (table below). Then it is asked for, or does not happen | | | | | |
 | 30 Dec | 2, routing | Job A | **Done** | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored with job C | 30 Dec, 12:52 IST |
 | 30 Dec | 2, routing | Job B | **Done** | `dcqcrinqvvas73apqteg` | 41 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Scored with job C | 30 Dec, 14:55 IST |
@@ -15,9 +15,9 @@
 | 30 Dec | 2, unselected circuits | Job U | **Done** | `dcqjec8q40ec73fu9d1g` | 28 | Record of 30 Dec, 21:53 IST | −0.0142 [−0.0480, +0.0196], decides nothing (12 circuits) | 30 Dec, 22:29 IST |
 | 31 Dec | 2, SABRE at 20 trials | Job A again | **Done,** counts checked | `dcqv5v0q40ec73fuvoq0` | 41 | Record of 31 Dec, 11:30 IST | Scored with job C | 31 Dec, 12:07 IST |
 | 31 Dec | 2, SABRE at 20 trials | Job B again | **Done,** counts checked | `dcqvi8nqvvas73aqq98g` | 41 | Record of 31 Dec, 11:55 IST | Scored with job C | 31 Dec, 12:12 IST |
-| 31 Dec | 2, SABRE at 20 trials | Job C again | **Done,** counts checked | `dcqvkhnqvvas73aqqet0` | 41 | Record of 31 Dec, 11:55 IST | Scored with job C | 31 Dec, 12:17 IST |
+| 31 Dec | 2, SABRE at 20 trials | Job C again | **Done,** counts checked | `dcqvkhnqvvas73aqqet0` | 41 | Record of 31 Dec, 11:55 IST | **Jobs A to C with 20 trials: CANDOR minus SABRE +0.0106 [+0.0020, +0.0192], predicted +0.0106** | 31 Dec, 12:17 IST |
 
-**Quota:** 403 of 600 QPU-seconds used, **197 left** (read on 31 Dec, 12:17 IST). Approved on 31 December: jobs A, B and C of experiment 2 again with SABRE at 20 trials (about 123 together, V4, section 10). Experiment 1, job 3 would need about 41 and has no approval.
+**Quota:** 403 of 600 QPU-seconds used, **197 left** (read on 31 Dec, 12:17 IST). The repeat of experiment 2 at 20 trials is complete (123 seconds). Experiment 1, job 3 would need about 41 and has no approval.
 
 ## Job 3 of experiment 1: daily check until 2 January
 
@@ -65,4 +65,5 @@ If they do not both hold by the end of 2 January, job 3 does not happen. The con
 
 ## Notes that change what a plan assumed
 
+- **The place of job A got much worse overnight and the calibration did not show it** (31 December, [`HARDWARE_LOG.md`](HARDWARE_LOG.md)). A place that is clean by calibration can still be bad, so condition (b) for job 3 does not guarantee a good one.
 - **Greedy placement uses the calibration, in a coarse way, and moves when it changes** (`DECISIONS.md`, D-108). The plan of 30 December assumed that it does not ([`HARDWARE_LOG.md`](HARDWARE_LOG.md), 30 December).

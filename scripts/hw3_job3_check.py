@@ -8,10 +8,12 @@ A yes only means that the owner is asked. This script cannot send a job.
 """
 from __future__ import annotations
 
-import csv, datetime, os, sys
+import csv, datetime, json, os, sys
+from multiprocessing import Pool
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 
-from hw3_run import DEVICE, DIR, build_day, records  # noqa: E402
+from hw3_circuits import builders  # noqa: E402
+from hw3_run import DEVICE, DIR, PLAN, build_pair, noise_data, records, usable_device  # noqa: E402
 from hw3_standing import IST, read, write  # noqa: E402
 
 LIMIT, REMEASURED, WANTED = 0.0080, 100, 18
@@ -20,6 +22,38 @@ SCHEDULE, OUT, MARK = "docs/HARDWARE_SCHEDULE.md", f"{DIR}/job_3_checks.csv", "<
 
 def used_qubits(pub):
     return set(pub["l2p_initial"]) | set(pub["l2p_final"]) | {int(q) for c in pub["couplers"] for q in c.split("-")}
+
+
+def prepare():
+    """In each worker: what build_pair needs, read once from the account."""
+    global READY
+    from qiskit_ibm_runtime import QiskitRuntimeService
+    backend = QiskitRuntimeService().backend(DEVICE)            # the ONLY credential path
+    hw = usable_device(backend)[0]
+    READY = builders(), hw, backend, noise_data(backend, hw)
+
+
+def greedy_half(job):
+    """The greedy version of one candidate, or None if hw3_run.py would pass it over today."""
+    entry, gain = job
+    build, hw, backend, noise = READY
+    pair, _ = build_pair(entry, build[entry["circuit"]], hw, backend, gain, noise)
+    return pair and next({k: v for k, v in p.items() if k != "native"} for p in pair if p["placement"] == "greedy")
+
+
+def first_that_qualify(used, workers=6):
+    """The same circuits as hw3_run.build_day: the first WANTED candidates in list order that qualify. Several at a time, because on a clean place all 599 have to be tried."""
+    with open(PLAN, encoding="utf-8") as f:
+        plan = json.load(f)
+    if plan["circuits_per_job"] != {"qaoa": WANTED}:
+        raise SystemExit("the plan holds another number of circuits per job")
+    jobs, found = [(e, plan["minimum_predicted_gain"]) for e in plan["candidates"]["qaoa"] if e["circuit"] not in used], []
+    with Pool(workers, prepare) as pool:
+        for one in pool.imap(greedy_half, jobs):                # in order
+            found += [one] if one else []
+            if len(found) == WANTED:
+                break
+    return found
 
 
 def verdict(changed, overlap, worst, circuits):
@@ -42,8 +76,7 @@ def main(backend):
     greedy = {d: [p for p in r["pubs"] if p["placement"] == "greedy"] for d, r in jobs.items()}
     then = read(backend.properties(datetime=datetime.datetime.fromisoformat(jobs[2]["submitted_utc"])))[0]
     errors, dates, _ = read(backend.properties(refresh=True))
-    pubs = build_day(backend, 3, {p["circuit"] for r in jobs.values() for p in r["pubs"]})[0]
-    mine = [p for p in pubs if p["placement"] == "greedy"]
+    mine = first_that_qualify({p["circuit"] for r in jobs.values() for p in r["pubs"]})
     start, touched = {q for p in mine for q in p["l2p_initial"]}, set().union(*map(used_qubits, mine))
     before = {d: {q for p in greedy[d] for q in p["l2p_initial"]} for d in greedy}
     changed = sum(errors[k] != then.get(k) for k in errors)

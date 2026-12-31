@@ -748,7 +748,7 @@ Analysis: `scripts/hw4_analyse.py`, written and committed before job A was sent 
 - **The routing result shows on the device.** From the same placement CANDOR adds 9.09 fewer SWAPs per circuit, which is 27.3 fewer two-qubit gates. Its measured Hellinger fidelity is higher on 38 of 54 circuits, 0.8744 against 0.8618 on average. By the plan this reads as "real, and as predicted".
 - **The number of gates is enough to explain it.** In all 54 pairs both routers used exactly the same couplers, only a different number of times, so the choice of couplers plays no part. The difference grows by 0.00038 with every gate saved [0.00006, 0.00070]. At equal gate count +0.0023 is left [−0.0081, +0.0126], which cannot be told from zero.
 - **It does not hang on a few circuits.** Without the six pairs that use a coupler with a reported error above 5% it is +0.0122 [+0.0060, +0.0184], and without the five largest gains +0.0080 [+0.0036, +0.0124]. **These two checks are post-hoc:** they were added after the result was known.
-- **Limits.** This is one device and one day, and only two places on the chip: jobs B and C share all their starting qubits. Job A alone does not show a difference. The interval covers the scatter between circuits and not that between places. The gain is small.
+- **Limits.** This run is one device and one day, and only two places on the chip: jobs B and C share all their starting qubits. Job A alone does not show a difference. The interval covers the scatter between circuits and not that between places. The gain is small.
 - **The unselected circuits decide nothing,** as the plan said beforehand: 12 circuits give 8% power. To see the predicted difference of −0.0108 with the scatter that was measured, 95 circuits would give an even chance (222 QPU-seconds), and 191 circuits a chance of 80% (446 seconds). After the repeat with 20 trials about 197 seconds of the quota are left. The set is therefore not extended. This is a limit of the quota and not a choice to stop looking. Their mean is negative, as predicted, and comes from the random circuits. That fits the simulation, in which CANDOR has no lead on random circuits.
 - **It does not test calibration data in the routing,** SABRE's own placement, or a whole compiler. SABRE ran with 5 trials, fewer than Qiskit's default of 20.
 - **Noise:** both routers lost more signal than the model says, by a factor of 1.33 (CANDOR) and 1.30 (SABRE). The ratio is 1.02 [0.97, 1.08], so the model is too optimistic for both alike.
@@ -793,3 +793,32 @@ Job 3 did not run and is blocked: greedy would start on the same 15 qubits as in
 plan, that each bit reads the planned qubit, passes in 36 of 36.
 
 **Correction to the entry on the first job B (30 December).** It named coupler 100-101 as the one with 11.6% error. It is 102-103, which CANDOR's version of that circuit uses 7 times and SABRE's 21 times. It also said that the circuit is lost to noise and that this is why the two orders agree equally well. The real reason is the one above.
+
+## Result of experiment 2 with SABRE at 20 trials (HARDWARE, 31 December 2026)
+
+Job C, `dcqvkhnqvvas73aqqet0`, finished at 12:17 IST with 41 QPU-seconds. All checks passed: at most 2.57% of the shots read all zeros, and version, measured qubits, bit order and output without noise are right in 36 of 36. 403 of 600 seconds used, 197 left. The counts of all three jobs were committed before any score was computed.
+
+Analysis: `scripts/hw4_analyse.py`, unchanged since before the first run, and `scripts/hw4_both_trials.py`, committed before the scoring. Files in `results/hardware_v4/trials_20/`. **Outcome by section 5 of the plan: CANDOR's routes score higher. Reading: row 3, as predicted. Section 6: not separated.**
+
+**The same comparison with SABRE at 20 trials (HARDWARE, 31 December 2026).** The baseline is now at Qiskit's default. The circuits, placements, pairs and shots are those of the first run, and CANDOR's circuits were sent again unchanged. The plan was committed before the first job. The result with 5 trials stands beside it, and nothing is pooled.
+
+| CANDOR minus SABRE, Hellinger fidelity (HARDWARE) | Circuits | Difference | Predicted | Higher on |
+|---|---:|---:|---:|---:|
+| SABRE with 5 trials, 30 December | 54 | +0.0126 [+0.0068, +0.0183] | +0.0118 | 38 |
+| **SABRE with 20 trials, 31 December** | 54 | **+0.0106 [+0.0020, +0.0192]** | +0.0106 | 41 |
+| 20 trials: SABRE's circuit changed | 15 | +0.0127 [+0.0018, +0.0237] | +0.0160 | 13 |
+| 20 trials: SABRE's circuit unchanged, **a repeat measurement** | 39 | +0.0097 [−0.0017, +0.0211] | +0.0086 | 28 |
+| 20 trials: job A | 18 | −0.0029 [−0.0272, +0.0214] | | |
+| 20 trials: jobs B and C, another place on the chip | 36 | +0.0173 [+0.0125, +0.0221] | | |
+
+- **The result holds at the default.** By the plan it reads as "real, and as predicted" again. CANDOR adds 8.56 fewer SWAPs than SABRE with 20 trials.
+- **On most circuits the additional trials change nothing.** In 39 of 54 pairs SABRE finds the same circuit as with 5. These pairs repeat the first measurement: the difference moved by −0.0001 [−0.0088, +0.0086] from one day to the next. Where SABRE's circuit changed, the gain went down by 0.0070, and the interval of this change contains 0 [−0.0197, +0.0057]. The two runs were on different days, so this is not only the effect of the trials.
+- **The interval is wider than in the first run,** mostly because of job A. Its place on the chip had become much worse overnight (below). Job A shows no difference in either run.
+- **It is less robust than the first run.** Without the five largest gains it is +0.0048 [−0.0017, +0.0113], which contains 0. Without the six pairs on a coupler with a reported error above 5% it is +0.0097 [+0.0001, +0.0193]. The slope against the number of gates cannot be told from zero in this run. The two checks are post-hoc, and the same as for the first run.
+
+### The place of job A got worse and the calibration did not show it (post-hoc)
+
+`scripts/hw4_place.py`, `results/hardware_v4/trials_20/place.json`.
+
+- **The clearest case: identical circuits on two days.** CANDOR's 18 circuits of job A ran on 30 December and again, unchanged and on the same qubits, on 31 December. Their mean Hellinger fidelity fell from 0.871 to 0.746. The calibration showed nothing: from it the model expected a slightly better result on the second day. The circuits lost 1.35 times as much signal as the model says on the first day [1.23, 1.49], on a logarithmic scale, and 3.39 times on the second [2.81, 4.05]. Jobs B and C ran in another place within ten minutes of it, and there the factor did not rise (1.25 and 1.18, 1.39 and 1.12).
+- **Most of the loss is at one qubit.** Of the correlations between bits that end on qubit 1, 71% of the ideal size was left on the first day and nothing on the second. On its neighbour, qubit 0, it went from 66% to 22%. On the day of the failure IBM reported a readout error of 2.3% for qubit 1 and almost the same errors for its two couplers as before. The day before, when the qubit still worked, it had reported a readout error of 11.9%.

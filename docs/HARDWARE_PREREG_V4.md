@@ -186,3 +186,7 @@ sections 5 and 6, with P1 and P2 computed again for the circuits that are sent. 
 
 **Checklist.** Claim: CANDOR's routes of QAOA circuits beat SABRE's from the same placement. Baseline: SABRE at Qiskit's default. Power: 97% for 54 circuits at +0.0097 (section 3), and the prediction here is +0.0105. Calibration: a new one is not needed. Both versions stand next to each other. The counts of the last job, `dcqjec8q40ec73fu9d1g`, are checked. Rules for a result above the
 prediction: section 5. Quota: 280 seconds used, 320 left.
+
+### Outcome of the repeat (31 December 2026)
+
+Jobs `dcqv5v0q40ec73fuvoq0`, `dcqvi8nqvvas73aqq98g` and `dcqvkhnqvvas73aqqet0`, 123 QPU-seconds. **CANDOR's routes score higher than those of SABRE with 20 trials: +0.0106 [+0.0020, +0.0192], predicted +0.0106.** Reading: row 3, as predicted. Section 6: not separated. SABRE's circuit changed in 15 of 54 pairs. Details and limits: [`HARDWARE_LOG.md`](HARDWARE_LOG.md), last section.

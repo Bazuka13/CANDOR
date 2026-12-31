@@ -1205,3 +1205,9 @@ Decided by the owner:
 - **The unselected circuits are not extended because of the quota** (D-114), and not because the question is closed.
 - **Job 3 is asked for only under two conditions,** checked daily until 2 January ([`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), section 26). If they are not met, it does not happen, and the freeze does not wait.
 - **Wording that was not taken over:** "helps on structured circuits and not on unstructured ones". QFT circuits are structured, and CANDOR loses most on them. The paper says QAOA and random circuits.
+
+### D-117 — The routing result at SABRE's default of 20 trials (31 December 2026)
+
+- **Result:** +0.0106 [+0.0020, +0.0192] in Hellinger fidelity over 54 QAOA circuits, as predicted. It is smaller than with 5 trials and goes into the abstract beside it, as the owner decided beforehand.
+- **Reported against the project:** without the five largest gains the interval contains 0, and job A shows no difference in either run.
+- **New and unplanned:** in job A identical circuits lost far more signal than the day before, mostly at one qubit, and the calibration did not show it. This is stronger evidence for section 4.9 of the paper than job 1 and is placed first there, labelled post-hoc.
