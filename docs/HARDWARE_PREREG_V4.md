@@ -166,3 +166,23 @@ The analysis runs through and gives +0.0109 [+0.0063, +0.0155] in Hellinger fide
 calibration that placement can move. Job A ran on the two-qubit errors of 26 December, job B runs on those of 30 December and in another part of the chip. The comparison of the routers inside a pair is not affected. The last point of section 7 stays true: neither placement nor router looks at readout errors.*
 
 *Added 30 December 2026, after all four jobs: the run followed the plan. Outcome: CANDOR's routes score higher, +0.0126 [+0.0068, +0.0183] in Hellinger fidelity over 54 circuits, against +0.0118 predicted for the routes that were sent (row 3). Gate count is enough. Unselected circuits: −0.0142 [−0.0480, +0.0196]. Section 7 foresaw that jobs can share a place: jobs B and C do. Everything else is in [`HARDWARE_LOG.md`](HARDWARE_LOG.md).*
+
+---
+
+## 10. Addendum: the same comparison with SABRE at 20 trials (31 December 2026, committed before any job of it was sent)
+
+**What it is.** A repeat of the completed comparison with SABRE at the default of the compiler, 20 trials. The first run used 5. Where Qiskit states the default: [`DECOMPOSED_RZZ.md`](DECOMPOSED_RZZ.md), section 14. **The result with 5 trials stays on the record whatever comes out, and both are reported together.** If the result with 20 trials is smaller, it is the one for the abstract. Nothing is pooled.
+
+**Why it is worth the quota.** By the rule fixed before the simulation (section 14 there), the predicted difference at 20 trials had to stay above 0 with its whole interval. It does: +0.0074 [+0.0056, +0.0091] in Hellinger fidelity on the QAOA circuits of the test set, and +0.0105 [+0.0072, +0.0137] on the 54 circuits.
+
+**What stays the same** (`scripts/hw4_repeat.py`): the 54 circuits, the pairs, the order in each job, the starting qubits, 4,000 shots, seed 42 and the `decay` heuristic. CANDOR's circuits are the executed ones, sent again unchanged. The script also routes SABRE with 5 trials and refuses to go on unless that gives the executed circuit again.
+
+**What changes:** SABRE's trials, and the state of the device. The two runs are on different days, so the difference between their results is not only the effect of the trials.
+
+**Known beforehand:** on many circuits 20 trials find the same route as 5. For those the pair is measured a second time with nothing changed (13 of the 18 pairs of job A). Their number is reported, and the result is also given for the two groups apart, changed and unchanged. The result over all 54 circuits is the one that counts.
+
+**Rules.** Jobs A, B and C again, up to 41 QPU-seconds each, approved by the owner in advance on 31 December. They may run on one day: both versions of a pair start on the same qubits, so a new calibration is not needed for a fair comparison. Checks after each job as in section 4; one failed check stops the series. Scores after the last job. Outcomes and readings are those of
+sections 5 and 6, with P1 and P2 computed again for the circuits that are sent. Analysis: `scripts/hw4_analyse.py --dir results/hardware_v4/trials_20`, unchanged.
+
+**Checklist.** Claim: CANDOR's routes of QAOA circuits beat SABRE's from the same placement. Baseline: SABRE at Qiskit's default. Power: 97% for 54 circuits at +0.0097 (section 3), and the prediction here is +0.0105. Calibration: a new one is not needed. Both versions stand next to each other. The counts of the last job, `dcqjec8q40ec73fu9d1g`, are checked. Rules for a result above the
+prediction: section 5. Quota: 280 seconds used, 320 left.

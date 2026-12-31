@@ -128,3 +128,41 @@ def test_both_routers_used_the_same_couplers_in_every_main_pair():
     for one, other in zip(pubs[::2], pubs[1::2]):
         assert one["circuit"] == other["circuit"] and {one["router"], other["router"]} == {"candor", "sabre"}
         assert set(one["couplers"]) == set(other["couplers"])
+
+
+@pytest.fixture
+def repeat(monkeypatch, stubs, tmp_path):
+    """The runner of the repeat at 20 trials (section 10), with the same stubs."""
+    import hw4_repeat
+    good = tmp_path / "decision.json"
+    good.write_text(json.dumps(dict(decision=dict(repeat_on_hardware=True))))
+    pair = [dict(circuit="x", router=r, swaps=0, search_finished=True, predicted_hellinger=1, worst_coupler_error=0, native=None, same_circuit_as_with_5_trials=False) for r in run.ROUTERS]
+    monkeypatch.setattr(hw4_repeat, "build_job", lambda backend, label, simulated: (dict(job_id="old", shots=4000, order_seed=1), pair, []))
+    monkeypatch.setattr(hw4_repeat, "_calibration_timestamp", lambda backend: "now")
+    monkeypatch.setattr(hw4_repeat, "DIR", str(tmp_path / "repeat"))
+    monkeypatch.setattr(hw4_repeat.sabre_trials, "OUT", str(good))
+    def call_(*args):
+        monkeypatch.setattr(sys, "argv", ["hw4_repeat.py", *args])
+        hw4_repeat.main()
+    return call_, good
+
+
+def test_the_repeat_sends_only_with_the_flag_the_device_and_the_simulated_yes(repeat, stubs):
+    call_, decision = repeat
+    call_("--job", "A", "--backend", run.DEVICE)
+    for wrong in (("--job", "A", FLAG), ("--job", "A", FLAG, "--backend", "ibm_kingston")):
+        with pytest.raises(SystemExit, match="REFUSED"):
+            call_(*wrong)
+    decision.write_text(json.dumps(dict(decision=dict(repeat_on_hardware=False))))
+    with pytest.raises(SystemExit, match="does not support"):
+        call_("--job", "A", FLAG, "--backend", run.DEVICE)
+    assert "SENT" not in stubs
+
+
+def test_the_repeat_waits_for_checked_counts_and_sends_no_job_twice(repeat, stubs):
+    call_, _ = repeat
+    call_("--job", "A", FLAG, "--backend", run.DEVICE)
+    for label, reason in (("A", "sent before"), ("B", "not stored yet")):
+        with pytest.raises(SystemExit, match=reason):
+            call_("--job", label, FLAG, "--backend", run.DEVICE)
+    assert stubs.count("SENT") == 1

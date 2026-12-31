@@ -1,0 +1,83 @@
+{
+ "source": "SIMULATION",
+ "jobs": [
+  "dryrun-jobA"
+ ],
+ "comparison": "CANDOR minus SABRE from the same placement, Hellinger fidelity",
+ "arms": {
+  "main": {
+   "pairs": 18,
+   "circuits": 18,
+   "mean": 0.012045944444444446,
+   "low": 0.0058592648411072805,
+   "high": 0.01823262404778161,
+   "interval": "t over circuits",
+   "t_interval": [
+    0.0058592648411072805,
+    0.01823262404778161
+   ],
+   "bootstrap_interval": [
+    0.006911605555555555,
+    0.01777641666666667
+   ],
+   "wins": 17,
+   "losses": 1,
+   "predicted": 0.011845666666666666,
+   "predicted_if_noisier": 0.019025444444444442,
+   "swap_difference": -8.38888888888889,
+   "by_job": {
+    "A": 0.012045944444444446
+   },
+   "linear": {
+    "pairs": 18,
+    "circuits": 18,
+    "mean": 0.05819361111111111,
+    "low": 0.03774519415889007,
+    "high": 0.07864202806333215,
+    "interval": "t over circuits",
+    "t_interval": [
+     0.03774519415889007,
+     0.07864202806333215
+    ],
+    "bootstrap_interval": [
+     0.04011202083333334,
+     0.07715253888888889
+    ],
+    "predicted": 0.053143611111111114,
+    "predicted_if_noisier": 0.06375638888888889
+   },
+   "gate_regression": {
+    "per_gate": -0.0005958033238904628,
+    "per_gate_low": -0.000856148427296693,
+    "per_gate_high": -0.00033545822048423266,
+    "at_equal_gates": -0.0029484392067988703,
+    "at_equal_gates_low": -0.010664938073784287,
+    "at_equal_gates_high": 0.004768059660186545,
+    "pearson": -0.7715630781253526,
+    "pearson_p": 0.000176807731967977,
+    "mean_gate_difference": -25.166666666666668
+   },
+   "gate_regression_of_the_prediction": {
+    "per_gate": -0.0005107147875354108,
+    "per_gate_low": -0.0008298723114043005,
+    "per_gate_high": -0.00019155726366652115,
+    "at_equal_gates": -0.001007322152974506,
+    "at_equal_gates_low": -0.010466991795700048,
+    "at_equal_gates_high": 0.008452347489751036,
+    "pearson": -0.6467918401557426,
+    "pearson_p": 0.0037203914161927695,
+    "mean_gate_difference": -25.166666666666668
+   },
+   "noise_factors": {
+    "candor": 1.0526339143280696,
+    "sabre": 1.0649883832722384,
+    "ratio": 0.9883994331410367,
+    "ratio_low": 0.9448768224498514,
+    "ratio_high": 1.0411410508356758
+   },
+   "outcome": "CANDOR'S ROUTES SCORE HIGHER: the interval is entirely above 0",
+   "reading": "3: AS PREDICTED",
+   "gates_or_more": "GATE COUNT IS ENOUGH: fewer gates go with a higher fidelity, and nothing is left at equal gate count"
+  }
+ }
+}
