@@ -607,3 +607,16 @@ Job 3 is blocked and gets no date: greedy would start on the same 15 qubits as i
 
 - **Outcome by section 16: the scored placement helps,** +0.0501 [+0.0328, +0.0675] over 36 circuits, +0.0300 predicted.
 - **The gain comes from avoiding one poor place in each job** and does not show better placement in general. The split by the coupler with 11.6% error, the evidence and the limits are in [`HARDWARE_LOG.md`](HARDWARE_LOG.md), last section. They were not planned.
+
+## 26. When job 3 is asked for (added 31 December 2026, before the first check)
+
+**Decided by the owner on 31 December 2026, after the result of jobs 1 and 2 was known.** It replaces the rule for job 3 in section 24. Until 2 January the device is checked every day (`scripts/hw3_job3_check.py`). The owner is asked only if both conditions hold:
+
+- **(a) A new place.** IBM measured the two-qubit errors again after job 2 (at least 100 of 176 couplers changed), and greedy starts on no qubit that it started on in jobs 1 or 2.
+- **(b) A place that is clean by calibration.** No coupler that the 18 greedy circuits would use has a reported error above 0.80%.
+
+If only (a) holds, greedy has moved onto another bad coupler. The job would repeat job 2, so the owner is not asked. If the conditions do not both hold by the end of 2 January, job 3 does not happen.
+
+**Where the 0.80% comes from:** the worst coupler in 17 of the 18 greedy circuits of job 1. The 18th circuit used one with 2.5%, so job 1 as a whole would not have met condition (b).
+
+**What to expect.** Circuits enter a job only with a predicted gain of at least 0.05 in ESP. On a clean place greedy leaves less to gain, so fewer circuits qualify. The check therefore also counts how many of the 18 circuits can be found. The rule for choosing circuits is not relaxed.

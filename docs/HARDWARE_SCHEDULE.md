@@ -19,6 +19,19 @@
 
 **Quota:** 280 of 600 QPU-seconds used, **320 left** (read on 30 December, 22:29 IST). Approved on 31 December: jobs A, B and C of experiment 2 again with SABRE at 20 trials (about 123 together, V4, section 10). Experiment 1, job 3 is blocked and holds no quota.
 
+## Job 3 of experiment 1: daily check until 2 January
+
+**Why it matters:** both gains of experiment 1 came from greedy sitting in a poor place. Job 3 could tell "the scored placement is better in general" from "greedy was in two bad places". Either answer would be reported. Rule: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md), section 26. **Both conditions are needed before the owner is asked:**
+
+- **(a)** IBM measured the two-qubit errors again after job 2, and greedy starts on no qubit it started on in jobs 1 or 2.
+- **(b)** No coupler that the greedy circuits would use has a reported error above 0.80%.
+
+If they do not both hold by the end of 2 January, job 3 does not happen. The conclusion of the paper stays as it is, and the freeze does not wait.
+
+| Checked (IST) | Two-qubit errors measured | Greedy's starting qubits shared with jobs 1 and 2 | Worst coupler greedy would use | (a) | (b) | Verdict |
+|---|---|---:|---|---|---|---|
+<!-- job 3 checks: scripts/hw3_job3_check.py adds a row above this line -->
+
 ## The two experiments
 
 - **Experiment 1,** [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md): greedy against error-scored placement, both routed by CANDOR. It tests the placement half of the paper's claim.

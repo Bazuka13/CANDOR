@@ -28,6 +28,7 @@ IBM_SCRIPTS = {
     "hw3_devices.py": {"backends", "usage"},   # read-only: queues and calibrations of the available devices
     "hw3_run.py": {"backend", "job"},   # third series; sends only with --owner-approves-submission
     "hw3_standing.py": {"backend"},     # read-only: stored calibrations
+    "hw3_job3_check.py": {"backend"},   # read-only: the conditions for job 3
     "hw3_regions.py": {"backend"},      # read-only: stored calibrations
     "hw3_diagnostics.py": {"backend"},  # read-only: the calibration of job 1
     "hw4_power.py": {"backend"},        # read-only: one calibration

@@ -375,3 +375,10 @@ def test_the_routes_are_scored_again_with_the_next_new_calibration():
         raise AssertionError(found)
     if analyse.rescored(jobs, {"ibm_fez": history["ibm_fez"][:3]}) is not None:
         raise AssertionError("no later calibration, so there is nothing to report")
+
+
+@pytest.mark.parametrize("changed, overlap, worst, circuits, ask", [(170, 0, 0.0080, 18, True), (170, 0, 0.0081, 18, False), (170, 1, 0.005, 18, False), (3, 0, 0.005, 18, False), (170, 0, 0.005, 17, False), (170, 0, None, 0, False)])
+def test_job_3_is_asked_for_only_if_both_conditions_hold(changed, overlap, worst, circuits, ask):
+    """Section 26 of docs/HARDWARE_PREREG_V3.md."""
+    import hw3_job3_check
+    assert hw3_job3_check.verdict(changed, overlap, worst, circuits)[2].startswith("ASK") is ask
