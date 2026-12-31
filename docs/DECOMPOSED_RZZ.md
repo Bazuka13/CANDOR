@@ -351,3 +351,18 @@ Those two runs did not use the check for a quiet machine. Now CANDOR's time on a
 - **The trial count looks low on 92 pairs and is not.** There SABRE ran fewer than half of the trials that the quiet budget would hold. On 86 of them CANDOR needs only about a millisecond, and SABRE's fixed start of 100 trials already takes longer than its allowance: the median pair of the 92 used 2.0 times what it was given.
 - **What is left open:** the same check was not made for t|ket⟩, and the cause of the slowdown in those two runs is not known. The parking of processor cores found in section 12 does not explain the repeat, which already asked for full speed.
 - **The result of section 11.4 stands.**
+
+## 14. SABRE at Qiskit's default of 20 trials (added 31 December 2026, committed before the run)
+
+**Why.** The main comparison and hardware experiment 2 ran SABRE with 5 trials. A reader will ask whether that handicaps the baseline.
+
+**What Qiskit documents.** The pinned version is 2.6.1 (`requirements.lock.txt`). `transpile()` without a level uses optimisation level 2 (`qiskit/compiler/transpiler.py`, the line `config.get("transpile_optimization_level", 2)`). Level 2 routes with 20 trials and the `decay` heuristic (`qiskit/transpiler/preset_passmanagers/builtin_plugins.py`, class `SabreSwapPassManager`, `_get_trial_count(20)`).
+Levels 0 and 1 use 5. The bare pass `SabreSwap` without a number uses one trial per processor core, so it has no fixed default. **The default of the compiler is 20.**
+
+**What is run** (`scripts/sabre_trials.py`, simulation). SABRE at 5, 20 and 100 trials, seed 42, `decay`. CANDOR is the frozen router with block detection. Both start from one placement, and each RZZ is written as CX, RZ, CX.
+
+- **SWAPs and ESP** on the 420 QAOA and random pairs of the decomposed test set, on its two synthetic calibrations. The grid on record has only 5 trials for this version of the circuits.
+- **Hellinger fidelity** under the noise model of [`HARDWARE_PREREG_V4.md`](HARDWARE_PREREG_V4.md), section 3, with the calibration of `ibm_fez` of 31 December 2026: on the same 60 QAOA and 150 random circuits, and on the 54 circuits of experiment 2 in the placement they ran in, with the CANDOR circuits that were executed. The synthetic devices have no readout errors or decoherence times, so Hellinger fidelity is not predicted there.
+
+**The decision, fixed now** (rule of the owner, 31 December 2026): experiment 2 is repeated on hardware with 20 trials only if the predicted Hellinger difference at 20 trials is above 0 with its whole interval. It has to hold twice, on the QAOA circuits of the test set and on the 54 circuits. The random circuits and the pooled set are reported and do not decide, because experiment 2 has
+only QAOA circuits in its main comparison, and CANDOR never claimed a lead on random circuits.
