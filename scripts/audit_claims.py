@@ -62,7 +62,8 @@ def say(where, text, source):
         body, lines = document(path)
         starts = [m.start() for m in re.finditer(re.escape(text), body)]
         for s in starts:
-            COVERED[path].update(lines[s:s + len(text)])
+            if path in COVERED:
+                COVERED[path].update(lines[s:s + len(text)])
             if path == DRAFT:
                 SPANS.append((s, s + len(text)))
         (PASSED if starts else FAILED).append((path, text, source))
@@ -750,9 +751,9 @@ def draft():
 
 
 NOT_A_RESULT = re.compile("|".join((
-    r"\[R\d+(?:, R\d+)*\]", r"\$[^$]*\$", r"\]\([^)]*\)", r"sections? \d+(?:\.\d+)?(?:(?: to |, | and )\d+(?:\.\d+)?)*", r"tag v0\.2-results", r"29 December 2026", r"QFT-\d+", r"#{2,3} \d(?:\.\d)?", r"each costs at least 1\b", r"T1 and T2", r"95%(?= (?:boot|inter))",      # references, formulas, names
+    r"\[R\d+(?:, R\d+)*\]", r"\$[^$]*\$", r"\]\([^)]*\)", r"sections? \d+(?:\.\d+)?(?:(?: to |, | and )\d+(?:\.\d+)?)*", r"tag v0\.2-results", r"29 December(?: 2026)?", r"QFT-\d+", r"#{2,3} \d(?:\.\d)?", r"each costs at least 1\b", r"T1 and T2", r"95%(?= (?:boot|inter))",      # references, formulas, names
     r"β = (?:0|10)\b", r"5 trials\. This is the setting of Qiskit's optimisation level 1", r"SABRE at 20 and 100 trials", r"ibm_\w+",
-    r"above 0(?=\. )", r"\b[Jj]ob [12]\b", r"on 30 and 31 December", r"SABRE \(5\)", r"t\|ket⟩ \(10\)", r"a lookahead of 10", r"(?:SABRE ran with|SABRE with|SABRE with only|with|from the|means) 5 trials", r"With 20 trials", r"The rule was fixed on 31 December 2026, before the simulation at 20 trials ran", r"stays above 0\b", r"\bwith 20(?: trials)?\b", r"level 2 with 20 trials", r"SABRE (?:at|to) 20 trials", r"3[01] December(?: 2026)?", r"another place on the chip")))                                                             # settings: qiskit 2.6.1, preset_passmanagers/builtin_plugins.py
+    r"above 0(?=\. )", r"\b[Jj]ob [12]\b", r"on 30 and 31 December", r"SABRE \(5\)", r"t\|ket⟩ \(10\)", r"a lookahead of 10", r"(?:SABRE ran with|SABRE with|SABRE with only|with|from the|means) 5 trials", r"With 20 trials", r"\b[Aa]t (?:5|20) trials", r"The rule was fixed on 31 December 2026, before the simulation at 20 trials ran", r"stays above 0\b", r"\bwith 20(?: trials)?\b", r"level 2 with 20 trials", r"SABRE (?:at|to) 20 trials", r"3[01] December(?: 2026)?", r"another place on the chip")))                                                             # settings: qiskit 2.6.1, preset_passmanagers/builtin_plugins.py
 
 
 def unsourced():
@@ -863,8 +864,9 @@ def routing_at_20_trials():
     say_(f"CANDOR adds {-main_['swap_difference']:.2f} fewer SWAPs than SABRE with 20 trials", "summary.json")
     say_(f"In {kept['circuits']} of {twenty['circuits']} pairs SABRE finds the same circuit as with 5")
     say_(f"the difference moved by {ci(moved['same'])} from one day to the next. Where SABRE's circuit changed, the gain went down by {-moved['changed']['mean']:.4f}, and the interval of this change contains 0 [{s(moved['changed']['low'], 4)}, {s(moved['changed']['high'], 4)}]")
-    assert more["pairs_using_a_bad_coupler"] == 6 and more["bad_coupler_limit"] == 0.05 and more["without_the_five_largest_gains"]["low"] < 0
-    say_(f"Without the five largest gains it is {ci(more['without_the_five_largest_gains'])}, which contains 0. Without the six pairs on a coupler with a reported error above 5% it is {ci(more['without_bad_couplers'])}", "robustness.json")
+    assert more["pairs_using_a_bad_coupler"] == 6 and more["bad_coupler_limit"] == 0.05 and more["without_the_five_largest_gains"]["low"] < 0 and more["pairs_on_the_same_couplers"] == 54
+    say_(f"Without the five largest gains the mean is {ci(more['without_the_five_largest_gains'])}, which contains 0", "robustness.json")
+    say_(f"Without the six pairs on a coupler with a reported error above 5% it is {ci(more['without_bad_couplers'])}", "robustness.json")
     say(DRAFT, f"and {ci(main_)} higher than SABRE's with 20", folder + "summary.json")
     say(README, f"Repeated a day later with 20, Qiskit's default, it is {ci(main_)}, as predicted", folder + "summary.json")
     a, b = (place["noise"]["A"][k] for k in ("30 Dec", "31 Dec"))
@@ -878,6 +880,70 @@ def routing_at_20_trials():
     told = {d: place["reported"][d]["qubits"]["1"]["readout_error"] for d in ("30 Dec", "31 Dec")}
     say_(f"IBM reported a readout error of {100 * told['31 Dec']:.1f}% for qubit 1", "place.json")
     say_(f"it had reported a readout error of {100 * told['30 Dec']:.1f}%", "place.json")
+
+
+def spread_and_cause():
+    """How broad the gain at 20 trials is, whether the saved gates explain it, and what a comparison across two days would have said (post-hoc, 31 December 2026)."""
+    folder = "results/hardware_v4/trials_20/"
+    found, place = (json.load(open(os.path.join(ROOT, folder + f), encoding="utf-8")) for f in ("distribution.json", "place.json"))
+    log = "docs/HARDWARE_LOG.md"
+    say_ = lambda text, f="distribution.json", where=(REPORT, DRAFT, log): say(where, text, folder + f)
+    five, twenty = (found["trials"][t] for t in ("5", "20"))
+    all_, a, bc = (twenty["distribution"][k] for k in ("all", "job A", "jobs B and C"))
+    assert found["source"] == "HARDWARE" and all_["ties"] == 0 and all_["losses_beyond_shot_noise"] == a["losses_beyond_shot_noise"] and all_["left_out_at_each_end"] == 5
+    say_(f"CANDOR scores higher on {all_['wins']} circuits and lower on {all_['losses']}, with no ties. The median difference is {s(all_['median'], 4)} [{s(all_['low'], 4)}, {s(all_['high'], 4)}]")
+    say_(f"Of the {all_['circuits']} differences, {all_['wins_beyond_shot_noise']} are above 0 by more than the shot noise and {all_['losses_beyond_shot_noise']} below, all 5 in job A. {found['higher_in_both_runs']} circuits favour CANDOR in both runs")
+    say_(f"CANDOR is higher on {bc['wins']} of {bc['circuits']} circuits in jobs B and C, and on {a['wins']} of {a['circuits']} in job A")
+    say_(f"Without the five largest gains and the five largest losses it is {s(all_['mean_without_largest_gains_and_losses'], 4)}")
+    say(DRAFT, f"with a gain on {all_['wins']} of the {all_['circuits']} circuits", folder + "distribution.json")
+    say(README, f"CANDOR is higher on {all_['wins']} of {all_['circuits']} circuits", folder + "distribution.json")
+    with open(os.path.join(ROOT, folder + "pairs.csv"), encoding="utf-8") as f:
+        again = {r["circuit"]: r for r in csv.DictReader(f)}
+    with open(os.path.join(ROOT, "results/hardware_v4/pairs.csv"), encoding="utf-8") as f:
+        first = {r["circuit"]: r for r in csv.DictReader(f)}
+    ends = [max(again.values(), key=lambda r: float(r["measured_difference"])), min(again.values(), key=lambda r: float(r["measured_difference"]))]
+    assert [r["job"] for r in ends] == ["A", "A"]
+    say_("Both extremes, {} and {}, are in job A".format(*(s(float(r["measured_difference"]), 4) for r in ends)), "pairs.csv")
+    for c, r in again.items():
+        say(log, f"| `{c}` | {r['job']} | {s(float(first[c]['measured_difference']), 4)} | {s(float(r['measured_difference']), 4)} [{s(float(r['low']), 4)}, {s(float(r['high']), 4)}] | {str(int(r['gates_candor']) - int(r['gates_sabre'])).replace('-', MINUS)} |", folder + "pairs.csv")
+
+    signed = lambda x: f"{x:.5f}".replace("-", MINUS)
+    saved = lambda g: f"{signed(-g['per_gate'])} per gate saved [{signed(-g['per_gate_high'])}, {signed(-g['per_gate_low'])}]"
+    rest = lambda g: f"[{s(g['at_equal_gates_low'], 4)}, {s(g['at_equal_gates_high'], 4)}]"
+    g, old, quiet, changed = twenty["gates"]["all"], five["gates"]["all"], twenty["gates"]["jobs B and C"], twenty["gates"]["changed"]
+    chance = lambda x: f"{100 * x['chance_to_see_the_predicted_slope']:.0f}%"
+    assert g["per_gate_high"] > 0 and changed["per_gate_high"] > 0 and quiet["per_gate_high"] > 0 and quiet["predicted_per_gate"] < quiet["per_gate_low"] and quiet["pairs_with_equal_gate_count"] == 0
+    say_(f"CANDOR's routes have {-g['mean_gate_difference']:.1f} fewer two-qubit gates, and both routers again used the same couplers in all {g['pairs']} pairs")
+    say_(f"{saved(g)}, and {s(g['at_equal_gates'], 4)} at equal gate count {rest(g)}")
+    say_(f"(standard deviation {g['standard_deviation_of_gate_difference']:.1f} against {old['standard_deviation_of_gate_difference']:.1f}). What grew is the scatter around the line, from {old['scatter_around_the_line']:.3f} to {g['scatter_around_the_line']:.3f}, most of it in job A ({twenty['gates']['job A']['scatter_around_the_line']:.3f}). It cut the chance to see the slope that the model predicts from {chance(old)} to {chance(g)}")
+    say_(f"The {changed['pairs']} changed pairs alone show no slope. CANDOR saves {-changed['mean_gate_difference']:.1f} gates there, and the slope is {saved(changed)}. The chance to see the predicted slope was {chance(changed)}")
+    say_(f"In jobs B and C it is small ({quiet['scatter_around_the_line']:.3f}), and the chance was {chance(quiet)}. The gain is there, but it does not grow with the number of saved gates: {saved(quiet).replace(' saved', '')}, where the model predicts {signed(-quiet['predicted_per_gate'])}. At equal gate count {s(quiet['at_equal_gates'], 4)} {rest(quiet)} would be left")
+    before = five["gates"]["jobs B and C"]
+    assert before["predicted_per_gate"] < before["per_gate_low"]
+    say_(f"In the first run the slope in jobs B and C, {saved(before).replace(' per gate saved', '')}, is also below the predicted {signed(-before['predicted_per_gate'])}")
+    say((REPORT, DRAFT), f"The slope is about half of the predicted one, {signed(-old['predicted_per_gate'])}", folder + "distribution.json")
+    assert 0.45 < old["per_gate"] / old["predicted_per_gate"] < 0.6
+
+    moved, days, both = place["change_of_identical_circuits"], place["comparison_within_and_across_days"]["job A"], (REPORT, DRAFT)
+    drop, gain = -moved["mean_change_by_job"]["A"], all_["mean"]
+    assert round(drop / gain) == 12
+    say_(f"The same circuits lost {drop:.3f} overnight", "place.json", both)
+    say_(f"The change is about {drop / gain:.0f} times the routing gain that we measure ({s(gain, 4)}). It belongs to this place: the mean change of the same comparison was {s(moved['mean_change_by_job']['B'], 4)} in job B and {s(moved['mean_change_by_job']['C'], 4)} in job C", "place.json", both)
+    ends = [place["noise"]["A"][d]["hellinger"] for d in ("30 Dec", "31 Dec")]
+    say(DRAFT, f"Identical circuits on the same qubits fell from {ends[0]:.3f} to {ends[1]:.3f} in mean Hellinger fidelity within a day, about {drop / gain:.0f} times the routing gain", folder + "place.json")
+    say(DRAFT, f"Identical circuits on the same qubits lost {drop:.3f} in mean Hellinger fidelity within a day, about {drop / gain:.0f} times the routing gain", folder + "place.json")
+    say(DRAFT, f"cost identical circuits {drop:.3f} in fidelity overnight, about {drop / gain:.0f} times the routing gain", folder + "place.json")
+    say(README, f"fell from {ends[0]:.3f} to {ends[1]:.3f} in mean Hellinger fidelity within a day, about {drop / gain:.0f} times the routing gain", folder + "place.json")
+    say(REPORT, f"identical circuits fell from {ends[0]:.3f} to {ends[1]:.3f} in mean Hellinger fidelity within a day", folder + "place.json")
+    only, = moved["circuits_that_do_not"]
+    lost = [-c["change"] for c in moved["circuits_that_use_it"]]
+    say_(f"The one circuit that avoids qubit {moved['worst_qubit']} kept its score. It went from {only['first']:.3f} to {only['again']:.3f}. The other {len(lost)} circuits all use qubit {moved['worst_qubit']}, and each lost between {min(lost):.3f} and {max(lost):.3f}", "place.json")
+    ci = lambda x: f"{s(x['mean'], 4)} [{s(x['low'], 4)}, {s(x['high'], 4)}]"
+    later, sooner, one, two = (days[k] for k in ("CANDOR on 31 Dec, SABRE on 30 Dec", "CANDOR on 30 Dec, SABRE on 31 Dec", "both on 30 Dec", "both on 31 Dec"))
+    say_(f"For the {later['circuits']} pairs of job A whose circuits are identical in both runs, that would have given {ci(later)} with CANDOR on the second day, and {ci(sooner)} with SABRE on the second day. Within one job the same pairs give {ci(one)} and {ci(two)}", "place.json")
+    say_("the standard deviation of the difference doubled from one day to the next, from {:.3f} to {:.3f}".format(*(t["distribution"]["job A"]["standard_deviation"] for t in (five, twenty))))
+    model = {j: place["noise"][j]["31 Dec"]["predicted_linear"] - place["noise"][j]["30 Dec"]["predicted_linear"] for j in "ABC"}
+    assert model["A"] > 0 > max(model["B"], model["C"])
 
 
 def placement_on_hardware():
@@ -953,7 +1019,7 @@ def unselected_sample():
     say((REPORT, DRAFT), f"about {left} seconds of the quota are left", "docs/HARDWARE_SCHEDULE.md")
 
 
-CHECKS = (routing_on_hardware, routing_at_20_trials, placement_on_hardware, sabre_trials, unselected_sample, draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
+CHECKS = (routing_on_hardware, routing_at_20_trials, spread_and_cause, placement_on_hardware, sabre_trials, unselected_sample, draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
 
 
 def uncovered(path):

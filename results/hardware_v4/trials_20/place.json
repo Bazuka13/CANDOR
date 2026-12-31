@@ -199,6 +199,181 @@
    }
   }
  },
+ "change_of_identical_circuits": {
+  "mean_change_by_job": {
+   "A": -0.12592127777777776,
+   "B": -0.002764444444444446,
+   "C": 0.009875222222222226
+  },
+  "mean_change": -0.0396035,
+  "worst_qubit": 1,
+  "circuits_that_use_it": [
+   {
+    "circuit": "qaoa_9_random-p0.25_s7108",
+    "first": 0.905073,
+    "again": 0.77754,
+    "change": -0.127533
+   },
+   {
+    "circuit": "qaoa_9_random-p0.75_s7043",
+    "first": 0.841786,
+    "again": 0.761443,
+    "change": -0.08034300000000005
+   },
+   {
+    "circuit": "qaoa_10_random-p0.75_s7040",
+    "first": 0.757258,
+    "again": 0.653229,
+    "change": -0.10402900000000004
+   },
+   {
+    "circuit": "qaoa_8_random-p0.25_s7142",
+    "first": 0.936477,
+    "again": 0.733767,
+    "change": -0.20271000000000006
+   },
+   {
+    "circuit": "qaoa_9_random-p0.5_s7042",
+    "first": 0.886106,
+    "again": 0.776543,
+    "change": -0.10956299999999997
+   },
+   {
+    "circuit": "qaoa_8_random-p0.75_s7048",
+    "first": 0.883314,
+    "again": 0.752221,
+    "change": -0.13109300000000002
+   },
+   {
+    "circuit": "qaoa_8_random-p0.5_s7044",
+    "first": 0.931148,
+    "again": 0.799391,
+    "change": -0.131757
+   },
+   {
+    "circuit": "qaoa_9_random-p0.25_s7105",
+    "first": 0.886506,
+    "again": 0.696242,
+    "change": -0.190264
+   },
+   {
+    "circuit": "qaoa_8_random-p0.75_s7046",
+    "first": 0.922171,
+    "again": 0.795453,
+    "change": -0.126718
+   },
+   {
+    "circuit": "qaoa_8_random-p0.5_s7043",
+    "first": 0.932536,
+    "again": 0.784085,
+    "change": -0.148451
+   },
+   {
+    "circuit": "qaoa_9_random-p0.5_s7041",
+    "first": 0.882428,
+    "again": 0.769249,
+    "change": -0.11317900000000003
+   },
+   {
+    "circuit": "qaoa_10_random-p0.75_s7041",
+    "first": 0.823414,
+    "again": 0.709722,
+    "change": -0.11369200000000002
+   },
+   {
+    "circuit": "qaoa_10_random-p0.25_s7094",
+    "first": 0.850259,
+    "again": 0.70306,
+    "change": -0.14719899999999997
+   },
+   {
+    "circuit": "qaoa_10_random-p0.25_s7093",
+    "first": 0.838884,
+    "again": 0.725585,
+    "change": -0.11329899999999993
+   },
+   {
+    "circuit": "qaoa_10_random-p0.5_s7042",
+    "first": 0.777335,
+    "again": 0.70309,
+    "change": -0.074245
+   },
+   {
+    "circuit": "qaoa_9_random-p0.75_s7042",
+    "first": 0.823503,
+    "again": 0.725354,
+    "change": -0.09814899999999993
+   },
+   {
+    "circuit": "qaoa_8_random-p0.25_s7145",
+    "first": 0.947047,
+    "again": 0.700453,
+    "change": -0.24659399999999998
+   }
+  ],
+  "circuits_that_do_not": [
+   {
+    "circuit": "qaoa_10_random-p0.5_s7041",
+    "first": 0.860808,
+    "again": 0.853043,
+    "change": -0.007765000000000022
+   }
+  ]
+ },
+ "comparison_within_and_across_days": {
+  "job A": {
+   "both on 30 Dec": {
+    "circuits": 13,
+    "mean": 0.007139384615384616,
+    "low": -0.010037793250774151,
+    "high": 0.024316562481543385
+   },
+   "both on 31 Dec": {
+    "circuits": 13,
+    "mean": -0.001982384615384606,
+    "low": -0.036572688932403334,
+    "high": 0.03260791970163412
+   },
+   "CANDOR on 31 Dec, SABRE on 30 Dec": {
+    "circuits": 13,
+    "mean": -0.12848900000000002,
+    "low": -0.16697634293885613,
+    "high": -0.09000165706114391
+   },
+   "CANDOR on 30 Dec, SABRE on 31 Dec": {
+    "circuits": 13,
+    "mean": 0.133646,
+    "low": 0.09398288989686941,
+    "high": 0.17330911010313055
+   }
+  },
+  "jobs B and C": {
+   "both on 30 Dec": {
+    "circuits": 26,
+    "mean": 0.011191769230769229,
+    "low": 0.005976885473400091,
+    "high": 0.016406652988138367
+   },
+   "both on 31 Dec": {
+    "circuits": 26,
+    "mean": 0.015570692307692304,
+    "low": 0.009809570098789073,
+    "high": 0.021331814516595535
+   },
+   "CANDOR on 31 Dec, SABRE on 30 Dec": {
+    "circuits": 26,
+    "mean": 0.015495423076923079,
+    "low": 0.008251848716602967,
+    "high": 0.02273899743724319
+   },
+   "CANDOR on 30 Dec, SABRE on 31 Dec": {
+    "circuits": 26,
+    "mean": 0.011267038461538455,
+    "low": 0.0038400757248127793,
+    "high": 0.01869400119826413
+   }
+  }
+ },
  "reported": {
   "job 1 of experiment 1, 29 Dec": {
    "record": "2026-12-29T13:27:59+05:30",

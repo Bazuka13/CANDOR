@@ -822,3 +822,84 @@ Analysis: `scripts/hw4_analyse.py`, unchanged since before the first run, and `s
 
 - **The clearest case: identical circuits on two days.** CANDOR's 18 circuits of job A ran on 30 December and again, unchanged and on the same qubits, on 31 December. Their mean Hellinger fidelity fell from 0.871 to 0.746. The calibration showed nothing: from it the model expected a slightly better result on the second day. The circuits lost 1.35 times as much signal as the model says on the first day [1.23, 1.49], on a logarithmic scale, and 3.39 times on the second [2.81, 4.05]. Jobs B and C ran in another place within ten minutes of it, and there the factor did not rise (1.25 and 1.18, 1.39 and 1.12).
 - **Most of the loss is at one qubit.** Of the correlations between bits that end on qubit 1, 71% of the ideal size was left on the first day and nothing on the second. On its neighbour, qubit 0, it went from 66% to 22%. On the day of the failure IBM reported a readout error of 2.3% for qubit 1 and almost the same errors for its two couplers as before. The day before, when the qubit still worked, it had reported a readout error of 11.9%.
+
+## The repeat at 20 trials looked at more closely (HARDWARE, 31 December 2026, post-hoc)
+
+Asked by the owner after the result was known. `scripts/hw4_distribution.py` and `scripts/hw4_place.py`, files `distribution.json`, `distribution.png` and `place.json` in `results/hardware_v4/trials_20/`. The earlier sections of this log stay as they were written.
+
+### How broad the gain is, and whether the saved gates explain it
+
+- **The gain is broad across circuits, but not across places** (post-hoc). CANDOR scores higher on 41 circuits and lower on 13, with no ties. The median difference is +0.0110 [+0.0057, +0.0148], close to the mean. Of the 54 differences, 20 are above 0 by more than the shot noise and 5 below, all 5 in job A. 33 circuits favour CANDOR in both runs. By place it looks different: CANDOR is higher on 33 of 36 circuits in jobs B and C, and on 8 of 18 in job A.
+- **The mean is less robust than in the first run, the median is not.** Without the five largest gains the mean is +0.0048 [−0.0017, +0.0113], which contains 0. This check removes one end only and lowers any mean. Without the five largest gains and the five largest losses it is +0.0103. Both extremes, +0.1590 and −0.0990, are in job A. Without the six pairs on a coupler with a reported error above 5% it is +0.0097 [+0.0001, +0.0193]. These checks are post-hoc.
+- **At 20 trials the data do not show that the saved gates explain the gain.** CANDOR's routes have 25.7 fewer two-qubit gates, and both routers again used the same couplers in all 54 pairs. But neither part of the planned regression is clear of zero: 0.00049 per gate saved [−0.00003, 0.00100], and −0.0020 at equal gate count [−0.0177, +0.0137]. The reasons below are post-hoc.
+  - **Too little variation in the gate counts is not the reason.** Where SABRE's circuit stayed the same, CANDOR's still differs from it, so the differences in gate count vary almost as much as before (standard deviation 16.4 against 17.3). What grew is the scatter around the line, from 0.020 to 0.031, most of it in job A (0.046). It cut the chance to see the slope that the model predicts from 99% to 55%.
+  - **The 15 changed pairs alone show no slope.** CANDOR saves 34.4 gates there, and the slope is −0.00010 per gate saved [−0.00068, 0.00048]. The chance to see the predicted slope was 63%.
+  - **Scatter is not the whole reason.** In jobs B and C it is small (0.014), and the chance was 99%. The gain is there, but it does not grow with the number of saved gates: 0.00014 per gate [−0.00015, 0.00043], where the model predicts 0.00063. At equal gate count +0.0136 [+0.0046, +0.0225] would be left. That is an extrapolation, since no pair in these jobs has equal gate counts. In the first run the slope in jobs B and C, 0.00032 [−0.00003, 0.00067], is also below the predicted 0.00077.
+  - **So at Qiskit's default the gain is measured and its cause is not established.** This is a real limit of the stronger run. The design excludes the starting placement and the choice of couplers. It does not separate the number of gates from their order, the duration of the circuit, how often each coupler is used, and the qubit on which each bit is read.
+
+### Every circuit
+
+CANDOR minus SABRE, Hellinger fidelity, sorted by the run with 20 trials. The interval is shot noise only.
+
+| Circuit | Job | 5 trials | 20 trials | Gates, CANDOR minus SABRE | SABRE's circuit |
+|---|---|---:|---:|---:|---|
+| `qaoa_8_random-p0.25_s7145` | A | −0.0001 | −0.0990 [−0.1188, −0.0792] | −6 | same |
+| `qaoa_8_random-p0.5_s7044` | A | +0.0057 | −0.0351 [−0.0533, −0.0169] | −15 | same |
+| `qaoa_9_random-p0.25_s7105` | A | −0.0162 | −0.0349 [−0.0563, −0.0135] | −9 | same |
+| `qaoa_10_random-p0.5_s7042` | A | −0.0075 | −0.0261 [−0.0479, −0.0043] | −21 | changed |
+| `qaoa_10_random-p0.75_s7040` | A | −0.0011 | −0.0244 [−0.0462, −0.0026] | −66 | changed |
+| `qaoa_10_random-p0.25_s7094` | A | +0.0461 | −0.0175 [−0.0383, +0.0033] | −33 | same |
+| `qaoa_8_random-p0.5_s7043` | A | +0.0116 | −0.0161 [−0.0352, +0.0030] | −27 | same |
+| `qaoa_8_random-p0.5_s7045` | B | −0.0014 | −0.0114 [−0.0231, +0.0004] | −12 | same |
+| `qaoa_10_random-p0.5_s7041` | A | +0.0003 | −0.0096 [−0.0268, +0.0077] | −24 | same |
+| `qaoa_8_random-p0.25_s7142` | A | +0.0065 | −0.0090 [−0.0286, +0.0107] | −12 | same |
+| `qaoa_9_random-p0.25_s7108` | A | −0.0218 | −0.0081 [−0.0271, +0.0108] | 0 | same |
+| `qaoa_8_random-p0.5_s7048` | C | −0.0069 | −0.0038 [−0.0176, +0.0101] | −24 | same |
+| `qaoa_9_random-p0.5_s7047` | C | −0.0036 | −0.0014 [−0.0193, +0.0165] | −18 | same |
+| `qaoa_8_random-p0.75_s7050` | B | −0.0051 | +0.0003 [−0.0126, +0.0132] | −42 | same |
+| `qaoa_9_random-p0.75_s7043` | A | −0.0154 | +0.0009 [−0.0204, +0.0221] | −36 | same |
+| `qaoa_9_random-p0.5_s7046` | C | +0.0050 | +0.0019 [−0.0120, +0.0158] | −18 | same |
+| `qaoa_9_random-p0.75_s7045` | B | +0.0177 | +0.0048 [−0.0120, +0.0216] | −30 | same |
+| `qaoa_10_random-p0.75_s7043` | B | +0.0279 | +0.0049 [−0.0167, +0.0266] | −54 | changed |
+| `qaoa_9_random-p0.5_s7041` | A | −0.0122 | +0.0057 [−0.0151, +0.0264] | −15 | same |
+| `qaoa_9_random-p0.25_s7113` | C | +0.0130 | +0.0057 [−0.0087, +0.0201] | −12 | same |
+| `qaoa_8_random-p0.75_s7046` | A | −0.0002 | +0.0073 [−0.0114, +0.0259] | −27 | same |
+| `qaoa_10_random-p0.25_s7093` | A | −0.0042 | +0.0074 [−0.0136, +0.0284] | −15 | changed |
+| `qaoa_9_random-p0.75_s7042` | A | +0.0157 | +0.0076 [−0.0140, +0.0293] | −24 | changed |
+| `qaoa_8_random-p0.75_s7051` | C | +0.0154 | +0.0081 [−0.0036, +0.0198] | −24 | same |
+| `qaoa_10_random-p0.75_s7041` | A | +0.0087 | +0.0093 [−0.0127, +0.0313] | −36 | changed |
+| `qaoa_9_random-p0.25_s7112` | B | +0.0022 | +0.0102 [−0.0020, +0.0224] | −6 | same |
+| `qaoa_9_random-p0.75_s7044` | B | +0.0470 | +0.0107 [−0.0066, +0.0279] | −51 | changed |
+| `qaoa_9_random-p0.75_s7046` | C | +0.0004 | +0.0113 [−0.0055, +0.0281] | −42 | same |
+| `qaoa_10_random-p0.5_s7045` | B | +0.0388 | +0.0115 [−0.0094, +0.0323] | −39 | changed |
+| `qaoa_10_random-p0.25_s7095` | B | +0.0140 | +0.0123 [−0.0052, +0.0297] | −3 | changed |
+| `qaoa_9_random-p0.25_s7114` | C | +0.0160 | +0.0128 [−0.0013, +0.0270] | −12 | same |
+| `qaoa_10_random-p0.75_s7045` | C | +0.0101 | +0.0137 [−0.0067, +0.0341] | −42 | same |
+| `qaoa_8_random-p0.75_s7049` | B | +0.0256 | +0.0138 [+0.0013, +0.0263] | −27 | same |
+| `qaoa_9_random-p0.5_s7045` | B | −0.0064 | +0.0140 [−0.0013, +0.0293] | −21 | same |
+| `qaoa_8_random-p0.25_s7146` | B | +0.0133 | +0.0148 [+0.0039, +0.0258] | −12 | same |
+| `qaoa_10_random-p0.25_s7097` | B | −0.0139 | +0.0150 [−0.0029, +0.0329] | −6 | same |
+| `qaoa_9_random-p0.25_s7109` | B | +0.0131 | +0.0154 [+0.0028, +0.0280] | −6 | same |
+| `qaoa_8_random-p0.25_s7152` | C | +0.0263 | +0.0171 [+0.0063, +0.0279] | −9 | same |
+| `qaoa_8_random-p0.5_s7047` | C | +0.0377 | +0.0179 [+0.0032, +0.0326] | −21 | changed |
+| `qaoa_9_random-p0.75_s7047` | C | −0.0311 | +0.0202 [+0.0020, +0.0385] | −30 | changed |
+| `qaoa_8_random-p0.25_s7154` | C | +0.0146 | +0.0216 [+0.0120, +0.0312] | −3 | same |
+| `qaoa_10_random-p0.5_s7043` | B | +0.0229 | +0.0240 [+0.0041, +0.0439] | −27 | changed |
+| `qaoa_8_random-p0.5_s7046` | B | +0.0127 | +0.0257 [+0.0142, +0.0372] | −21 | same |
+| `qaoa_9_random-p0.5_s7043` | B | +0.0164 | +0.0266 [+0.0122, +0.0409] | −36 | same |
+| `qaoa_10_random-p0.75_s7044` | C | +0.0169 | +0.0286 [+0.0075, +0.0496] | −54 | same |
+| `qaoa_10_random-p0.75_s7042` | B | +0.0297 | +0.0298 [+0.0062, +0.0533] | −78 | changed |
+| `qaoa_9_random-p0.5_s7042` | A | +0.0055 | +0.0308 [+0.0096, +0.0520] | −45 | same |
+| `qaoa_8_random-p0.25_s7149` | B | +0.0181 | +0.0336 [+0.0216, +0.0455] | −15 | same |
+| `qaoa_10_random-p0.25_s7100` | C | +0.0672 | +0.0359 [+0.0183, +0.0534] | −18 | changed |
+| `qaoa_10_random-p0.5_s7047` | C | +0.0277 | +0.0369 [+0.0152, +0.0585] | −27 | same |
+| `qaoa_10_random-p0.25_s7098` | C | +0.0207 | +0.0409 [+0.0237, +0.0581] | −24 | same |
+| `qaoa_8_random-p0.75_s7052` | C | +0.0429 | +0.0487 [+0.0355, +0.0618] | −36 | same |
+| `qaoa_10_random-p0.5_s7046` | C | +0.0300 | +0.0502 [+0.0314, +0.0690] | −33 | changed |
+| `qaoa_8_random-p0.75_s7048` | A | +0.0829 | +0.1590 [+0.1381, +0.1799] | −42 | same |
+
+### What a comparison across the two days would have said
+
+- **Compare only within one job, and on the same qubits.** Our routing pairs share the job, the starting placement and the couplers, and run next to each other. Suppose the two routers had run on different days. For the 13 pairs of job A whose circuits are identical in both runs, that would have given −0.1285 [−0.1670, −0.0900] with CANDOR on the second day, and +0.1336 [+0.0940, +0.1733] with SABRE on the second day. Within one job the same pairs give +0.0071 [−0.0100, +0.0243] and −0.0020 [−0.0366, +0.0326]. The answer would have been decided by the day and not by the router.
+- **The one circuit that avoids qubit 1 kept its score.** It went from 0.861 to 0.853. The other 17 circuits all use qubit 1, and each lost between 0.074 and 0.247.
+- **Pairing removes the shift and not the scatter.** In job A the standard deviation of the difference doubled from one day to the next, from 0.024 to 0.049.

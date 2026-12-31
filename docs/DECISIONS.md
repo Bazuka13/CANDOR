@@ -1211,3 +1211,11 @@ Decided by the owner:
 - **Result:** +0.0106 [+0.0020, +0.0192] in Hellinger fidelity over 54 QAOA circuits, as predicted. It is smaller than with 5 trials and goes into the abstract beside it, as the owner decided beforehand.
 - **Reported against the project:** without the five largest gains the interval contains 0, and job A shows no difference in either run.
 - **New and unplanned:** in job A identical circuits lost far more signal than the day before, mostly at one qubit, and the calibration did not show it. This is stronger evidence for section 4.9 of the paper than job 1 and is placed first there, labelled post-hoc.
+
+### D-118 — What the run at 20 trials supports, and one section for placement and calibration (31 December 2026)
+
+- **The gain is broad across circuits:** 41 of 54, median +0.0110. The paper says so. It also says that the gain is missing in one of the two places.
+- **The cause of the gain is not established at 20 trials.** The owner suspected too little variation in the gate counts. The data say otherwise: the variation is almost the same, the scatter in job A is larger, and in the quiet jobs B and C the gain does not grow with the saved gates. This goes into the abstract and the limitations. "The number of gates is enough" is now said of the run with 5 trials only.
+- **Sections 4.8 and 4.9 of the paper are one section, 4.8,** and 8.9 and 8.10 of the report are 8.9. Entries before this one use the old numbers.
+- **The join is limited to job 1.** The owner proposed the missed bad place as the likely mechanism of the placement result. That fits job 1, which ran in the same place. In job 2 the bad coupler was reported, so it does not fit there, and the paper says so.
+- **The drop from 0.871 to 0.746 goes into the abstract,** with the rule that follows from it: compare within one job and on the same qubits.
