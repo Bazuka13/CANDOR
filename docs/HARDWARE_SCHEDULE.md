@@ -31,6 +31,7 @@ If they do not both hold by the end of 2 January, job 3 does not happen. The con
 | Checked (IST) | Two-qubit errors measured | Greedy's starting qubits shared with jobs 1 and 2 | Worst coupler greedy would use | (a) | (b) | Verdict |
 |---|---|---:|---|---|---|---|
 | 31 Dec, 12:36 | 31 Dec, 09:48, 169 of 176 couplers changed since job 2 | 0 and 11 of 20 | 12.18% (102-103, 127-128) | **Fails** | **Fails** | NO REQUEST: greedy shares 11 starting qubits with jobs 1 and 2, and it would use a coupler above 0.80% |
+| 1 Jan, 20:54 | 1 Jan, 10:04, 172 of 176 couplers changed since job 2 | 13 and 0 of 13 | 2.35% (0-1, 17-27, 26-27) | **Fails** | **Fails** | NO REQUEST: greedy shares 13 starting qubits with jobs 1 and 2, and it would use a coupler above 0.80% |
 <!-- job 3 checks: scripts/hw3_job3_check.py adds a row above this line -->
 
 ## The two experiments

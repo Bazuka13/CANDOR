@@ -1,2 +1,3 @@
 checked,errors_measured,couplers_changed_since_job_2,couplers,circuits,greedy_start_qubits,shared_with_job_1,shared_with_job_2,all_greedy_qubits,of_these_used_by_greedy_before,worst_coupler_error,couplers_above_limit,greedy_circuits_above_limit,condition_a,condition_b,verdict
 2026-12-31T12:36+05:30,2026-12-31T09:48+05:30,169,176,18,20,0,11,24,13,0.121769,102-103 127-128,12,False,False,"NO REQUEST: greedy shares 11 starting qubits with jobs 1 and 2, and it would use a coupler above 0.80%"
+2027-01-01T20:54+05:30,2027-01-01T10:04+05:30,172,176,18,13,13,0,16,16,0.023505,0-1 17-27 26-27,18,False,False,"NO REQUEST: greedy shares 13 starting qubits with jobs 1 and 2, and it would use a coupler above 0.80%"
