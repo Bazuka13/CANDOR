@@ -1238,7 +1238,7 @@ One place on `ibm_fez` was used on three days: by greedy in job 1 of the placeme
 
 #### Avoiding a bad place decides the placement comparison (secondary result)
 
-**HARDWARE.** Plan: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md). Two of three planned jobs ran. **It compares a coarse use of the calibration with a fine-grained one, not none with some.** Greedy placement starts at the well-connected qubit with the lowest average error around it. Scored placement uses the error of every coupler. This is the secondary hardware result. The main one is section 8.8.
+**HARDWARE.** Plan: [`HARDWARE_PREREG_V3.md`](HARDWARE_PREREG_V3.md). Two of three planned jobs ran. The third needed a new place for greedy without a reported bad coupler, and on three daily checks until 2 January 2027 this was never given. **It compares a coarse use of the calibration with a fine-grained one, not none with some.** Greedy placement starts at the well-connected qubit with the lowest average error around it. Scored placement uses the error of every coupler. This is the secondary hardware result. The main one is section 8.8.
 
 | Scored minus greedy placement, Hellinger fidelity (HARDWARE) | Circuits | Difference | Predicted | Scored is higher on |
 |---|---:|---:|---:|---:|

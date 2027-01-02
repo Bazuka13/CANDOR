@@ -946,6 +946,16 @@ def spread_and_cause():
     assert model["A"] > 0 > max(model["B"], model["C"])
 
 
+def job_3():
+    """Why the third job of the placement experiment did not run (docs/HARDWARE_PREREG_V3.md, section 26)."""
+    path = "results/hardware_v3/job_3_checks.csv"
+    checks = rows(path)
+    assert len(checks) == 3 and checks[-1]["checked"].startswith("2027-01-02") and not any(c["condition_a"] == c["condition_b"] == "True" for c in checks) and checks[-1]["condition_a"] == "True"
+    say((DRAFT, REPORT), "three daily checks until 2 January 2027", path)
+    say(DRAFT, "greedy had to start on new qubits after a new calibration, with no coupler above 0.80% reported error in its circuits", path)
+    say(DRAFT, f"{checks[-1]['greedy_circuits_above_limit']} of its {checks[-1]['circuits']} circuits would have used a coupler above the limit", path)
+
+
 def placement_on_hardware():
     """Hardware experiment 1 on its two jobs (docs/HARDWARE_PREREG_V3.md, section 25) and its split, made afterwards."""
     folder = "results/hardware_v3/"
@@ -1019,7 +1029,7 @@ def unselected_sample():
     say((REPORT, DRAFT), f"about {left} seconds of the quota are left", "docs/HARDWARE_SCHEDULE.md")
 
 
-CHECKS = (routing_on_hardware, routing_at_20_trials, spread_and_cause, placement_on_hardware, sabre_trials, unselected_sample, draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
+CHECKS = (routing_on_hardware, routing_at_20_trials, spread_and_cause, job_3, placement_on_hardware, sabre_trials, unselected_sample, draft, routing_time, calibration_age, headline_suite, week3, scaling, structure, noisy, larger, excess, cost_function, frozen, fairness, written_form, first_test_set, hardware, original_rows, own_placement, noise_term, hardware_details, pilot, remaining, coupler_ranges)
 
 
 def uncovered(path):

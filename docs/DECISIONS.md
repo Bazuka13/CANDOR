@@ -1219,3 +1219,9 @@ Decided by the owner:
 - **Sections 4.8 and 4.9 of the paper are one section, 4.8,** and 8.9 and 8.10 of the report are 8.9. Entries before this one use the old numbers.
 - **The join is limited to job 1.** The owner proposed the missed bad place as the likely mechanism of the placement result. That fits job 1, which ran in the same place. In job 2 the bad coupler was reported, so it does not fit there, and the paper says so.
 - **The drop from 0.871 to 0.746 goes into the abstract,** with the rule that follows from it: compare within one job and on the same qubits.
+
+### D-119 — Job 3 of the placement experiment is closed (2 January 2027)
+
+- **The owner's two conditions never held together** on three daily checks. On the last one only (a) held, so by the rule of 31 December the owner was not asked and the job does not run.
+- **The hardware series is complete:** nine jobs in the two experiments. With the earlier runs, 403 of 600 QPU-seconds are used. The freeze does not wait for anything on hardware.
+- **The paper says why the third job is missing,** and that the rule was fixed after the results of jobs 1 and 2 were known.

@@ -620,3 +620,9 @@ If only (a) holds, greedy has moved onto another bad coupler. The job would repe
 **Where the 0.80% comes from:** the worst coupler in 17 of the 18 greedy circuits of job 1. The 18th circuit used one with 2.5%, so job 1 as a whole would not have met condition (b).
 
 **What to expect.** Circuits enter a job only with a predicted gain of at least 0.05 in ESP. On a clean place greedy leaves less to gain, so fewer circuits qualify. The check therefore also counts how many of the 18 circuits can be found. The rule for choosing circuits is not relaxed.
+
+### Outcome (2 January 2027)
+
+**Job 3 does not happen.** The conditions were checked on 31 December, 1 January and 2 January and never held together ([`HARDWARE_SCHEDULE.md`](HARDWARE_SCHEDULE.md), `results/hardware_v3/job_3_checks.csv`). On 2 January (a) held for the first time: greedy shared no starting qubit with jobs 1 and 2. But 12 of its 18 circuits would have used a coupler above 0.80%, the worst at 1.44%. The limit was not relaxed. The analysis stays on two jobs.
+
+**A weakness of this rule.** Circuits enter a job only if the model predicts a gain, and the model predicts more when greedy uses a coupler that is reported as bad: in job 2 it was +0.0582 in Hellinger fidelity with such a coupler and +0.0067 without. So the choice of circuits works against condition (b).

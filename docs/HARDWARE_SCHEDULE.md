@@ -8,7 +8,7 @@
 |---|---|---|---|---|---:|---|---|---|
 | 29 Dec | 1, placement | Job 1 | **Done,** counts checked | `dcpn19pfk25c73816kh0` | 41 | 26 Dec, 20:27 IST | Scored minus greedy: +0.0439 [+0.0305, +0.0574] in Hellinger fidelity, 17 of 18 circuits (interim) | 29 Dec |
 | 30 Dec | 1, placement | Job 2 | **Done,** counts checked | `dcqcoqe0csbc73fi3me0` | 40 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | **Jobs 1 and 2: scored minus greedy +0.0501 [+0.0328, +0.0675].** Greedy shares 0 qubits with job 1 | 30 Dec, 14:49 IST |
-| none | 1, placement | Job 3 | **Waiting for two conditions until 2 January,** checked daily (table below). Then it is asked for, or does not happen | | | | | |
+| none | 1, placement | Job 3 | **Not run.** The conditions of V3, section 26, were not met by 2 January | | | | | |
 | 30 Dec | 2, routing | Job A | **Done** | `dcqb1j8q40ec73fttt60` | 41 | 26 Dec, 20:27 IST (record of 30 Dec, 12:36) | Scored with job C | 30 Dec, 12:52 IST |
 | 30 Dec | 2, routing | Job B | **Done** | `dcqcrinqvvas73apqteg` | 41 | 30 Dec, about 13:30 IST (record of 30 Dec, 14:21) | Scored with job C | 30 Dec, 14:55 IST |
 | 30 Dec | 2, routing | Job C | **Done** | `dcqjcj8q40ec73fu9ajg` | 41 | Record of 30 Dec, 21:53 IST | **Jobs A to C: CANDOR minus SABRE +0.0126 [+0.0068, +0.0183], predicted +0.0118.** Same starting qubits as job B | 30 Dec, 22:21 IST |
@@ -17,7 +17,7 @@
 | 31 Dec | 2, SABRE at 20 trials | Job B again | **Done,** counts checked | `dcqvi8nqvvas73aqq98g` | 41 | Record of 31 Dec, 11:55 IST | Scored with job C | 31 Dec, 12:12 IST |
 | 31 Dec | 2, SABRE at 20 trials | Job C again | **Done,** counts checked | `dcqvkhnqvvas73aqqet0` | 41 | Record of 31 Dec, 11:55 IST | **Jobs A to C with 20 trials: CANDOR minus SABRE +0.0106 [+0.0020, +0.0192], predicted +0.0106** | 31 Dec, 12:17 IST |
 
-**Quota:** 403 of 600 QPU-seconds used, **197 left** (read on 31 Dec, 12:17 IST). The repeat of experiment 2 at 20 trials is complete (123 seconds). Experiment 1, job 3 would need about 41 and has no approval.
+**Quota:** 403 of 600 QPU-seconds used, **197 left** (read on 31 Dec, 12:17 IST). The repeat of experiment 2 at 20 trials is complete (123 seconds). No further job is planned.
 
 ## Job 3 of experiment 1: daily check until 2 January
 
@@ -32,7 +32,10 @@ If they do not both hold by the end of 2 January, job 3 does not happen. The con
 |---|---|---:|---|---|---|---|
 | 31 Dec, 12:36 | 31 Dec, 09:48, 169 of 176 couplers changed since job 2 | 0 and 11 of 20 | 12.18% (102-103, 127-128) | **Fails** | **Fails** | NO REQUEST: greedy shares 11 starting qubits with jobs 1 and 2, and it would use a coupler above 0.80% |
 | 1 Jan, 20:54 | 1 Jan, 10:04, 172 of 176 couplers changed since job 2 | 13 and 0 of 13 | 2.35% (0-1, 17-27, 26-27) | **Fails** | **Fails** | NO REQUEST: greedy shares 13 starting qubits with jobs 1 and 2, and it would use a coupler above 0.80% |
+| 2 Jan, 22:03 | 2 Jan, 10:07, 173 of 176 couplers changed since job 2 | 0 and 0 of 21 | 1.44% (112-113, 113-114, 113-119, 149-150) | Holds | **Fails** | NO REQUEST: greedy has moved onto another bad coupler, so the job would repeat job 2 |
 <!-- job 3 checks: scripts/hw3_job3_check.py adds a row above this line -->
+
+**Closed on 2 January 2027:** the two conditions never held together, so job 3 does not happen. The conclusion of the paper does not change. The hardware series is complete.
 
 ## The two experiments
 
